@@ -1,5 +1,6 @@
 import { ID_PREFIXES, type AgentStepKind } from '@trails/shared';
 import type { Db } from '../db/client';
+import { isUniqueViolation } from '../db/errors';
 import type { Scope } from '../db/scope';
 import { newId } from '../db/ids';
 import { getLastStep, insertStep, listSteps, type AgentStepRow } from '../db/repos/steps';
@@ -67,18 +68,6 @@ export function limitForStorage(value: unknown): unknown {
     original_bytes: bytes,
     preview: canonical.slice(0, PREVIEW_CHARS),
   };
-}
-
-function isUniqueViolation(error: unknown): boolean {
-  const seen = new Set<unknown>();
-  let current: unknown = error;
-  while (current && !seen.has(current)) {
-    seen.add(current);
-    const message = current instanceof Error ? current.message : String(current);
-    if (/UNIQUE constraint failed|SQLITE_CONSTRAINT/i.test(message)) return true;
-    current = current instanceof Error ? current.cause : undefined;
-  }
-  return false;
 }
 
 export interface AppendStepInput {

@@ -249,6 +249,7 @@ export * from './proposeSafetyChangeBody';
 export * from './providerPayload';
 export * from './publishCaseTypeBody';
 export * from './publishToolVersionBody';
+export * from './queryBinding';
 export * from './queueItem';
 export * from './queueItemClassifiedType';
 export * from './queueItemReasonsItem';

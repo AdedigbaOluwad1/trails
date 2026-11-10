@@ -648,3 +648,12 @@ Impact: components/ui/{spinner,badge,avatar,status-pill,risk-pill,role-pill,type
 - The live routes are guarded by the existing `settings.edit` permission (admin only). They move to `connections.manage` when C04 lands. Creating or changing a connection does not write a ledger entry yet. That comes with the ledger writer (L05).
 - `tools_using` counts active tools whose current version names the connection, using `json_extract` on the stored definition. It is 0 until K03 creates tools.
 - The six connection operations moved from `contracts/` to `routes/connections.ts`. `SECRETS_MASTER_KEY` is in the README table and `.dev.vars.example`. Uploading it as a Worker secret is part of the deploy task (Z05).
+
+## D-076 Tool definitions as data (K03)
+
+- A tool is a `tools` row (name, status, pointer to the current version) plus append-only `tool_versions` rows. A version holds the canonical JSON of the whole definition and its SHA-256. Nothing updates or deletes a version. Saving a changed definition adds version N+1 and moves `current_version_id`. Saving a definition identical to the latest version returns that version and adds nothing. Two writers racing for the same version number hit the unique index and one gets 409.
+- A new version cannot rename the tool, and its connection must exist in the workspace. A duplicate tool name answers 409.
+- Model-supplied values never choose a host, path or header. `gateway/inputs.ts` accepts only declared, non-bound inputs, checks type, enum, a full-match pattern and a length (200 by default), and refuses empty values, `.`, `..` and control or bidirectional characters. `gateway/request.ts` percent-encodes every path value, takes the origin and path prefix from the connection's base URL, builds the query only from declared bindings, and fails if the final URL has a different origin, userinfo, a fragment, or a different number of path segments than the template.
+- The query binding gained `{ input: <name> }` so a declared model input can fill a query value. It is validated against the input list. Bound inputs (`from case.x` or a constant) cannot be set by the model.
+- Live routes: list and get need `cases.view`, create and publish need `settings.edit` until C04 brings `tools.manage`. Health is `unknown` with no checks until the prober (K11). `testTool` and `importToolFromCurl` stay contract-only until K13.
+- `isUniqueViolation` moved to `db/errors.ts`. `canonicalJson` and `sha256Hex` still come from `agent/audit.ts` until the ledger module (L01) replaces them.

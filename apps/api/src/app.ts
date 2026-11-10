@@ -15,6 +15,7 @@ import { analystActions } from './routes/actions';
 import { audit } from './routes/audit';
 import { config } from './routes/config';
 import { connections } from './routes/connections';
+import { tools } from './routes/tools';
 import { demo } from './routes/demo';
 import { disputes } from './routes/disputes';
 import { insights } from './routes/insights';
@@ -103,6 +104,7 @@ export function createApp(deps: AppDeps = {}) {
   app.route('/api/v1', team);
   app.route('/api/v1', config);
   app.route('/api/v1', connections);
+  app.route('/api/v1', tools);
 
   registerContracts(app);
 

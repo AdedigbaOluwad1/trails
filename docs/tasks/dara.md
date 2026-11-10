@@ -77,7 +77,7 @@ Task IDs match the overview in `docs/TASKS.md`. Dependencies named below may be 
 **Do:** Connection model with host allow-list, auth type, and secrets encrypted with AES-GCM using a per-workspace key derived from a Worker secret. Secrets are write-only through the API. A host check rejects private ranges and anything off the allow-list at call time.
 **Done when:** unit tests cover encrypt and decrypt round trip, key separation between workspaces, host allow-list, and private range rejection.
 
-### - [ ] K03 · Tool definitions as data · M
+### - [x] K03 · Tool definitions as data · M
 
 **Deps:** K01
 **Do:** Tool and tool version rows, immutable versions, input schema, bound inputs (`from case field` or constant), request template, response field mapping, and declared sample. Repository and service layer. No free text from model output reaches a URL, header or body.

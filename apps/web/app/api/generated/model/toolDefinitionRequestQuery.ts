@@ -4,6 +4,6 @@
  * trails API
  * OpenAPI spec version: 0.1.0
  */
-import type { Binding } from './binding';
+import type { QueryBinding } from './queryBinding';
 
-export type ToolDefinitionRequestQuery = {[key: string]: Binding};
+export type ToolDefinitionRequestQuery = {[key: string]: QueryBinding};

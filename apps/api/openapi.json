@@ -2293,7 +2293,7 @@
               "query": {
                 "type": "object",
                 "additionalProperties": {
-                  "$ref": "#/components/schemas/Binding"
+                  "$ref": "#/components/schemas/QueryBinding"
                 }
               }
             },
@@ -2391,7 +2391,7 @@
         },
         "required": ["name", "description", "connection", "request", "inputs", "response"]
       },
-      "Binding": {
+      "QueryBinding": {
         "anyOf": [
           {
             "type": "object",
@@ -2425,6 +2425,17 @@
               }
             },
             "required": ["const"],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "input": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{1,63}$"
+              }
+            },
+            "required": ["input"],
             "additionalProperties": false
           }
         ]
@@ -2475,6 +2486,44 @@
           }
         },
         "required": ["type"]
+      },
+      "Binding": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string",
+                "pattern": "^case\\.[a-z][a-z0-9_.]*$"
+              }
+            },
+            "required": ["from"],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "const": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": ["const"],
+            "additionalProperties": false
+          }
+        ]
       },
       "ToolResponseField": {
         "type": "object",
@@ -2559,6 +2608,15 @@
         },
         "required": ["definition"]
       },
+      "PublishToolVersionBody": {
+        "type": "object",
+        "properties": {
+          "definition": {
+            "$ref": "#/components/schemas/ToolDefinition"
+          }
+        },
+        "required": ["definition"]
+      },
       "ImportCurlResult": {
         "type": "object",
         "properties": {
@@ -2627,15 +2685,6 @@
           }
         },
         "required": ["curl", "connection"]
-      },
-      "PublishToolVersionBody": {
-        "type": "object",
-        "properties": {
-          "definition": {
-            "$ref": "#/components/schemas/ToolDefinition"
-          }
-        },
-        "required": ["definition"]
       },
       "ToolTestResult": {
         "type": "object",
@@ -8734,12 +8783,9 @@
         "operationId": "listTools",
         "tags": ["Tools"],
         "summary": "List tools with their health",
-        "description": "Contract only until K03 lands. Requires cases.view_content.",
-        "x-task": "K03",
-        "x-permission": "cases.view_content",
         "responses": {
           "200": {
-            "description": "List tools with their health",
+            "description": "Tools",
             "content": {
               "application/json": {
                 "schema": {
@@ -8774,9 +8820,6 @@
         "operationId": "createTool",
         "tags": ["Tools"],
         "summary": "Create a tool from a definition",
-        "description": "Contract only until K03 lands. Requires tools.manage.",
-        "x-task": "K03",
-        "x-permission": "tools.manage",
         "requestBody": {
           "required": true,
           "content": {
@@ -8789,7 +8832,7 @@
         },
         "responses": {
           "201": {
-            "description": "Create a tool from a definition",
+            "description": "The tool",
             "content": {
               "application/json": {
                 "schema": {
@@ -8819,7 +8862,7 @@
             }
           },
           "403": {
-            "description": "Not allowed",
+            "description": "Only admins manage tools",
             "content": {
               "application/json": {
                 "schema": {
@@ -8829,7 +8872,159 @@
             }
           },
           "409": {
-            "description": "Conflict with the current state",
+            "description": "A tool with that name exists",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tools/{id}": {
+      "get": {
+        "operationId": "getTool",
+        "tags": ["Tools"],
+        "summary": "Tool definition, versions, health and recent checks",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "example": "tol_01J9Z"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The tool",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tools/{id}/versions": {
+      "post": {
+        "operationId": "publishToolVersion",
+        "tags": ["Tools"],
+        "summary": "Publish a new immutable version of a tool",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "example": "tol_01J9Z"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishToolVersionBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The version",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolVersion"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only admins manage tools",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Another version was published first",
             "content": {
               "application/json": {
                 "schema": {
@@ -8892,154 +9087,6 @@
           },
           "403": {
             "description": "Not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/tools/{id}": {
-      "get": {
-        "operationId": "getTool",
-        "tags": ["Tools"],
-        "summary": "Tool definition, versions, health and recent checks",
-        "description": "Contract only until K03 lands. Requires cases.view_content.",
-        "x-task": "K03",
-        "x-permission": "cases.view_content",
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "example": "tol_01J9Z"
-            },
-            "required": true,
-            "name": "id",
-            "in": "path"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Tool definition, versions, health and recent checks",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ToolDetail"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/tools/{id}/versions": {
-      "post": {
-        "operationId": "publishToolVersion",
-        "tags": ["Tools"],
-        "summary": "Publish a new immutable version of a tool",
-        "description": "Contract only until K03 lands. Requires tools.manage.",
-        "x-task": "K03",
-        "x-permission": "tools.manage",
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "example": "tol_01J9Z"
-            },
-            "required": true,
-            "name": "id",
-            "in": "path"
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PublishToolVersionBody"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Publish a new immutable version of a tool",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ToolVersion"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not found",
             "content": {
               "application/json": {
                 "schema": {

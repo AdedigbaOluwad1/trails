@@ -20,6 +20,14 @@ export const bindingSchema = z
   ])
   .openapi('Binding');
 
+export const queryBindingSchema = z
+  .union([
+    z.object({ from: z.string().regex(/^case\.[a-z][a-z0-9_.]*$/) }).strict(),
+    z.object({ const: scalar }).strict(),
+    z.object({ input: snakeKey }).strict(),
+  ])
+  .openapi('QueryBinding');
+
 const pathTemplate = z
   .string()
   .regex(/^\/[A-Za-z0-9._~\-/{}]*$/)
@@ -69,7 +77,7 @@ export const toolDefinitionSchema = z
       .object({
         method: z.literal('GET'),
         path: pathTemplate,
-        query: z.record(z.string().regex(/^[A-Za-z0-9_.-]{1,40}$/), bindingSchema).optional(),
+        query: z.record(z.string().regex(/^[A-Za-z0-9_.-]{1,40}$/), queryBindingSchema).optional(),
       })
       .strict(),
     inputs: z.record(snakeKey, toolInputSchema),
@@ -93,6 +101,15 @@ export const toolDefinitionSchema = z
       .optional(),
   })
   .superRefine((tool, ctx) => {
+    for (const [queryName, binding] of Object.entries(tool.request.query ?? {})) {
+      if ('input' in binding && !tool.inputs[binding.input]) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['request', 'query', queryName],
+          message: `The query value uses input ${binding.input} but there is no input with that name.`,
+        });
+      }
+    }
     for (const match of tool.request.path.matchAll(/\{([a-z][a-z0-9_]*)\}/g)) {
       const name = match[1] ?? '';
       if (!tool.inputs[name]) {

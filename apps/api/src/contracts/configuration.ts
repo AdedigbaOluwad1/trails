@@ -12,15 +12,10 @@ import {
 import { idPathParam, kebabKey } from '../schemas/primitives';
 import { simulateBodySchema, simulationResultSchema } from '../schemas/simulator';
 import {
-  createToolBodySchema,
   importCurlBodySchema,
   importCurlResultSchema,
-  toolDetailSchema,
-  toolSummarySchema,
   toolTestBodySchema,
   toolTestResultSchema,
-  toolVersionSchema,
-  updateToolBodySchema,
 } from '../schemas/tools';
 import { define, itemsOf } from './define';
 
@@ -32,29 +27,6 @@ const packKey = z.object({
 
 export const configurationContracts = [
   define({
-    id: 'listTools',
-    method: 'get',
-    path: '/tools',
-    tag: 'Tools',
-    summary: 'List tools with their health',
-    task: 'K03',
-    permission: 'cases.view_content',
-    ok: itemsOf(toolSummarySchema, 'ToolList'),
-  }),
-  define({
-    id: 'createTool',
-    method: 'post',
-    path: '/tools',
-    tag: 'Tools',
-    summary: 'Create a tool from a definition',
-    task: 'K03',
-    permission: 'tools.manage',
-    body: createToolBodySchema,
-    ok: toolDetailSchema,
-    status: 201,
-    errors: [409],
-  }),
-  define({
     id: 'importToolFromCurl',
     method: 'post',
     path: '/tools/import-curl',
@@ -64,32 +36,6 @@ export const configurationContracts = [
     permission: 'tools.manage',
     body: importCurlBodySchema,
     ok: importCurlResultSchema,
-  }),
-  define({
-    id: 'getTool',
-    method: 'get',
-    path: '/tools/{id}',
-    tag: 'Tools',
-    summary: 'Tool definition, versions, health and recent checks',
-    task: 'K03',
-    permission: 'cases.view_content',
-    params: toolId,
-    ok: toolDetailSchema,
-    errors: [404],
-  }),
-  define({
-    id: 'publishToolVersion',
-    method: 'post',
-    path: '/tools/{id}/versions',
-    tag: 'Tools',
-    summary: 'Publish a new immutable version of a tool',
-    task: 'K03',
-    permission: 'tools.manage',
-    params: toolId,
-    body: updateToolBodySchema,
-    ok: toolVersionSchema,
-    status: 201,
-    errors: [404],
   }),
   define({
     id: 'testTool',
