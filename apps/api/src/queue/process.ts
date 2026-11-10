@@ -3,6 +3,7 @@ import { caseFileKey, writeCaseFile } from '../agent/caseFile';
 import { appendStep } from '../agent/audit';
 import { ExecutionError, executeResolution } from '../agent/executor';
 import { validateEvidence } from '../agent/evidence';
+import { toolHealthStates } from '../health/probe';
 import { dispositionFor, meaningOf, prepareDisputeInvestigation } from '../agent/disputeFlow';
 import { runAgent } from '../agent/loop';
 import { getActiveProvider } from '../ai/profiles';
@@ -94,6 +95,11 @@ export async function processDispute(
     const meaning = meaningOf(decision.outcome);
     const steps = await listSteps(db, scope, run.investigationId);
     const evidence = validateEvidence(decision, steps, { requirePath: true });
+    const requiredTools = await toolHealthStates(
+      db,
+      scope,
+      prepared.definition.tools.filter((t) => t.required).map((t) => t.name),
+    );
     const policy = dispositionFor({
       definition: prepared.definition,
       decision,
@@ -101,6 +107,7 @@ export async function processDispute(
       steps,
       facts: prepared.facts,
       values,
+      requiredTools,
     });
 
     await updateInvestigation(db, scope, run.investigationId, {

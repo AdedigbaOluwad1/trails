@@ -10,7 +10,7 @@ import {
   type ToolVersionRow,
 } from '../db/repos/tools';
 import { toolDefinitionSchema } from '../schemas/tools';
-import { callTool, type GatewayDeps } from '../gateway/run';
+import { callTool, type GatewayDeps, type ToolCallRecord } from '../gateway/run';
 import { modelInputNames, type CaseFacts, type ToolDefinitionData } from '../gateway/inputs';
 import type { ToolRunOutcome, ToolRuntime } from './runtime';
 
@@ -82,6 +82,7 @@ export interface GatewayRuntimeInput {
   gateway: GatewayDeps;
   tools: ResolvedTool[];
   facts: CaseFacts;
+  onCall?: (record: ToolCallRecord, timeoutMs: number) => Promise<void>;
 }
 
 export function createGatewayRuntime(input: GatewayRuntimeInput): ToolRuntime {
@@ -124,13 +125,15 @@ export function createGatewayRuntime(input: GatewayRuntimeInput): ToolRuntime {
             JSON.stringify({ step_id: stepId, ok: false, error: 'invalid_input' }),
         };
       }
-      const { model_text: modelText, ...audit } = await callTool(input.gateway, {
+      const record = await callTool(input.gateway, {
         tool: target.tool,
         version: target.version,
         connection: target.connection,
         modelArguments: args,
         facts: input.facts,
       });
+      await input.onCall?.(record, target.definition.limits.timeout_ms).catch(() => undefined);
+      const { model_text: modelText, ...audit } = record;
       return {
         audit,
         latencyMs: Math.max(0, now() - started),

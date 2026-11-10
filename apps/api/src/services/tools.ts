@@ -17,6 +17,12 @@ import {
   type ToolRow,
   type ToolVersionRow,
 } from '../db/repos/tools';
+import {
+  getToolHealth,
+  listAllToolHealth,
+  listToolChecks,
+  type ToolHealthRow,
+} from '../db/repos/toolHealth';
 import { HttpError } from '../errors';
 import { toolDefinitionSchema } from '../schemas/tools';
 import type { ToolDefinitionData } from '../gateway/inputs';
@@ -37,6 +43,19 @@ const UNKNOWN_HEALTH = {
   drift: false,
   drift_detail: null,
 };
+
+function toHealth(row: ToolHealthRow | undefined) {
+  if (!row) return UNKNOWN_HEALTH;
+  return {
+    state: row.state,
+    latency_ms: row.latencyMs,
+    last_checked_at: row.lastCheckedAt,
+    consecutive_failures: row.consecutiveFailures,
+    consecutive_passes: row.consecutivePasses,
+    drift: row.drift,
+    drift_detail: row.driftDetail,
+  };
+}
 
 function parseDefinition(row: ToolVersionRow): ToolDefinitionData {
   return toolDefinitionSchema.parse(JSON.parse(row.definitionJson));
@@ -78,6 +97,9 @@ async function assertConnection(deps: ToolServiceDeps, definition: ToolDefinitio
 
 export async function listAllTools(deps: ToolServiceDeps) {
   const rows = await listTools(deps.db, deps.scope);
+  const healthById = new Map(
+    (await listAllToolHealth(deps.db, deps.scope)).map((row) => [row.toolId, row]),
+  );
   const items = [];
   for (const tool of rows) {
     const version = await currentVersion(deps, tool);
@@ -90,7 +112,7 @@ export async function listAllTools(deps: ToolServiceDeps) {
       status: tool.status,
       current_version: version.version,
       current_version_id: version.id,
-      health: UNKNOWN_HEALTH,
+      health: toHealth(healthById.get(tool.id)),
       updated_at: version.createdAt,
     });
   }
@@ -112,8 +134,16 @@ export async function getToolDetail(deps: ToolServiceDeps, id: string) {
       created_by: v.createdBy,
       created_at: v.createdAt,
     })),
-    health: UNKNOWN_HEALTH,
-    recent_checks: [],
+    health: toHealth(await getToolHealth(deps.db, deps.scope, tool.id)),
+    recent_checks: (await listToolChecks(deps.db, deps.scope, tool.id)).map((c) => ({
+      id: c.id,
+      checked_at: c.checkedAt,
+      ok: c.ok,
+      latency_ms: c.latencyMs,
+      drift: c.drift,
+      error: c.error,
+      source: c.source,
+    })),
   };
 }
 

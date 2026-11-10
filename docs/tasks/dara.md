@@ -124,8 +124,9 @@ Task IDs match the overview in `docs/TASKS.md`. Dependencies named below may be 
 **Deps:** K09
 **Do:** `pnpm eval` runs the 40 seeded cases through the new kernel and prints accuracy and evidence validity.
 **Done when:** accuracy and evidence validity match the numbers from before this phase, or the difference is explained in `docs/DECISIONS.md`.
+**Status:** scripted 40-case parity is 100/100/100 (D-084). The live-model run is still to do: `pnpm eval --profile onprem`, then record the numbers in D-084 and tick.
 
-### - [ ] K11 · Tool health prober · M
+### - [x] K11 · Tool health prober · M
 
 **Deps:** K04
 **Do:** Scheduled probe jobs per tool using the declared sample, producing green, amber or red from status, latency and shape drift. Drift detection compares the response shape to the captured sample.

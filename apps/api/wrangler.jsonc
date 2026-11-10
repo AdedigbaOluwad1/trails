@@ -34,6 +34,7 @@
       { "queue": "dispute-investigations-dlq" },
     ],
   },
+  "triggers": { "crons": ["* * * * *"] },
   "vars": {
     "AUTH_MODE": "access",
     "ADMIN_EMAILS": "",

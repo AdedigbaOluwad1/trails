@@ -29,6 +29,13 @@
       "when": 1794307911706,
       "tag": "0003_config_per_workspace",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1794310654635,
+      "tag": "0004_tool_health",
+      "breakpoints": true
     }
   ]
 }

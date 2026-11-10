@@ -395,6 +395,46 @@ export const toolVersions = sqliteTable(
   (t) => [uniqueIndex('tool_versions_tool_version_uniq').on(t.toolId, t.version)],
 );
 
+export const toolHealth = sqliteTable('tool_health', {
+  toolId: text('tool_id')
+    .primaryKey()
+    .references(() => tools.id),
+  workspaceId: text('workspace_id')
+    .notNull()
+    .references(() => workspaces.id),
+  state: text('state', { enum: ['unknown', 'green', 'amber', 'red'] })
+    .notNull()
+    .default('unknown'),
+  latencyMs: integer('latency_ms'),
+  lastCheckedAt: integer('last_checked_at'),
+  consecutiveFailures: integer('consecutive_failures').notNull().default(0),
+  consecutivePasses: integer('consecutive_passes').notNull().default(0),
+  drift: integer('drift', { mode: 'boolean' }).notNull().default(false),
+  driftDetail: text('drift_detail'),
+  updatedAt: integer('updated_at').notNull(),
+});
+
+export const toolChecks = sqliteTable(
+  'tool_checks',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => workspaces.id),
+    toolId: text('tool_id')
+      .notNull()
+      .references(() => tools.id),
+    toolVersionId: text('tool_version_id').notNull(),
+    checkedAt: integer('checked_at').notNull(),
+    ok: integer('ok', { mode: 'boolean' }).notNull(),
+    latencyMs: integer('latency_ms'),
+    drift: integer('drift', { mode: 'boolean' }).notNull().default(false),
+    error: text('error'),
+    source: text('source', { enum: ['probe', 'investigation'] }).notNull(),
+  },
+  (t) => [index('tool_checks_tool_checked_idx').on(t.toolId, t.checkedAt)],
+);
+
 export const caseTypes = sqliteTable(
   'case_types',
   {

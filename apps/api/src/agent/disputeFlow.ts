@@ -13,6 +13,7 @@ import { getCaseTypeByKey } from '../db/repos/caseTypes';
 import { decideDisposition, type GuardrailCode } from '../rules/decide';
 import { buildFacts } from '../rules/facts';
 import type { Rule } from '../rules/types';
+import { recordToolCall } from '../health/record';
 import { importPack } from '../services/packs';
 import { pinCaseTypeForInvestigation } from '../services/caseTypes';
 import { buildDecisionSpec, type GeneratedDecision } from './caseTypeDecision';
@@ -183,6 +184,9 @@ export async function prepareDisputeInvestigation(
       },
       tools: resolved,
       facts,
+      onCall: async (record, timeoutMs) => {
+        await recordToolCall({ db, scope, now: input.now }, record, timeoutMs, 'investigation');
+      },
     }),
     decision: buildDecisionSpec(pinned.definition),
     facts,
@@ -202,6 +206,7 @@ export function dispositionFor(input: {
   steps: (EvidenceStep & { toolName: string | null })[];
   facts: Record<string, unknown>;
   values: ConfigValues;
+  requiredTools?: readonly { name: string; health: 'unknown' | 'green' | 'amber' | 'red' }[];
 }): DisputeDisposition {
   const { definition, decision, evidence, values } = input;
   const result = decideDisposition({
@@ -221,7 +226,7 @@ export function dispositionFor(input: {
         recommendOnly: values['policy.execution_mode'] === 'recommend_only',
         shadow: false,
       },
-      requiredTools: [],
+      requiredTools: input.requiredTools ?? [],
     },
   });
   if (result.disposition === 'auto_resolve') {
