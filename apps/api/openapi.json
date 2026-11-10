@@ -67,6 +67,119 @@
         },
         "required": ["email", "name", "staff_id", "role", "auth_mode", "signed_in_at"]
       },
+      "Session": {
+        "type": "object",
+        "properties": {
+          "plane": {
+            "$ref": "#/components/schemas/Plane"
+          },
+          "user": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "email": {
+                "type": "string"
+              },
+              "role": {
+                "$ref": "#/components/schemas/Role"
+              }
+            },
+            "required": ["id", "name", "email", "role"]
+          },
+          "workspace": {
+            "type": ["object", "null"],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": ["active", "suspended"]
+              },
+              "shadow_mode": {
+                "type": "boolean"
+              },
+              "auto_resolve_enabled": {
+                "type": "boolean"
+              },
+              "auto_execute_enabled": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "status",
+              "shadow_mode",
+              "auto_resolve_enabled",
+              "auto_execute_enabled"
+            ]
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Permission"
+            }
+          },
+          "mfa_verified": {
+            "type": "boolean"
+          },
+          "expires_at": {
+            "type": "integer"
+          }
+        },
+        "required": ["plane", "user", "workspace", "permissions", "mfa_verified", "expires_at"]
+      },
+      "Plane": {
+        "type": "string",
+        "enum": ["platform", "workspace"]
+      },
+      "Role": {
+        "type": "string",
+        "enum": ["platform_operator", "admin", "analyst", "support"]
+      },
+      "Permission": {
+        "type": "string",
+        "enum": [
+          "platform.health.view",
+          "platform.metrics.view",
+          "platform.tenants.manage",
+          "workspace.metrics.view",
+          "cases.view_content",
+          "cases.view_status",
+          "cases.create",
+          "cases.note",
+          "cases.escalate",
+          "cases.escalate_request",
+          "decisions.override",
+          "actions.decide",
+          "values.reveal",
+          "tools.manage",
+          "connections.manage",
+          "case_types.manage",
+          "simulator.run",
+          "simulator.view",
+          "safety.manage",
+          "members.manage",
+          "api_keys.manage",
+          "webhooks.manage",
+          "model_profile.manage",
+          "break_glass.grant",
+          "ledger.view",
+          "ledger.view_own_status",
+          "ledger.verify",
+          "proof.download",
+          "access_log.view"
+        ]
+      },
       "DisputePage": {
         "type": "object",
         "properties": {
@@ -5361,119 +5474,6 @@
         },
         "required": ["key_id", "algorithm", "public_key", "valid_from", "valid_to"]
       },
-      "Session": {
-        "type": "object",
-        "properties": {
-          "plane": {
-            "$ref": "#/components/schemas/Plane"
-          },
-          "user": {
-            "type": "object",
-            "properties": {
-              "id": {
-                "type": "string"
-              },
-              "name": {
-                "type": "string"
-              },
-              "email": {
-                "type": "string"
-              },
-              "role": {
-                "$ref": "#/components/schemas/Role"
-              }
-            },
-            "required": ["id", "name", "email", "role"]
-          },
-          "workspace": {
-            "type": ["object", "null"],
-            "properties": {
-              "id": {
-                "type": "string"
-              },
-              "name": {
-                "type": "string"
-              },
-              "status": {
-                "type": "string",
-                "enum": ["active", "suspended"]
-              },
-              "shadow_mode": {
-                "type": "boolean"
-              },
-              "auto_resolve_enabled": {
-                "type": "boolean"
-              },
-              "auto_execute_enabled": {
-                "type": "boolean"
-              }
-            },
-            "required": [
-              "id",
-              "name",
-              "status",
-              "shadow_mode",
-              "auto_resolve_enabled",
-              "auto_execute_enabled"
-            ]
-          },
-          "permissions": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Permission"
-            }
-          },
-          "mfa_verified": {
-            "type": "boolean"
-          },
-          "expires_at": {
-            "type": "integer"
-          }
-        },
-        "required": ["plane", "user", "workspace", "permissions", "mfa_verified", "expires_at"]
-      },
-      "Plane": {
-        "type": "string",
-        "enum": ["platform", "workspace"]
-      },
-      "Role": {
-        "type": "string",
-        "enum": ["platform_operator", "admin", "analyst", "support"]
-      },
-      "Permission": {
-        "type": "string",
-        "enum": [
-          "platform.health.view",
-          "platform.metrics.view",
-          "platform.tenants.manage",
-          "workspace.metrics.view",
-          "cases.view_content",
-          "cases.view_status",
-          "cases.create",
-          "cases.note",
-          "cases.escalate",
-          "cases.escalate_request",
-          "decisions.override",
-          "actions.decide",
-          "values.reveal",
-          "tools.manage",
-          "connections.manage",
-          "case_types.manage",
-          "simulator.run",
-          "simulator.view",
-          "safety.manage",
-          "members.manage",
-          "api_keys.manage",
-          "webhooks.manage",
-          "model_profile.manage",
-          "break_glass.grant",
-          "ledger.view",
-          "ledger.view_own_status",
-          "ledger.verify",
-          "proof.download",
-          "access_log.view"
-        ]
-      },
       "WorkspaceMetrics": {
         "type": "object",
         "properties": {
@@ -6338,6 +6338,35 @@
           },
           "500": {
             "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/session": {
+      "get": {
+        "operationId": "getSession",
+        "tags": ["Session"],
+        "summary": "Who is signed in, their plane, role and permissions",
+        "responses": {
+          "200": {
+            "description": "The signed-in session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
             "content": {
               "application/json": {
                 "schema": {
@@ -11561,38 +11590,6 @@
           },
           "404": {
             "description": "Not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/session": {
-      "get": {
-        "operationId": "getSession",
-        "tags": ["Session"],
-        "summary": "Who is signed in, their plane, role and permissions",
-        "description": "Contract only until R03 lands. Requires authenticated.",
-        "x-task": "R03",
-        "x-permission": "authenticated",
-        "responses": {
-          "200": {
-            "description": "Who is signed in, their plane, role and permissions",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Session"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
             "content": {
               "application/json": {
                 "schema": {

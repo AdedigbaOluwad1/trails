@@ -1,4 +1,3 @@
-import { sessionSchema } from '../schemas/access';
 import { idPathParam } from '../schemas/primitives';
 import { workspaceMetricsSchema } from '../schemas/platform';
 import {
@@ -18,16 +17,6 @@ import {
 import { define, itemsOf } from './define';
 
 export const workspaceContracts = [
-  define({
-    id: 'getSession',
-    method: 'get',
-    path: '/session',
-    tag: 'Session',
-    summary: 'Who is signed in, their plane, role and permissions',
-    task: 'R03',
-    permission: 'authenticated',
-    ok: sessionSchema,
-  }),
   define({
     id: 'getWorkspaceMetrics',
     method: 'get',

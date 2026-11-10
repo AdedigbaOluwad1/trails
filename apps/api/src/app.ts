@@ -27,6 +27,7 @@ import { insights } from './routes/insights';
 import { metrics } from './routes/metrics';
 import { team } from './routes/team';
 import { me } from './routes/me';
+import { session } from './routes/session';
 import type { AuthUser, HonoEnv } from './types';
 import { APP_VERSION } from './version';
 
@@ -118,6 +119,7 @@ export function createApp(deps: AppDeps = {}) {
 
   app.route('/api/v1', health);
   app.route('/api/v1', me);
+  app.route('/api/v1', session);
   app.route('/api/v1', disputes);
   app.route('/api/v1', analystActions);
   app.route('/api/v1', demo);
