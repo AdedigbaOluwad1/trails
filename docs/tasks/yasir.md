@@ -90,7 +90,7 @@ Task IDs match the overview in `docs/TASKS.md`. Dependencies named below may be 
 **Do:** Block hash over version, workspace, block number, previous block hash, entry range, Merkle root and sealed time. Sign with the algorithm chosen in C01. Key record and rotation entry signed by the previous key.
 **Done when:** tests verify signatures, reject altered blocks, and follow a key rotation chain.
 
-### - [ ] L04 · Offline verifier · M
+### - [x] L04 · Offline verifier · M
 
 **Deps:** L03
 **Do:** A standalone script under `scripts/` with no network access and no dependency on the API that takes a proof bundle and checks entries, both chains, inclusion proofs, block links, signatures and keys. Prints the first break.
