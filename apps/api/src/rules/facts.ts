@@ -33,13 +33,12 @@ function toolOutputs(steps: readonly FactStep[]): Facts['tool'] {
   return outputs;
 }
 
+const FREE_TEXT_KEYS = new Set(['evidence', 'customer_message', 'reasoning']);
+
 export function buildFacts(input: FactInput): Facts {
-  const {
-    evidence: _ignored,
-    customer_message: _message,
-    reasoning: _reasoning,
-    ...decision
-  } = input.decision;
+  const decision = Object.fromEntries(
+    Object.entries(input.decision).filter(([key]) => !FREE_TEXT_KEYS.has(key)),
+  );
   return {
     case: input.caseFields,
     decision,
