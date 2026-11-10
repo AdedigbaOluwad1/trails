@@ -1,7 +1,25 @@
 import { type RouteConfig, index, route } from '@react-router/dev/routes';
 
+const isDev = process.env.NODE_ENV !== 'production';
+
+const devRoutes = isDev
+  ? [
+      route('design', 'routes/gallery.tsx'),
+      route('brand', 'routes/brand.tsx'),
+      route('charts', 'routes/charts.tsx'),
+    ]
+  : [];
+
 export default [
-  index('routes/gallery.tsx'),
-  route('brand', 'routes/brand.tsx'),
-  route('charts', 'routes/charts.tsx'),
+  index('routes/login.tsx'),
+  route('dashboard', 'routes/shell.tsx', [
+    index('routes/overview.tsx'),
+    route('cases', 'routes/cases.tsx'),
+    route('cases/:id', 'routes/case-detail.tsx'),
+    route('audit', 'routes/audit.tsx'),
+    route('team', 'routes/team.tsx'),
+    route('settings', 'routes/settings.tsx'),
+    route('*', 'routes/not-found.tsx'),
+  ]),
+  ...devRoutes,
 ] satisfies RouteConfig;
