@@ -1,3 +1,5 @@
+import type { WorkspaceRoleName } from './access';
+
 export const STAFF_ROLES = ['admin', 'analyst', 'viewer'] as const;
 export type StaffRole = (typeof STAFF_ROLES)[number];
 
@@ -35,9 +37,9 @@ export function canSignIn(status: StaffStatus): boolean {
 export interface RoleChange {
   actorId: string;
   targetId: string;
-  targetRole: StaffRole;
+  targetRole: StaffRole | WorkspaceRoleName;
   targetStatus: StaffStatus;
-  nextRole?: StaffRole;
+  nextRole?: StaffRole | WorkspaceRoleName;
   nextStatus?: StaffStatus;
   activeAdminCount: number;
 }
