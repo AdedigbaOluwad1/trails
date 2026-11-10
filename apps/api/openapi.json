@@ -2617,137 +2617,6 @@
         },
         "required": ["definition"]
       },
-      "ImportCurlResult": {
-        "type": "object",
-        "properties": {
-          "draft": {
-            "$ref": "#/components/schemas/ToolDefinition"
-          },
-          "suggested_masks": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "path": {
-                  "type": "string"
-                },
-                "mask": {
-                  "type": "string",
-                  "enum": ["none", "email", "phone", "account", "last4", "full"]
-                },
-                "reason": {
-                  "type": "string"
-                }
-              },
-              "required": ["path", "mask", "reason"]
-            }
-          },
-          "warnings": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        },
-        "required": ["draft", "suggested_masks", "warnings"]
-      },
-      "ImportCurlBody": {
-        "type": "object",
-        "properties": {
-          "curl": {
-            "type": "string",
-            "minLength": 10,
-            "maxLength": 4000
-          },
-          "connection": {
-            "type": "string",
-            "minLength": 1
-          },
-          "sample_input": {
-            "type": "object",
-            "additionalProperties": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "number"
-                },
-                {
-                  "type": "boolean"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "default": {}
-          }
-        },
-        "required": ["curl", "connection"]
-      },
-      "ToolTestResult": {
-        "type": "object",
-        "properties": {
-          "ok": {
-            "type": "boolean"
-          },
-          "status": {
-            "type": ["integer", "null"]
-          },
-          "latency_ms": {
-            "type": "integer"
-          },
-          "bytes": {
-            "type": "integer"
-          },
-          "masked_response": {},
-          "drift": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "path": {
-                  "type": "string"
-                },
-                "problem": {
-                  "type": "string"
-                }
-              },
-              "required": ["path", "problem"]
-            }
-          },
-          "error": {
-            "type": ["string", "null"]
-          }
-        },
-        "required": ["ok", "status", "latency_ms", "bytes", "drift", "error"]
-      },
-      "ToolTestBody": {
-        "type": "object",
-        "properties": {
-          "input": {
-            "type": "object",
-            "additionalProperties": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "number"
-                },
-                {
-                  "type": "boolean"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            }
-          }
-        },
-        "required": ["input"]
-      },
       "CaseTypeList": {
         "type": "object",
         "properties": {
@@ -3463,6 +3332,137 @@
           }
         },
         "required": ["definition"]
+      },
+      "ImportCurlResult": {
+        "type": "object",
+        "properties": {
+          "draft": {
+            "$ref": "#/components/schemas/ToolDefinition"
+          },
+          "suggested_masks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "mask": {
+                  "type": "string",
+                  "enum": ["none", "email", "phone", "account", "last4", "full"]
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": ["path", "mask", "reason"]
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": ["draft", "suggested_masks", "warnings"]
+      },
+      "ImportCurlBody": {
+        "type": "object",
+        "properties": {
+          "curl": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 4000
+          },
+          "connection": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sample_input": {
+            "type": "object",
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "default": {}
+          }
+        },
+        "required": ["curl", "connection"]
+      },
+      "ToolTestResult": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": ["integer", "null"]
+          },
+          "latency_ms": {
+            "type": "integer"
+          },
+          "bytes": {
+            "type": "integer"
+          },
+          "masked_response": {},
+          "drift": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "problem": {
+                  "type": "string"
+                }
+              },
+              "required": ["path", "problem"]
+            }
+          },
+          "error": {
+            "type": ["string", "null"]
+          }
+        },
+        "required": ["ok", "status", "latency_ms", "bytes", "drift", "error"]
+      },
+      "ToolTestBody": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "type": "object",
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "required": ["input"]
       },
       "SimulationResult": {
         "type": "object",
@@ -9036,6 +9036,264 @@
         }
       }
     },
+    "/api/v1/case-types": {
+      "get": {
+        "operationId": "listCaseTypes",
+        "tags": ["Case types"],
+        "summary": "List case types",
+        "responses": {
+          "200": {
+            "description": "Case types",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseTypeList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createCaseType",
+        "tags": ["Case types"],
+        "summary": "Create a case type and publish its first version",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCaseTypeBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The case type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseTypeDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only admins manage case types",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A case type with that key exists",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/case-types/{id}": {
+      "get": {
+        "operationId": "getCaseType",
+        "tags": ["Case types"],
+        "summary": "A case type with its current version and history",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "example": "ct_01J9Z"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The case type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseTypeDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/case-types/{id}/versions": {
+      "post": {
+        "operationId": "publishCaseTypeVersion",
+        "tags": ["Case types"],
+        "summary": "Publish a new immutable version",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "example": "ct_01J9Z"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishCaseTypeBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The version",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseTypeVersion"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only admins manage case types",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Another version was published first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/tools/import-curl": {
       "post": {
         "operationId": "importToolFromCurl",
@@ -9181,266 +9439,6 @@
           },
           "429": {
             "description": "Too many requests",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/case-types": {
-      "get": {
-        "operationId": "listCaseTypes",
-        "tags": ["Case types"],
-        "summary": "List case types",
-        "description": "Contract only until K08 lands. Requires cases.view_status.",
-        "x-task": "K08",
-        "x-permission": "cases.view_status",
-        "responses": {
-          "200": {
-            "description": "List case types",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CaseTypeList"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "operationId": "createCaseType",
-        "tags": ["Case types"],
-        "summary": "Create a case type and publish its first version",
-        "description": "Contract only until K08 lands. Requires case_types.manage.",
-        "x-task": "K08",
-        "x-permission": "case_types.manage",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateCaseTypeBody"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Create a case type and publish its first version",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CaseTypeDetail"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict with the current state",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/case-types/{id}": {
-      "get": {
-        "operationId": "getCaseType",
-        "tags": ["Case types"],
-        "summary": "A case type with its current version and history",
-        "description": "Contract only until K08 lands. Requires cases.view_status.",
-        "x-task": "K08",
-        "x-permission": "cases.view_status",
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "example": "ct_01J9Z"
-            },
-            "required": true,
-            "name": "id",
-            "in": "path"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "A case type with its current version and history",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CaseTypeDetail"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/case-types/{id}/versions": {
-      "post": {
-        "operationId": "publishCaseTypeVersion",
-        "tags": ["Case types"],
-        "summary": "Publish a new immutable version",
-        "description": "Contract only until K08 lands. Requires case_types.manage.",
-        "x-task": "K08",
-        "x-permission": "case_types.manage",
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "example": "ct_01J9Z"
-            },
-            "required": true,
-            "name": "id",
-            "in": "path"
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PublishCaseTypeBody"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Publish a new immutable version",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CaseTypeVersion"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not found",
             "content": {
               "application/json": {
                 "schema": {

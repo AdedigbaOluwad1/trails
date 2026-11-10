@@ -70,7 +70,6 @@ export const getListCaseTypesUrl = () => {
 }
 
 /**
- * Contract only until K08 lands. Requires cases.view_status.
  * @summary List case types
  */
 export const listCaseTypes = async ( options?: Parameters<typeof apiFetch>[1]): Promise<CaseTypeList> => {
@@ -117,10 +116,7 @@ export type ListCaseTypesQueryResult = NonNullable<Awaited<ReturnType<typeof lis
 export type ListCaseTypesQueryError = ErrorType<Error>
 
 
-/**
- * Contract only until K08 lands. Requires cases.view_status.
- * @summary List case types
- */
+/** @summary List case types */
 export function useListCaseTypes<TData = Awaited<ReturnType<typeof listCaseTypes>>, TError = ErrorType<Error>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCaseTypes>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -131,10 +127,7 @@ export function useListCaseTypes<TData = Awaited<ReturnType<typeof listCaseTypes
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * Contract only until K08 lands. Requires cases.view_status.
- * @summary List case types
- */
+/** @summary List case types */
 export function useListCaseTypes<TData = Awaited<ReturnType<typeof listCaseTypes>>, TError = ErrorType<Error>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCaseTypes>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -145,18 +138,12 @@ export function useListCaseTypes<TData = Awaited<ReturnType<typeof listCaseTypes
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * Contract only until K08 lands. Requires cases.view_status.
- * @summary List case types
- */
+/** @summary List case types */
 export function useListCaseTypes<TData = Awaited<ReturnType<typeof listCaseTypes>>, TError = ErrorType<Error>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCaseTypes>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * Contract only until K08 lands. Requires cases.view_status.
- * @summary List case types
- */
+/** @summary List case types */
 export function useListCaseTypes<TData = Awaited<ReturnType<typeof listCaseTypes>>, TError = ErrorType<Error>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCaseTypes>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
@@ -183,7 +170,6 @@ export const getCreateCaseTypeUrl = () => {
 }
 
 /**
- * Contract only until K08 lands. Requires case_types.manage.
  * @summary Create a case type and publish its first version
  */
 export const createCaseType = async (createCaseTypeBody: CreateCaseTypeBody, options?: Parameters<typeof apiFetch>[1]): Promise<CaseTypeDetail> => {
@@ -249,10 +235,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreateCaseTypeMutationError = ErrorType<Error>
     export type CreateCaseTypeMutationVariables = {data: BodyType<CreateCaseTypeBody>}
 
-    /**
- * Contract only until K08 lands. Requires case_types.manage.
- * @summary Create a case type and publish its first version
- */
+    /** @summary Create a case type and publish its first version */
 export const useCreateCaseType = <TError = ErrorType<Error>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCaseType>>, TError,CreateCaseTypeMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -272,7 +255,6 @@ export const useCreateCaseType = <TError = ErrorType<Error>,
 }
 
 /**
- * Contract only until K08 lands. Requires cases.view_status.
  * @summary A case type with its current version and history
  */
 export const getCaseType = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<CaseTypeDetail> => {
@@ -319,10 +301,7 @@ export type GetCaseTypeQueryResult = NonNullable<Awaited<ReturnType<typeof getCa
 export type GetCaseTypeQueryError = ErrorType<Error>
 
 
-/**
- * Contract only until K08 lands. Requires cases.view_status.
- * @summary A case type with its current version and history
- */
+/** @summary A case type with its current version and history */
 export function useGetCaseType<TData = Awaited<ReturnType<typeof getCaseType>>, TError = ErrorType<Error>>(
  id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCaseType>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -333,10 +312,7 @@ export function useGetCaseType<TData = Awaited<ReturnType<typeof getCaseType>>, 
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * Contract only until K08 lands. Requires cases.view_status.
- * @summary A case type with its current version and history
- */
+/** @summary A case type with its current version and history */
 export function useGetCaseType<TData = Awaited<ReturnType<typeof getCaseType>>, TError = ErrorType<Error>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCaseType>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -347,18 +323,12 @@ export function useGetCaseType<TData = Awaited<ReturnType<typeof getCaseType>>, 
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * Contract only until K08 lands. Requires cases.view_status.
- * @summary A case type with its current version and history
- */
+/** @summary A case type with its current version and history */
 export function useGetCaseType<TData = Awaited<ReturnType<typeof getCaseType>>, TError = ErrorType<Error>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCaseType>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * Contract only until K08 lands. Requires cases.view_status.
- * @summary A case type with its current version and history
- */
+/** @summary A case type with its current version and history */
 export function useGetCaseType<TData = Awaited<ReturnType<typeof getCaseType>>, TError = ErrorType<Error>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCaseType>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
@@ -385,7 +355,6 @@ export const getPublishCaseTypeVersionUrl = (id: string,) => {
 }
 
 /**
- * Contract only until K08 lands. Requires case_types.manage.
  * @summary Publish a new immutable version
  */
 export const publishCaseTypeVersion = async (id: string,
@@ -452,10 +421,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type PublishCaseTypeVersionMutationError = ErrorType<Error>
     export type PublishCaseTypeVersionMutationVariables = {id: string;data: BodyType<PublishCaseTypeBody>}
 
-    /**
- * Contract only until K08 lands. Requires case_types.manage.
- * @summary Publish a new immutable version
- */
+    /** @summary Publish a new immutable version */
 export const usePublishCaseTypeVersion = <TError = ErrorType<Error>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof publishCaseTypeVersion>>, TError,PublishCaseTypeVersionMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<

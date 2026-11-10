@@ -107,7 +107,7 @@ Task IDs match the overview in `docs/TASKS.md`. Dependencies named below may be 
 **Do:** The JSON expression tree (`all`, `any`, `not`, comparison operators) over facts `case.*`, `decision.*`, `evidence.*`, `tool.<name>.<path>`. First match wins. Code guardrails that cannot be configured away: invalid evidence, outcome not `auto_eligible`, `recommend_only` or `shadow` workspace, red required tool. Replaces `policy.ts` and the `policy.*` config keys.
 **Done when:** table-driven tests cover each guardrail and rule ordering; the old policy test cases are ported and pass.
 
-### - [ ] K08 · Case types and versions · M
+### - [x] K08 · Case types and versions · M
 
 **Deps:** K07
 **Do:** Case type with intake schema, tool picker, outcomes, instructions, rules, SLA hours. Publishing creates an immutable version. Every investigation records the case type version and each tool version used.
