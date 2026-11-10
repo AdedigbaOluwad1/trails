@@ -76,7 +76,7 @@ Task IDs match the overview in `docs/TASKS.md`. Dependencies named below may be 
 **Do:** Hosts, auth type, secret rotation with write-only fields.
 **Done when:** secret values are never rendered back.
 
-### - [ ] W04 · Case types and rules editor · L
+### - [x] W04 · Case types and rules editor · L
 
 **Deps:** C05
 **Do:** Intake schema, tool picker, outcomes with `auto_eligible`, rules editor over the expression tree, publish creates a version, simulator results view showing flipped cases.
