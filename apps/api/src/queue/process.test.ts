@@ -129,7 +129,7 @@ function ledgerTypes(transactionId: string) {
   return (
     sqlite
       .prepare(
-        'select entry_type as t from ledger_entries where transaction_id = ? order by posted_at',
+        'select entry_type as t from bank_ledger_entries where transaction_id = ? order by posted_at',
       )
       .all(transactionId) as { t: string }[]
   ).map((r) => r.t);

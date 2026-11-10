@@ -61,7 +61,7 @@ describe('ConfigService', () => {
     await service.getAll();
     sqlite
       .prepare(
-        `insert into config values ('agent.max_steps', '3', 1, 'x') on conflict(key) do update set value_json = '3'`,
+        `insert into config (key, value_json, updated_at, updated_by) values ('agent.max_steps', '3', 1, 'x') on conflict(key) do update set value_json = '3'`,
       )
       .run();
 
@@ -80,9 +80,15 @@ describe('ConfigService', () => {
   });
 
   it('ignores stored values that no longer validate', async () => {
-    sqlite.prepare(`insert into config values ('agent.max_steps', '"many"', 1, 'x')`).run();
     sqlite
-      .prepare(`insert into config values ('agent.duplicate_window_minutes', 'not json', 1, 'x')`)
+      .prepare(
+        `insert into config (key, value_json, updated_at, updated_by) values ('agent.max_steps', '"many"', 1, 'x')`,
+      )
+      .run();
+    sqlite
+      .prepare(
+        `insert into config (key, value_json, updated_at, updated_by) values ('agent.duplicate_window_minutes', 'not json', 1, 'x')`,
+      )
       .run();
     expect(await service.get('agent.max_steps')).toBe(8);
     expect(await service.get('agent.duplicate_window_minutes')).toBe(10);

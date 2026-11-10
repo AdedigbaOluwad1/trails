@@ -600,3 +600,16 @@ Impact: components/ui/{spinner,badge,avatar,status-pill,risk-pill,role-pill,type
 - The integrity check verifies the hash chains of the 100 most recently finished investigations on each request, cached for a minute in the browser. It does not cover older investigations. Replace it with a stored, scheduled result when volume grows.
 - `ThroughputHeatmap` keeps its generated sample grid when no `data` is passed, so the design gallery still renders. Product screens always pass real data.
 - Known stale content: the entries from D-060 onward describe the reverted Material 3 migration in the old repository and do not apply to this codebase.
+
+## D-072 Kernel schema migration (C02)
+
+- Migration `0002_kernel_workspaces` adds `workspaces`, `api_keys`, `connections`, `tools`, `tool_versions`, `case_types`, `case_type_versions`, `cases`, `ledger_entries`, `ledger_blocks`, `ledger_anchors`, `actions`, `action_events`, `webhook_endpoints`, `break_glass_grants` and `platform_counters`. It also seeds a `ws_demo` workspace.
+- The bank's double-entry table `ledger_entries` is renamed `bank_ledger_entries` (rows kept, Drizzle export `bankLedgerEntries`). The name now belongs to the append-only record that replaces `agent_steps`.
+- `disputes`, `agent_steps` and `analyst_actions` stay in place. The migration is additive so the running code keeps working. K01 renames `disputes` to `cases` in the repositories and moves reads and writes onto the new tables.
+- Existing business tables (`disputes`, `investigations`, `agent_steps`, `analyst_actions`, `config`, `staff`, `access_events`, `demo_cases`) get `workspace_id text not null default 'ws_demo'`. There is no foreign key on these, because SQLite cannot add a non-null reference column. The bank tables are demo data and are not scoped.
+- `config` keeps `key` as its primary key for now. Per-workspace keys need a table rebuild and belong to K01.
+- `investigations` gains nullable `case_id`, `case_type_version_id` and `pinned_tool_versions_json` so runs can pin versions once cases exist.
+- `actions` is the new executable-action table from TRAILS.md section 11, not the old `analyst_actions` (ARCHITECTURE.md calls the old table `actions`). `analyst_actions` stays and becomes a read view over ledger entries later.
+- `ledger_entries.case_id` and `seq` are nullable, because configuration, access and anchor entries belong to the workspace chain only. Case chain order is enforced by a unique `(case_id, seq)`. Workspace order by a unique `(workspace_id, ws_seq)`. Block membership is the `ws_seq` range on `ledger_blocks`, so entries are never updated to record it.
+- `webhook_deliveries`, `tool_health`, `tool_checks` and `members` are not in C02. They come with the tasks that use them.
+- New enums and id prefixes are in `@trails/shared`. `DEMO_WORKSPACE_ID` is used where code builds rows by hand until K01 passes a scope.

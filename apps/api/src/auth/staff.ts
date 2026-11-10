@@ -1,4 +1,4 @@
-import { ID_PREFIXES, MS_PER_HOUR } from '@trails/shared';
+import { DEMO_WORKSPACE_ID, ID_PREFIXES, MS_PER_HOUR } from '@trails/shared';
 import { runAtomically } from '../db/batch';
 import type { Db } from '../db/client';
 import { newId } from '../db/ids';
@@ -49,6 +49,7 @@ async function bootstrapAdmin(db: Db, email: string, now: number): Promise<Staff
   for (let attempt = 0; attempt < 5; attempt++) {
     const row: StaffRow = {
       id: newId(ID_PREFIXES.staff, now),
+      workspaceId: DEMO_WORKSPACE_ID,
       staffId: String(100000 + Math.floor(Math.random() * 900000)),
       name: titleCase(email),
       email,

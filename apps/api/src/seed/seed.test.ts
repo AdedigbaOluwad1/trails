@@ -201,7 +201,7 @@ describe('seed determinism and insertion', () => {
       (sqlite.prepare(`select count(*) as n from ${table}`).get() as { n: number }).n;
     expect(count('customers')).toBe(40);
     expect(count('transactions')).toBe(data.transactions.length);
-    expect(count('ledger_entries')).toBe(data.ledgerEntries.length);
+    expect(count('bank_ledger_entries')).toBe(data.ledgerEntries.length);
     expect(count('settlements')).toBe(data.settlements.length);
     expect(count('demo_cases')).toBe(40);
     expect(count('staff')).toBe(7);
@@ -242,7 +242,7 @@ describe('seed SQL export', () => {
       (sqlite.prepare(`select count(*) as n from ${table}`).get() as { n: number }).n;
     expect(count('customers')).toBe(data.customers.length);
     expect(count('transactions')).toBe(data.transactions.length);
-    expect(count('ledger_entries')).toBe(data.ledgerEntries.length);
+    expect(count('bank_ledger_entries')).toBe(data.ledgerEntries.length);
     expect(count('demo_cases')).toBe(40);
     expect(count('staff')).toBe(0);
     expect(count('access_events')).toBe(0);

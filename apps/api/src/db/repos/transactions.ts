@@ -1,6 +1,13 @@
 import { and, count, desc, eq, gte, lt, lte, ne } from 'drizzle-orm';
 import type { Db } from '../client';
-import { customers, devices, ledgerEntries, merchants, settlements, transactions } from '../schema';
+import {
+  customers,
+  devices,
+  bankLedgerEntries,
+  merchants,
+  settlements,
+  transactions,
+} from '../schema';
 
 export async function getTransactionById(db: Db, id: string) {
   const rows = await db.select().from(transactions).where(eq(transactions.id, id)).limit(1);
@@ -34,9 +41,9 @@ export async function getDeviceById(db: Db, id: string) {
 export async function listLedgerEntries(db: Db, transactionId: string) {
   return db
     .select()
-    .from(ledgerEntries)
-    .where(eq(ledgerEntries.transactionId, transactionId))
-    .orderBy(ledgerEntries.postedAt, ledgerEntries.id);
+    .from(bankLedgerEntries)
+    .where(eq(bankLedgerEntries.transactionId, transactionId))
+    .orderBy(bankLedgerEntries.postedAt, bankLedgerEntries.id);
 }
 
 export async function getSettlement(db: Db, transactionId: string) {
