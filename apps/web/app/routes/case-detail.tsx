@@ -9,6 +9,7 @@ import {
   useGetCaseTrace,
   useOverrideCaseDecision,
 } from '~/api/generated/cases/cases';
+import { useGetLedgerStatus } from '~/api/generated/ledger/ledger';
 import type { CaseDetail, VerifiedEvidence } from '~/api/generated/model';
 import { ApiError } from '~/api/errors';
 import { ActionStatePill, ShadowBadge } from '~/components/actions/action-state';
@@ -113,6 +114,7 @@ function FullCase({ view }: { view: CaseDetail }) {
   const permissions = usePermissions();
   const override = useOverrideCaseDecision();
   const escalate = useEscalateCase();
+  const ledger = useGetLedgerStatus({ query: { enabled: permissions.has('ledger.view') } });
   const [dialog, setDialog] = useState<'override' | 'escalate' | null>(null);
   const [outcome, setOutcome] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -158,6 +160,23 @@ function FullCase({ view }: { view: CaseDetail }) {
         <span className="tabular">{view.ledger_entry_count} ledger entries</span>
       </div>
 
+      {ledger.data?.last_verification_ok === false ? (
+        <Banner
+          variant="danger"
+          title="The ledger failed verification"
+          className="mb-6"
+          action={
+            <Link
+              to="/dashboard/ledger"
+              className={buttonStyles({ variant: 'secondary', size: 'sm' })}
+            >
+              See what broke
+            </Link>
+          }
+        >
+          This case's record cannot be treated as clean until the break is explained.
+        </Banner>
+      ) : null}
       {investigation && !investigation.evidence_valid ? (
         <Banner variant="warning" title="Some evidence could not be verified" className="mb-6">
           This decision cannot resolve the case on its own. A person has to look at it.

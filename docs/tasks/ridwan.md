@@ -94,7 +94,7 @@ Task IDs match the overview in `docs/TASKS.md`. Dependencies named below may be 
 **Do:** Pending external actions with the exact payload, amount, evidence summary, approve and reject (reason required), shadow actions marked clearly.
 **Done when:** approve and reject work against the mock with keyboard only.
 
-### - [ ] W07 · Ledger and audit screen · M
+### - [x] W07 · Ledger and audit screen · M
 
 **Deps:** C05
 **Do:** Verification status for the current range, last sealed block, last anchor per kind, proof download, first broken entry on failure.

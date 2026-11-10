@@ -688,7 +688,7 @@ const routes: Route[] = [
     },
   },
   {
-    method: 'POST',
+    method: 'GET',
     pattern: /^\/ledger\/verify$/,
     permission: 'ledger.verify',
     plane: 'workspace',
