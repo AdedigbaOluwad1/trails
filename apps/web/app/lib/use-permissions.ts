@@ -1,0 +1,12 @@
+import { useMe } from '~/api/hooks';
+import { can, type Permission, type StaffRole } from '@trails/shared';
+
+export function usePermissions() {
+  const me = useMe();
+  const role: StaffRole | undefined = me.data?.role;
+  return {
+    role,
+    ready: me.isSuccess,
+    can: (permission: Permission) => can(role, permission),
+  };
+}
