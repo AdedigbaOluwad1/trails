@@ -1,4 +1,4 @@
-import { ID_PREFIXES, type AgentStepKind } from '@trails/shared';
+import { DEMO_WORKSPACE_ID, ID_PREFIXES, type AgentStepKind } from '@trails/shared';
 import type { Db } from '../db/client';
 import { newId } from '../db/ids';
 import { getLastStep, insertStep, listSteps, type AgentStepRow } from '../db/repos/steps';
@@ -121,6 +121,7 @@ async function appendStepNow(db: Db, step: AppendStepInput): Promise<AgentStepRo
 
     const row: AgentStepRow = {
       id: newId(ID_PREFIXES.step, createdAt),
+      workspaceId: DEMO_WORKSPACE_ID,
       investigationId: step.investigationId,
       seq,
       kind: step.kind,

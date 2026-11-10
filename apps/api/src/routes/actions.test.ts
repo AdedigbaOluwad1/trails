@@ -113,7 +113,7 @@ function actionRows(id: string) {
 function ledger(txnId: string) {
   return (
     sqlite
-      .prepare('select entry_type as t from ledger_entries where transaction_id = ?')
+      .prepare('select entry_type as t from bank_ledger_entries where transaction_id = ?')
       .all(txnId) as { t: string }[]
   ).map((r) => r.t);
 }
