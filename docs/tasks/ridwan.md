@@ -70,7 +70,7 @@ Task IDs match the overview in `docs/TASKS.md`. Dependencies named below may be 
 **Do:** List with status dots and latency; detail with definition, sample, drift, probe history; create and edit form; Try it panel; secrets write-only.
 **Done when:** a tool can be created, tested and shown green against the mock.
 
-### - [ ] W03 · Connections screen · S
+### - [x] W03 · Connections screen · S
 
 **Deps:** C05
 **Do:** Hosts, auth type, secret rotation with write-only fields.
