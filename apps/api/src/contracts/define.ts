@@ -1,5 +1,6 @@
 import { createRoute, z } from '@hono/zod-openapi';
 import type { RouteConfig } from '@hono/zod-openapi';
+import type { MiddlewareHandler } from 'hono';
 import { errorResponse } from '../errors';
 import type { PERMISSION_NAMES } from '../schemas/access';
 
@@ -32,6 +33,7 @@ export interface ContractSpec {
   ok?: z.ZodType;
   status?: 200 | 201 | 202 | 204;
   errors?: ContractError[];
+  middleware?: MiddlewareHandler[];
 }
 
 export function define(spec: ContractSpec) {
@@ -64,7 +66,10 @@ export function define(spec: ContractSpec) {
     path: spec.path,
     tags: [spec.tag],
     summary: spec.summary,
-    description: `Contract only until ${spec.task} lands. Requires ${spec.permission}.`,
+    description: spec.middleware
+      ? `Requires ${spec.permission}.`
+      : `Contract only until ${spec.task} lands. Requires ${spec.permission}.`,
+    ...(spec.middleware ? { middleware: spec.middleware } : {}),
     request,
     responses: responses as RouteConfig['responses'],
     'x-task': spec.task,

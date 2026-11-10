@@ -69,7 +69,6 @@ export const getListConnectionsUrl = () => {
 }
 
 /**
- * Contract only until K02 lands. Requires connections.manage.
  * @summary List connections. Secrets are never returned
  */
 export const listConnections = async ( options?: Parameters<typeof apiFetch>[1]): Promise<ConnectionList> => {
@@ -116,10 +115,7 @@ export type ListConnectionsQueryResult = NonNullable<Awaited<ReturnType<typeof l
 export type ListConnectionsQueryError = ErrorType<Error>
 
 
-/**
- * Contract only until K02 lands. Requires connections.manage.
- * @summary List connections. Secrets are never returned
- */
+/** @summary List connections. Secrets are never returned */
 export function useListConnections<TData = Awaited<ReturnType<typeof listConnections>>, TError = ErrorType<Error>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listConnections>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -130,10 +126,7 @@ export function useListConnections<TData = Awaited<ReturnType<typeof listConnect
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * Contract only until K02 lands. Requires connections.manage.
- * @summary List connections. Secrets are never returned
- */
+/** @summary List connections. Secrets are never returned */
 export function useListConnections<TData = Awaited<ReturnType<typeof listConnections>>, TError = ErrorType<Error>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listConnections>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -144,18 +137,12 @@ export function useListConnections<TData = Awaited<ReturnType<typeof listConnect
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * Contract only until K02 lands. Requires connections.manage.
- * @summary List connections. Secrets are never returned
- */
+/** @summary List connections. Secrets are never returned */
 export function useListConnections<TData = Awaited<ReturnType<typeof listConnections>>, TError = ErrorType<Error>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listConnections>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * Contract only until K02 lands. Requires connections.manage.
- * @summary List connections. Secrets are never returned
- */
+/** @summary List connections. Secrets are never returned */
 export function useListConnections<TData = Awaited<ReturnType<typeof listConnections>>, TError = ErrorType<Error>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listConnections>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
@@ -182,7 +169,6 @@ export const getCreateConnectionUrl = () => {
 }
 
 /**
- * Contract only until K02 lands. Requires connections.manage.
  * @summary Create a connection with its host allow-list and credential
  */
 export const createConnection = async (createConnectionBody: CreateConnectionBody, options?: Parameters<typeof apiFetch>[1]): Promise<Connection> => {
@@ -248,10 +234,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreateConnectionMutationError = ErrorType<Error>
     export type CreateConnectionMutationVariables = {data: BodyType<CreateConnectionBody>}
 
-    /**
- * Contract only until K02 lands. Requires connections.manage.
- * @summary Create a connection with its host allow-list and credential
- */
+    /** @summary Create a connection with its host allow-list and credential */
 export const useCreateConnection = <TError = ErrorType<Error>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createConnection>>, TError,CreateConnectionMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -271,7 +254,6 @@ export const useCreateConnection = <TError = ErrorType<Error>,
 }
 
 /**
- * Contract only until K02 lands. Requires connections.manage.
  * @summary One connection
  */
 export const getConnection = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<Connection> => {
@@ -318,10 +300,7 @@ export type GetConnectionQueryResult = NonNullable<Awaited<ReturnType<typeof get
 export type GetConnectionQueryError = ErrorType<Error>
 
 
-/**
- * Contract only until K02 lands. Requires connections.manage.
- * @summary One connection
- */
+/** @summary One connection */
 export function useGetConnection<TData = Awaited<ReturnType<typeof getConnection>>, TError = ErrorType<Error>>(
  id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getConnection>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -332,10 +311,7 @@ export function useGetConnection<TData = Awaited<ReturnType<typeof getConnection
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * Contract only until K02 lands. Requires connections.manage.
- * @summary One connection
- */
+/** @summary One connection */
 export function useGetConnection<TData = Awaited<ReturnType<typeof getConnection>>, TError = ErrorType<Error>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getConnection>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -346,18 +322,12 @@ export function useGetConnection<TData = Awaited<ReturnType<typeof getConnection
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * Contract only until K02 lands. Requires connections.manage.
- * @summary One connection
- */
+/** @summary One connection */
 export function useGetConnection<TData = Awaited<ReturnType<typeof getConnection>>, TError = ErrorType<Error>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getConnection>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * Contract only until K02 lands. Requires connections.manage.
- * @summary One connection
- */
+/** @summary One connection */
 export function useGetConnection<TData = Awaited<ReturnType<typeof getConnection>>, TError = ErrorType<Error>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getConnection>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
@@ -384,7 +354,6 @@ export const getUpdateConnectionUrl = (id: string,) => {
 }
 
 /**
- * Contract only until K02 lands. Requires connections.manage.
  * @summary Change the allow-list or the auth header name
  */
 export const updateConnection = async (id: string,
@@ -451,10 +420,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateConnectionMutationError = ErrorType<Error>
     export type UpdateConnectionMutationVariables = {id: string;data: BodyType<UpdateConnectionBody>}
 
-    /**
- * Contract only until K02 lands. Requires connections.manage.
- * @summary Change the allow-list or the auth header name
- */
+    /** @summary Change the allow-list or the auth header name */
 export const useUpdateConnection = <TError = ErrorType<Error>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateConnection>>, TError,UpdateConnectionMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -474,7 +440,6 @@ export const useUpdateConnection = <TError = ErrorType<Error>,
 }
 
 /**
- * Contract only until K02 lands. Requires connections.manage.
  * @summary Replace the stored credential. Write-only
  */
 export const setConnectionSecret = async (id: string,
@@ -541,10 +506,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type SetConnectionSecretMutationError = ErrorType<Error>
     export type SetConnectionSecretMutationVariables = {id: string;data: BodyType<SetSecretBody>}
 
-    /**
- * Contract only until K02 lands. Requires connections.manage.
- * @summary Replace the stored credential. Write-only
- */
+    /** @summary Replace the stored credential. Write-only */
 export const useSetConnectionSecret = <TError = ErrorType<Error>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setConnectionSecret>>, TError,SetConnectionSecretMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -564,7 +526,6 @@ export const useSetConnectionSecret = <TError = ErrorType<Error>,
 }
 
 /**
- * Contract only until K02 lands. Requires connections.manage.
  * @summary Check that the host is reachable with the stored credential
  */
 export const testConnection = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<ConnectionTestResult> => {
@@ -616,10 +577,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type TestConnectionMutationError = ErrorType<Error>
     export type TestConnectionMutationVariables = {id: string}
 
-    /**
- * Contract only until K02 lands. Requires connections.manage.
- * @summary Check that the host is reachable with the stored credential
- */
+    /** @summary Check that the host is reachable with the stored credential */
 export const useTestConnection = <TError = ErrorType<Error>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof testConnection>>, TError,TestConnectionMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<

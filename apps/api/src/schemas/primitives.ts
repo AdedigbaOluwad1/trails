@@ -25,12 +25,12 @@ export const kebabKey = z
 
 export const reasonText = z.string().trim().min(10).max(500);
 
-export const idPathParam = (example: string, name = 'id') =>
+export const idPathParam = (example: string) =>
   z.object({
-    [name]: z
+    id: z
       .string()
       .min(1)
-      .openapi({ param: { name, in: 'path' }, example }),
+      .openapi({ param: { name: 'id', in: 'path' }, example }),
   });
 
 export const pageQuery = z.object({

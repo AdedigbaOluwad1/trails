@@ -30,3 +30,7 @@ AI_KEY_ONPREM=
 
 # Only needed if your AI Gateway has authentication enabled.
 AI_GATEWAY_AUTH_TOKEN=
+
+# Encrypts credentials saved on connections. At least 32 random characters, for example the output of `openssl rand -base64 36`.
+# Changing it makes saved credentials unreadable, so they have to be entered again.
+SECRETS_MASTER_KEY=

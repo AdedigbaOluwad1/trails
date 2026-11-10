@@ -9,13 +9,6 @@ import {
   packSummarySchema,
   publishCaseTypeBodySchema,
 } from '../schemas/caseTypes';
-import {
-  connectionSchema,
-  connectionTestResultSchema,
-  createConnectionBodySchema,
-  setSecretBodySchema,
-  updateConnectionBodySchema,
-} from '../schemas/connections';
 import { idPathParam, kebabKey } from '../schemas/primitives';
 import { simulateBodySchema, simulationResultSchema } from '../schemas/simulator';
 import {
@@ -32,7 +25,6 @@ import {
 import { define, itemsOf } from './define';
 
 const toolId = idPathParam('tol_01J9Z');
-const connectionId = idPathParam('con_01J9Z');
 const caseTypeId = idPathParam('ct_01J9Z');
 const packKey = z.object({
   key: kebabKey.openapi({ param: { name: 'key', in: 'path' }, example: 'failed-withdrawal' }),
@@ -110,79 +102,6 @@ export const configurationContracts = [
     params: toolId,
     body: toolTestBodySchema,
     ok: toolTestResultSchema,
-    errors: [404, 429],
-  }),
-  define({
-    id: 'listConnections',
-    method: 'get',
-    path: '/connections',
-    tag: 'Connections',
-    summary: 'List connections. Secrets are never returned',
-    task: 'K02',
-    permission: 'connections.manage',
-    ok: itemsOf(connectionSchema, 'ConnectionList'),
-  }),
-  define({
-    id: 'createConnection',
-    method: 'post',
-    path: '/connections',
-    tag: 'Connections',
-    summary: 'Create a connection with its host allow-list and credential',
-    task: 'K02',
-    permission: 'connections.manage',
-    body: createConnectionBodySchema,
-    ok: connectionSchema,
-    status: 201,
-    errors: [409],
-  }),
-  define({
-    id: 'getConnection',
-    method: 'get',
-    path: '/connections/{id}',
-    tag: 'Connections',
-    summary: 'One connection',
-    task: 'K02',
-    permission: 'connections.manage',
-    params: connectionId,
-    ok: connectionSchema,
-    errors: [404],
-  }),
-  define({
-    id: 'updateConnection',
-    method: 'patch',
-    path: '/connections/{id}',
-    tag: 'Connections',
-    summary: 'Change the allow-list or the auth header name',
-    task: 'K02',
-    permission: 'connections.manage',
-    params: connectionId,
-    body: updateConnectionBodySchema,
-    ok: connectionSchema,
-    errors: [404],
-  }),
-  define({
-    id: 'setConnectionSecret',
-    method: 'put',
-    path: '/connections/{id}/secret',
-    tag: 'Connections',
-    summary: 'Replace the stored credential. Write-only',
-    task: 'K02',
-    permission: 'connections.manage',
-    params: connectionId,
-    body: setSecretBodySchema,
-    status: 204,
-    errors: [404],
-  }),
-  define({
-    id: 'testConnection',
-    method: 'post',
-    path: '/connections/{id}/test',
-    tag: 'Connections',
-    summary: 'Check that the host is reachable with the stored credential',
-    task: 'K02',
-    permission: 'connections.manage',
-    params: connectionId,
-    ok: connectionTestResultSchema,
     errors: [404, 429],
   }),
   define({

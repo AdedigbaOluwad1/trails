@@ -71,7 +71,7 @@ Task IDs match the overview in `docs/TASKS.md`. Dependencies named below may be 
 **Do:** Every repository function takes a scope object `{ workspaceId }` and every query uses it. Rename disputes to cases. Add a test that greps repo code for queries without a scope, in the style of the append-only test.
 **Done when:** all existing repo tests pass under a default demo workspace; the scope grep test passes.
 
-### - [ ] K02 · Connections and secrets · M
+### - [x] K02 · Connections and secrets · M
 
 **Deps:** K01
 **Do:** Connection model with host allow-list, auth type, and secrets encrypted with AES-GCM using a per-workspace key derived from a Worker secret. Secrets are write-only through the API. A host check rejects private ranges and anything off the allow-list at call time.

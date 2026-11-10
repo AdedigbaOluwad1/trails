@@ -1914,6 +1914,172 @@
         },
         "required": ["ok", "latency_ms", "model"]
       },
+      "ConnectionList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Connection"
+            }
+          }
+        },
+        "required": ["items"]
+      },
+      "Connection": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{1,63}$"
+          },
+          "base_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "allowed_hosts": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 253,
+              "pattern": "^(?:[a-z0-9-]+\\.)+[a-z]{2,}$"
+            },
+            "minItems": 1,
+            "maxItems": 20
+          },
+          "auth_type": {
+            "type": "string",
+            "enum": ["none", "bearer", "api_key_header", "basic"]
+          },
+          "auth_header_name": {
+            "type": ["string", "null"]
+          },
+          "has_secret": {
+            "type": "boolean"
+          },
+          "secret_updated_at": {
+            "type": ["integer", "null"],
+            "minimum": 0,
+            "example": 1767225600000
+          },
+          "tools_using": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "created_at": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 1767225600000
+          },
+          "updated_at": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 1767225600000
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "base_url",
+          "allowed_hosts",
+          "auth_type",
+          "auth_header_name",
+          "has_secret",
+          "secret_updated_at",
+          "tools_using",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "CreateConnectionBody": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{1,63}$"
+          },
+          "base_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "allowed_hosts": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 253,
+              "pattern": "^(?:[a-z0-9-]+\\.)+[a-z]{2,}$"
+            },
+            "minItems": 1,
+            "maxItems": 20
+          },
+          "auth_type": {
+            "type": "string",
+            "enum": ["none", "bearer", "api_key_header", "basic"]
+          },
+          "auth_header_name": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9-]{1,60}$"
+          },
+          "secret": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        },
+        "required": ["name", "base_url", "allowed_hosts", "auth_type"]
+      },
+      "UpdateConnectionBody": {
+        "type": "object",
+        "properties": {
+          "allowed_hosts": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 253,
+              "pattern": "^(?:[a-z0-9-]+\\.)+[a-z]{2,}$"
+            },
+            "minItems": 1,
+            "maxItems": 20
+          },
+          "auth_header_name": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9-]{1,60}$"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SetSecretBody": {
+        "type": "object",
+        "properties": {
+          "secret": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        },
+        "required": ["secret"]
+      },
+      "ConnectionTestResult": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": ["integer", "null"]
+          },
+          "latency_ms": {
+            "type": "integer"
+          },
+          "error": {
+            "type": ["string", "null"]
+          }
+        },
+        "required": ["ok", "status", "latency_ms", "error"]
+      },
       "ToolList": {
         "type": "object",
         "properties": {
@@ -2532,172 +2698,6 @@
           }
         },
         "required": ["input"]
-      },
-      "ConnectionList": {
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Connection"
-            }
-          }
-        },
-        "required": ["items"]
-      },
-      "Connection": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string",
-            "pattern": "^[a-z][a-z0-9-]{1,63}$"
-          },
-          "base_url": {
-            "type": "string",
-            "format": "uri"
-          },
-          "allowed_hosts": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "maxLength": 253,
-              "pattern": "^(?:[a-z0-9-]+\\.)+[a-z]{2,}$"
-            },
-            "minItems": 1,
-            "maxItems": 20
-          },
-          "auth_type": {
-            "type": "string",
-            "enum": ["none", "bearer", "api_key_header", "basic"]
-          },
-          "auth_header_name": {
-            "type": ["string", "null"]
-          },
-          "has_secret": {
-            "type": "boolean"
-          },
-          "secret_updated_at": {
-            "type": ["integer", "null"],
-            "minimum": 0,
-            "example": 1767225600000
-          },
-          "tools_using": {
-            "type": "integer",
-            "minimum": 0
-          },
-          "created_at": {
-            "type": "integer",
-            "minimum": 0,
-            "example": 1767225600000
-          },
-          "updated_at": {
-            "type": "integer",
-            "minimum": 0,
-            "example": 1767225600000
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "base_url",
-          "allowed_hosts",
-          "auth_type",
-          "auth_header_name",
-          "has_secret",
-          "secret_updated_at",
-          "tools_using",
-          "created_at",
-          "updated_at"
-        ]
-      },
-      "CreateConnectionBody": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "pattern": "^[a-z][a-z0-9-]{1,63}$"
-          },
-          "base_url": {
-            "type": "string",
-            "format": "uri"
-          },
-          "allowed_hosts": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "maxLength": 253,
-              "pattern": "^(?:[a-z0-9-]+\\.)+[a-z]{2,}$"
-            },
-            "minItems": 1,
-            "maxItems": 20
-          },
-          "auth_type": {
-            "type": "string",
-            "enum": ["none", "bearer", "api_key_header", "basic"]
-          },
-          "auth_header_name": {
-            "type": "string",
-            "pattern": "^[A-Za-z0-9-]{1,60}$"
-          },
-          "secret": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 4096
-          }
-        },
-        "required": ["name", "base_url", "allowed_hosts", "auth_type"]
-      },
-      "UpdateConnectionBody": {
-        "type": "object",
-        "properties": {
-          "allowed_hosts": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "maxLength": 253,
-              "pattern": "^(?:[a-z0-9-]+\\.)+[a-z]{2,}$"
-            },
-            "minItems": 1,
-            "maxItems": 20
-          },
-          "auth_header_name": {
-            "type": "string",
-            "pattern": "^[A-Za-z0-9-]{1,60}$"
-          }
-        },
-        "additionalProperties": false
-      },
-      "SetSecretBody": {
-        "type": "object",
-        "properties": {
-          "secret": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 4096
-          }
-        },
-        "required": ["secret"]
-      },
-      "ConnectionTestResult": {
-        "type": "object",
-        "properties": {
-          "ok": {
-            "type": "boolean"
-          },
-          "status": {
-            "type": ["integer", "null"]
-          },
-          "latency_ms": {
-            "type": "integer"
-          },
-          "error": {
-            "type": ["string", "null"]
-          }
-        },
-        "required": ["ok", "status", "latency_ms", "error"]
       },
       "CaseTypeList": {
         "type": "object",
@@ -8318,6 +8318,417 @@
         }
       }
     },
+    "/api/v1/connections": {
+      "get": {
+        "operationId": "listConnections",
+        "tags": ["Connections"],
+        "summary": "List connections. Secrets are never returned",
+        "responses": {
+          "200": {
+            "description": "Connections",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only admins manage connections",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createConnection",
+        "tags": ["Connections"],
+        "summary": "Create a connection with its host allow-list and credential",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateConnectionBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The connection",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Connection"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only admins manage connections",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A connection with that name exists",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Secret storage is not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/connections/{id}": {
+      "get": {
+        "operationId": "getConnection",
+        "tags": ["Connections"],
+        "summary": "One connection",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "example": "con_01J9Z"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The connection",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Connection"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only admins manage connections",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updateConnection",
+        "tags": ["Connections"],
+        "summary": "Change the allow-list or the auth header name",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "example": "con_01J9Z"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateConnectionBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The connection",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Connection"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only admins manage connections",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/connections/{id}/secret": {
+      "put": {
+        "operationId": "setConnectionSecret",
+        "tags": ["Connections"],
+        "summary": "Replace the stored credential. Write-only",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "example": "con_01J9Z"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetSecretBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Stored"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only admins manage connections",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "This connection does not use a credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Secret storage is not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/connections/{id}/test": {
+      "post": {
+        "operationId": "testConnection",
+        "tags": ["Connections"],
+        "summary": "Check that the host is reachable with the stored credential",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "example": "con_01J9Z"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionTestResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only admins manage connections",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/tools": {
       "get": {
         "operationId": "listTools",
@@ -8687,415 +9098,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/connections": {
-      "get": {
-        "operationId": "listConnections",
-        "tags": ["Connections"],
-        "summary": "List connections. Secrets are never returned",
-        "description": "Contract only until K02 lands. Requires connections.manage.",
-        "x-task": "K02",
-        "x-permission": "connections.manage",
-        "responses": {
-          "200": {
-            "description": "List connections. Secrets are never returned",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ConnectionList"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "operationId": "createConnection",
-        "tags": ["Connections"],
-        "summary": "Create a connection with its host allow-list and credential",
-        "description": "Contract only until K02 lands. Requires connections.manage.",
-        "x-task": "K02",
-        "x-permission": "connections.manage",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateConnectionBody"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Create a connection with its host allow-list and credential",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Connection"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict with the current state",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/connections/{id}": {
-      "get": {
-        "operationId": "getConnection",
-        "tags": ["Connections"],
-        "summary": "One connection",
-        "description": "Contract only until K02 lands. Requires connections.manage.",
-        "x-task": "K02",
-        "x-permission": "connections.manage",
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "example": "con_01J9Z"
-            },
-            "required": true,
-            "name": "id",
-            "in": "path"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "One connection",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Connection"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      },
-      "patch": {
-        "operationId": "updateConnection",
-        "tags": ["Connections"],
-        "summary": "Change the allow-list or the auth header name",
-        "description": "Contract only until K02 lands. Requires connections.manage.",
-        "x-task": "K02",
-        "x-permission": "connections.manage",
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "example": "con_01J9Z"
-            },
-            "required": true,
-            "name": "id",
-            "in": "path"
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateConnectionBody"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Change the allow-list or the auth header name",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Connection"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/connections/{id}/secret": {
-      "put": {
-        "operationId": "setConnectionSecret",
-        "tags": ["Connections"],
-        "summary": "Replace the stored credential. Write-only",
-        "description": "Contract only until K02 lands. Requires connections.manage.",
-        "x-task": "K02",
-        "x-permission": "connections.manage",
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "example": "con_01J9Z"
-            },
-            "required": true,
-            "name": "id",
-            "in": "path"
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SetSecretBody"
-              }
-            }
-          }
-        },
-        "responses": {
-          "204": {
-            "description": "Done"
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/connections/{id}/test": {
-      "post": {
-        "operationId": "testConnection",
-        "tags": ["Connections"],
-        "summary": "Check that the host is reachable with the stored credential",
-        "description": "Contract only until K02 lands. Requires connections.manage.",
-        "x-task": "K02",
-        "x-permission": "connections.manage",
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "example": "con_01J9Z"
-            },
-            "required": true,
-            "name": "id",
-            "in": "path"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Check that the host is reachable with the stored credential",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ConnectionTestResult"
                 }
               }
             }
