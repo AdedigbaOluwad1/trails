@@ -3,6 +3,7 @@ export const paths = {
   dashboard: '/dashboard',
   cases: '/dashboard/cases',
   case: (id: string) => `/dashboard/cases/${id}`,
+  insights: '/dashboard/insights',
   audit: '/dashboard/audit',
   team: '/dashboard/team',
   settings: '/dashboard/settings',

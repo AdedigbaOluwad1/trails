@@ -1340,6 +1340,304 @@
           "oldest_review_at"
         ]
       },
+      "Overview": {
+        "type": "object",
+        "properties": {
+          "now": {
+            "type": "integer"
+          },
+          "queue": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QueueItem"
+            }
+          },
+          "awaiting_count": {
+            "type": "integer"
+          },
+          "at_risk_count": {
+            "type": "integer"
+          },
+          "value_in_review_minor": {
+            "type": "integer"
+          },
+          "auto_resolved_percent": {
+            "type": "number"
+          },
+          "auto_resolved_delta": {
+            "type": ["number", "null"]
+          },
+          "trends": {
+            "type": "object",
+            "properties": {
+              "awaiting": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              "at_risk": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              "auto_resolved": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": ["awaiting", "at_risk", "auto_resolved"]
+          }
+        },
+        "required": [
+          "now",
+          "queue",
+          "awaiting_count",
+          "at_risk_count",
+          "value_in_review_minor",
+          "auto_resolved_percent",
+          "auto_resolved_delta",
+          "trends"
+        ]
+      },
+      "QueueItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "customer_name": {
+            "type": "string"
+          },
+          "classified_type": {
+            "type": ["string", "null"],
+            "enum": [
+              "failed_transfer_debit",
+              "duplicate_charge",
+              "unauthorised_payment",
+              "merchant_non_delivery",
+              "legitimate_transaction",
+              "unknown",
+              null
+            ]
+          },
+          "amount_minor": {
+            "type": "integer"
+          },
+          "sla_due_at": {
+            "type": "integer"
+          },
+          "recommendation": {
+            "type": "string",
+            "enum": ["approve", "escalate", "reject"]
+          },
+          "confidence": {
+            "type": "number"
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "evidence_validation_failed",
+                "fraud_suspected",
+                "review_type",
+                "above_value_cap",
+                "rejection_needs_confirmation",
+                "agent_escalated",
+                "low_confidence",
+                "type_not_auto_eligible",
+                "action_type_mismatch",
+                "insufficient_evidence",
+                "recommend_only_mode",
+                "execution_blocked"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "customer_name",
+          "classified_type",
+          "amount_minor",
+          "sla_due_at",
+          "recommendation",
+          "confidence",
+          "reasons"
+        ]
+      },
+      "Insights": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "integer"
+          },
+          "kpis": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InsightsKpi"
+            }
+          },
+          "arrivals": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            }
+          },
+          "types": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TypePerformance"
+            }
+          },
+          "overrides": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OverrideRow"
+            }
+          }
+        },
+        "required": ["days", "kpis", "arrivals", "types", "overrides"]
+      },
+      "InsightsKpi": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "enum": ["auto_resolved", "analyst_agreed", "median_resolution", "within_window"]
+          },
+          "unit": {
+            "type": "string",
+            "enum": ["percent", "minutes", "hours"]
+          },
+          "value": {
+            "type": "number"
+          },
+          "delta": {
+            "type": ["number", "null"]
+          },
+          "trend": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": ["key", "unit", "value", "delta", "trend"]
+      },
+      "TypePerformance": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "failed_transfer_debit",
+              "duplicate_charge",
+              "unauthorised_payment",
+              "merchant_non_delivery",
+              "legitimate_transaction",
+              "unknown"
+            ]
+          },
+          "cases": {
+            "type": "integer"
+          },
+          "auto_resolved_percent": {
+            "type": "integer"
+          },
+          "agreement_percent": {
+            "type": ["integer", "null"]
+          },
+          "median_minutes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "type",
+          "cases",
+          "auto_resolved_percent",
+          "agreement_percent",
+          "median_minutes"
+        ]
+      },
+      "OverrideRow": {
+        "type": "object",
+        "properties": {
+          "dispute_id": {
+            "type": "string"
+          },
+          "classified_type": {
+            "type": ["string", "null"],
+            "enum": [
+              "failed_transfer_debit",
+              "duplicate_charge",
+              "unauthorised_payment",
+              "merchant_non_delivery",
+              "legitimate_transaction",
+              "unknown",
+              null
+            ]
+          },
+          "agent_recommended": {
+            "type": ["string", "null"],
+            "enum": ["reverse_debit", "refund_duplicate", "none", "manual_review", null]
+          },
+          "analyst_chose": {
+            "type": ["string", "null"],
+            "enum": ["reverse_debit", "refund_duplicate", "none", null]
+          },
+          "reason": {
+            "type": ["string", "null"]
+          },
+          "created_at": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "dispute_id",
+          "classified_type",
+          "agent_recommended",
+          "analyst_chose",
+          "reason",
+          "created_at"
+        ]
+      },
+      "Integrity": {
+        "type": "object",
+        "properties": {
+          "verified": {
+            "type": "boolean"
+          },
+          "investigations_checked": {
+            "type": "integer"
+          },
+          "steps_checked": {
+            "type": "integer"
+          },
+          "checked_at": {
+            "type": "integer"
+          },
+          "broken": {
+            "type": ["object", "null"],
+            "properties": {
+              "investigation_id": {
+                "type": "string"
+              },
+              "seq": {
+                "type": "integer"
+              }
+            },
+            "required": ["investigation_id", "seq"]
+          }
+        },
+        "required": ["verified", "investigations_checked", "steps_checked", "checked_at", "broken"]
+      },
       "StaffMember": {
         "type": "object",
         "properties": {
@@ -3095,6 +3393,172 @@
           },
           "403": {
             "description": "Not allowed to view cases",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/overview": {
+      "get": {
+        "tags": ["Insights"],
+        "summary": "Queue, totals and seven-day trends for the overview screen",
+        "responses": {
+          "200": {
+            "description": "Overview data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Overview"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed to view cases",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/insights": {
+      "get": {
+        "tags": ["Insights"],
+        "summary": "Performance of the agent and the team over a period",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "default": 30,
+              "example": 30
+            },
+            "required": false,
+            "name": "days",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Insights data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Insights"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed to view cases",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/audit/integrity": {
+      "get": {
+        "tags": ["Audit"],
+        "summary": "Verify the hash chain of the most recent investigations",
+        "responses": {
+          "200": {
+            "description": "Integrity check result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Integrity"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed to view the audit log",
             "content": {
               "application/json": {
                 "schema": {

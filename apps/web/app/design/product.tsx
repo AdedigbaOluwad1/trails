@@ -164,7 +164,10 @@ export const DASHBOARD: DashboardData = {
       ],
     },
   ],
+  awaitingCount: 4,
+  atRiskCount: 2,
   autoResolvedPercent: 68,
+  autoResolvedDelta: 4,
   autoResolvedTrend: SPARK_DATA,
   trends: {
     awaiting: [6, 5, 7, 4, 6, 5, 4],

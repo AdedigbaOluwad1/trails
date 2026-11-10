@@ -16,6 +16,7 @@ export default [
     index('routes/overview.tsx'),
     route('cases', 'routes/cases.tsx'),
     route('cases/:id', 'routes/case-detail.tsx'),
+    route('insights', 'routes/insights.tsx'),
     route('audit', 'routes/audit.tsx'),
     route('team', 'routes/team.tsx'),
     route('settings', 'routes/settings.tsx'),

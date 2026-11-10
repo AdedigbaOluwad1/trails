@@ -1,15 +1,15 @@
+import { Link } from 'react-router';
 import { formatNaira } from '@trails/shared';
 import type { DashboardData, Recommendation } from '~/components/dashboard';
 import { Sparkline } from '~/components/charts/sparkline';
-import { Button } from '~/components/ui/button';
+import { buttonStyles } from '~/components/ui/button';
 import { ConfidenceMeter } from '~/components/ui/confidence-meter';
 import { KpiCard } from '~/components/ui/kpi-card';
 import { Money } from '~/components/ui/money';
 import { SlaRing, slaState } from '~/components/ui/sla-ring';
 import { TypeBadge } from '~/components/ui/type-badge';
 import { cn } from '~/lib/cn';
-
-const HOUR = 3_600_000;
+import { paths } from '~/lib/paths';
 
 const ADVICE: Record<Recommendation, string> = {
   approve: 'Approve the refund',
@@ -18,19 +18,23 @@ const ADVICE: Record<Recommendation, string> = {
 };
 
 export function SummaryTiles({ data }: { data: DashboardData }) {
-  const atRisk = data.queue.filter((item) => item.slaDueAt - data.now < 12 * HOUR).length;
   const { trends } = data;
+  const delta = data.autoResolvedDelta;
+  const autoContext =
+    delta === null || Math.round(Math.abs(delta)) === 0
+      ? 'Share of decisions, last 7 days'
+      : `${delta > 0 ? 'Up' : 'Down'} ${Math.round(Math.abs(delta))} points on yesterday`;
   return (
     <div className="grid grid-cols-4 gap-4">
       <KpiCard
         label="Awaiting decision"
-        value={data.queue.length}
-        context="Cases assigned to you"
+        value={data.awaitingCount}
+        context="Waiting for a decision"
         chart={<Sparkline data={trends.awaiting} label="Awaiting decision, last 7 days" />}
       />
       <KpiCard
         label="Overdue or due in 12h"
-        value={atRisk}
+        value={data.atRiskCount}
         context="Against the 72-hour CBN window"
         chart={<Sparkline data={trends.atRisk} label="Cases at risk, last 7 days" />}
       />
@@ -38,13 +42,13 @@ export function SummaryTiles({ data }: { data: DashboardData }) {
         label="Value in review"
         value={data.valueInReviewMinor}
         format={(v) => formatNaira(Math.round(v)).replace(/\.00$/, '')}
-        context={`Across ${data.queue.length} cases`}
+        context={`Across ${data.awaitingCount} ${data.awaitingCount === 1 ? 'case' : 'cases'}`}
       />
       <KpiCard
         label="Auto-resolved"
         value={data.autoResolvedPercent}
         format={(v) => `${Math.round(v)}%`}
-        context="Up 4 points on yesterday"
+        context={autoContext}
         chart={<Sparkline data={data.autoResolvedTrend} label="Auto-resolved, last 7 days" />}
       />
     </div>
@@ -69,9 +73,12 @@ export function CasesPanel({ data }: { data: DashboardData }) {
             Ordered by deadline. The agent advises; you decide.
           </p>
         </div>
-        <Button size="sm" variant="secondary">
+        <Link
+          to={`${paths.cases}?status=awaiting_review`}
+          className={buttonStyles({ size: 'sm', variant: 'secondary' })}
+        >
           View all cases
-        </Button>
+        </Link>
       </header>
       <table className="w-full table-fixed border-collapse text-left">
         <colgroup>
@@ -102,7 +109,7 @@ export function CasesPanel({ data }: { data: DashboardData }) {
                 colSpan={HEADERS.length}
                 className="px-6 py-10 text-center text-small text-text-3"
               >
-                No cases in this view.
+                Nothing is waiting for a decision.
               </td>
             </tr>
           ) : (
@@ -133,12 +140,16 @@ export function CasesPanel({ data }: { data: DashboardData }) {
                     <span className="sr-only">{state.label}</span>
                   </td>
                   <td className="px-6 py-4 text-right">
-                    <Button
-                      size="sm"
-                      variant={item.recommendation === 'approve' ? 'secondary' : 'primary'}
+                    <Link
+                      to={paths.case(item.id)}
+                      className={buttonStyles({
+                        size: 'sm',
+                        variant: item.recommendation === 'approve' ? 'secondary' : 'primary',
+                      })}
                     >
                       Review
-                    </Button>
+                      <span className="sr-only"> {item.customer}</span>
+                    </Link>
                   </td>
                 </tr>
               );
@@ -148,7 +159,9 @@ export function CasesPanel({ data }: { data: DashboardData }) {
       </table>
       <footer className="flex items-center justify-between border-t border-border px-6 py-3 text-small text-text-3">
         <span>
-          {rows.length} {rows.length === 1 ? 'case' : 'cases'}
+          {rows.length === data.awaitingCount
+            ? `${rows.length} ${rows.length === 1 ? 'case' : 'cases'}`
+            : `Showing ${rows.length} of ${data.awaitingCount} cases`}
         </span>
         <span>Resolution window: 72 hours for failed PoS and web disputes</span>
       </footer>

@@ -15,6 +15,7 @@ import { audit } from './routes/audit';
 import { config } from './routes/config';
 import { demo } from './routes/demo';
 import { disputes } from './routes/disputes';
+import { insights } from './routes/insights';
 import { metrics } from './routes/metrics';
 import { team } from './routes/team';
 import { me } from './routes/me';
@@ -84,6 +85,7 @@ export function createApp(deps: AppDeps = {}) {
   app.route('/api/v1', demo);
   app.route('/api/v1', audit);
   app.route('/api/v1', metrics);
+  app.route('/api/v1', insights);
   app.route('/api/v1', team);
   app.route('/api/v1', config);
 

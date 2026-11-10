@@ -150,6 +150,7 @@ export default function Shell() {
     () => [
       { id: 'overview', label: 'Overview', icon: 'nav.overview', to: paths.dashboard },
       { id: 'cases', label: 'Cases', icon: 'nav.cases', to: paths.cases, count: awaiting },
+      { id: 'insights', label: 'Insights', icon: 'nav.insights', to: paths.insights },
       { id: 'audit', label: 'Audit', icon: 'nav.audit', to: paths.audit },
       ...(canManageTeam
         ? [{ id: 'team', label: 'Team', icon: 'nav.team' as const, to: paths.team }]
@@ -192,6 +193,13 @@ export default function Shell() {
         icon: 'nav.overview',
         group: 'Navigation',
         onSelect: () => navigate(paths.dashboard),
+      },
+      {
+        id: 'go-insights',
+        label: 'Go to Insights',
+        icon: 'nav.insights',
+        group: 'Navigation',
+        onSelect: () => navigate(paths.insights),
       },
       {
         id: 'go-cases',
