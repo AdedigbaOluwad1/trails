@@ -83,7 +83,7 @@ Task IDs match the overview in `docs/TASKS.md`. Dependencies named below may be 
 **Do:** Tool and tool version rows, immutable versions, input schema, bound inputs (`from case field` or constant), request template, response field mapping, and declared sample. Repository and service layer. No free text from model output reaches a URL, header or body.
 **Done when:** creating a tool twice makes two versions; editing never mutates an old version; tests prove model-supplied strings cannot change host or path.
 
-### - [ ] K04 · Tool gateway pipeline · L
+### - [x] K04 · Tool gateway pipeline · L
 
 **Deps:** K02, K03
 **Do:** The ten-step gateway from the architecture: validate input, bind, authorise, call with timeout and retry on idempotent reads, size limit, field selection, mask per field, hash the full response before truncating, store, wrap as untrusted. Tool call emits a ledger-ready record with `input_hash`, `output_hash` and `tool_version_id`.
