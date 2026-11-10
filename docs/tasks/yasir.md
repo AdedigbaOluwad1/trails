@@ -66,7 +66,7 @@ Task IDs match the overview in `docs/TASKS.md`. Dependencies named below may be 
 
 **Done when:** each item has a yes or no, a link, and the chosen approach.
 
-### - [ ] C04 · Permission set and guard types · S
+### - [x] C04 · Permission set and guard types · S
 
 **Owner:** Yasir · **Deps:** C03
 **Do:** In `packages/shared`, replace `STAFF_ROLES` with the workspace roles `admin`, `analyst`, `support` and add the platform role `platform_operator`. Define the finer permission list (see Roles and access) and the role to permission bundles. Keep `checkRoleChange` and its tests, adapted.
