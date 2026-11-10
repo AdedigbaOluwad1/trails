@@ -62,6 +62,22 @@ describe('checkRoleChange', () => {
     expect(checkRoleChange({ ...lastAdmin, nextStatus: 'suspended' })).toBe('last_admin');
   });
 
+  it('applies the same guards to the workspace roles', () => {
+    expect(checkRoleChange({ ...base, nextRole: 'support' })).toBeNull();
+    expect(checkRoleChange({ ...base, targetId: 'a', nextRole: 'support' })).toBe('self_change');
+    expect(
+      checkRoleChange({ ...base, targetRole: 'admin', activeAdminCount: 1, nextRole: 'support' }),
+    ).toBe('last_admin');
+    expect(
+      checkRoleChange({
+        ...base,
+        targetRole: 'support',
+        nextStatus: 'suspended',
+        activeAdminCount: 1,
+      }),
+    ).toBeNull();
+  });
+
   it('allows demoting an admin while another admin remains', () => {
     expect(checkRoleChange({ ...base, targetRole: 'admin', nextRole: 'analyst' })).toBeNull();
   });
