@@ -101,7 +101,7 @@ Task IDs match the overview in `docs/TASKS.md`. Dependencies named below may be 
 **Do:** Evidence must reference a step and a JSON path that exists in the stored response and, when a quote is given, the value must match. Unverifiable evidence marks the decision invalid and forces review.
 **Done when:** unit tests cover missing step, missing path, quote mismatch and match.
 
-### - [ ] K07 · Rule evaluator and guardrails · L
+### - [x] K07 · Rule evaluator and guardrails · L
 
 **Deps:** K05
 **Do:** The JSON expression tree (`all`, `any`, `not`, comparison operators) over facts `case.*`, `decision.*`, `evidence.*`, `tool.<name>.<path>`. First match wins. Code guardrails that cannot be configured away: invalid evidence, outcome not `auto_eligible`, `recommend_only` or `shadow` workspace, red required tool. Replaces `policy.ts` and the `policy.*` config keys.
