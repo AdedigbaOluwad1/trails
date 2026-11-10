@@ -1,0 +1,11 @@
+node_modules
+dist
+build
+.react-router
+.wrangler
+.turbo
+coverage
+pnpm-lock.yaml
+apps/web/app/api/generated
+apps/web/app/lib/icons.generated.ts
+apps/api/worker-configuration.d.ts
