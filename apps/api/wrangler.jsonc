@@ -1,0 +1,46 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "trails",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-10-10",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  "assets": {
+    "directory": "../web/build/client",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"],
+    "not_found_handling": "single-page-application",
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "trails-db",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "src/db/migrations",
+    },
+  ],
+  "r2_buckets": [{ "binding": "EVIDENCE", "bucket_name": "trails-evidence" }],
+  "kv_namespaces": [{ "binding": "CACHE", "id": "00000000000000000000000000000000" }],
+  "queues": {
+    "producers": [{ "binding": "INVESTIGATIONS", "queue": "dispute-investigations" }],
+    "consumers": [
+      {
+        "queue": "dispute-investigations",
+        "max_batch_size": 5,
+        "max_batch_timeout": 2,
+        "max_retries": 3,
+        "dead_letter_queue": "dispute-investigations-dlq",
+      },
+      { "queue": "dispute-investigations-dlq" },
+    ],
+  },
+  "vars": {
+    "AUTH_MODE": "access",
+    "ADMIN_EMAILS": "",
+    "ACCESS_TEAM_DOMAIN": "",
+    "ACCESS_AUD": "",
+    "INVESTIGATE_INLINE": "true",
+    "AI_PROFILES": "[]",
+    "AI_ACTIVE_PROFILE": "onprem",
+  },
+}

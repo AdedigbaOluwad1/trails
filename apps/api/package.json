@@ -1,0 +1,35 @@
+{
+  "name": "api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "types": "wrangler types --env-interface Env",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local",
+    "db:seed": "tsx src/seed/run.ts",
+    "openapi:export": "tsx src/scripts/export-openapi.ts",
+    "db:seed:sql": "tsx src/seed/export-sql.ts",
+    "db:reset:local": "rm -rf .wrangler/state && pnpm db:migrate:local && pnpm db:seed",
+    "eval": "tsx src/scripts/eval.ts",
+    "deploy:prepare": "tsx src/scripts/prepare-deploy.ts",
+    "deploy:release": "wrangler d1 migrations apply DB --remote --config wrangler.deploy.json && wrangler deploy --config wrangler.deploy.json && ([ ! -f secrets.deploy.json ] || wrangler secret bulk secrets.deploy.json --config wrangler.deploy.json); status=$?; rm -f secrets.deploy.json; exit $status"
+  },
+  "dependencies": {
+    "@hono/zod-openapi": "1.6.3",
+    "@trails/shared": "workspace:*",
+    "drizzle-orm": "0.45.4",
+    "hono": "^4.13.13",
+    "zod": "4.6.5"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/node": "^26.6.4",
+    "better-sqlite3": "^13.0.3",
+    "drizzle-kit": "^0.31.11",
+    "tsx": "^4.23.15",
+    "wrangler": "^4.149.0"
+  }
+}
