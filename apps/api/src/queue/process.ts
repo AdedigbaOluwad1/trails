@@ -1,0 +1,190 @@
+import type { DisputeStatus } from '@trails/shared';
+import { caseFileKey, writeCaseFile } from '../agent/caseFile';
+import { appendStep } from '../agent/audit';
+import { ExecutionError, executeResolution } from '../agent/executor';
+import { validateEvidence } from '../agent/evidence';
+import { runAgent } from '../agent/loop';
+import { applyPolicy, policyConfigFrom } from '../agent/policy';
+import { getActiveProvider } from '../ai/profiles';
+import type { LLMProvider } from '../ai/provider';
+import type { ConfigService } from '../config/service';
+import type { Db } from '../db/client';
+import type { AppEnv } from '../env';
+import { getDisputeById, updateDispute } from '../db/repos/disputes';
+import { getLatestInvestigation, updateInvestigation } from '../db/repos/investigations';
+import { getLastStep, listSteps } from '../db/repos/steps';
+
+export interface ProviderHandle {
+  profile: { name: string; model: string };
+  provider: LLMProvider;
+}
+
+export interface ProcessDeps {
+  env: AppEnv;
+  db: Db;
+  config: ConfigService;
+  getProvider?: (activeProfileName: string) => Promise<ProviderHandle>;
+  fetch?: typeof fetch;
+  now?: () => number;
+}
+
+export type ProcessOutcome =
+  | { outcome: 'skipped'; reason: 'not_found' | 'not_open' }
+  | { outcome: 'resolved' | 'awaiting_review'; investigationId: string };
+
+const OPEN_STATUSES: DisputeStatus[] = ['queued', 'investigating'];
+
+function log(entry: Record<string, unknown>) {
+  console.log(JSON.stringify({ level: 'info', ...entry }));
+}
+
+export async function processDispute(
+  deps: ProcessDeps,
+  disputeId: string,
+): Promise<ProcessOutcome> {
+  const { db, env, config } = deps;
+  const now = deps.now ?? Date.now;
+
+  const dispute = await getDisputeById(db, disputeId);
+  if (!dispute) return { outcome: 'skipped', reason: 'not_found' };
+  if (!OPEN_STATUSES.includes(dispute.status)) return { outcome: 'skipped', reason: 'not_open' };
+
+  const started = now();
+  await updateDispute(db, disputeId, { status: 'investigating' }, now());
+
+  try {
+    const values = await config.getAll();
+    const handle = await (deps.getProvider ?? defaultProvider(deps))(values['ai.active_profile']);
+
+    const run = await runAgent({
+      db,
+      provider: handle.provider,
+      dispute: {
+        id: dispute.id,
+        transactionId: dispute.transactionId,
+        customerId: dispute.customerId,
+        reasonCode: dispute.reasonCode,
+        amountMinor: dispute.amountMinor,
+        customerNotes: dispute.customerNotes,
+      },
+      config: {
+        maxSteps: values['agent.max_steps'],
+        duplicateWindowMinutes: values['agent.duplicate_window_minutes'],
+      },
+      profile: handle.profile,
+      now,
+    });
+
+    const { decision } = run;
+    const steps = await listSteps(db, run.investigationId);
+    const evidence = validateEvidence(decision, steps);
+    const policy = applyPolicy({
+      decision,
+      evidenceValid: evidence.valid,
+      dispute: { amountMinor: dispute.amountMinor },
+      config: policyConfigFrom(values),
+    });
+
+    await updateInvestigation(db, run.investigationId, {
+      status: 'completed',
+      outcome: decision.outcome,
+      confidence: decision.confidence,
+      riskLevel: decision.risk_level,
+      fraudSuspected: decision.fraud_suspected,
+      recommendedAction: decision.recommended_action,
+      reasoning: decision.reasoning,
+      evidenceJson: JSON.stringify(evidence.evidence),
+      customerMessage: decision.customer_message,
+      policyDisposition: policy.disposition,
+      policyReasonsJson: JSON.stringify(policy.reasons),
+      evidenceValid: evidence.valid,
+      finishedAt: now(),
+    });
+    await updateDispute(db, disputeId, { classifiedType: decision.classified_type }, now());
+
+    let finalStatus: 'resolved' | 'awaiting_review' = 'awaiting_review';
+    const action = decision.recommended_action;
+
+    if (
+      policy.disposition === 'auto_resolve' &&
+      (action === 'reverse_debit' || action === 'refund_duplicate')
+    ) {
+      try {
+        const executed = await executeResolution({
+          db,
+          disputeId,
+          action,
+          actor: 'agent',
+          duplicateWindowMinutes: values['agent.duplicate_window_minutes'],
+          now: now(),
+        });
+        finalStatus = executed.status === 'rejected' ? 'awaiting_review' : 'resolved';
+      } catch (error) {
+        if (!(error instanceof ExecutionError)) throw error;
+        await appendStep(db, {
+          investigationId: run.investigationId,
+          kind: 'system',
+          input: { event: 'execution_blocked', code: error.code },
+          output: { message: error.message },
+          now: now(),
+        });
+        const last = await getLastStep(db, run.investigationId);
+        await updateInvestigation(db, run.investigationId, {
+          policyDisposition: 'needs_review',
+          policyReasonsJson: JSON.stringify([...policy.reasons, 'execution_blocked']),
+          stepsCount: last?.seq ?? run.stepsCount,
+        });
+      }
+    }
+
+    if (finalStatus === 'awaiting_review') {
+      await updateDispute(db, disputeId, { status: 'awaiting_review' }, now());
+    }
+
+    try {
+      await writeCaseFile(env.EVIDENCE, db, disputeId, {
+        now: now(),
+        aiProfilesJson: env.AI_PROFILES,
+      });
+    } catch {
+      console.error(
+        JSON.stringify({
+          level: 'error',
+          msg: 'case_file_write_failed',
+          dispute_id: disputeId,
+          key: caseFileKey(disputeId),
+        }),
+      );
+    }
+
+    log({
+      msg: 'investigation_finished',
+      dispute_id: disputeId,
+      investigation_id: run.investigationId,
+      status: finalStatus,
+      source: run.source,
+      steps: run.stepsCount,
+      duration_ms: now() - started,
+    });
+    return { outcome: finalStatus, investigationId: run.investigationId };
+  } catch (error) {
+    const latest = await getLatestInvestigation(db, disputeId).catch(() => undefined);
+    if (latest?.status === 'running') {
+      await updateInvestigation(db, latest.id, {
+        status: 'failed',
+        error: 'Investigation failed',
+        finishedAt: now(),
+      }).catch(() => undefined);
+    }
+    throw error;
+  }
+}
+
+function defaultProvider(deps: ProcessDeps) {
+  return async (activeName: string): Promise<ProviderHandle> => {
+    const { profile, provider } = await getActiveProvider(deps.env, activeName, {
+      fetch: deps.fetch,
+    });
+    return { profile: { name: profile.name, model: profile.model }, provider };
+  };
+}
