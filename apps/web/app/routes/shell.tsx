@@ -23,6 +23,7 @@ import { TYPE_ICONS, TYPE_LABELS } from '~/lib/labels';
 import { formatNaira } from '@trails/shared';
 import { shortId } from '~/lib/format';
 import { getSession } from '~/api/generated/session/session';
+import { useListApprovals } from '~/api/generated/approvals/approvals';
 import {
   keys,
   useDisputeSearch,
@@ -143,6 +144,11 @@ export default function Shell() {
   const permissions = usePermissions();
   const granted = useMemo(() => session.data?.permissions ?? [], [session.data]);
   const isAdmin = permissions.can('demo.use');
+  const approvals = useListApprovals(
+    { state: 'awaiting_approval', page_size: 1 },
+    { query: { enabled: permissions.has('actions.decide'), refetchInterval: 15_000 } },
+  );
+  const waiting = approvals.data?.total ?? 0;
 
   const items = useMemo<SidebarItem[]>(
     () =>
@@ -151,8 +157,9 @@ export default function Shell() {
         label: entry.label,
         icon: entry.icon,
         to: entry.to,
+        count: entry.id === 'approvals' ? waiting : undefined,
       })),
-    [granted],
+    [granted, waiting],
   );
 
   const footerItems = useMemo<SidebarItem[]>(

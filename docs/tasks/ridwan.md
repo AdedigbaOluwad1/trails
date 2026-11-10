@@ -88,7 +88,7 @@ Task IDs match the overview in `docs/TASKS.md`. Dependencies named below may be 
 **Do:** Rename disputes to cases. Case detail shows trace, evidence with verified paths, decision, disposition, actions and their states. Support gets a reduced view.
 **Done when:** the support view shows no trace or evidence even in the DOM.
 
-### - [ ] W06 · Approval queue · M
+### - [x] W06 · Approval queue · M
 
 **Deps:** C05
 **Do:** Pending external actions with the exact payload, amount, evidence summary, approve and reject (reason required), shadow actions marked clearly.

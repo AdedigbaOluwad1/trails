@@ -18,6 +18,7 @@ export default [
     route('cases/:id', 'routes/case-detail.tsx'),
     route('insights', 'routes/insights.tsx'),
     route('audit', 'routes/audit.tsx'),
+    route('approvals', 'routes/approvals.tsx'),
     route('tools', 'routes/tools.tsx'),
     route('tools/new', 'routes/tool-form.tsx', { id: 'tool-new' }),
     route('tools/:id', 'routes/tool-detail.tsx'),
