@@ -707,3 +707,21 @@ Impact: components/ui/{spinner,badge,avatar,status-pill,risk-pill,role-pill,type
 - A new `name` mask (`Ada L.`) joins the tool mask kinds. Counterparty names are masked by the gateway now, not by the API.
 - A pack is a JSON-shaped object (`packs/failedWithdrawal.ts`): a connection, tool definitions with samples, and a case type. `POST /packs/{key}/import` (admin) creates the connection if it is the demo host and none exists, creates or versions each tool, then creates or versions the case type. Importing twice is safe and adds no versions. A pack whose connection is not mapped to an existing one answers 409 with `missing_connections`. `GET /packs` lists packs and whether each is imported.
 - The case type has six outcomes (`reverse_debit`, `refund_duplicate`, `escalate_unauthorised`, `escalate_non_delivery`, `reject_legitimate`, `manual_review`) and rules in the same order as the old policy: fraud, value cap (5,000,000 kobo), low confidence (below 0.9), thin evidence (fewer than 2), then auto-resolve for the two auto outcomes. Guardrails come on top.
+
+## D-083 Mock API for the web track (C05)
+
+- `VITE_MOCK=1 pnpm dev` swaps `apiFetch` for an in-memory handler set in `apps/web/app/mocks`. No new dependency: MSW would add a service worker and a package for something one function can do. The swap to the real API (W10) is deleting the branch in `fetcher.ts` and the `mocks` folder.
+- Handlers enforce the same permission and plane checks as the contract, so a role that should get a 403 gets one. A test reads the generated client and fails if any new endpoint has no mock route. Four sign-ins are offered on the login page: admin, a second admin, analyst, support, and a platform operator.
+- The mock ledger can be broken from the ledger page (mock mode only) to show the break state.
+
+## D-084 Enabling auto-resolve and auto-execution shows a replay first
+
+- The enable dialog replays recent decided cases against today's published rules through the simulator and reports how many would resolve without a person, then lists the shadow log. The agreement figure is the share of replayed cases that auto-resolve, because the contract has no analyst-agreement number yet.
+- The shadow log is read through the approvals endpoint, which needs `actions.decide`. An admin does not have it by default, so the dialog says so instead of showing an empty log. Raised with Dara: either a read-only shadow log for admins or an agreement rate in the safety settings response.
+
+## D-085 Contract gaps found while building the screens
+
+- `CaseTypeVersion`, `LedgerBlock` and `LedgerBreak` generate as `X | null` because the schema is registered nullable and reused. The screens narrow with `NonNullable`. The schemas should be registered without `.nullable()` and made nullable at the use site.
+- `CaseListItem` carries `confidence`, `disposition` and `pending_action` for every role. Support should receive a list item without them, as it does for case detail. The mock returns nulls for support until the contract changes.
+- Analysts cannot list a case type's outcomes (`case_types.manage` only), so the override dialog takes the outcome key as text.
+- Members and roles still use the old `/team` endpoints with `viewer`. They move to `support` when the member endpoints are in the contract.

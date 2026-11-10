@@ -25,6 +25,7 @@ export default [
     route('tools/:id/edit', 'routes/tool-form.tsx', { id: 'tool-edit' }),
     route('connections', 'routes/connections.tsx'),
     route('ledger', 'routes/ledger.tsx'),
+    route('safety', 'routes/safety.tsx'),
     route('case-types', 'routes/case-types.tsx'),
     route('case-types/:id', 'routes/case-type-detail.tsx'),
     route('team', 'routes/team.tsx'),

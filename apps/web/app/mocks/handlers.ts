@@ -48,6 +48,41 @@ const store = {
   breakGlass: structuredClone(seed.BREAK_GLASS),
   tenants: structuredClone(seed.TENANTS),
   modelProfile: 'onprem',
+  team: [
+    {
+      id: 'stf_1',
+      staff_id: '100482',
+      name: 'Amaka Obi',
+      email: 'admin@acme.test',
+      role: 'admin',
+      status: 'active',
+      invited_by: null,
+      created_at: seed.NOW - 40 * 86_400_000,
+      last_sign_in_at: seed.NOW - 3_600_000,
+    },
+    {
+      id: 'stf_2',
+      staff_id: '100731',
+      name: 'Tunde Bello',
+      email: 'analyst@acme.test',
+      role: 'analyst',
+      status: 'active',
+      invited_by: 'stf_1',
+      created_at: seed.NOW - 30 * 86_400_000,
+      last_sign_in_at: seed.NOW - 7_200_000,
+    },
+    {
+      id: 'stf_3',
+      staff_id: '100905',
+      name: 'Zainab Musa',
+      email: 'support@acme.test',
+      role: 'viewer',
+      status: 'active',
+      invited_by: 'stf_1',
+      created_at: seed.NOW - 20 * 86_400_000,
+      last_sign_in_at: null,
+    },
+  ] as Json[],
   counter: 100,
 };
 
@@ -460,6 +495,15 @@ const routes: Route[] = [
     },
   },
   {
+    method: 'GET',
+    pattern: /^\/connections\/(?<id>[^/]+)$/,
+    permission: 'connections.manage',
+    plane: 'workspace',
+    run: ({ params }) =>
+      store.connections.find((x) => x.id === params.id) ??
+      fail(404, 'not_found', 'Connection not found.'),
+  },
+  {
     method: 'PATCH',
     pattern: /^\/connections\/(?<id>[^/]+)$/,
     permission: 'connections.manage',
@@ -525,6 +569,13 @@ const routes: Route[] = [
         },
       ]);
     },
+  },
+  {
+    method: 'POST',
+    pattern: /^\/case-types$/,
+    permission: 'case_types.manage',
+    plane: 'workspace',
+    run: () => fail(409, 'conflict', 'The mock has one case type and cannot create another.'),
   },
   {
     method: 'GET',
@@ -624,6 +675,13 @@ const routes: Route[] = [
     permission: 'cases.note',
     plane: 'workspace',
     run: ({ params }) => ({ id: params.id, ok: true }),
+  },
+  {
+    method: 'POST',
+    pattern: /^\/cases\/(?<id>[^/]+)\/reveal$/,
+    permission: 'values.reveal',
+    plane: 'workspace',
+    run: ({ body }) => ({ field: String(body.field), value: '0123456789', logged_at: Date.now() }),
   },
   {
     method: 'GET',
@@ -921,6 +979,120 @@ const routes: Route[] = [
   },
   {
     method: 'GET',
+    pattern: /^\/config\/ai-profiles$/,
+    permission: 'model_profile.manage',
+    plane: 'workspace',
+    run: () => [
+      {
+        name: 'onprem',
+        label: 'On-premise (Ollama)',
+        kind: 'onprem',
+        model: 'qwen3.6',
+        endpoint: 'http://localhost:11434/v1',
+        active: store.modelProfile === 'onprem',
+      },
+      {
+        name: 'hosted',
+        label: 'Workers AI',
+        kind: 'hosted',
+        model: '@cf/meta/llama-3.3-70b',
+        endpoint: 'https://gateway.ai.cloudflare.com',
+        active: store.modelProfile === 'hosted',
+      },
+    ],
+  },
+  {
+    method: 'POST',
+    pattern: /^\/settings\/break-glass$/,
+    permission: 'break_glass.grant',
+    plane: 'workspace',
+    run: ({ body, email }) => {
+      const grant = {
+        id: id('bg'),
+        operator_email: String(body.operator_email),
+        case_ids: body.case_ids as string[],
+        reason: String(body.reason),
+        requested_by: email,
+        confirmed_by: null,
+        starts_at: Date.now(),
+        expires_at: Date.now() + Number(body.duration_minutes) * 60_000,
+        revoked_at: null,
+        status: 'active' as const,
+        reads: 0,
+      };
+      store.breakGlass.push(grant);
+      return grant;
+    },
+  },
+  {
+    method: 'POST',
+    pattern: /^\/settings\/break-glass\/(?<id>[^/]+)\/revoke$/,
+    permission: 'break_glass.grant',
+    plane: 'workspace',
+    run: ({ params }) => {
+      const grant =
+        store.breakGlass.find((g) => g.id === params.id) ??
+        fail(404, 'not_found', 'No such grant.');
+      grant.status = 'revoked';
+      grant.revoked_at = Date.now();
+      return grant;
+    },
+  },
+  {
+    method: 'GET',
+    pattern: /^\/me$/,
+    permission: 'any',
+    run: ({ role, email }) => ({
+      email,
+      name: roleForIdentity(email).name,
+      staff_id: '100482',
+      role: role === 'support' ? 'viewer' : role === 'platform_operator' ? 'admin' : role,
+      auth_mode: 'dev',
+      signed_in_at: Date.now() - 3_600_000,
+    }),
+  },
+  {
+    method: 'GET',
+    pattern: /^\/team$/,
+    permission: 'members.manage',
+    plane: 'workspace',
+    run: () => store.team,
+  },
+  {
+    method: 'POST',
+    pattern: /^\/team$/,
+    permission: 'members.manage',
+    plane: 'workspace',
+    run: ({ body, email }) => {
+      const member = {
+        id: id('stf'),
+        staff_id: String(100000 + store.counter),
+        name: String(body.name),
+        email: String(body.email),
+        role: body.role,
+        status: 'invited',
+        invited_by: email,
+        created_at: Date.now(),
+        last_sign_in_at: null,
+      };
+      store.team.push(member);
+      return member;
+    },
+  },
+  {
+    method: 'PATCH',
+    pattern: /^\/team\/(?<id>[^/]+)$/,
+    permission: 'members.manage',
+    plane: 'workspace',
+    run: ({ params, body }) => {
+      const member =
+        store.team.find((m) => m.id === params.id) ?? fail(404, 'not_found', 'No such member.');
+      Object.assign(member, body);
+      return member;
+    },
+  },
+  {
+    method: 'GET',
     pattern: /^\/platform\/health$/,
     permission: 'platform.health.view',
     plane: 'platform',
@@ -1024,4 +1196,8 @@ export async function mockFetch<T>(url: string, options: RequestInit = {}): Prom
     return structuredClone(result) as T;
   }
   return fail(404, 'not_found', `The mock has no handler for ${method} ${path}.`);
+}
+
+export function hasMockRoute(method: string, path: string): boolean {
+  return routes.some((route) => route.method === method.toUpperCase() && route.pattern.test(path));
 }

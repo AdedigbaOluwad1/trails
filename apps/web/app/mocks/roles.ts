@@ -64,6 +64,7 @@ export const MOCK_ROLE_PERMISSIONS: Record<Role, Permission[]> = {
 
 export const MOCK_IDENTITIES: { identity: string; role: Role; name: string }[] = [
   { identity: 'admin@acme.test', role: 'admin', name: 'Amaka Obi' },
+  { identity: 'admin2@acme.test', role: 'admin', name: 'Chidi Eze' },
   { identity: 'analyst@acme.test', role: 'analyst', name: 'Tunde Bello' },
   { identity: 'support@acme.test', role: 'support', name: 'Zainab Musa' },
   { identity: 'operator@trails.test', role: 'platform_operator', name: 'Ops Operator' },

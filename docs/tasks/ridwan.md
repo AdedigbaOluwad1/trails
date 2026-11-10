@@ -100,7 +100,7 @@ Task IDs match the overview in `docs/TASKS.md`. Dependencies named below may be 
 **Do:** Verification status for the current range, last sealed block, last anchor per kind, proof download, first broken entry on failure.
 **Done when:** a mocked break is shown clearly and the case no longer reads as clean.
 
-### - [ ] W08 · Safety and settings · M
+### - [x] W08 · Safety and settings · M
 
 **Deps:** C05
 **Do:** Shadow mode, auto-resolve, auto-execution, caps and the kill switch, with the two-admin confirmation flow; model profile; members and roles; API keys; webhooks.
