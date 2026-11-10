@@ -26,6 +26,7 @@ import type {
   GetApiV1AuditAccessParams,
   GetApiV1AuditActionsParams,
   GetApiV1AuditInvestigationsParams,
+  Integrity,
   InvestigationAuditPage
 } from '../model';
 
@@ -366,6 +367,106 @@ export function useGetApiV1AuditAccess<TData = Awaited<ReturnType<typeof getApiV
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getGetApiV1AuditAccessQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getGetApiV1AuditIntegrityUrl = () => {
+
+
+
+
+  return `/api/v1/audit/integrity`
+}
+
+/**
+ * @summary Verify the hash chain of the most recent investigations
+ */
+export const getApiV1AuditIntegrity = async ( options?: Parameters<typeof apiFetch>[1]): Promise<Integrity> => {
+
+  return apiFetch<Integrity>(getGetApiV1AuditIntegrityUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetApiV1AuditIntegrityQueryKey = () => {
+    return [
+    `/api/v1/audit/integrity`
+    ] as const;
+    }
+
+
+export const getGetApiV1AuditIntegrityQueryOptions = <TData = Awaited<ReturnType<typeof getApiV1AuditIntegrity>>, TError = ErrorType<Error>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuditIntegrity>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetApiV1AuditIntegrityQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiV1AuditIntegrity>>> = ({ signal }) => getApiV1AuditIntegrity({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuditIntegrity>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetApiV1AuditIntegrityQueryResult = NonNullable<Awaited<ReturnType<typeof getApiV1AuditIntegrity>>>
+export type GetApiV1AuditIntegrityQueryError = ErrorType<Error>
+
+
+/** @summary Verify the hash chain of the most recent investigations */
+export function useGetApiV1AuditIntegrity<TData = Awaited<ReturnType<typeof getApiV1AuditIntegrity>>, TError = ErrorType<Error>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuditIntegrity>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiV1AuditIntegrity>>,
+          TError,
+          Awaited<ReturnType<typeof getApiV1AuditIntegrity>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Verify the hash chain of the most recent investigations */
+export function useGetApiV1AuditIntegrity<TData = Awaited<ReturnType<typeof getApiV1AuditIntegrity>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuditIntegrity>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiV1AuditIntegrity>>,
+          TError,
+          Awaited<ReturnType<typeof getApiV1AuditIntegrity>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Verify the hash chain of the most recent investigations */
+export function useGetApiV1AuditIntegrity<TData = Awaited<ReturnType<typeof getApiV1AuditIntegrity>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuditIntegrity>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Verify the hash chain of the most recent investigations */
+export function useGetApiV1AuditIntegrity<TData = Awaited<ReturnType<typeof getApiV1AuditIntegrity>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuditIntegrity>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetApiV1AuditIntegrityQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
