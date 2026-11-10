@@ -1,46 +1,19 @@
 import { z } from '@hono/zod-openapi';
+import {
+  PERMISSION_NAMES,
+  PLANES,
+  PLATFORM_ROLE_NAMES,
+  ROLE_NAMES,
+  WORKSPACE_ROLE_NAMES,
+} from '@trails/shared';
 
-export const WORKSPACE_ROLE_NAMES = ['admin', 'analyst', 'support'] as const;
-export const PLATFORM_ROLE_NAMES = ['platform_operator'] as const;
-export const ROLE_NAMES = ['platform_operator', 'admin', 'analyst', 'support'] as const;
-
-export const PERMISSION_NAMES = [
-  'platform.health.view',
-  'platform.metrics.view',
-  'platform.tenants.manage',
-  'workspace.metrics.view',
-  'cases.view_content',
-  'cases.view_status',
-  'cases.create',
-  'cases.note',
-  'cases.escalate',
-  'cases.escalate_request',
-  'decisions.override',
-  'actions.decide',
-  'values.reveal',
-  'tools.manage',
-  'connections.manage',
-  'case_types.manage',
-  'simulator.run',
-  'simulator.view',
-  'safety.manage',
-  'members.manage',
-  'api_keys.manage',
-  'webhooks.manage',
-  'model_profile.manage',
-  'break_glass.grant',
-  'ledger.view',
-  'ledger.view_own_status',
-  'ledger.verify',
-  'proof.download',
-  'access_log.view',
-] as const;
+export { PERMISSION_NAMES, PLATFORM_ROLE_NAMES, ROLE_NAMES, WORKSPACE_ROLE_NAMES };
 
 export const roleSchema = z.enum(ROLE_NAMES).openapi('Role');
 export const workspaceRoleSchema = z.enum(WORKSPACE_ROLE_NAMES).openapi('WorkspaceRole');
 export const permissionSchema = z.enum(PERMISSION_NAMES).openapi('Permission');
 
-export const planeSchema = z.enum(['platform', 'workspace']).openapi('Plane');
+export const planeSchema = z.enum(PLANES).openapi('Plane');
 
 export const sessionSchema = z
   .object({

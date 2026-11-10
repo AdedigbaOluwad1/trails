@@ -445,10 +445,10 @@ Every entry sits on two chains at once. Deleting a whole case, inserting one aft
 Entries are sealed into a block when either N entries have accumulated or T seconds have passed, whichever comes first.
 
 ```
-block.hash = SHA256(
-  version | workspace_id | block_no | prev_block_hash |
-  first_ws_seq | last_ws_seq | merkle_root | sealed_at
-)
+block.hash = SHA256(canonical_json({
+  record, encoding_version, workspace_id, block_no, prev_block_hash,
+  first_ws_seq, last_ws_seq, merkle_root, sealed_at
+}))
 ```
 
 - `merkle_root` is the root of a binary Merkle tree over the entry hashes in the block, with domain-separated leaf and node hashing to prevent second-preimage tricks.
@@ -459,7 +459,7 @@ block.hash = SHA256(
 
 - Each block is signed with Ed25519 over `block.hash`. The public key is published at a well-known path and recorded in the ledger itself when it is created or rotated.
 - The private key is a Worker secret. Enterprise workspaces can hold their own key, so that even we cannot produce a valid block for them. Verify the current Web Crypto Ed25519 support in the Workers runtime before depending on it (project rule 10); if it is missing, use ECDSA P-256 and note it in `DECISIONS.md`.
-- Key rotation seals a block that announces the new key, signed by the old one. Verifiers follow the chain of keys.
+- Key rotation writes a key record that announces the new key and is signed by the old one, and a ledger entry that carries it. Verifiers follow the chain of keys, and accept a block only from the key that was current when it was sealed.
 
 ### Anchoring
 
