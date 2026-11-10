@@ -31,7 +31,7 @@ export const getCustomerProfile = defineTool({
     const since = ctx.now - WINDOW_DAYS * MS_PER_DAY;
     const [history, disputeCount] = await Promise.all([
       listCustomerTransactionsSince(ctx.db, customer.id, since, ctx.now),
-      countCustomerDisputesSince(ctx.db, customer.id, since),
+      countCustomerDisputesSince(ctx.db, ctx.scope, customer.id, since),
     ]);
     const others = history.filter((t) => t.id !== ctx.transactionId);
     const successful = others.filter((t) => t.status === 'successful');

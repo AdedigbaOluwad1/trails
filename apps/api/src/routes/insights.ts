@@ -64,11 +64,13 @@ const integrityRoute = createRoute({
 });
 
 export const insights = createRouter()
-  .openapi(overviewRoute, async (c) => c.json(await computeOverview(c.get('db'), Date.now()), 200))
+  .openapi(overviewRoute, async (c) =>
+    c.json(await computeOverview(c.get('db'), c.get('scope'), Date.now()), 200),
+  )
   .openapi(insightsRoute, async (c) => {
     const { days } = c.req.valid('query');
-    return c.json(await computeInsights(c.get('db'), Date.now(), days), 200);
+    return c.json(await computeInsights(c.get('db'), c.get('scope'), Date.now(), days), 200);
   })
   .openapi(integrityRoute, async (c) =>
-    c.json(await computeIntegrity(c.get('db'), Date.now()), 200),
+    c.json(await computeIntegrity(c.get('db'), c.get('scope'), Date.now()), 200),
   );

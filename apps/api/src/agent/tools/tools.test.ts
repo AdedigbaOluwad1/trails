@@ -1,3 +1,4 @@
+import { DEMO_SCOPE } from '../../db/scope';
 import { describe, expect, it } from 'vitest';
 import { generateSeed, seedDatabase } from '../../seed';
 import { createTestDb } from '../../test/db';
@@ -21,7 +22,13 @@ function casesOf(type: string, reason?: string) {
     .filter((c) => c.expectedClassifiedType === type && (!reason || c.reasonCode === reason))
     .map((c) => {
       const txn = data.transactions.find((t: Json) => t.id === c.transactionId)!;
-      const ctx: ToolContext = { db, now: NOW, customerId: txn.customerId, transactionId: txn.id };
+      const ctx: ToolContext = {
+        db,
+        scope: DEMO_SCOPE,
+        now: NOW,
+        customerId: txn.customerId,
+        transactionId: txn.id,
+      };
       return { demo: c, txn, ctx };
     });
 }
@@ -201,7 +208,13 @@ describe('get_device_and_location', () => {
 
   it('returns a null device for card-present transactions', async () => {
     const pos = data.transactions.find((t: Json) => t.channel === 'pos' && t.deviceId === null)!;
-    const ctx: ToolContext = { db, now: NOW, customerId: pos.customerId, transactionId: pos.id };
+    const ctx: ToolContext = {
+      db,
+      scope: DEMO_SCOPE,
+      now: NOW,
+      customerId: pos.customerId,
+      transactionId: pos.id,
+    };
     const out = await ok(ctx, 'get_device_and_location', { transaction_id: pos.id });
     expect(out.device).toBeNull();
     expect(out.device_first_seen_within_24h).toBeNull();
@@ -326,7 +339,13 @@ describe('masking and untrusted helpers', () => {
     for (const demo of data.demoCases) {
       const txn = data.transactions.find((t: Json) => t.id === demo.transactionId)!;
       const customer = data.customers.find((c) => c.id === txn.customerId)!;
-      const ctx: ToolContext = { db, now: NOW, customerId: txn.customerId, transactionId: txn.id };
+      const ctx: ToolContext = {
+        db,
+        scope: DEMO_SCOPE,
+        now: NOW,
+        customerId: txn.customerId,
+        transactionId: txn.id,
+      };
       const outputs = await Promise.all([
         runTool(ctx, 'get_transaction', { transaction_id: txn.id }),
         runTool(ctx, 'get_customer_profile', { customer_id: customer.id }),

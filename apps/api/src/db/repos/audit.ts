@@ -1,5 +1,6 @@
-import { count, desc } from 'drizzle-orm';
+import { count, desc, eq } from 'drizzle-orm';
 import type { Db } from '../client';
+import type { Scope } from '../scope';
 import { analystActions, investigations } from '../schema';
 
 function window(page: number, pageSize: number) {
@@ -8,7 +9,7 @@ function window(page: number, pageSize: number) {
   return { page: current, pageSize: size, offset: (current - 1) * size };
 }
 
-export async function listInvestigationAudit(db: Db, page: number, pageSize: number) {
+export async function listInvestigationAudit(db: Db, scope: Scope, page: number, pageSize: number) {
   const w = window(page, pageSize);
   const [items, total] = await Promise.all([
     db
@@ -23,24 +24,32 @@ export async function listInvestigationAudit(db: Db, page: number, pageSize: num
         finishedAt: investigations.finishedAt,
       })
       .from(investigations)
+      .where(eq(investigations.workspaceId, scope.workspaceId))
       .orderBy(desc(investigations.startedAt), desc(investigations.id))
       .limit(w.pageSize)
       .offset(w.offset),
-    db.select({ total: count() }).from(investigations),
+    db
+      .select({ total: count() })
+      .from(investigations)
+      .where(eq(investigations.workspaceId, scope.workspaceId)),
   ]);
   return { items, total: total[0]?.total ?? 0, page: w.page, pageSize: w.pageSize };
 }
 
-export async function listActionAudit(db: Db, page: number, pageSize: number) {
+export async function listActionAudit(db: Db, scope: Scope, page: number, pageSize: number) {
   const w = window(page, pageSize);
   const [items, total] = await Promise.all([
     db
       .select()
       .from(analystActions)
+      .where(eq(analystActions.workspaceId, scope.workspaceId))
       .orderBy(desc(analystActions.createdAt), desc(analystActions.id))
       .limit(w.pageSize)
       .offset(w.offset),
-    db.select({ total: count() }).from(analystActions),
+    db
+      .select({ total: count() })
+      .from(analystActions)
+      .where(eq(analystActions.workspaceId, scope.workspaceId)),
   ]);
   return { items, total: total[0]?.total ?? 0, page: w.page, pageSize: w.pageSize };
 }

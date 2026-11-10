@@ -1,5 +1,6 @@
-import { DEMO_WORKSPACE_ID, ID_PREFIXES, type AgentStepKind } from '@trails/shared';
+import { ID_PREFIXES, type AgentStepKind } from '@trails/shared';
 import type { Db } from '../db/client';
+import type { Scope } from '../db/scope';
 import { newId } from '../db/ids';
 import { getLastStep, insertStep, listSteps, type AgentStepRow } from '../db/repos/steps';
 
@@ -103,25 +104,27 @@ function serialise<T>(key: string, task: () => Promise<T>): Promise<T> {
   return next;
 }
 
-export function appendStep(db: Db, step: AppendStepInput): Promise<AgentStepRow> {
-  return serialise(step.investigationId, () => appendStepNow(db, step));
+export function appendStep(db: Db, scope: Scope, step: AppendStepInput): Promise<AgentStepRow> {
+  return serialise(`${scope.workspaceId}:${step.investigationId}`, () =>
+    appendStepNow(db, scope, step),
+  );
 }
 
-async function appendStepNow(db: Db, step: AppendStepInput): Promise<AgentStepRow> {
+async function appendStepNow(db: Db, scope: Scope, step: AppendStepInput): Promise<AgentStepRow> {
   const input = limitForStorage(step.input);
   const output = limitForStorage(step.output);
   const toolName = step.toolName ?? null;
   const createdAt = step.now ?? Date.now();
 
   for (let attempt = 0; attempt < MAX_APPEND_ATTEMPTS; attempt++) {
-    const last = await getLastStep(db, step.investigationId);
+    const last = await getLastStep(db, scope, step.investigationId);
     const seq = (last?.seq ?? 0) + 1;
     const prevHash = last?.hash ?? GENESIS_HASH;
     const hash = await computeStepHash({ prevHash, seq, kind: step.kind, toolName, input, output });
 
     const row: AgentStepRow = {
       id: newId(ID_PREFIXES.step, createdAt),
-      workspaceId: DEMO_WORKSPACE_ID,
+      workspaceId: scope.workspaceId,
       investigationId: step.investigationId,
       seq,
       kind: step.kind,
@@ -134,7 +137,7 @@ async function appendStepNow(db: Db, step: AppendStepInput): Promise<AgentStepRo
       createdAt,
     };
     try {
-      await insertStep(db, row);
+      await insertStep(db, scope, row);
       return row;
     } catch (error) {
       if (!isUniqueViolation(error)) throw error;
@@ -157,8 +160,12 @@ function parseStored(json: string): { ok: true; value: unknown } | { ok: false }
   }
 }
 
-export async function verifyChain(db: Db, investigationId: string): Promise<ChainVerification> {
-  const steps = await listSteps(db, investigationId);
+export async function verifyChain(
+  db: Db,
+  scope: Scope,
+  investigationId: string,
+): Promise<ChainVerification> {
+  const steps = await listSteps(db, scope, investigationId);
   let expectedPrev = GENESIS_HASH;
 
   for (const [index, step] of steps.entries()) {

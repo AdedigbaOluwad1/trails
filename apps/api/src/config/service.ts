@@ -1,4 +1,5 @@
 import type { Db } from '../db/client';
+import type { Scope } from '../db/scope';
 import { listConfigRows, upsertConfigRow } from '../db/repos/config';
 import {
   CONFIG_SCHEMAS,
@@ -9,6 +10,10 @@ import {
 } from './keys';
 
 export const CONFIG_CACHE_KEY = 'config:all';
+
+export function configCacheKey(scope: Scope) {
+  return `${CONFIG_CACHE_KEY}:${scope.workspaceId}`;
+}
 export const CONFIG_CACHE_FRESH_MS = 30_000;
 const KV_MIN_TTL_SECONDS = 60;
 
@@ -25,6 +30,7 @@ interface CachedConfig {
 
 export interface ConfigServiceOptions {
   db: Db;
+  scope: Scope;
   kv: KVNamespace;
   aiActiveProfileFallback: string;
   now?: () => number;
@@ -38,12 +44,12 @@ export class ConfigService {
   }
 
   async getAll(): Promise<ConfigValues> {
-    const cached = await this.opts.kv.get<CachedConfig>(CONFIG_CACHE_KEY, 'json');
+    const cached = await this.opts.kv.get<CachedConfig>(configCacheKey(this.opts.scope), 'json');
     if (cached && this.now() - cached.cachedAt < CONFIG_CACHE_FRESH_MS) return cached.values;
 
     const values = await this.load();
     const payload: CachedConfig = { cachedAt: this.now(), values };
-    await this.opts.kv.put(CONFIG_CACHE_KEY, JSON.stringify(payload), {
+    await this.opts.kv.put(configCacheKey(this.opts.scope), JSON.stringify(payload), {
       expirationTtl: KV_MIN_TTL_SECONDS,
     });
     return values;
@@ -70,21 +76,21 @@ export class ConfigService {
 
     const updatedAt = this.now();
     for (const [key, value] of accepted) {
-      await upsertConfigRow(this.opts.db, {
+      await upsertConfigRow(this.opts.db, this.opts.scope, {
         key,
         valueJson: JSON.stringify(value),
         updatedAt,
         updatedBy,
       });
     }
-    await this.opts.kv.delete(CONFIG_CACHE_KEY);
+    await this.opts.kv.delete(configCacheKey(this.opts.scope));
     return this.getAll();
   }
 
   private async load(): Promise<ConfigValues> {
     const values = configDefaults(this.opts.aiActiveProfileFallback);
     const target = values as Record<ConfigKey, unknown>;
-    for (const row of await listConfigRows(this.opts.db)) {
+    for (const row of await listConfigRows(this.opts.db, this.opts.scope)) {
       if (!isConfigKey(row.key)) continue;
       try {
         const parsed = CONFIG_SCHEMAS[row.key].safeParse(JSON.parse(row.valueJson));

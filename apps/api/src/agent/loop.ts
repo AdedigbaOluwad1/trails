@@ -8,6 +8,7 @@ import {
   type ToolCall,
 } from '../ai/provider';
 import type { Db } from '../db/client';
+import type { Scope } from '../db/scope';
 import { newId } from '../db/ids';
 import { insertInvestigation, nextAttempt, updateInvestigation } from '../db/repos/investigations';
 import { appendStep, type AppendStepInput } from './audit';
@@ -41,6 +42,7 @@ export interface AgentConfig {
 
 export interface AgentRunInput {
   db: Db;
+  scope: Scope;
   provider: LLMProvider;
   dispute: PromptDispute;
   config: AgentConfig;
@@ -65,12 +67,12 @@ interface TimedResult {
 }
 
 export async function runAgent(input: AgentRunInput): Promise<AgentRunResult> {
-  const { db, provider, dispute, config, profile } = input;
+  const { db, scope, provider, dispute, config, profile } = input;
   const now = input.now ?? Date.now;
 
-  const attempt = await nextAttempt(db, dispute.id);
+  const attempt = await nextAttempt(db, scope, dispute.id);
   const investigationId = newId(ID_PREFIXES.investigation, now());
-  await insertInvestigation(db, {
+  await insertInvestigation(db, scope, {
     id: investigationId,
     disputeId: dispute.id,
     attempt,
@@ -87,15 +89,16 @@ export async function runAgent(input: AgentRunInput): Promise<AgentRunResult> {
   let toolOrdinal = 0;
 
   const record = async (step: Omit<AppendStepInput, 'investigationId' | 'now'>) => {
-    const row = await appendStep(db, { ...step, investigationId, now: now() });
+    const row = await appendStep(db, scope, { ...step, investigationId, now: now() });
     stepsCount = row.seq;
     return row;
   };
   const syncProgress = () =>
-    updateInvestigation(db, investigationId, { stepsCount, tokensIn, tokensOut });
+    updateInvestigation(db, scope, investigationId, { stepsCount, tokensIn, tokensOut });
 
   const toolContext: ToolContext = {
     db,
+    scope,
     now: now(),
     customerId: dispute.customerId,
     transactionId: dispute.transactionId,
@@ -250,7 +253,7 @@ export async function runAgent(input: AgentRunInput): Promise<AgentRunResult> {
       tokensOut,
     };
   } catch (error) {
-    await updateInvestigation(db, investigationId, {
+    await updateInvestigation(db, scope, investigationId, {
       status: 'failed',
       error: error instanceof ProviderError ? error.message : 'Investigation failed',
       finishedAt: now(),

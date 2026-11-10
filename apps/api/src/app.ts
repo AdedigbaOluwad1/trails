@@ -6,7 +6,7 @@ import { enqueueInvestigation } from './queue/producer';
 import { createDb, type Db } from './db/client';
 import { notFound, onError, validationHook } from './errors';
 import { ConfigService } from './config/service';
-import { createAuth } from './middleware/auth';
+import { attachScope, createAuth } from './middleware/auth';
 import { logger } from './middleware/logger';
 import { requestId } from './middleware/requestId';
 import { registerContracts } from './contracts';
@@ -53,29 +53,41 @@ export function createApp(deps: AppDeps = {}) {
       const db = deps.db ?? createDb(c.env.DB);
       c.set('db', db);
       c.set('fetchFn', deps.fetch ?? fetch);
-      c.set(
-        'enqueue',
-        deps.enqueue ??
-          ((disputeId) =>
-            enqueueInvestigation(c.env, disputeId, {
-              db,
-              config: c.get('config'),
-              fetch: c.get('fetchFn'),
-              ctx: executionContext(c),
-            })),
-      );
-      c.set(
-        'config',
-        new ConfigService({
-          db,
-          kv: c.env.CACHE,
-          aiActiveProfileFallback: c.env.AI_ACTIVE_PROFILE,
-        }),
-      );
       await next();
     }),
   );
   app.use('/api/*', createAuth({ testUser: deps.devUser }));
+  app.use('/api/*', attachScope);
+  app.use(
+    '/api/*',
+    createMiddleware<HonoEnv>(async (c, next) => {
+      const scope = c.get('scope');
+      if (scope) {
+        const db = c.get('db');
+        c.set(
+          'config',
+          new ConfigService({
+            db,
+            scope,
+            kv: c.env.CACHE,
+            aiActiveProfileFallback: c.env.AI_ACTIVE_PROFILE,
+          }),
+        );
+        c.set(
+          'enqueue',
+          deps.enqueue ??
+            ((disputeId) =>
+              enqueueInvestigation(c.env, scope, disputeId, {
+                db,
+                config: c.get('config'),
+                fetch: c.get('fetchFn'),
+                ctx: executionContext(c),
+              })),
+        );
+      }
+      await next();
+    }),
+  );
   app.onError(onError);
   app.notFound(notFound);
 

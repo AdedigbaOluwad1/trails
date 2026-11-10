@@ -1,3 +1,4 @@
+import { DEMO_SCOPE } from '../db/scope';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { appendStep } from '../agent/audit';
 import { createApp } from '../app';
@@ -336,7 +337,7 @@ describe('GET /disputes/{id}/trace', () => {
 
 describe('GET /disputes/{id}/case-file', () => {
   it('generates the file when no snapshot is stored', async () => {
-    await appendStep(db, {
+    await appendStep(db, DEMO_SCOPE, {
       investigationId: 'inv_2',
       kind: 'tool',
       toolName: 'get_transaction',
@@ -358,7 +359,7 @@ describe('GET /disputes/{id}/case-file', () => {
   });
 
   it('serves the stored snapshot when one exists', async () => {
-    r2 = createFakeR2({ 'cases/dsp_2/case-file.json': { marker: 'from-r2' } });
+    r2 = createFakeR2({ 'ws_demo/cases/dsp_2/case-file.json': { marker: 'from-r2' } });
     const body = await json(await get('/disputes/dsp_2/case-file'));
     expect(body).toEqual({ marker: 'from-r2' });
   });
@@ -371,13 +372,13 @@ describe('GET /disputes/{id}/case-file', () => {
 describe('GET /disputes/{id}/verify', () => {
   it('verifies the latest investigation chain', async () => {
     addInvestigation(db, 'inv_chain', 'dsp_1', { status: 'running' });
-    await appendStep(db, {
+    await appendStep(db, DEMO_SCOPE, {
       investigationId: 'inv_chain',
       kind: 'system',
       input: { event: 'start' },
       output: { message: 'Started' },
     });
-    await appendStep(db, {
+    await appendStep(db, DEMO_SCOPE, {
       investigationId: 'inv_chain',
       kind: 'tool',
       toolName: 'get_transaction',
@@ -392,7 +393,7 @@ describe('GET /disputes/{id}/verify', () => {
   it('reports the broken seq after tampering', async () => {
     addInvestigation(db, 'inv_chain', 'dsp_1', { status: 'running' });
     for (const n of [1, 2, 3]) {
-      await appendStep(db, {
+      await appendStep(db, DEMO_SCOPE, {
         investigationId: 'inv_chain',
         kind: 'system',
         input: { n },

@@ -9,6 +9,7 @@ import { getActiveProvider } from '../ai/profiles';
 import type { LLMProvider } from '../ai/provider';
 import type { ConfigService } from '../config/service';
 import type { Db } from '../db/client';
+import type { Scope } from '../db/scope';
 import type { AppEnv } from '../env';
 import { getDisputeById, updateDispute } from '../db/repos/disputes';
 import { getLatestInvestigation, updateInvestigation } from '../db/repos/investigations';
@@ -22,6 +23,7 @@ export interface ProviderHandle {
 export interface ProcessDeps {
   env: AppEnv;
   db: Db;
+  scope: Scope;
   config: ConfigService;
   getProvider?: (activeProfileName: string) => Promise<ProviderHandle>;
   fetch?: typeof fetch;
@@ -42,15 +44,15 @@ export async function processDispute(
   deps: ProcessDeps,
   disputeId: string,
 ): Promise<ProcessOutcome> {
-  const { db, env, config } = deps;
+  const { db, env, config, scope } = deps;
   const now = deps.now ?? Date.now;
 
-  const dispute = await getDisputeById(db, disputeId);
+  const dispute = await getDisputeById(db, scope, disputeId);
   if (!dispute) return { outcome: 'skipped', reason: 'not_found' };
   if (!OPEN_STATUSES.includes(dispute.status)) return { outcome: 'skipped', reason: 'not_open' };
 
   const started = now();
-  await updateDispute(db, disputeId, { status: 'investigating' }, now());
+  await updateDispute(db, scope, disputeId, { status: 'investigating' }, now());
 
   try {
     const values = await config.getAll();
@@ -58,6 +60,7 @@ export async function processDispute(
 
     const run = await runAgent({
       db,
+      scope,
       provider: handle.provider,
       dispute: {
         id: dispute.id,
@@ -76,7 +79,7 @@ export async function processDispute(
     });
 
     const { decision } = run;
-    const steps = await listSteps(db, run.investigationId);
+    const steps = await listSteps(db, scope, run.investigationId);
     const evidence = validateEvidence(decision, steps);
     const policy = applyPolicy({
       decision,
@@ -85,7 +88,7 @@ export async function processDispute(
       config: policyConfigFrom(values),
     });
 
-    await updateInvestigation(db, run.investigationId, {
+    await updateInvestigation(db, scope, run.investigationId, {
       status: 'completed',
       outcome: decision.outcome,
       confidence: decision.confidence,
@@ -100,7 +103,7 @@ export async function processDispute(
       evidenceValid: evidence.valid,
       finishedAt: now(),
     });
-    await updateDispute(db, disputeId, { classifiedType: decision.classified_type }, now());
+    await updateDispute(db, scope, disputeId, { classifiedType: decision.classified_type }, now());
 
     let finalStatus: 'resolved' | 'awaiting_review' = 'awaiting_review';
     const action = decision.recommended_action;
@@ -112,6 +115,7 @@ export async function processDispute(
       try {
         const executed = await executeResolution({
           db,
+          scope,
           disputeId,
           action,
           actor: 'agent',
@@ -121,15 +125,15 @@ export async function processDispute(
         finalStatus = executed.status === 'rejected' ? 'awaiting_review' : 'resolved';
       } catch (error) {
         if (!(error instanceof ExecutionError)) throw error;
-        await appendStep(db, {
+        await appendStep(db, scope, {
           investigationId: run.investigationId,
           kind: 'system',
           input: { event: 'execution_blocked', code: error.code },
           output: { message: error.message },
           now: now(),
         });
-        const last = await getLastStep(db, run.investigationId);
-        await updateInvestigation(db, run.investigationId, {
+        const last = await getLastStep(db, scope, run.investigationId);
+        await updateInvestigation(db, scope, run.investigationId, {
           policyDisposition: 'needs_review',
           policyReasonsJson: JSON.stringify([...policy.reasons, 'execution_blocked']),
           stepsCount: last?.seq ?? run.stepsCount,
@@ -138,11 +142,11 @@ export async function processDispute(
     }
 
     if (finalStatus === 'awaiting_review') {
-      await updateDispute(db, disputeId, { status: 'awaiting_review' }, now());
+      await updateDispute(db, scope, disputeId, { status: 'awaiting_review' }, now());
     }
 
     try {
-      await writeCaseFile(env.EVIDENCE, db, disputeId, {
+      await writeCaseFile(env.EVIDENCE, db, scope, disputeId, {
         now: now(),
         aiProfilesJson: env.AI_PROFILES,
       });
@@ -152,7 +156,7 @@ export async function processDispute(
           level: 'error',
           msg: 'case_file_write_failed',
           dispute_id: disputeId,
-          key: caseFileKey(disputeId),
+          key: caseFileKey(scope, disputeId),
         }),
       );
     }
@@ -168,9 +172,9 @@ export async function processDispute(
     });
     return { outcome: finalStatus, investigationId: run.investigationId };
   } catch (error) {
-    const latest = await getLatestInvestigation(db, disputeId).catch(() => undefined);
+    const latest = await getLatestInvestigation(db, scope, disputeId).catch(() => undefined);
     if (latest?.status === 'running') {
-      await updateInvestigation(db, latest.id, {
+      await updateInvestigation(db, scope, latest.id, {
         status: 'failed',
         error: 'Investigation failed',
         finishedAt: now(),

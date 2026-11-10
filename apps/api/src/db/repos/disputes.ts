@@ -13,9 +13,10 @@ import {
 } from 'drizzle-orm';
 import type { ClassifiedType, DisputeStatus } from '@trails/shared';
 import type { Db } from '../client';
+import type { Scope } from '../scope';
 import { customers, disputes, investigations, transactions } from '../schema';
 
-export type NewDispute = typeof disputes.$inferInsert;
+export type NewDispute = Omit<typeof disputes.$inferInsert, 'workspaceId'>;
 export type DisputeRow = typeof disputes.$inferSelect;
 
 export const DISPUTE_SORT_FIELDS = [
@@ -59,21 +60,26 @@ const latestInvestigationJoin = and(
   ),
 );
 
-export async function insertDispute(db: Db, row: NewDispute) {
-  await db.insert(disputes).values(row);
+export async function insertDispute(db: Db, scope: Scope, row: NewDispute) {
+  await db.insert(disputes).values({ ...row, workspaceId: scope.workspaceId });
 }
 
-export async function getDisputeById(db: Db, id: string) {
-  const rows = await db.select().from(disputes).where(eq(disputes.id, id)).limit(1);
+export async function getDisputeById(db: Db, scope: Scope, id: string) {
+  const rows = await db
+    .select()
+    .from(disputes)
+    .where(and(eq(disputes.workspaceId, scope.workspaceId), eq(disputes.id, id)))
+    .limit(1);
   return rows[0];
 }
 
-export async function findOpenDisputeForTransaction(db: Db, transactionId: string) {
+export async function findOpenDisputeForTransaction(db: Db, scope: Scope, transactionId: string) {
   const rows = await db
     .select()
     .from(disputes)
     .where(
       and(
+        eq(disputes.workspaceId, scope.workspaceId),
         eq(disputes.transactionId, transactionId),
         notInArray(disputes.status, ['resolved', 'rejected']),
       ),
@@ -82,18 +88,24 @@ export async function findOpenDisputeForTransaction(db: Db, transactionId: strin
   return rows[0];
 }
 
-export async function updateDispute(db: Db, id: string, patch: DisputePatch, now: number) {
+export async function updateDispute(
+  db: Db,
+  scope: Scope,
+  id: string,
+  patch: DisputePatch,
+  now: number,
+) {
   await db
     .update(disputes)
     .set({ ...patch, updatedAt: now })
-    .where(eq(disputes.id, id));
+    .where(and(eq(disputes.workspaceId, scope.workspaceId), eq(disputes.id, id)));
 }
 
-export async function listDisputes(db: Db, query: ListDisputesQuery = {}) {
+export async function listDisputes(db: Db, scope: Scope, query: ListDisputesQuery = {}) {
   const page = Math.max(1, query.page ?? 1);
   const pageSize = Math.min(100, Math.max(1, query.pageSize ?? 25));
 
-  const filters: SQL[] = [];
+  const filters: SQL[] = [eq(disputes.workspaceId, scope.workspaceId)];
   if (query.status?.length) filters.push(inArray(disputes.status, query.status));
   if (query.type?.length) filters.push(inArray(disputes.classifiedType, query.type));
   if (query.q?.trim()) {
@@ -169,10 +181,21 @@ export async function listDisputes(db: Db, query: ListDisputesQuery = {}) {
   return { items, total: totalRows[0]?.total ?? 0, page, pageSize };
 }
 
-export async function countCustomerDisputesSince(db: Db, customerId: string, since: number) {
+export async function countCustomerDisputesSince(
+  db: Db,
+  scope: Scope,
+  customerId: string,
+  since: number,
+) {
   const rows = await db
     .select({ total: count() })
     .from(disputes)
-    .where(and(eq(disputes.customerId, customerId), gte(disputes.createdAt, since)));
+    .where(
+      and(
+        eq(disputes.workspaceId, scope.workspaceId),
+        eq(disputes.customerId, customerId),
+        gte(disputes.createdAt, since),
+      ),
+    );
   return rows[0]?.total ?? 0;
 }

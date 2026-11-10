@@ -1,3 +1,4 @@
+import { DEMO_SCOPE } from '../db/scope';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { MS_PER_HOUR } from '@trails/shared';
 import { appendStep } from '../agent/audit';
@@ -55,7 +56,7 @@ describe('dashboard data', () => {
       finishedAt: NOW - HOUR,
     });
 
-    const overview = await computeOverview(ctx.db, NOW);
+    const overview = await computeOverview(ctx.db, DEMO_SCOPE, NOW);
     expect(overview.queue.map((item) => item.id)).toEqual(['dsp_2', 'dsp_1']);
     expect(overview.queue[0]).toMatchObject({ recommendation: 'escalate', confidence: 0.4 });
     expect(overview.queue[1]).toMatchObject({
@@ -110,7 +111,7 @@ describe('dashboard data', () => {
       ])
       .run();
 
-    const insights = await computeInsights(ctx.db, NOW, 30);
+    const insights = await computeInsights(ctx.db, DEMO_SCOPE, NOW, 30);
     expect(insights.days).toBe(30);
     expect(insights.kpis).toHaveLength(4);
     expect(insights.arrivals).toHaveLength(7);
@@ -135,7 +136,7 @@ describe('dashboard data', () => {
     dispute(1, { status: 'resolved', resolvedBy: 'agent', resolvedAt: NOW - HOUR });
     addInvestigation(ctx.db, 'inv_1', 'dsp_1', { status: 'completed', finishedAt: NOW - HOUR });
     for (const kind of ['system', 'model', 'tool'] as const) {
-      await appendStep(ctx.db, {
+      await appendStep(ctx.db, DEMO_SCOPE, {
         investigationId: 'inv_1',
         kind,
         toolName: null,
@@ -144,7 +145,7 @@ describe('dashboard data', () => {
       });
     }
 
-    const clean = await computeIntegrity(ctx.db, NOW);
+    const clean = await computeIntegrity(ctx.db, DEMO_SCOPE, NOW);
     expect(clean).toMatchObject({
       verified: true,
       investigations_checked: 1,
@@ -153,7 +154,7 @@ describe('dashboard data', () => {
     });
 
     ctx.sqlite.prepare('update agent_steps set output_json = \'{"ok":false}\' where seq = 2').run();
-    const tampered = await computeIntegrity(ctx.db, NOW);
+    const tampered = await computeIntegrity(ctx.db, DEMO_SCOPE, NOW);
     expect(tampered.verified).toBe(false);
     expect(tampered.broken).toEqual({ investigation_id: 'inv_1', seq: 2 });
   });

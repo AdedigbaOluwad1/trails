@@ -1,3 +1,4 @@
+import { DEMO_SCOPE } from '../scope';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { newId } from '../ids';
 import { createTestDb } from '../../test/db';
@@ -61,23 +62,27 @@ describe('disputes repo', () => {
   });
 
   it('filters by status and type', async () => {
-    const byStatus = await listDisputes(db, { status: ['queued', 'resolved'] });
+    const byStatus = await listDisputes(db, DEMO_SCOPE, { status: ['queued', 'resolved'] });
     expect(byStatus.items.map((d) => d.id).sort()).toEqual(['dsp_1', 'dsp_3']);
-    const byType = await listDisputes(db, { type: ['unauthorised_payment'] });
+    const byType = await listDisputes(db, DEMO_SCOPE, { type: ['unauthorised_payment'] });
     expect(byType.items.map((d) => d.id)).toEqual(['dsp_2']);
     expect(byType.total).toBe(1);
   });
 
   it('searches by dispute id, transaction reference and customer name', async () => {
-    expect((await listDisputes(db, { q: 'dsp_2' })).items.map((d) => d.id)).toEqual(['dsp_2']);
-    expect((await listDisputes(db, { q: 'ref_txn_3' })).items.map((d) => d.id)).toEqual(['dsp_3']);
-    expect((await listDisputes(db, { q: 'obi' })).total).toBe(3);
-    expect((await listDisputes(db, { q: '100%' })).total).toBe(0);
+    expect((await listDisputes(db, DEMO_SCOPE, { q: 'dsp_2' })).items.map((d) => d.id)).toEqual([
+      'dsp_2',
+    ]);
+    expect((await listDisputes(db, DEMO_SCOPE, { q: 'ref_txn_3' })).items.map((d) => d.id)).toEqual(
+      ['dsp_3'],
+    );
+    expect((await listDisputes(db, DEMO_SCOPE, { q: 'obi' })).total).toBe(3);
+    expect((await listDisputes(db, DEMO_SCOPE, { q: '100%' })).total).toBe(0);
   });
 
   it('sorts by every allowed field in both directions', async () => {
-    const ids = async (sort: Parameters<typeof listDisputes>[1] & object) =>
-      (await listDisputes(db, sort)).items.map((d) => d.id);
+    const ids = async (sort: Parameters<typeof listDisputes>[2] & object) =>
+      (await listDisputes(db, DEMO_SCOPE, sort)).items.map((d) => d.id);
     expect(await ids({ sort: 'created_at', order: 'desc' })).toEqual(['dsp_3', 'dsp_2', 'dsp_1']);
     expect(await ids({ sort: 'created_at', order: 'asc' })).toEqual(['dsp_1', 'dsp_2', 'dsp_3']);
     expect(await ids({ sort: 'amount_minor', order: 'desc' })).toEqual(['dsp_2', 'dsp_1', 'dsp_3']);
@@ -88,23 +93,23 @@ describe('disputes repo', () => {
   });
 
   it('joins only the latest investigation', async () => {
-    const { items } = await listDisputes(db, { q: 'dsp_2' });
+    const { items } = await listDisputes(db, DEMO_SCOPE, { q: 'dsp_2' });
     expect(items[0]).toMatchObject({ confidence: 0.7, fraudSuspected: true });
   });
 
   it('paginates and clamps page size', async () => {
-    const page2 = await listDisputes(db, { pageSize: 2, page: 2, order: 'asc' });
+    const page2 = await listDisputes(db, DEMO_SCOPE, { pageSize: 2, page: 2, order: 'asc' });
     expect(page2.items.map((d) => d.id)).toEqual(['dsp_3']);
     expect(page2.total).toBe(3);
-    expect((await listDisputes(db, { pageSize: 500 })).pageSize).toBe(100);
-    expect((await listDisputes(db, { page: -4 })).page).toBe(1);
+    expect((await listDisputes(db, DEMO_SCOPE, { pageSize: 500 })).pageSize).toBe(100);
+    expect((await listDisputes(db, DEMO_SCOPE, { page: -4 })).page).toBe(1);
   });
 
   it('finds open disputes per transaction and updates status', async () => {
-    expect((await findOpenDisputeForTransaction(db, 'txn_1'))?.id).toBe('dsp_1');
-    expect(await findOpenDisputeForTransaction(db, 'txn_3')).toBeUndefined();
-    await updateDispute(db, 'dsp_1', { status: 'investigating' }, T0 + 50);
-    expect(await getDisputeById(db, 'dsp_1')).toMatchObject({
+    expect((await findOpenDisputeForTransaction(db, DEMO_SCOPE, 'txn_1'))?.id).toBe('dsp_1');
+    expect(await findOpenDisputeForTransaction(db, DEMO_SCOPE, 'txn_3')).toBeUndefined();
+    await updateDispute(db, DEMO_SCOPE, 'dsp_1', { status: 'investigating' }, T0 + 50);
+    expect(await getDisputeById(db, DEMO_SCOPE, 'dsp_1')).toMatchObject({
       status: 'investigating',
       updatedAt: T0 + 50,
     });
@@ -118,17 +123,22 @@ describe('investigations and steps repos', () => {
   });
 
   it('tracks attempts and patches investigations', async () => {
-    expect(await nextAttempt(db, 'dsp_1')).toBe(1);
+    expect(await nextAttempt(db, DEMO_SCOPE, 'dsp_1')).toBe(1);
     addInvestigation(db, 'inv_1', 'dsp_1');
-    expect(await nextAttempt(db, 'dsp_1')).toBe(2);
-    await updateInvestigation(db, 'inv_1', { status: 'completed', finishedAt: T0 + 10 });
-    expect(await getLatestInvestigation(db, 'dsp_1')).toMatchObject({ status: 'completed' });
+    expect(await nextAttempt(db, DEMO_SCOPE, 'dsp_1')).toBe(2);
+    await updateInvestigation(db, DEMO_SCOPE, 'inv_1', {
+      status: 'completed',
+      finishedAt: T0 + 10,
+    });
+    expect(await getLatestInvestigation(db, DEMO_SCOPE, 'dsp_1')).toMatchObject({
+      status: 'completed',
+    });
   });
 
   it('reads steps incrementally after a sequence number', async () => {
     addInvestigation(db, 'inv_1', 'dsp_1');
     for (const seq of [1, 2, 3]) {
-      await insertStep(db, {
+      await insertStep(db, DEMO_SCOPE, {
         id: `stp_${seq}`,
         investigationId: 'inv_1',
         seq,
@@ -140,9 +150,9 @@ describe('investigations and steps repos', () => {
         createdAt: T0 + seq,
       });
     }
-    expect((await listSteps(db, 'inv_1')).map((s) => s.seq)).toEqual([1, 2, 3]);
-    expect((await listSteps(db, 'inv_1', 2)).map((s) => s.seq)).toEqual([3]);
-    expect((await getLastStep(db, 'inv_1'))?.hash).toBe('h3');
+    expect((await listSteps(db, DEMO_SCOPE, 'inv_1')).map((s) => s.seq)).toEqual([1, 2, 3]);
+    expect((await listSteps(db, DEMO_SCOPE, 'inv_1', 2)).map((s) => s.seq)).toEqual([3]);
+    expect((await getLastStep(db, DEMO_SCOPE, 'inv_1'))?.hash).toBe('h3');
   });
 });
 
@@ -153,14 +163,14 @@ describe('actions, demo cases and transactions repos', () => {
   });
 
   it('records and lists analyst actions in order', async () => {
-    await insertAction(db, {
+    await insertAction(db, DEMO_SCOPE, {
       id: 'act_2',
       disputeId: 'dsp_1',
       actorEmail: 'a@b.c',
       action: 'approve',
       createdAt: T0 + 2,
     });
-    await insertAction(db, {
+    await insertAction(db, DEMO_SCOPE, {
       id: 'act_1',
       disputeId: 'dsp_1',
       actorEmail: 'a@b.c',
@@ -168,7 +178,10 @@ describe('actions, demo cases and transactions repos', () => {
       reason: 'looks odd',
       createdAt: T0 + 1,
     });
-    expect((await listActionsForDispute(db, 'dsp_1')).map((a) => a.id)).toEqual(['act_1', 'act_2']);
+    expect((await listActionsForDispute(db, DEMO_SCOPE, 'dsp_1')).map((a) => a.id)).toEqual([
+      'act_1',
+      'act_2',
+    ]);
   });
 
   it('lists unconsumed demo cases and marks them consumed', async () => {
@@ -188,10 +201,12 @@ describe('actions, demo cases and transactions repos', () => {
         expectedDisposition: 'needs_review',
       },
     ]);
-    await markDemoCaseConsumed(db, 'dmo_1', 'dsp_1');
-    expect((await listUnconsumedDemoCases(db)).map((c) => c.id)).toEqual(['dmo_2']);
-    expect(await listUnconsumedDemoCases(db, { types: ['duplicate_charge'] })).toEqual([]);
-    expect(await listDemoCases(db)).toHaveLength(2);
+    await markDemoCaseConsumed(db, DEMO_SCOPE, 'dmo_1', 'dsp_1');
+    expect((await listUnconsumedDemoCases(db, DEMO_SCOPE)).map((c) => c.id)).toEqual(['dmo_2']);
+    expect(await listUnconsumedDemoCases(db, DEMO_SCOPE, { types: ['duplicate_charge'] })).toEqual(
+      [],
+    );
+    expect(await listDemoCases(db, DEMO_SCOPE)).toHaveLength(2);
   });
 
   it('finds similar transactions inside the window only', async () => {
@@ -226,11 +241,15 @@ describe('metrics repo', () => {
     addInvestigation(db, 'inv_1', 'dsp_1', { startedAt: now - hour, finishedAt: now - hour + 500 });
 
     const statuses = Object.fromEntries(
-      (await countDisputesByStatus(db)).map((r) => [r.status, r.count]),
+      (await countDisputesByStatus(db, DEMO_SCOPE)).map((r) => [r.status, r.count]),
     );
     expect(statuses).toEqual({ queued: 1, awaiting_review: 1, resolved: 1 });
-    expect(await countSla(db, now)).toEqual({ atRisk: 1, breached: 1 });
-    expect(await countByClassifiedType(db)).toEqual([{ type: 'duplicate_charge', count: 1 }]);
-    expect(await throughputByHour(db, now - 24 * hour)).toEqual([{ hourBucket: 99, count: 1 }]);
+    expect(await countSla(db, DEMO_SCOPE, now)).toEqual({ atRisk: 1, breached: 1 });
+    expect(await countByClassifiedType(db, DEMO_SCOPE)).toEqual([
+      { type: 'duplicate_charge', count: 1 },
+    ]);
+    expect(await throughputByHour(db, DEMO_SCOPE, now - 24 * hour)).toEqual([
+      { hourBucket: 99, count: 1 },
+    ]);
   });
 });
