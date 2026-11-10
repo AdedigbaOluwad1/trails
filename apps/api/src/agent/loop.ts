@@ -8,50 +8,41 @@ import {
   type ToolCall,
 } from '../ai/provider';
 import type { Db } from '../db/client';
+import type { Scope } from '../db/scope';
 import { newId } from '../db/ids';
 import { insertInvestigation, nextAttempt, updateInvestigation } from '../db/repos/investigations';
 import { appendStep, type AppendStepInput } from './audit';
-import { SUBMIT_DECISION, parseDecision, submitDecisionTool, type Decision } from './decision';
-import { buildSystemPrompt, buildUserMessage, type PromptDispute } from './prompt';
-import { runTool, toolDefs } from './tools/registry';
-import type { ToolContext, ToolResult } from './tools/types';
+import type { DecisionSpec, ToolRuntime, ToolRunOutcome } from './runtime';
 
 export const MAX_TOKENS_PER_TURN = 1500;
 const NUDGE_MESSAGE = 'Call submit_decision with your decision.';
 const FINAL_MESSAGE =
   'You have no more turns for lookups. Call submit_decision now. Base your confidence on how strong the evidence you already gathered is; do not lower it because the turns ran out. Send each field with its proper type: evidence as an array and fraud_suspected as a boolean.';
 
-export const FALLBACK_DECISION: Decision = {
-  classified_type: 'unknown',
-  outcome: 'escalate',
-  confidence: 0,
-  risk_level: 'medium',
-  fraud_suspected: false,
-  recommended_action: 'manual_review',
-  reasoning: 'Agent did not reach a decision within limits.',
-  evidence: [],
-  customer_message:
-    'Thank you for your patience. Your dispute needs a closer look from our team and we will update you as soon as we can.',
-};
-
 export interface AgentConfig {
   maxSteps: number;
-  duplicateWindowMinutes: number;
 }
 
-export interface AgentRunInput {
+export interface AgentRunInput<D> {
   db: Db;
+  scope: Scope;
   provider: LLMProvider;
-  dispute: PromptDispute;
+  caseId: string;
+  systemPrompt: string;
+  userMessage: string;
+  tools: ToolRuntime;
+  decision: DecisionSpec<D>;
   config: AgentConfig;
   profile: { name: string; model: string };
+  caseTypeVersionId?: string;
+  pinnedToolVersions?: Record<string, string>;
   now?: () => number;
 }
 
-export interface AgentRunResult {
+export interface AgentRunResult<D> {
   investigationId: string;
   attempt: number;
-  decision: Decision;
+  decision: D;
   source: 'model' | 'fallback';
   turns: number;
   stepsCount: number;
@@ -59,24 +50,23 @@ export interface AgentRunResult {
   tokensOut: number;
 }
 
-interface TimedResult {
-  result: ToolResult;
-  latencyMs: number;
-}
-
-export async function runAgent(input: AgentRunInput): Promise<AgentRunResult> {
-  const { db, provider, dispute, config, profile } = input;
+export async function runAgent<D>(input: AgentRunInput<D>): Promise<AgentRunResult<D>> {
+  const { db, scope, provider, caseId, config, profile, tools, decision: spec } = input;
   const now = input.now ?? Date.now;
 
-  const attempt = await nextAttempt(db, dispute.id);
+  const attempt = await nextAttempt(db, scope, caseId);
   const investigationId = newId(ID_PREFIXES.investigation, now());
-  await insertInvestigation(db, {
+  await insertInvestigation(db, scope, {
     id: investigationId,
-    disputeId: dispute.id,
+    disputeId: caseId,
     attempt,
     status: 'running',
     profile: profile.name,
     model: profile.model,
+    caseTypeVersionId: input.caseTypeVersionId ?? null,
+    pinnedToolVersionsJson: input.pinnedToolVersions
+      ? JSON.stringify(input.pinnedToolVersions)
+      : null,
     startedAt: now(),
   });
 
@@ -87,32 +77,21 @@ export async function runAgent(input: AgentRunInput): Promise<AgentRunResult> {
   let toolOrdinal = 0;
 
   const record = async (step: Omit<AppendStepInput, 'investigationId' | 'now'>) => {
-    const row = await appendStep(db, { ...step, investigationId, now: now() });
+    const row = await appendStep(db, scope, { ...step, investigationId, now: now() });
     stepsCount = row.seq;
     return row;
   };
   const syncProgress = () =>
-    updateInvestigation(db, investigationId, { stepsCount, tokensIn, tokensOut });
+    updateInvestigation(db, scope, investigationId, { stepsCount, tokensIn, tokensOut });
 
-  const toolContext: ToolContext = {
-    db,
-    now: now(),
-    customerId: dispute.customerId,
-    transactionId: dispute.transactionId,
-  };
-
-  const timedTool = async (call: ToolCall): Promise<TimedResult> => {
-    const started = now();
-    const result = await runTool({ ...toolContext, now: now() }, call.name, call.arguments);
-    return { result, latencyMs: Math.max(0, now() - started) };
-  };
+  const timedTool = async (call: ToolCall): Promise<ToolRunOutcome> => tools.run(call);
 
   const chat = async (messages: Message[], options: { forced: boolean }): Promise<ChatResponse> => {
     const started = now();
     const response = await provider.chat({
       messages,
-      tools: options.forced ? [submitDecisionTool] : [...toolDefs(), submitDecisionTool],
-      tool_choice: options.forced ? { name: SUBMIT_DECISION } : 'auto',
+      tools: options.forced ? [spec.tool] : [...tools.defs, spec.tool],
+      tool_choice: options.forced ? { name: spec.tool.name } : 'auto',
       max_tokens: MAX_TOKENS_PER_TURN,
     });
     tokensIn += response.usage?.input ?? 0;
@@ -137,18 +116,18 @@ export async function runAgent(input: AgentRunInput): Promise<AgentRunResult> {
   try {
     await record({
       kind: 'system',
-      input: { dispute_id: dispute.id, attempt, profile: profile.name, model: profile.model },
+      input: { dispute_id: caseId, attempt, profile: profile.name, model: profile.model },
       output: { message: 'Investigation started' },
     });
 
     const messages: Message[] = [
-      { role: 'system', content: buildSystemPrompt(config) },
-      { role: 'user', content: buildUserMessage(dispute) },
+      { role: 'system', content: input.systemPrompt },
+      { role: 'user', content: input.userMessage },
     ];
 
     let nudges = 0;
     let decisionRetries = 0;
-    let decision: Decision | null = null;
+    let decision: D | null = null;
     let exhausted = false;
 
     while (turns < config.maxSteps && !exhausted) {
@@ -170,14 +149,14 @@ export async function runAgent(input: AgentRunInput): Promise<AgentRunResult> {
         break;
       }
 
-      const executed = new Map<string, Promise<TimedResult>>();
+      const executed = new Map<string, Promise<ToolRunOutcome>>();
       for (const call of response.tool_calls) {
-        if (call.name !== SUBMIT_DECISION) executed.set(call.id, timedTool(call));
+        if (call.name !== spec.tool.name) executed.set(call.id, timedTool(call));
       }
 
       for (const call of response.tool_calls) {
-        if (call.name === SUBMIT_DECISION) {
-          const parsed = parseDecision(call.arguments);
+        if (call.name === spec.tool.name) {
+          const parsed = spec.parse(call.arguments);
           if (parsed.ok) {
             decision = parsed.data;
             break;
@@ -197,21 +176,21 @@ export async function runAgent(input: AgentRunInput): Promise<AgentRunResult> {
           continue;
         }
 
-        const { result, latencyMs } = await (executed.get(call.id) as Promise<TimedResult>);
+        const outcome = await (executed.get(call.id) as Promise<ToolRunOutcome>);
         await record({
           kind: 'tool',
           toolName: call.name,
           input: isParseError(call.arguments)
             ? { __parse_error: true, raw: call.arguments.raw.slice(0, 500) }
             : call.arguments,
-          output: result,
-          latencyMs,
+          output: outcome.audit,
+          latencyMs: outcome.latencyMs,
         });
         toolOrdinal += 1;
         messages.push({
           role: 'tool',
           tool_call_id: call.id,
-          content: JSON.stringify({ step_id: `S${toolOrdinal}`, ...result }),
+          content: outcome.content(`S${toolOrdinal}`),
         });
       }
 
@@ -219,21 +198,21 @@ export async function runAgent(input: AgentRunInput): Promise<AgentRunResult> {
       if (decision) break;
     }
 
-    let source: AgentRunResult['source'] = 'model';
+    let source: AgentRunResult<D>['source'] = 'model';
     if (!decision) {
       messages.push({ role: 'user', content: FINAL_MESSAGE });
       const forced = await chat(messages, { forced: true });
-      const submit = forced.tool_calls.find((call) => call.name === SUBMIT_DECISION);
-      const parsed = submit ? parseDecision(submit.arguments) : null;
+      const submit = forced.tool_calls.find((call) => call.name === spec.tool.name);
+      const parsed = submit ? spec.parse(submit.arguments) : null;
       if (parsed?.ok) {
         decision = parsed.data;
       } else {
-        decision = FALLBACK_DECISION;
+        decision = spec.fallback;
         source = 'fallback';
         await record({
           kind: 'system',
           input: { event: 'fallback_decision' },
-          output: { message: FALLBACK_DECISION.reasoning },
+          output: { message: spec.fallbackReason },
         });
       }
     }
@@ -250,7 +229,7 @@ export async function runAgent(input: AgentRunInput): Promise<AgentRunResult> {
       tokensOut,
     };
   } catch (error) {
-    await updateInvestigation(db, investigationId, {
+    await updateInvestigation(db, scope, investigationId, {
       status: 'failed',
       error: error instanceof ProviderError ? error.message : 'Investigation failed',
       finishedAt: now(),

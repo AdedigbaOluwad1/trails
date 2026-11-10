@@ -45,6 +45,11 @@ const evalRoute = createRoute({
 
 export const demo = createRouter()
   .openapi(submitRoute, async (c) =>
-    c.json(await submitDemoCases(c.get('db'), c.get('enqueue'), c.req.valid('json')), 200),
+    c.json(
+      await submitDemoCases(c.get('db'), c.get('scope'), c.get('enqueue'), c.req.valid('json')),
+      200,
+    ),
   )
-  .openapi(evalRoute, async (c) => c.json(await evaluateDemoCases(c.get('db')), 200));
+  .openapi(evalRoute, async (c) =>
+    c.json(await evaluateDemoCases(c.get('db'), c.get('scope')), 200),
+  );

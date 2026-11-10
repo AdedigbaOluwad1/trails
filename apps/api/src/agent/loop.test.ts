@@ -1,3 +1,4 @@
+import { DEMO_SCOPE } from '../db/scope';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ProviderError } from '../ai/provider';
 import { disputes } from '../db/schema';
@@ -7,14 +8,15 @@ import { seedDatabase, generateSeed } from '../seed';
 import { createTestDb } from '../test/db';
 import { createScriptedProvider, stepIdsFrom, textTurn, toolTurn } from '../test/fakeProvider';
 import { verifyChain } from './audit';
-import { FALLBACK_DECISION, MAX_TOKENS_PER_TURN, runAgent } from './loop';
+import { FALLBACK_DECISION, legacyAgentSpec } from './legacy';
+import { MAX_TOKENS_PER_TURN, runAgent } from './loop';
 
 const NOW = Date.UTC(2026, 9, 10, 12);
 const CONFIG = { maxSteps: 6, duplicateWindowMinutes: 10 };
 const PROFILE = { name: 'onprem', model: 'qwen-test' };
 
 let db: ReturnType<typeof createTestDb>['db'];
-let dispute: Parameters<typeof runAgent>[0]['dispute'];
+let dispute: Parameters<typeof legacyAgentSpec>[0]['dispute'];
 
 function validDecision(stepIds: string[], overrides: Record<string, unknown> = {}) {
   return {
@@ -36,7 +38,14 @@ function validDecision(stepIds: string[], overrides: Record<string, unknown> = {
 }
 
 function run(provider: ReturnType<typeof createScriptedProvider>['provider'], config = CONFIG) {
-  return runAgent({ db, provider, dispute, config, profile: PROFILE, now: () => NOW });
+  return runAgent({
+    db,
+    scope: DEMO_SCOPE,
+    provider,
+    ...legacyAgentSpec({ db, scope: DEMO_SCOPE, dispute, config, now: () => NOW }),
+    profile: PROFILE,
+    now: () => NOW,
+  });
 }
 
 beforeEach(async () => {
@@ -94,7 +103,7 @@ describe('happy path', () => {
     expect(result.attempt).toBe(1);
     expect(result.turns).toBe(2);
 
-    const steps = await listSteps(db, result.investigationId);
+    const steps = await listSteps(db, DEMO_SCOPE, result.investigationId);
     expect(steps.map((s) => [s.seq, s.kind, s.toolName])).toEqual([
       [1, 'system', null],
       [2, 'model', null],
@@ -102,7 +111,10 @@ describe('happy path', () => {
       [4, 'tool', 'get_ledger_entries'],
       [5, 'model', null],
     ]);
-    expect(await verifyChain(db, result.investigationId)).toEqual({ valid: true, checked: 5 });
+    expect(await verifyChain(db, DEMO_SCOPE, result.investigationId)).toEqual({
+      valid: true,
+      checked: 5,
+    });
     expect(result.decision.evidence[0]!.tool_call_id).toBe('S1');
     expect(result.stepsCount).toBe(5);
   });
@@ -131,7 +143,7 @@ describe('happy path', () => {
       toolTurn([{ name: 'submit_decision', arguments: validDecision(['stp_1']) }]),
     ]);
     const result = await run(provider);
-    const row = await getInvestigationById(db, result.investigationId);
+    const row = await getInvestigationById(db, DEMO_SCOPE, result.investigationId);
     expect(row).toMatchObject({
       disputeId: 'dsp_test',
       attempt: 1,
@@ -154,7 +166,9 @@ describe('happy path', () => {
     const second = await run(b.provider);
     expect([first.attempt, second.attempt]).toEqual([1, 2]);
     expect(first.investigationId).not.toBe(second.investigationId);
-    expect(await verifyChain(db, second.investigationId)).toMatchObject({ valid: true });
+    expect(await verifyChain(db, DEMO_SCOPE, second.investigationId)).toMatchObject({
+      valid: true,
+    });
   });
 });
 
@@ -197,7 +211,7 @@ describe('tool messages and ordering', () => {
       toolTurn([{ name: 'submit_decision', arguments: validDecision(['s']) }]),
     ]);
     const result = await run(provider);
-    const steps = await listSteps(db, result.investigationId);
+    const steps = await listSteps(db, DEMO_SCOPE, result.investigationId);
     expect(steps.filter((s) => s.kind === 'tool').map((s) => s.toolName)).toEqual(names);
     expect(steps.map((s) => s.seq)).toEqual([1, 2, 3, 4, 5, 6, 7]);
   });
@@ -221,9 +235,11 @@ describe('tool messages and ordering', () => {
       .map((m) => JSON.parse(m.role === 'tool' ? m.content : '{}'));
     expect(contents.every((c) => c.ok === false && c.step_id)).toBe(true);
     expect(contents[1].error).toContain('Unknown tool');
-    const steps = await listSteps(db, result.investigationId);
+    const steps = await listSteps(db, DEMO_SCOPE, result.investigationId);
     expect(JSON.parse(steps[4]!.inputJson)).toMatchObject({ __parse_error: true });
-    expect(await verifyChain(db, result.investigationId)).toMatchObject({ valid: true });
+    expect(await verifyChain(db, DEMO_SCOPE, result.investigationId)).toMatchObject({
+      valid: true,
+    });
   });
 });
 
@@ -245,7 +261,7 @@ describe('decision handling', () => {
     expect(body.ok).toBe(false);
     expect(body.error).toContain('confidence');
 
-    const steps = await listSteps(db, result.investigationId);
+    const steps = await listSteps(db, DEMO_SCOPE, result.investigationId);
     expect(steps.some((s) => JSON.parse(s.inputJson).event === 'decision_rejected')).toBe(true);
   });
 
@@ -289,7 +305,7 @@ describe('decision handling', () => {
       ]),
     ]);
     const result = await run(provider);
-    const steps = await listSteps(db, result.investigationId);
+    const steps = await listSteps(db, DEMO_SCOPE, result.investigationId);
     expect(steps.filter((s) => s.kind === 'tool')).toHaveLength(0);
   });
 });
@@ -341,7 +357,7 @@ describe('nudge and limits', () => {
       classified_type: 'unknown',
     });
     expect(result.decision.reasoning).toBe('Agent did not reach a decision within limits.');
-    const steps = await listSteps(db, result.investigationId);
+    const steps = await listSteps(db, DEMO_SCOPE, result.investigationId);
     expect(steps.at(-1)).toMatchObject({ kind: 'system' });
     expect(JSON.parse(steps.at(-1)!.inputJson)).toEqual({ event: 'fallback_decision' });
   });
@@ -373,7 +389,7 @@ describe('usage and failures', () => {
     const result = await run(provider);
     expect(result.tokensIn).toBe(700);
     expect(result.tokensOut).toBe(150);
-    const row = await getInvestigationById(db, result.investigationId);
+    const row = await getInvestigationById(db, DEMO_SCOPE, result.investigationId);
     expect(row).toMatchObject({ tokensIn: 700, tokensOut: 150 });
   });
 
@@ -399,7 +415,7 @@ describe('usage and failures', () => {
     ]);
     await expect(run(provider)).rejects.toBe(failure);
 
-    const steps = await listSteps(db, (await getLatest())!.id);
+    const steps = await listSteps(db, DEMO_SCOPE, (await getLatest())!.id);
     expect(steps.map((s) => s.kind)).toEqual(['system', 'model', 'tool']);
     const row = await getLatest();
     expect(row).toMatchObject({
@@ -408,7 +424,7 @@ describe('usage and failures', () => {
       finishedAt: NOW,
       stepsCount: 3,
     });
-    expect(await verifyChain(db, row!.id)).toMatchObject({ valid: true });
+    expect(await verifyChain(db, DEMO_SCOPE, row!.id)).toMatchObject({ valid: true });
   });
 
   it('does not leak unexpected error details into the stored error', async () => {
@@ -433,5 +449,5 @@ describe('usage and failures', () => {
 
 async function getLatest() {
   const { getLatestInvestigation } = await import('../db/repos/investigations');
-  return getLatestInvestigation(db, 'dsp_test');
+  return getLatestInvestigation(db, DEMO_SCOPE, 'dsp_test');
 }

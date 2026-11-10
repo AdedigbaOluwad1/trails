@@ -1,13 +1,20 @@
-import { can, type Permission } from '@trails/shared';
+import { DEMO_WORKSPACE_ID, can, type Permission } from '@trails/shared';
 import { createMiddleware } from 'hono/factory';
 import { AccessAuthError, verifyAccessJwt } from '../auth/access';
 import { DEV_EMAIL, resolveStaff } from '../auth/staff';
+import { scopeFor } from '../db/scope';
 import { HttpError } from '../errors';
 import type { AuthUser, HonoEnv } from '../types';
 
 const PUBLIC_PATHS = new Set(['/api/v1/health', '/api/v1/openapi.json']);
 
 export const DEV_USER: AuthUser = { email: DEV_EMAIL, role: 'admin' };
+
+export const attachScope = createMiddleware<HonoEnv>(async (c, next) => {
+  const user = c.get('user');
+  if (user) c.set('scope', scopeFor(user.workspaceId ?? DEMO_WORKSPACE_ID));
+  await next();
+});
 
 export interface AuthOptions {
   testUser?: AuthUser;

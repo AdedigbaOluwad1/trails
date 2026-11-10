@@ -22,19 +22,21 @@ import { useTheme } from '~/lib/theme';
 import { TYPE_ICONS, TYPE_LABELS } from '~/lib/labels';
 import { formatNaira } from '@trails/shared';
 import { shortId } from '~/lib/format';
-import { getApiV1Me } from '~/api/generated/system/system';
+import { getSession } from '~/api/generated/session/session';
+import { useListApprovals } from '~/api/generated/approvals/approvals';
 import {
   keys,
   useDisputeSearch,
-  useMe,
-  useMetrics,
   useProfiles,
+  useSession,
   useSetProfile,
   useTestProfile,
 } from '~/api/hooks';
 import { queryClient } from '~/lib/query-client';
 import { ACCESS_LOGOUT_URL, clearDevUser, getDevUser } from '~/lib/session';
 import { usePermissions } from '~/lib/use-permissions';
+import { allowedAt, entryForPath, navFor } from '~/lib/nav';
+import { Forbidden } from '~/components/forbidden';
 import { ApiError } from '~/api/errors';
 
 const SIDEBAR_KEY = 'trails-sidebar-collapsed';
@@ -47,11 +49,12 @@ export function noticeFor(error: ApiError) {
 export async function clientLoader() {
   if (import.meta.env.DEV && !getDevUser()) return redirect(paths.login);
   try {
-    await queryClient.fetchQuery({
-      queryKey: keys.me,
-      queryFn: () => getApiV1Me(),
+    const session = await queryClient.fetchQuery({
+      queryKey: keys.session,
+      queryFn: () => getSession(),
       staleTime: 30_000,
     });
+    if (session.plane === 'platform') return redirect(paths.platform);
   } catch (error) {
     if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
       clearDevUser();
@@ -75,7 +78,7 @@ function activeIdFor(pathname: string) {
   if (parts[0] !== 'dashboard') return '';
   if (parts.length === 1) return 'overview';
   const section = parts[1] ?? '';
-  return ['cases', 'audit', 'team', 'settings'].includes(section) ? section : '';
+  return entryForPath(pathname)?.id ?? section;
 }
 
 export default function Shell() {
@@ -83,11 +86,10 @@ export default function Shell() {
   const navigate = useNavigate();
   const client = useQueryClient();
   const { toggle } = useTheme();
-  const me = useMe();
+  const session = useSession();
   const profiles = useProfiles();
   const testProfile = useTestProfile();
   const [providerTest, setProviderTest] = useState<ProviderTestResult | null>(null);
-  const metrics = useMetrics();
   const [preferCollapsed, setCollapsed] = useState(false);
   const narrow = useMediaQuery('(max-width: 1279px)');
   const collapsed = narrow || preferCollapsed;
@@ -120,13 +122,13 @@ export default function Shell() {
   }, []);
 
   useEffect(() => {
-    const error = me.error;
+    const error = session.error;
     if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
       clearDevUser();
       client.clear();
       navigate(`${paths.login}?notice=${noticeFor(error)}`, { replace: true });
     }
-  }, [me.error, client, navigate]);
+  }, [session.error, client, navigate]);
 
   const handleSignOut = useCallback(() => {
     clearDevUser();
@@ -139,25 +141,25 @@ export default function Shell() {
     window.location.assign(ACCESS_LOGOUT_URL);
   }, [client, navigate]);
 
-  const awaiting =
-    (metrics.data?.counts_by_status.awaiting_review ?? 0) +
-    (metrics.data?.counts_by_status.escalated ?? 0);
   const permissions = usePermissions();
+  const granted = useMemo(() => session.data?.permissions ?? [], [session.data]);
   const isAdmin = permissions.can('demo.use');
-  const canManageTeam = permissions.can('team.manage');
+  const approvals = useListApprovals(
+    { state: 'awaiting_approval', page_size: 1 },
+    { query: { enabled: permissions.has('actions.decide'), refetchInterval: 15_000 } },
+  );
+  const waiting = approvals.data?.total ?? 0;
 
   const items = useMemo<SidebarItem[]>(
-    () => [
-      { id: 'overview', label: 'Overview', icon: 'nav.overview', to: paths.dashboard },
-      { id: 'cases', label: 'Cases', icon: 'nav.cases', to: paths.cases, count: awaiting },
-      { id: 'insights', label: 'Insights', icon: 'nav.insights', to: paths.insights },
-      { id: 'audit', label: 'Audit', icon: 'nav.audit', to: paths.audit },
-      ...(canManageTeam
-        ? [{ id: 'team', label: 'Team', icon: 'nav.team' as const, to: paths.team }]
-        : []),
-      { id: 'settings', label: 'Settings', icon: 'nav.settings', to: paths.settings },
-    ],
-    [awaiting, canManageTeam],
+    () =>
+      navFor('workspace', granted).map((entry) => ({
+        id: entry.id,
+        label: entry.label,
+        icon: entry.icon,
+        to: entry.to,
+        count: entry.id === 'approvals' ? waiting : undefined,
+      })),
+    [granted, waiting],
   );
 
   const footerItems = useMemo<SidebarItem[]>(
@@ -187,59 +189,13 @@ export default function Shell() {
 
   const paletteItems = useMemo<PaletteItem[]>(
     () => [
-      {
-        id: 'go-overview',
-        label: 'Go to Overview',
-        icon: 'nav.overview',
+      ...navFor('workspace', granted).map<PaletteItem>((entry) => ({
+        id: `go-${entry.id}`,
+        label: `Go to ${entry.label}`,
+        icon: entry.icon,
         group: 'Navigation',
-        onSelect: () => navigate(paths.dashboard),
-      },
-      {
-        id: 'go-insights',
-        label: 'Go to Insights',
-        icon: 'nav.insights',
-        group: 'Navigation',
-        onSelect: () => navigate(paths.insights),
-      },
-      {
-        id: 'go-cases',
-        label: 'Go to Cases',
-        icon: 'nav.cases',
-        group: 'Navigation',
-        onSelect: () => navigate(paths.cases),
-      },
-      {
-        id: 'go-review',
-        label: 'Cases needing review',
-        icon: 'common.filter',
-        group: 'Navigation',
-        onSelect: () => navigate(`${paths.cases}?status=awaiting_review`),
-      },
-      {
-        id: 'go-audit',
-        label: 'Go to Audit',
-        icon: 'nav.audit',
-        group: 'Navigation',
-        onSelect: () => navigate(paths.audit),
-      },
-      ...(canManageTeam
-        ? [
-            {
-              id: 'go-team',
-              label: 'Go to Team',
-              icon: 'nav.team' as const,
-              group: 'Navigation',
-              onSelect: () => navigate(paths.team),
-            },
-          ]
-        : []),
-      {
-        id: 'go-settings',
-        label: 'Go to Settings',
-        icon: 'nav.settings',
-        group: 'Navigation',
-        onSelect: () => navigate(paths.settings),
-      },
+        onSelect: () => navigate(entry.to),
+      })),
       {
         id: 'theme',
         label: 'Toggle theme',
@@ -281,16 +237,7 @@ export default function Shell() {
         onSelect: () => navigate(paths.case(item.id)),
       })),
     ],
-    [
-      navigate,
-      toggle,
-      handleSignOut,
-      isAdmin,
-      canManageTeam,
-      profiles.data,
-      setProfile,
-      found.data,
-    ],
+    [navigate, toggle, handleSignOut, isAdmin, granted, profiles.data, setProfile, found.data],
   );
 
   const active = profiles.data?.find((profile) => profile.active) ?? null;
@@ -332,15 +279,17 @@ export default function Shell() {
         <Topbar
           provider={active ?? { name: 'loading', kind: 'onprem', model: 'loading' }}
           profiles={profiles.data}
-          onTestProvider={permissions.can('settings.edit') && active ? runProviderTest : undefined}
+          onTestProvider={
+            permissions.has('model_profile.manage') && active ? runProviderTest : undefined
+          }
           testingProvider={testProfile.isPending}
           providerTest={providerTest}
           user={{
-            email: me.data?.email ?? '',
-            name: me.data?.name,
-            role: me.data?.role ?? 'analyst',
-            authMode: me.data?.auth_mode ?? 'dev',
-            signedInAt: me.data?.signed_in_at ?? undefined,
+            email: session.data?.user.email ?? '',
+            name: session.data?.user.name,
+            role: session.data?.user.role ?? 'support',
+            authMode: import.meta.env.DEV ? 'dev' : 'access',
+            signedInAt: undefined,
           }}
           onSignOut={handleSignOut}
           onSearch={() => setPaletteOpen(true)}
@@ -350,7 +299,11 @@ export default function Shell() {
             key={location.pathname}
             className="mx-auto max-w-360 animate-rise px-8 py-8 max-xl:px-6"
           >
-            <Outlet />
+            {!permissions.ready ? null : allowedAt(location.pathname, 'workspace', granted) ? (
+              <Outlet />
+            ) : (
+              <Forbidden granted={granted} />
+            )}
           </div>
         </main>
       </div>

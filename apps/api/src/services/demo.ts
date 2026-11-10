@@ -1,6 +1,7 @@
 import { ID_PREFIXES, MS_PER_HOUR, SLA_HOURS, type ClassifiedType } from '@trails/shared';
 import { runAtomically } from '../db/batch';
 import type { Db } from '../db/client';
+import type { Scope } from '../db/scope';
 import { newId } from '../db/ids';
 import {
   countUnconsumedDemoCases,
@@ -24,23 +25,24 @@ export interface DemoSubmitInput {
 
 export async function submitDemoCases(
   db: Db,
+  scope: Scope,
   enqueue: (disputeId: string) => Promise<void>,
   input: DemoSubmitInput,
   now: () => number = Date.now,
 ) {
   const limit = input.all ? undefined : (input.count ?? DEFAULT_COUNT);
-  const candidates = await listUnconsumedDemoCases(db, { types: input.types, limit });
+  const candidates = await listUnconsumedDemoCases(db, scope, { types: input.types, limit });
 
   const created: string[] = [];
   for (const demo of candidates) {
     const transaction = await getTransactionById(db, demo.transactionId);
     if (!transaction) continue;
-    if (await findOpenDisputeForTransaction(db, transaction.id)) continue;
+    if (await findOpenDisputeForTransaction(db, scope, transaction.id)) continue;
 
     const createdAt = now();
     const id = newId(ID_PREFIXES.dispute, createdAt);
     await runAtomically(db, [
-      disputeInsert(db, {
+      disputeInsert(db, scope, {
         id,
         transactionId: transaction.id,
         customerId: transaction.customerId,
@@ -52,7 +54,7 @@ export async function submitDemoCases(
         createdAt,
         updatedAt: createdAt,
       }),
-      demoCaseConsumedUpdate(db, demo.id, id),
+      demoCaseConsumedUpdate(db, scope, demo.id, id),
     ]);
     created.push(id);
   }
@@ -62,18 +64,18 @@ export async function submitDemoCases(
       await enqueue(id);
     } catch {
       console.error(JSON.stringify({ level: 'error', msg: 'enqueue_failed', dispute_id: id }));
-      await updateDispute(db, id, { status: 'failed' }, now());
+      await updateDispute(db, scope, id, { status: 'failed' }, now());
     }
   }
 
   return {
     created: created.length,
     dispute_ids: created,
-    remaining: await countUnconsumedDemoCases(db),
+    remaining: await countUnconsumedDemoCases(db, scope),
   };
 }
 
-export async function evaluateDemoCases(db: Db) {
-  const [rows, all] = await Promise.all([listDemoEvalRows(db), listDemoCases(db)]);
+export async function evaluateDemoCases(db: Db, scope: Scope) {
+  const [rows, all] = await Promise.all([listDemoEvalRows(db, scope), listDemoCases(db, scope)]);
   return buildEvalReport(rows, all.length);
 }

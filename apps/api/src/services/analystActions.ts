@@ -2,6 +2,7 @@ import { ID_PREFIXES, type DisputeStatus, type ResolutionAction } from '@trails/
 import { writeCaseFile } from '../agent/caseFile';
 import { ExecutionError, executeResolution } from '../agent/executor';
 import type { Db } from '../db/client';
+import type { Scope } from '../db/scope';
 import { newId } from '../db/ids';
 import { runAtomically } from '../db/batch';
 import { actionInsert } from '../db/repos/actions';
@@ -13,6 +14,7 @@ import { loadDisputeDetail } from './disputeView';
 
 export interface ActionContext {
   db: Db;
+  scope: Scope;
   actor: string;
   bucket: R2Bucket | undefined;
   aiProfilesJson?: string;
@@ -34,27 +36,27 @@ function invalidState(status: DisputeStatus) {
 }
 
 async function loadOrThrow(ctx: ActionContext, id: string) {
-  const dispute = await getDisputeById(ctx.db, id);
+  const dispute = await getDisputeById(ctx.db, ctx.scope, id);
   if (!dispute) throw new HttpError(404, 'not_found', `Dispute ${id} was not found`);
   return dispute;
 }
 
 async function view(ctx: ActionContext, id: string) {
   await refreshCaseFile(ctx, id);
-  const detail = await loadDisputeDetail(ctx.db, id, ctx.aiProfilesJson);
+  const detail = await loadDisputeDetail(ctx.db, ctx.scope, id, ctx.aiProfilesJson);
   if (!detail) throw new HttpError(404, 'not_found', `Dispute ${id} was not found`);
   return detail.body;
 }
 
 async function currentView(ctx: ActionContext, id: string) {
-  const detail = await loadDisputeDetail(ctx.db, id, ctx.aiProfilesJson);
+  const detail = await loadDisputeDetail(ctx.db, ctx.scope, id, ctx.aiProfilesJson);
   if (!detail) throw new HttpError(404, 'not_found', `Dispute ${id} was not found`);
   return detail.body;
 }
 
 async function refreshCaseFile(ctx: ActionContext, id: string) {
   try {
-    await writeCaseFile(ctx.bucket, ctx.db, id, {
+    await writeCaseFile(ctx.bucket, ctx.db, ctx.scope, id, {
       now: (ctx.now ?? Date.now)(),
       aiProfilesJson: ctx.aiProfilesJson,
     });
@@ -91,13 +93,14 @@ async function resolveWith(
   message?: string,
 ) {
   const now = (ctx.now ?? Date.now)();
-  const investigation = await getLatestInvestigation(ctx.db, disputeId);
-  const extra: PromiseLike<unknown>[] = [actionInsert(ctx.db, record)];
+  const investigation = await getLatestInvestigation(ctx.db, ctx.scope, disputeId);
+  const extra: PromiseLike<unknown>[] = [actionInsert(ctx.db, ctx.scope, record)];
   if (message && investigation)
-    extra.push(customerMessageUpdate(ctx.db, investigation.id, message));
+    extra.push(customerMessageUpdate(ctx.db, ctx.scope, investigation.id, message));
 
   try {
     await executeResolution({
+      scope: ctx.scope,
       db: ctx.db,
       disputeId,
       action,
@@ -119,7 +122,7 @@ export async function approve(ctx: ActionContext, id: string, body: { message?: 
   if (FINAL.includes(dispute.status)) return currentView(ctx, id);
   if (!REVIEWABLE.includes(dispute.status)) throw invalidState(dispute.status);
 
-  const investigation = await getLatestInvestigation(ctx.db, id);
+  const investigation = await getLatestInvestigation(ctx.db, ctx.scope, id);
   if (!investigation || investigation.status !== 'completed' || !investigation.outcome) {
     throw new HttpError(
       409,
@@ -173,8 +176,8 @@ export async function escalate(ctx: ActionContext, id: string, body: { reason: s
 
   const now = (ctx.now ?? Date.now)();
   await runAtomically(ctx.db, [
-    actionInsert(ctx.db, actionRow(ctx, id, 'escalate', { reason: body.reason })),
-    disputeStatusUpdate(ctx.db, id, 'escalated', now),
+    actionInsert(ctx.db, ctx.scope, actionRow(ctx, id, 'escalate', { reason: body.reason })),
+    disputeStatusUpdate(ctx.db, ctx.scope, id, 'escalated', now),
   ]);
   return view(ctx, id);
 }
@@ -183,13 +186,13 @@ export async function editMessage(ctx: ActionContext, id: string, body: { messag
   const dispute = await loadOrThrow(ctx, id);
   if (!REVIEWABLE.includes(dispute.status)) throw invalidState(dispute.status);
 
-  const investigation = await getLatestInvestigation(ctx.db, id);
+  const investigation = await getLatestInvestigation(ctx.db, ctx.scope, id);
   if (!investigation) {
     throw new HttpError(409, 'no_recommendation', 'There is no draft message to edit yet.');
   }
   await runAtomically(ctx.db, [
-    actionInsert(ctx.db, actionRow(ctx, id, 'edit_message')),
-    customerMessageUpdate(ctx.db, investigation.id, body.message),
+    actionInsert(ctx.db, ctx.scope, actionRow(ctx, id, 'edit_message')),
+    customerMessageUpdate(ctx.db, ctx.scope, investigation.id, body.message),
   ]);
   return view(ctx, id);
 }
@@ -203,14 +206,14 @@ export async function retry(ctx: ActionContext, id: string) {
 
   const now = (ctx.now ?? Date.now)();
   await runAtomically(ctx.db, [
-    actionInsert(ctx.db, actionRow(ctx, id, 'retry')),
-    disputeStatusUpdate(ctx.db, id, 'queued', now),
+    actionInsert(ctx.db, ctx.scope, actionRow(ctx, id, 'retry')),
+    disputeStatusUpdate(ctx.db, ctx.scope, id, 'queued', now),
   ]);
   try {
     await ctx.enqueue(id);
   } catch {
     console.error(JSON.stringify({ level: 'error', msg: 'enqueue_failed', dispute_id: id }));
-    await updateDispute(ctx.db, id, { status: 'failed' }, (ctx.now ?? Date.now)());
+    await updateDispute(ctx.db, ctx.scope, id, { status: 'failed' }, (ctx.now ?? Date.now)());
   }
   return view(ctx, id);
 }

@@ -1,6 +1,8 @@
 import { z } from '@hono/zod-openapi';
+import { DEMO_WORKSPACE_ID } from '@trails/shared';
 import { ConfigService } from '../config/service';
 import { createDb, type Db } from '../db/client';
+import { scopeFor, type Scope } from '../db/scope';
 import type { AppEnv } from '../env';
 import { getDisputeById, updateDispute } from '../db/repos/disputes';
 import {
@@ -13,7 +15,10 @@ import { newId } from '../db/ids';
 import { INVESTIGATION_DLQ, INVESTIGATION_QUEUE } from './names';
 import { processDispute, type ProcessDeps } from './process';
 
-const messageSchema = z.object({ disputeId: z.string().min(1).max(64) });
+const messageSchema = z.object({
+  workspaceId: z.string().min(1).max(64).default(DEMO_WORKSPACE_ID),
+  disputeId: z.string().min(1).max(64),
+});
 const RETRY_DELAY_SECONDS = 5;
 
 export type ConsumerDeps = Partial<
@@ -26,12 +31,25 @@ function logEvent(level: 'info' | 'error', entry: Record<string, unknown>) {
   else console.log(line);
 }
 
-function buildDeps(env: AppEnv, deps: ConsumerDeps): ProcessDeps {
+function buildDeps(env: AppEnv, deps: ConsumerDeps, scope: Scope): ProcessDeps {
   const db = deps.db ?? createDb(env.DB);
   const config =
     deps.config ??
-    new ConfigService({ db, kv: env.CACHE, aiActiveProfileFallback: env.AI_ACTIVE_PROFILE });
-  return { env, db, config, getProvider: deps.getProvider, fetch: deps.fetch, now: deps.now };
+    new ConfigService({
+      db,
+      scope,
+      kv: env.CACHE,
+      aiActiveProfileFallback: env.AI_ACTIVE_PROFILE,
+    });
+  return {
+    env,
+    db,
+    scope,
+    config,
+    getProvider: deps.getProvider,
+    fetch: deps.fetch,
+    now: deps.now,
+  };
 }
 
 export async function handleQueue(
@@ -39,8 +57,6 @@ export async function handleQueue(
   env: AppEnv,
   deps: ConsumerDeps = {},
 ): Promise<void> {
-  const processDeps = buildDeps(env, deps);
-
   if (batch.queue !== INVESTIGATION_QUEUE && batch.queue !== INVESTIGATION_DLQ) {
     logEvent('error', { msg: 'unknown_queue', queue: batch.queue });
     batch.ackAll();
@@ -57,9 +73,11 @@ export async function handleQueue(
         return;
       }
       const { disputeId } = parsed.data;
+      const scope = scopeFor(parsed.data.workspaceId);
+      const processDeps = buildDeps(env, deps, scope);
       try {
         if (isDlq)
-          await failExhaustedDispute(processDeps.db, disputeId, processDeps.now ?? Date.now);
+          await failExhaustedDispute(processDeps.db, scope, disputeId, processDeps.now ?? Date.now);
         else await processDispute(processDeps, disputeId);
         message.ack();
       } catch (error) {
@@ -75,16 +93,21 @@ export async function handleQueue(
   );
 }
 
-export async function failExhaustedDispute(db: Db, disputeId: string, now: () => number) {
-  const dispute = await getDisputeById(db, disputeId);
+export async function failExhaustedDispute(
+  db: Db,
+  scope: Scope,
+  disputeId: string,
+  now: () => number,
+) {
+  const dispute = await getDisputeById(db, scope, disputeId);
   if (!dispute || dispute.status === 'resolved' || dispute.status === 'rejected') return;
 
-  const latest = await getLatestInvestigation(db, disputeId);
+  const latest = await getLatestInvestigation(db, scope, disputeId);
   if (!latest) {
-    await insertInvestigation(db, {
+    await insertInvestigation(db, scope, {
       id: newId('inv_', now()),
       disputeId,
-      attempt: await nextAttempt(db, disputeId),
+      attempt: await nextAttempt(db, scope, disputeId),
       status: 'failed',
       profile: 'none',
       model: 'none',
@@ -93,11 +116,11 @@ export async function failExhaustedDispute(db: Db, disputeId: string, now: () =>
       finishedAt: now(),
     });
   } else if (latest.status === 'running') {
-    await updateInvestigation(db, latest.id, {
+    await updateInvestigation(db, scope, latest.id, {
       status: 'failed',
       error: 'Retries were exhausted before the investigation finished.',
       finishedAt: now(),
     });
   }
-  await updateDispute(db, disputeId, { status: 'failed' }, now());
+  await updateDispute(db, scope, disputeId, { status: 'failed' }, now());
 }

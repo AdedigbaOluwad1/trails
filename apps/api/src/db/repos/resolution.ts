@@ -1,13 +1,14 @@
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import type { DisputeStatus, ResolutionAction, Resolver } from '@trails/shared';
 import type { Db } from '../client';
+import type { Scope } from '../scope';
 import { disputes, bankLedgerEntries, transactions } from '../schema';
 
 export type NewLedgerEntry = typeof bankLedgerEntries.$inferInsert;
-export type NewDispute = typeof disputes.$inferInsert;
+export type NewDispute = Omit<typeof disputes.$inferInsert, 'workspaceId'>;
 
-export function disputeInsert(db: Db, row: NewDispute) {
-  return db.insert(disputes).values(row);
+export function disputeInsert(db: Db, scope: Scope, row: NewDispute) {
+  return db.insert(disputes).values({ ...row, workspaceId: scope.workspaceId });
 }
 
 export function ledgerEntryInsert(db: Db, row: NewLedgerEntry) {
@@ -24,6 +25,7 @@ export function transactionStatusUpdate(
 
 export function disputeResolutionUpdate(
   db: Db,
+  scope: Scope,
   disputeId: string,
   resolution: {
     status: DisputeStatus;
@@ -41,9 +43,18 @@ export function disputeResolutionUpdate(
       resolvedAt: resolution.now,
       updatedAt: resolution.now,
     })
-    .where(eq(disputes.id, disputeId));
+    .where(and(eq(disputes.workspaceId, scope.workspaceId), eq(disputes.id, disputeId)));
 }
 
-export function disputeStatusUpdate(db: Db, disputeId: string, status: DisputeStatus, now: number) {
-  return db.update(disputes).set({ status, updatedAt: now }).where(eq(disputes.id, disputeId));
+export function disputeStatusUpdate(
+  db: Db,
+  scope: Scope,
+  disputeId: string,
+  status: DisputeStatus,
+  now: number,
+) {
+  return db
+    .update(disputes)
+    .set({ status, updatedAt: now })
+    .where(and(eq(disputes.workspaceId, scope.workspaceId), eq(disputes.id, disputeId)));
 }

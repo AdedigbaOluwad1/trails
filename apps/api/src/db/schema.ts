@@ -236,13 +236,17 @@ export const analystActions = sqliteTable('analyst_actions', {
   createdAt: integer('created_at').notNull(),
 });
 
-export const config = sqliteTable('config', {
-  key: text('key').primaryKey(),
-  workspaceId: legacyWorkspaceId(),
-  valueJson: text('value_json').notNull(),
-  updatedAt: integer('updated_at').notNull(),
-  updatedBy: text('updated_by').notNull(),
-});
+export const config = sqliteTable(
+  'config',
+  {
+    workspaceId: legacyWorkspaceId(),
+    key: text('key').notNull(),
+    valueJson: text('value_json').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+    updatedBy: text('updated_by').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.workspaceId, t.key] })],
+);
 
 export const demoCases = sqliteTable('demo_cases', {
   id: text('id').primaryKey(),

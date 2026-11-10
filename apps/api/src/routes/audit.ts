@@ -71,7 +71,7 @@ const accessRoute = createRoute({
 export const audit = createRouter()
   .openapi(investigationsRoute, async (c) => {
     const { page, pageSize } = c.req.valid('query');
-    const result = await listInvestigationAudit(c.get('db'), page, pageSize);
+    const result = await listInvestigationAudit(c.get('db'), c.get('scope'), page, pageSize);
     return c.json(
       {
         ...result,
@@ -92,7 +92,7 @@ export const audit = createRouter()
   })
   .openapi(actionsRoute, async (c) => {
     const { page, pageSize } = c.req.valid('query');
-    const result = await listActionAudit(c.get('db'), page, pageSize);
+    const result = await listActionAudit(c.get('db'), c.get('scope'), page, pageSize);
     return c.json(
       {
         ...result,
@@ -103,7 +103,7 @@ export const audit = createRouter()
   })
   .openapi(accessRoute, async (c) => {
     const { page, pageSize } = c.req.valid('query');
-    const result = await listAccessEvents(c.get('db'), page, pageSize);
+    const result = await listAccessEvents(c.get('db'), c.get('scope'), page, pageSize);
     return c.json(
       {
         ...result,

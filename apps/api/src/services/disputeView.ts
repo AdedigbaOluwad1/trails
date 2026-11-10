@@ -2,6 +2,7 @@ import { verifyChain } from '../agent/audit';
 import { profileKind } from '../ai/profiles';
 import { listActionsForDispute } from '../db/repos/actions';
 import type { Db } from '../db/client';
+import type { Scope } from '../db/scope';
 import { getDisputeById } from '../db/repos/disputes';
 import { getLatestInvestigation } from '../db/repos/investigations';
 import { listSteps } from '../db/repos/steps';
@@ -15,15 +16,15 @@ import {
   toTransactionSummary,
 } from '../presenters/disputes';
 
-export async function loadDisputeDetail(db: Db, id: string, aiProfilesJson?: string) {
-  const dispute = await getDisputeById(db, id);
+export async function loadDisputeDetail(db: Db, scope: Scope, id: string, aiProfilesJson?: string) {
+  const dispute = await getDisputeById(db, scope, id);
   if (!dispute) return null;
 
   const [transaction, customer, investigation, actions] = await Promise.all([
     getTransactionById(db, dispute.transactionId),
     getCustomerById(db, dispute.customerId),
-    getLatestInvestigation(db, dispute.id),
-    listActionsForDispute(db, dispute.id),
+    getLatestInvestigation(db, scope, dispute.id),
+    listActionsForDispute(db, scope, dispute.id),
   ]);
   if (!transaction || !customer) return null;
 
@@ -47,14 +48,20 @@ export async function loadDisputeDetail(db: Db, id: string, aiProfilesJson?: str
   return { body, investigationId: investigation?.id ?? null };
 }
 
-export async function loadTrace(db: Db, id: string, afterSeq: number, aiProfilesJson?: string) {
-  const dispute = await getDisputeById(db, id);
+export async function loadTrace(
+  db: Db,
+  scope: Scope,
+  id: string,
+  afterSeq: number,
+  aiProfilesJson?: string,
+) {
+  const dispute = await getDisputeById(db, scope, id);
   if (!dispute) return null;
 
-  const investigation = await getLatestInvestigation(db, id);
+  const investigation = await getLatestInvestigation(db, scope, id);
   if (!investigation) return { investigation: null, steps: [], done: false };
 
-  const steps = await listSteps(db, investigation.id, afterSeq);
+  const steps = await listSteps(db, scope, investigation.id, afterSeq);
   return {
     investigation: toInvestigationSummary(
       investigation,
@@ -66,24 +73,30 @@ export async function loadTrace(db: Db, id: string, afterSeq: number, aiProfiles
   };
 }
 
-export async function buildCaseFile(db: Db, id: string, now: number, aiProfilesJson?: string) {
-  const detail = await loadDisputeDetail(db, id, aiProfilesJson);
+export async function buildCaseFile(
+  db: Db,
+  scope: Scope,
+  id: string,
+  now: number,
+  aiProfilesJson?: string,
+) {
+  const detail = await loadDisputeDetail(db, scope, id, aiProfilesJson);
   if (!detail) return null;
-  const steps = detail.investigationId ? await listSteps(db, detail.investigationId) : [];
+  const steps = detail.investigationId ? await listSteps(db, scope, detail.investigationId) : [];
   return {
     ...detail.body,
     steps: steps.map(toTraceStep),
     chain_verification: detail.investigationId
-      ? await verifyChain(db, detail.investigationId)
+      ? await verifyChain(db, scope, detail.investigationId)
       : null,
     generated_at: now,
   };
 }
 
-export async function loadVerification(db: Db, id: string) {
-  const dispute = await getDisputeById(db, id);
+export async function loadVerification(db: Db, scope: Scope, id: string) {
+  const dispute = await getDisputeById(db, scope, id);
   if (!dispute) return null;
-  const investigation = await getLatestInvestigation(db, id);
+  const investigation = await getLatestInvestigation(db, scope, id);
   if (!investigation) return { valid: true, checked: 0 };
-  return verifyChain(db, investigation.id);
+  return verifyChain(db, scope, investigation.id);
 }

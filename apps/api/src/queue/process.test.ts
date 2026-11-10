@@ -1,3 +1,4 @@
+import { DEMO_SCOPE } from '../db/scope';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AppEnv } from '../env';
 import { ConfigService } from '../config/service';
@@ -33,6 +34,7 @@ beforeEach(async () => {
   r2 = createFakeR2();
   config = new ConfigService({
     db,
+    scope: DEMO_SCOPE,
     kv: createFakeKv().kv,
     aiActiveProfileFallback: 'onprem',
     now: () => NOW,
@@ -109,6 +111,7 @@ function deps(script: ScriptEntry[], extra: Partial<ProcessDeps> = {}) {
   const processDeps: ProcessDeps = {
     env: { EVIDENCE: r2.bucket, AI_PROFILES: '[]' } as unknown as AppEnv,
     db,
+    scope: DEMO_SCOPE,
     config,
     now: () => NOW,
     getProvider: async (name) => ({
@@ -154,7 +157,7 @@ describe('clean failed transfer', () => {
 
     expect(seenStatuses).toEqual(['queued', 'investigating']);
     expect(result.outcome).toBe('resolved');
-    const dispute = (await getDisputeById(db, 'dsp_1'))!;
+    const dispute = (await getDisputeById(db, DEMO_SCOPE, 'dsp_1'))!;
     expect(dispute).toMatchObject({
       status: 'resolved',
       resolvedBy: 'agent',
@@ -163,7 +166,7 @@ describe('clean failed transfer', () => {
     });
     expect(ledgerTypes(txn.id)).toEqual(['debit', 'reversal']);
 
-    const investigation = (await getLatestInvestigation(db, 'dsp_1'))!;
+    const investigation = (await getLatestInvestigation(db, DEMO_SCOPE, 'dsp_1'))!;
     expect(investigation).toMatchObject({
       status: 'completed',
       outcome: 'auto_resolve',
@@ -178,14 +181,16 @@ describe('clean failed transfer', () => {
     expect(JSON.parse(investigation.policyReasonsJson!)).toEqual([]);
     const stored = JSON.parse(investigation.evidenceJson!) as { tool_call_id: string }[];
     expect(stored).toHaveLength(2);
-    const stepRows = await listSteps(db, investigation.id);
+    const stepRows = await listSteps(db, DEMO_SCOPE, investigation.id);
     const toolIds = stepRows.filter((s) => s.kind === 'tool').map((s) => s.id);
     expect(stored.every((e) => toolIds.includes(e.tool_call_id))).toBe(true);
     expect(stored.every((e) => e.tool_call_id.startsWith('stp_'))).toBe(true);
     expect(investigation.customerMessage).toContain('returning the money');
-    expect(await verifyChain(db, investigation.id)).toMatchObject({ valid: true });
-    expect(r2.store.has('cases/dsp_1/case-file.json')).toBe(true);
-    expect(JSON.parse(r2.store.get('cases/dsp_1/case-file.json')!).dispute.status).toBe('resolved');
+    expect(await verifyChain(db, DEMO_SCOPE, investigation.id)).toMatchObject({ valid: true });
+    expect(r2.store.has('ws_demo/cases/dsp_1/case-file.json')).toBe(true);
+    expect(JSON.parse(r2.store.get('ws_demo/cases/dsp_1/case-file.json')!).dispute.status).toBe(
+      'resolved',
+    );
   });
 
   it('resolves a clean duplicate with a refund of the later charge', async () => {
@@ -220,7 +225,7 @@ describe('cases that need a person', () => {
     expect(result.outcome).toBe('awaiting_review');
     expect(statusOf('dsp_1')).toBe('awaiting_review');
     expect(ledgerTypes(txn.id)).toEqual(before);
-    const investigation = (await getLatestInvestigation(db, 'dsp_1'))!;
+    const investigation = (await getLatestInvestigation(db, DEMO_SCOPE, 'dsp_1'))!;
     expect(investigation).toMatchObject({
       status: 'completed',
       policyDisposition: 'needs_review',
@@ -234,7 +239,9 @@ describe('cases that need a person', () => {
         'low_confidence',
       ]),
     );
-    expect((await getDisputeById(db, 'dsp_1'))!.classifiedType).toBe('unauthorised_payment');
+    expect((await getDisputeById(db, DEMO_SCOPE, 'dsp_1'))!.classifiedType).toBe(
+      'unauthorised_payment',
+    );
   });
 
   it('does not auto-resolve when the cited evidence does not exist', async () => {
@@ -248,7 +255,7 @@ describe('cases that need a person', () => {
       })),
     );
     expect((await processDispute(processDeps, 'dsp_1')).outcome).toBe('awaiting_review');
-    const investigation = (await getLatestInvestigation(db, 'dsp_1'))!;
+    const investigation = (await getLatestInvestigation(db, DEMO_SCOPE, 'dsp_1'))!;
     expect(investigation.evidenceValid).toBe(false);
     expect(JSON.parse(investigation.policyReasonsJson!)).toContain('evidence_validation_failed');
     expect(ledgerTypes(txnFor('failed_transfer_debit').txn.id)).toEqual(['debit']);
@@ -261,9 +268,9 @@ describe('cases that need a person', () => {
     await config.update({ 'policy.value_cap_minor': txn.amountMinor - 1 }, 'test');
     const { processDeps } = deps(investigateAndDecide(txn.id, { confidence: 1 }));
     expect((await processDispute(processDeps, 'dsp_1')).outcome).toBe('awaiting_review');
-    expect(JSON.parse((await getLatestInvestigation(db, 'dsp_1'))!.policyReasonsJson!)).toEqual([
-      'above_value_cap',
-    ]);
+    expect(
+      JSON.parse((await getLatestInvestigation(db, DEMO_SCOPE, 'dsp_1'))!.policyReasonsJson!),
+    ).toEqual(['above_value_cap']);
   });
 
   it('holds back everything in recommend_only mode', async () => {
@@ -271,9 +278,9 @@ describe('cases that need a person', () => {
     await config.update({ 'policy.execution_mode': 'recommend_only' }, 'test');
     const { processDeps } = deps(investigateAndDecide(txn.id));
     expect((await processDispute(processDeps, 'dsp_1')).outcome).toBe('awaiting_review');
-    expect(JSON.parse((await getLatestInvestigation(db, 'dsp_1'))!.policyReasonsJson!)).toEqual([
-      'recommend_only_mode',
-    ]);
+    expect(
+      JSON.parse((await getLatestInvestigation(db, DEMO_SCOPE, 'dsp_1'))!.policyReasonsJson!),
+    ).toEqual(['recommend_only_mode']);
     expect(ledgerTypes(txn.id)).toEqual(['debit']);
   });
 
@@ -285,7 +292,7 @@ describe('cases that need a person', () => {
       textTurn('I cannot decide.'),
     ]);
     expect((await processDispute(processDeps, 'dsp_1')).outcome).toBe('awaiting_review');
-    const investigation = (await getLatestInvestigation(db, 'dsp_1'))!;
+    const investigation = (await getLatestInvestigation(db, DEMO_SCOPE, 'dsp_1'))!;
     expect(investigation).toMatchObject({ outcome: 'escalate', confidence: 0 });
     expect(JSON.parse(investigation.policyReasonsJson!)).toEqual(
       expect.arrayContaining(['evidence_validation_failed', 'agent_escalated']),
@@ -307,15 +314,15 @@ describe('cases that need a person', () => {
     expect(result.outcome).toBe('awaiting_review');
     expect(statusOf('dsp_1')).toBe('awaiting_review');
     expect(ledgerTypes(txn.id)).toEqual(before);
-    const investigation = (await getLatestInvestigation(db, 'dsp_1'))!;
+    const investigation = (await getLatestInvestigation(db, DEMO_SCOPE, 'dsp_1'))!;
     expect(investigation.policyDisposition).toBe('needs_review');
     expect(JSON.parse(investigation.policyReasonsJson!)).toEqual(['execution_blocked']);
-    const steps = await listSteps(db, investigation.id);
+    const steps = await listSteps(db, DEMO_SCOPE, investigation.id);
     expect(JSON.parse(steps.at(-1)!.inputJson)).toMatchObject({
       event: 'execution_blocked',
       code: 'no_duplicate_pair',
     });
-    expect(await verifyChain(db, investigation.id)).toMatchObject({ valid: true });
+    expect(await verifyChain(db, DEMO_SCOPE, investigation.id)).toMatchObject({ valid: true });
     expect(investigation.stepsCount).toBe(steps.at(-1)!.seq);
   });
 });
@@ -389,7 +396,7 @@ describe('failures', () => {
     ]);
     await expect(processDispute(processDeps, 'dsp_1')).rejects.toBe(failure);
     expect(statusOf('dsp_1')).toBe('investigating');
-    const investigation = (await getLatestInvestigation(db, 'dsp_1'))!;
+    const investigation = (await getLatestInvestigation(db, DEMO_SCOPE, 'dsp_1'))!;
     expect(investigation).toMatchObject({ status: 'failed', error: 'Investigation failed' });
     expect(ledgerTypes(txn.id)).toEqual(['debit']);
   });
@@ -400,9 +407,9 @@ describe('failures', () => {
     await expect(processDispute(failing.processDeps, 'dsp_1')).rejects.toThrow();
     const retry = deps(investigateAndDecide(txn.id));
     expect((await processDispute(retry.processDeps, 'dsp_1')).outcome).toBe('resolved');
-    const latest = (await getLatestInvestigation(db, 'dsp_1'))!;
+    const latest = (await getLatestInvestigation(db, DEMO_SCOPE, 'dsp_1'))!;
     expect(latest.attempt).toBe(2);
-    expect(await verifyChain(db, latest.id)).toMatchObject({ valid: true });
+    expect(await verifyChain(db, DEMO_SCOPE, latest.id)).toMatchObject({ valid: true });
   });
 
   it('keeps the resolution when the case file cannot be written', async () => {

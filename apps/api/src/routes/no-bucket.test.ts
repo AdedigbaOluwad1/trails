@@ -1,3 +1,4 @@
+import { DEMO_SCOPE } from '../db/scope';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../app';
 import type { AppEnv } from '../env';
@@ -108,7 +109,13 @@ describe('running without an R2 bucket', () => {
       {
         env: { AI_PROFILES: '[]' } as unknown as AppEnv,
         db,
-        config: new ConfigService({ db, kv: kv.kv, aiActiveProfileFallback: 'onprem' }),
+        scope: DEMO_SCOPE,
+        config: new ConfigService({
+          db,
+          scope: DEMO_SCOPE,
+          kv: kv.kv,
+          aiActiveProfileFallback: 'onprem',
+        }),
         now: () => NOW,
         getProvider: async (name) => ({ profile: { name, model: 'm' }, provider }),
       },

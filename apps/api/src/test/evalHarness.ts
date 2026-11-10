@@ -1,4 +1,5 @@
 import { createApp } from '../app';
+import { DEMO_SCOPE } from '../db/scope';
 import { ConfigService } from '../config/service';
 import type { AppEnv } from '../env';
 import type { AuthUser } from '../types';
@@ -44,7 +45,12 @@ export async function createEvalHarness(
     AI_PROFILES: PROFILES,
     AI_ACTIVE_PROFILE: 'onprem',
   } as unknown as AppEnv;
-  const config = new ConfigService({ db, kv: kv.kv, aiActiveProfileFallback: 'onprem' });
+  const config = new ConfigService({
+    db,
+    scope: DEMO_SCOPE,
+    kv: kv.kv,
+    aiActiveProfileFallback: 'onprem',
+  });
   const provider = createExpectedAnswerProvider(data, options.vary);
   const profilesUsed: string[] = [];
 
@@ -56,6 +62,7 @@ export async function createEvalHarness(
         {
           env,
           db,
+          scope: DEMO_SCOPE,
           config,
           now: () => EVAL_NOW,
           getProvider: async (name) => {

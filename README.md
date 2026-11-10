@@ -129,6 +129,7 @@ AI_KEY_ONPREM=
 
 ```bash
 VITE_ICONS_MODE=api
+VITE_MOCK=0
 ```
 
 Every variable is described in the table further down.
@@ -182,29 +183,41 @@ pnpm dev
 3. Watch the cases move from Queued to Investigating to Resolved or Needs review.
 4. Open a case to see the reasoning trace, the cited evidence and the draft customer message.
 
+### Look around without the API
+
+To explore every screen on built-in sample data, with no API or database running, set `VITE_MOCK=1` in `apps/web/.env` and start only the dashboard:
+
+```bash
+pnpm --filter web dev
+```
+
+The sign-in screen then offers five people: two admins, an analyst, a support agent and a platform operator. Each sees only the pages their role allows. Changes you make last until you reload. On the Ledger page, a button breaks the sample ledger so you can see how a failed verification looks.
+
 To start over, stop the app and run `pnpm db:reset:local`. It clears the local database, applies the migrations and seeds it again.
 
 ## Environment variables
 
 ### API (`apps/api/.dev.vars` locally, Worker vars and secrets when deployed)
 
-| Name                    | Required      | Description                                                                                                                                                                                                                                                 |
-| ----------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `AUTH_MODE`             | Yes           | `dev` skips Cloudflare Access: the dashboard signs in by staff ID, and API calls without one run as `dev@local` (an admin). `wrangler.jsonc` defaults to `access`, so local use needs `dev` in `.dev.vars`. `access` verifies Cloudflare Access tokens.     |
-| `ADMIN_EMAILS`          | With `access` | Comma-separated emails. The first person in this list to sign in becomes the first admin, but only while the team is empty. After that the team is managed in the app. Ignored in `dev` mode.                                                               |
-| `ACCESS_TEAM_DOMAIN`    | When `access` | Your Cloudflare Access team domain, for example `your-team.cloudflareaccess.com`.                                                                                                                                                                           |
-| `ACCESS_AUD`            | When `access` | The application audience tag from your Access application.                                                                                                                                                                                                  |
-| `INVESTIGATE_INLINE`    | No            | `true` runs investigations inside the Worker. `false` sends them through Cloudflare Queues. Use `true` for local work.                                                                                                                                      |
-| `AI_PROFILES`           | Yes           | JSON array on one line. Each profile has `name`, `label`, `kind` (`hosted` or `onprem`), `base_url` and `model`, and optionally `extra_body` (extra fields sent with every request) and `timeout_ms` (how long to wait for one model reply, default 60000). |
-| `AI_ACTIVE_PROFILE`     | Yes           | Name of the profile used by default. It can be changed later in Settings.                                                                                                                                                                                   |
-| `AI_KEY_<NAME>`         | Per profile   | API key for the profile with that name, in upper case. For example `AI_KEY_HOSTED`. Leave blank if the server needs no key.                                                                                                                                 |
-| `AI_GATEWAY_AUTH_TOKEN` | No            | Only needed if your AI Gateway has authentication enabled.                                                                                                                                                                                                  |
+| Name                    | Required        | Description                                                                                                                                                                                                                                                 |
+| ----------------------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `AUTH_MODE`             | Yes             | `dev` skips Cloudflare Access: the dashboard signs in by staff ID, and API calls without one run as `dev@local` (an admin). `wrangler.jsonc` defaults to `access`, so local use needs `dev` in `.dev.vars`. `access` verifies Cloudflare Access tokens.     |
+| `ADMIN_EMAILS`          | With `access`   | Comma-separated emails. The first person in this list to sign in becomes the first admin, but only while the team is empty. After that the team is managed in the app. Ignored in `dev` mode.                                                               |
+| `ACCESS_TEAM_DOMAIN`    | When `access`   | Your Cloudflare Access team domain, for example `your-team.cloudflareaccess.com`.                                                                                                                                                                           |
+| `ACCESS_AUD`            | When `access`   | The application audience tag from your Access application.                                                                                                                                                                                                  |
+| `INVESTIGATE_INLINE`    | No              | `true` runs investigations inside the Worker. `false` sends them through Cloudflare Queues. Use `true` for local work.                                                                                                                                      |
+| `AI_PROFILES`           | Yes             | JSON array on one line. Each profile has `name`, `label`, `kind` (`hosted` or `onprem`), `base_url` and `model`, and optionally `extra_body` (extra fields sent with every request) and `timeout_ms` (how long to wait for one model reply, default 60000). |
+| `AI_ACTIVE_PROFILE`     | Yes             | Name of the profile used by default. It can be changed later in Settings.                                                                                                                                                                                   |
+| `AI_KEY_<NAME>`         | Per profile     | API key for the profile with that name, in upper case. For example `AI_KEY_HOSTED`. Leave blank if the server needs no key.                                                                                                                                 |
+| `AI_GATEWAY_AUTH_TOKEN` | No              | Only needed if your AI Gateway has authentication enabled.                                                                                                                                                                                                  |
+| `SECRETS_MASTER_KEY`    | For connections | At least 32 random characters. Credentials saved on a connection are encrypted with a key derived from this value and the workspace. Set it as a Worker secret. If you change it, saved credentials can no longer be read and must be entered again.        |
 
 ### Web (`apps/web/.env`)
 
 | Name              | Required | Description                                                                                                                                  |
 | ----------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | `VITE_ICONS_MODE` | No       | `api` loads icons from the public Iconify API (local development). `offline` bundles them into the build (production and on-premise builds). |
+| `VITE_MOCK`       | No       | `1` runs the dashboard on built-in sample data with no API. Leave at `0` for real use.                                                       |
 
 ## Commands
 

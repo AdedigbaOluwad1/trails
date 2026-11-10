@@ -23,5 +23,5 @@ const route = createRoute({
 });
 
 export const metrics = createRouter().openapi(route, async (c) =>
-  c.json(await computeMetrics(c.get('db'), Date.now()), 200),
+  c.json(await computeMetrics(c.get('db'), c.get('scope'), Date.now()), 200),
 );

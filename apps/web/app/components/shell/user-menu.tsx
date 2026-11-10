@@ -1,11 +1,10 @@
-import type { StaffRole } from '@trails/shared';
 import { AppIcon } from '~/components/app-icon';
 import { Avatar } from '~/components/ui/avatar';
 import { Button } from '~/components/ui/button';
 import { Popover } from '~/components/ui/popover';
 import { RelativeTime } from '~/components/ui/relative-time';
 import { RolePill } from '~/components/ui/role-pill';
-import { ROLE_SUMMARIES } from '~/lib/labels';
+import { ROLE_SUMMARIES, type AnyRole } from '~/lib/labels';
 import { SegmentedControl, type SegmentedOption } from '~/components/ui/segmented-control';
 import { useTheme, type ThemePreference } from '~/lib/theme';
 import { cn } from '~/lib/cn';
@@ -13,7 +12,7 @@ import { cn } from '~/lib/cn';
 export interface UserInfo {
   name?: string;
   email: string;
-  role: StaffRole;
+  role: AnyRole;
   authMode: 'dev' | 'access';
   signedInAt?: number;
 }

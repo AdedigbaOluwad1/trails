@@ -1,12 +1,13 @@
 import { DEMO_WORKSPACE_ID, ID_PREFIXES, MS_PER_HOUR } from '@trails/shared';
 import { runAtomically } from '../db/batch';
 import type { Db } from '../db/client';
+import { DEMO_SCOPE, scopeFor } from '../db/scope';
 import { newId } from '../db/ids';
 import { accessEventInsert } from '../db/repos/accessEvents';
 import {
   countStaff,
-  getStaffByEmail,
-  getStaffByIdentity,
+  findStaffByEmailAcrossWorkspaces,
+  findStaffByIdentityAcrossWorkspaces,
   staffInsert,
   staffSignInUpdate,
   type StaffRow,
@@ -38,6 +39,7 @@ function toUser(row: StaffRow, mode: 'dev' | 'access', signedInAt: number | null
   return {
     email: row.email,
     role: row.role,
+    workspaceId: row.workspaceId,
     name: row.name,
     staffId: row.staffId,
     authMode: mode,
@@ -61,8 +63,8 @@ async function bootstrapAdmin(db: Db, email: string, now: number): Promise<Staff
     };
     try {
       await runAtomically(db, [
-        staffInsert(db, row),
-        accessEventInsert(db, {
+        staffInsert(db, DEMO_SCOPE, row),
+        accessEventInsert(db, DEMO_SCOPE, {
           id: newId(ID_PREFIXES.accessEvent, now),
           actorEmail: email,
           action: 'first_sign_in',
@@ -73,7 +75,7 @@ async function bootstrapAdmin(db: Db, email: string, now: number): Promise<Staff
       ]);
       return row;
     } catch {
-      const existing = await getStaffByEmail(db, email);
+      const existing = await findStaffByEmailAcrossWorkspaces(db, email);
       if (existing) return existing;
     }
   }
@@ -88,20 +90,23 @@ export async function resolveStaff(
   now: number,
 ): Promise<AuthUser> {
   let row =
-    mode === 'dev' ? await getStaffByIdentity(db, identity) : await getStaffByEmail(db, identity);
+    mode === 'dev'
+      ? await findStaffByIdentityAcrossWorkspaces(db, identity)
+      : await findStaffByEmailAcrossWorkspaces(db, identity);
 
   if (!row) {
     if (mode === 'dev' && identity === DEV_EMAIL) {
       return {
         email: DEV_EMAIL,
         role: 'admin',
+        workspaceId: DEMO_WORKSPACE_ID,
         name: 'Dev user',
         staffId: '000000',
         authMode: 'dev',
         signedInAt: now,
       };
     }
-    const empty = (await countStaff(db)) === 0;
+    const empty = (await countStaff(db, DEMO_SCOPE)) === 0;
     if (mode === 'access' && empty && adminList(adminEmails).includes(identity)) {
       row = await bootstrapAdmin(db, identity, now);
       return toUser(row, mode, row.lastSignInAt);
@@ -117,10 +122,12 @@ export async function resolveStaff(
     throw new HttpError(403, 'suspended', 'This account is suspended. Ask an admin to restore it.');
   }
 
+  const scope = scopeFor(row.workspaceId);
+
   if (row.status === 'invited') {
     await runAtomically(db, [
-      staffSignInUpdate(db, row.id, { lastSignInAt: now, status: 'active' }),
-      accessEventInsert(db, {
+      staffSignInUpdate(db, scope, row.id, { lastSignInAt: now, status: 'active' }),
+      accessEventInsert(db, scope, {
         id: newId(ID_PREFIXES.accessEvent, now),
         actorEmail: row.email,
         action: 'first_sign_in',
@@ -133,7 +140,7 @@ export async function resolveStaff(
   }
 
   if (!row.lastSignInAt || now - row.lastSignInAt > SIGN_IN_REFRESH_MS) {
-    await runAtomically(db, [staffSignInUpdate(db, row.id, { lastSignInAt: now })]);
+    await runAtomically(db, [staffSignInUpdate(db, scope, row.id, { lastSignInAt: now })]);
     return toUser(row, mode, now);
   }
   return toUser(row, mode, row.lastSignInAt);

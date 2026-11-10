@@ -1,6 +1,7 @@
 import { POLICY_REASON_CODES, type PolicyReasonCode } from '@trails/shared';
 import { verifyChain } from '../agent/audit';
 import type { Db } from '../db/client';
+import type { Scope } from '../db/scope';
 import {
   latestInvestigationsFor,
   listAnalystActionsSince,
@@ -42,16 +43,17 @@ function parseReasons(json: string | null): PolicyReasonCode[] {
   }
 }
 
-export async function computeOverview(db: Db, now: number) {
+export async function computeOverview(db: Db, scope: Scope, now: number) {
   const since = dayWindows(now, OVERVIEW_DAYS)[0]?.start ?? now - OVERVIEW_DAYS * MS_PER_DAY;
   const [cases, queueRows, totals, sla] = await Promise.all([
-    listCasesSince(db, since),
-    listReviewQueue(db, QUEUE_LIMIT),
-    reviewTotals(db),
-    countSla(db, now),
+    listCasesSince(db, scope, since),
+    listReviewQueue(db, scope, QUEUE_LIMIT),
+    reviewTotals(db, scope),
+    countSla(db, scope, now),
   ]);
   const latest = await latestInvestigationsFor(
     db,
+    scope,
     queueRows.map((row) => row.id),
   );
   const byDispute = new Map(latest.map((row) => [row.disputeId, row]));
@@ -88,13 +90,13 @@ export async function computeOverview(db: Db, now: number) {
   };
 }
 
-export async function computeInsights(db: Db, now: number, days: number) {
+export async function computeInsights(db: Db, scope: Scope, now: number, days: number) {
   const windows = dayWindows(now, days);
   const since = windows[0]?.start ?? now - days * MS_PER_DAY;
   const previousSince = since - days * MS_PER_DAY;
   const [cases, actionRows] = await Promise.all([
-    listCasesSince(db, previousSince),
-    listAnalystActionsSince(db, previousSince),
+    listCasesSince(db, scope, previousSince),
+    listAnalystActionsSince(db, scope, previousSince),
   ]);
   const actions: ActionRow[] = actionRows.map((row) => ({
     action: row.action,
@@ -109,6 +111,7 @@ export async function computeInsights(db: Db, now: number, days: number) {
     .slice(0, OVERRIDE_LIMIT);
   const latest = await latestInvestigationsFor(
     db,
+    scope,
     overrideRows.map((row) => row.disputeId),
   );
   const byDispute = new Map(latest.map((row) => [row.disputeId, row]));
@@ -141,10 +144,10 @@ export async function computeInsights(db: Db, now: number, days: number) {
   };
 }
 
-export async function computeIntegrity(db: Db, now: number) {
-  const ids = await recentFinishedInvestigationIds(db, INTEGRITY_LIMIT);
+export async function computeIntegrity(db: Db, scope: Scope, now: number) {
+  const ids = await recentFinishedInvestigationIds(db, scope, INTEGRITY_LIMIT);
   const results = await Promise.all(
-    ids.map(async (id) => ({ id, result: await verifyChain(db, id) })),
+    ids.map(async (id) => ({ id, result: await verifyChain(db, scope, id) })),
   );
   const broken = results.find((entry) => !entry.result.valid);
   return {

@@ -7,11 +7,12 @@ import {
 } from '@trails/shared';
 import { runAtomically } from '../db/batch';
 import type { Db } from '../db/client';
+import type { Scope } from '../db/scope';
 import { newId } from '../db/ids';
 import { accessEventInsert } from '../db/repos/accessEvents';
 import {
   countActiveAdmins,
-  emailOrStaffIdTaken,
+  emailOrStaffIdTakenAcrossWorkspaces,
   getStaffByEmail,
   getStaffById,
   listStaff,
@@ -36,17 +37,18 @@ export function toStaffMember(row: StaffRow) {
   };
 }
 
-export async function listTeam(db: Db) {
-  return (await listStaff(db)).map(toStaffMember);
+export async function listTeam(db: Db, scope: Scope) {
+  return (await listStaff(db, scope)).map(toStaffMember);
 }
 
 export async function inviteStaff(
   db: Db,
+  scope: Scope,
   actorEmail: string,
   body: { name: string; email: string; staff_id: string; role: StaffRole },
   now: number = Date.now(),
 ) {
-  const taken = await emailOrStaffIdTaken(db, body.email, body.staff_id);
+  const taken = await emailOrStaffIdTakenAcrossWorkspaces(db, body.email, body.staff_id);
   if (taken.email) {
     throw new HttpError(409, 'duplicate', 'Someone with that email is already on the team.', {
       field: 'email',
@@ -72,8 +74,8 @@ export async function inviteStaff(
   };
   try {
     await runAtomically(db, [
-      staffInsert(db, row),
-      accessEventInsert(db, {
+      staffInsert(db, scope, row),
+      accessEventInsert(db, scope, {
         id: newId(ID_PREFIXES.accessEvent, now),
         actorEmail,
         action: 'invited',
@@ -88,25 +90,26 @@ export async function inviteStaff(
   return toStaffMember(row);
 }
 
-async function loadTarget(db: Db, id: string) {
-  const target = await getStaffById(db, id);
+async function loadTarget(db: Db, scope: Scope, id: string) {
+  const target = await getStaffById(db, scope, id);
   if (!target) throw new HttpError(404, 'not_found', 'That person is not on the team.');
   return target;
 }
 
 async function guard(
   db: Db,
+  scope: Scope,
   actorEmail: string,
   target: StaffRow,
   change: { nextRole?: StaffRole; nextStatus?: StaffStatus },
 ) {
-  const actor = await getStaffByEmail(db, actorEmail);
+  const actor = await getStaffByEmail(db, scope, actorEmail);
   const error = checkRoleChange({
     actorId: actor?.id ?? actorEmail,
     targetId: target.id,
     targetRole: target.role,
     targetStatus: target.status,
-    activeAdminCount: await countActiveAdmins(db),
+    activeAdminCount: await countActiveAdmins(db, scope),
     ...change,
   });
   if (error === 'self_change') {
@@ -123,18 +126,19 @@ async function guard(
 
 export async function changeRole(
   db: Db,
+  scope: Scope,
   actorEmail: string,
   id: string,
   role: StaffRole,
   now: number = Date.now(),
 ) {
-  const target = await loadTarget(db, id);
+  const target = await loadTarget(db, scope, id);
   if (target.role === role) return toStaffMember(target);
-  await guard(db, actorEmail, target, { nextRole: role });
+  await guard(db, scope, actorEmail, target, { nextRole: role });
 
   await runAtomically(db, [
-    staffRoleUpdate(db, id, role),
-    accessEventInsert(db, {
+    staffRoleUpdate(db, scope, id, role),
+    accessEventInsert(db, scope, {
       id: newId(ID_PREFIXES.accessEvent, now),
       actorEmail,
       action: 'role_changed',
@@ -148,19 +152,20 @@ export async function changeRole(
 
 export async function changeStatus(
   db: Db,
+  scope: Scope,
   actorEmail: string,
   id: string,
   status: 'suspended' | 'active',
   now: number = Date.now(),
 ) {
-  const target = await loadTarget(db, id);
+  const target = await loadTarget(db, scope, id);
 
   if (status === 'suspended') {
     if (target.status === 'suspended') return toStaffMember(target);
-    await guard(db, actorEmail, target, { nextStatus: 'suspended' });
+    await guard(db, scope, actorEmail, target, { nextStatus: 'suspended' });
     await runAtomically(db, [
-      staffStatusUpdate(db, id, 'suspended'),
-      accessEventInsert(db, {
+      staffStatusUpdate(db, scope, id, 'suspended'),
+      accessEventInsert(db, scope, {
         id: newId(ID_PREFIXES.accessEvent, now),
         actorEmail,
         action: 'suspended',
@@ -175,8 +180,8 @@ export async function changeStatus(
   if (target.status !== 'suspended') return toStaffMember(target);
   const restored: StaffStatus = target.lastSignInAt ? 'active' : 'invited';
   await runAtomically(db, [
-    staffStatusUpdate(db, id, restored),
-    accessEventInsert(db, {
+    staffStatusUpdate(db, scope, id, restored),
+    accessEventInsert(db, scope, {
       id: newId(ID_PREFIXES.accessEvent, now),
       actorEmail,
       action: 'reinstated',
