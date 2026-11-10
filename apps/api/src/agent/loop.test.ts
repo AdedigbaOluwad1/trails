@@ -8,14 +8,15 @@ import { seedDatabase, generateSeed } from '../seed';
 import { createTestDb } from '../test/db';
 import { createScriptedProvider, stepIdsFrom, textTurn, toolTurn } from '../test/fakeProvider';
 import { verifyChain } from './audit';
-import { FALLBACK_DECISION, MAX_TOKENS_PER_TURN, runAgent } from './loop';
+import { FALLBACK_DECISION, legacyAgentSpec } from './legacy';
+import { MAX_TOKENS_PER_TURN, runAgent } from './loop';
 
 const NOW = Date.UTC(2026, 9, 10, 12);
 const CONFIG = { maxSteps: 6, duplicateWindowMinutes: 10 };
 const PROFILE = { name: 'onprem', model: 'qwen-test' };
 
 let db: ReturnType<typeof createTestDb>['db'];
-let dispute: Parameters<typeof runAgent>[0]['dispute'];
+let dispute: Parameters<typeof legacyAgentSpec>[0]['dispute'];
 
 function validDecision(stepIds: string[], overrides: Record<string, unknown> = {}) {
   return {
@@ -41,8 +42,7 @@ function run(provider: ReturnType<typeof createScriptedProvider>['provider'], co
     db,
     scope: DEMO_SCOPE,
     provider,
-    dispute,
-    config,
+    ...legacyAgentSpec({ db, scope: DEMO_SCOPE, dispute, config, now: () => NOW }),
     profile: PROFILE,
     now: () => NOW,
   });

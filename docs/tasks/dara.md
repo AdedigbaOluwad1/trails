@@ -89,7 +89,7 @@ Task IDs match the overview in `docs/TASKS.md`. Dependencies named below may be 
 **Do:** The ten-step gateway from the architecture: validate input, bind, authorise, call with timeout and retry on idempotent reads, size limit, field selection, mask per field, hash the full response before truncating, store, wrap as untrusted. Tool call emits a ledger-ready record with `input_hash`, `output_hash` and `tool_version_id`.
 **Done when:** tests with mocked `fetch` cover success, timeout, retry, oversize, masking, injection text in a response, and a red host.
 
-### - [ ] K05 · Generic agent loop and prompt composer · L
+### - [x] K05 · Generic agent loop and prompt composer · L
 
 **Deps:** K04
 **Do:** The loop takes its tool list, instructions and decision schema from the case type version. `submit_decision` is generated per case type with the outcome enum. Prompt composer wraps free text in `<untrusted>` tags. Token budget, step cap, forced final call stay.

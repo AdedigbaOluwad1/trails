@@ -3,6 +3,7 @@ import { caseFileKey, writeCaseFile } from '../agent/caseFile';
 import { appendStep } from '../agent/audit';
 import { ExecutionError, executeResolution } from '../agent/executor';
 import { validateEvidence } from '../agent/evidence';
+import { legacyAgentSpec } from '../agent/legacy';
 import { runAgent } from '../agent/loop';
 import { applyPolicy, policyConfigFrom } from '../agent/policy';
 import { getActiveProvider } from '../ai/profiles';
@@ -62,18 +63,23 @@ export async function processDispute(
       db,
       scope,
       provider: handle.provider,
-      dispute: {
-        id: dispute.id,
-        transactionId: dispute.transactionId,
-        customerId: dispute.customerId,
-        reasonCode: dispute.reasonCode,
-        amountMinor: dispute.amountMinor,
-        customerNotes: dispute.customerNotes,
-      },
-      config: {
-        maxSteps: values['agent.max_steps'],
-        duplicateWindowMinutes: values['agent.duplicate_window_minutes'],
-      },
+      ...legacyAgentSpec({
+        db,
+        scope,
+        dispute: {
+          id: dispute.id,
+          transactionId: dispute.transactionId,
+          customerId: dispute.customerId,
+          reasonCode: dispute.reasonCode,
+          amountMinor: dispute.amountMinor,
+          customerNotes: dispute.customerNotes,
+        },
+        config: {
+          maxSteps: values['agent.max_steps'],
+          duplicateWindowMinutes: values['agent.duplicate_window_minutes'],
+        },
+        now,
+      }),
       profile: handle.profile,
       now,
     });
