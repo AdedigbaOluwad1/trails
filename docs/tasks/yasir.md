@@ -78,7 +78,7 @@ Task IDs match the overview in `docs/TASKS.md`. Dependencies named below may be 
 **Do:** In a ledger module with pure functions: versioned canonical JSON, SHA-256 hex, entry hash over the full field set (workspace, case, investigation, seq, ws_seq, timestamp, kind, tool, tool version, input hash, output hash, payload hash, both previous hashes, encoding version). Known-answer vectors.
 **Done when:** unit tests include known-answer vectors and a test that flips one bit in each field and expects a different hash.
 
-### - [ ] L02 · Merkle tree and inclusion proofs · M
+### - [x] L02 · Merkle tree and inclusion proofs · M
 
 **Deps:** L01
 **Do:** Binary Merkle tree with domain-separated leaf and node hashing, root, inclusion proof generation and verification.
