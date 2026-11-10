@@ -34,6 +34,10 @@ function toApiError(res: Response, body: unknown): ApiError {
 }
 
 export async function apiFetch<T>(url: string, options: RequestInit = {}): Promise<T> {
+  if (import.meta.env.VITE_MOCK === '1') {
+    const { mockFetch } = await import('../mocks/handlers');
+    return mockFetch<T>(url, options);
+  }
   const headers = new Headers(options.headers);
   if (options.body !== undefined && options.body !== null && !headers.has('content-type')) {
     headers.set('content-type', 'application/json');

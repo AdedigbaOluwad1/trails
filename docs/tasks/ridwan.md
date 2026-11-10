@@ -52,7 +52,7 @@ Task IDs match the overview in `docs/TASKS.md`. Dependencies named below may be 
 
 ---
 
-### - [ ] C05 · Mock API for the web track · S
+### - [x] C05 · Mock API for the web track · S
 
 **Owner:** Ridwan · **Deps:** C03
 **Do:** MSW handlers or a Vite dev mock returning realistic data for every new endpoint, so screens can be built before the API exists.
