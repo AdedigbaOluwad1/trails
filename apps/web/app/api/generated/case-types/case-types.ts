@@ -441,7 +441,6 @@ export const usePublishCaseTypeVersion = <TError = ErrorType<Error>,
 }
 
 /**
- * Contract only until K12 lands. Requires simulator.run.
  * @summary Replay a draft rule set over past investigations
  */
 export const simulateCaseTypeRules = async (id: string,
@@ -508,10 +507,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type SimulateCaseTypeRulesMutationError = ErrorType<Error>
     export type SimulateCaseTypeRulesMutationVariables = {id: string;data: BodyType<SimulateBody>}
 
-    /**
- * Contract only until K12 lands. Requires simulator.run.
- * @summary Replay a draft rule set over past investigations
- */
+    /** @summary Replay a draft rule set over past investigations */
 export const useSimulateCaseTypeRules = <TError = ErrorType<Error>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof simulateCaseTypeRules>>, TError,SimulateCaseTypeRulesMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<

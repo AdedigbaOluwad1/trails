@@ -1,5 +1,4 @@
 import { idPathParam } from '../schemas/primitives';
-import { simulateBodySchema, simulationResultSchema } from '../schemas/simulator';
 import {
   importCurlBodySchema,
   importCurlResultSchema,
@@ -9,7 +8,6 @@ import {
 import { define } from './define';
 
 const toolId = idPathParam('tol_01J9Z');
-const caseTypeId = idPathParam('ct_01J9Z');
 
 export const configurationContracts = [
   define({
@@ -35,18 +33,5 @@ export const configurationContracts = [
     body: toolTestBodySchema,
     ok: toolTestResultSchema,
     errors: [404, 429],
-  }),
-  define({
-    id: 'simulateCaseTypeRules',
-    method: 'post',
-    path: '/case-types/{id}/simulate',
-    tag: 'Case types',
-    summary: 'Replay a draft rule set over past investigations',
-    task: 'K12',
-    permission: 'simulator.run',
-    params: caseTypeId,
-    body: simulateBodySchema,
-    ok: simulationResultSchema,
-    errors: [404],
   }),
 ];

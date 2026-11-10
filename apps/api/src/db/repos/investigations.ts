@@ -1,7 +1,7 @@
-import { and, desc, eq } from 'drizzle-orm';
+import { and, desc, eq, gte, inArray, isNotNull } from 'drizzle-orm';
 import type { Db } from '../client';
 import type { Scope } from '../scope';
-import { investigations } from '../schema';
+import { caseTypeVersions, investigations } from '../schema';
 
 export type NewInvestigation = Omit<typeof investigations.$inferInsert, 'workspaceId'>;
 export type InvestigationRow = typeof investigations.$inferSelect;
@@ -67,4 +67,36 @@ export function customerMessageUpdate(
         eq(investigations.id, investigationId),
       ),
     );
+}
+
+export async function listCompletedForCaseType(
+  db: Db,
+  scope: Scope,
+  caseTypeId: string,
+  since: number | undefined,
+  limit: number,
+) {
+  const versionIds = db
+    .select({ id: caseTypeVersions.id })
+    .from(caseTypeVersions)
+    .where(
+      and(
+        eq(caseTypeVersions.workspaceId, scope.workspaceId),
+        eq(caseTypeVersions.caseTypeId, caseTypeId),
+      ),
+    );
+  return db
+    .select()
+    .from(investigations)
+    .where(
+      and(
+        eq(investigations.workspaceId, scope.workspaceId),
+        eq(investigations.status, 'completed'),
+        isNotNull(investigations.caseTypeVersionId),
+        inArray(investigations.caseTypeVersionId, versionIds),
+        ...(since === undefined ? [] : [gte(investigations.startedAt, since)]),
+      ),
+    )
+    .orderBy(desc(investigations.startedAt), desc(investigations.id))
+    .limit(limit);
 }

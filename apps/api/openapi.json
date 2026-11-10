@@ -3337,6 +3337,119 @@
         },
         "required": ["definition"]
       },
+      "SimulationResult": {
+        "type": "object",
+        "properties": {
+          "compared": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "flipped": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "to_auto_resolve": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "to_needs_review": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "by_disposition": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "disposition": {
+                  "$ref": "#/components/schemas/Disposition"
+                },
+                "before": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "after": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": ["disposition", "before", "after"]
+            }
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SimulationRow"
+            },
+            "maxItems": 500
+          }
+        },
+        "required": [
+          "compared",
+          "flipped",
+          "to_auto_resolve",
+          "to_needs_review",
+          "by_disposition",
+          "rows"
+        ]
+      },
+      "SimulationRow": {
+        "type": "object",
+        "properties": {
+          "investigation_id": {
+            "type": "string"
+          },
+          "case_id": {
+            "type": "string"
+          },
+          "before": {
+            "$ref": "#/components/schemas/RuleOutcome"
+          },
+          "after": {
+            "$ref": "#/components/schemas/RuleOutcome"
+          },
+          "flipped": {
+            "type": "boolean"
+          }
+        },
+        "required": ["investigation_id", "case_id", "before", "after", "flipped"]
+      },
+      "SimulateBody": {
+        "type": "object",
+        "properties": {
+          "draft": {
+            "$ref": "#/components/schemas/RuleSet"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 100
+          },
+          "since": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 1767225600000
+          }
+        },
+        "required": ["draft"]
+      },
+      "RuleSet": {
+        "type": "object",
+        "properties": {
+          "rules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Rule"
+            },
+            "maxItems": 50
+          },
+          "default": {
+            "$ref": "#/components/schemas/RuleOutcome"
+          }
+        },
+        "required": ["rules", "default"]
+      },
       "PackList": {
         "type": "object",
         "properties": {
@@ -3538,119 +3651,6 @@
           }
         },
         "required": ["input"]
-      },
-      "SimulationResult": {
-        "type": "object",
-        "properties": {
-          "compared": {
-            "type": "integer",
-            "minimum": 0
-          },
-          "flipped": {
-            "type": "integer",
-            "minimum": 0
-          },
-          "to_auto_resolve": {
-            "type": "integer",
-            "minimum": 0
-          },
-          "to_needs_review": {
-            "type": "integer",
-            "minimum": 0
-          },
-          "by_disposition": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "disposition": {
-                  "$ref": "#/components/schemas/Disposition"
-                },
-                "before": {
-                  "type": "integer",
-                  "minimum": 0
-                },
-                "after": {
-                  "type": "integer",
-                  "minimum": 0
-                }
-              },
-              "required": ["disposition", "before", "after"]
-            }
-          },
-          "rows": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/SimulationRow"
-            },
-            "maxItems": 500
-          }
-        },
-        "required": [
-          "compared",
-          "flipped",
-          "to_auto_resolve",
-          "to_needs_review",
-          "by_disposition",
-          "rows"
-        ]
-      },
-      "SimulationRow": {
-        "type": "object",
-        "properties": {
-          "investigation_id": {
-            "type": "string"
-          },
-          "case_id": {
-            "type": "string"
-          },
-          "before": {
-            "$ref": "#/components/schemas/RuleOutcome"
-          },
-          "after": {
-            "$ref": "#/components/schemas/RuleOutcome"
-          },
-          "flipped": {
-            "type": "boolean"
-          }
-        },
-        "required": ["investigation_id", "case_id", "before", "after", "flipped"]
-      },
-      "SimulateBody": {
-        "type": "object",
-        "properties": {
-          "draft": {
-            "$ref": "#/components/schemas/RuleSet"
-          },
-          "limit": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 500,
-            "default": 100
-          },
-          "since": {
-            "type": "integer",
-            "minimum": 0,
-            "example": 1767225600000
-          }
-        },
-        "required": ["draft"]
-      },
-      "RuleSet": {
-        "type": "object",
-        "properties": {
-          "rules": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Rule"
-            },
-            "maxItems": 50
-          },
-          "default": {
-            "$ref": "#/components/schemas/RuleOutcome"
-          }
-        },
-        "required": ["rules", "default"]
       },
       "CasePage": {
         "type": "object",
@@ -9298,6 +9298,87 @@
         }
       }
     },
+    "/api/v1/case-types/{id}/simulate": {
+      "post": {
+        "operationId": "simulateCaseTypeRules",
+        "tags": ["Case types"],
+        "summary": "Replay a draft rule set over past investigations",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "example": "ct_01J9Z"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SimulateBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Which dispositions would change",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only admins manage case types",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/packs": {
       "get": {
         "operationId": "listPacks",
@@ -9573,90 +9654,6 @@
           },
           "429": {
             "description": "Too many requests",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/case-types/{id}/simulate": {
-      "post": {
-        "operationId": "simulateCaseTypeRules",
-        "tags": ["Case types"],
-        "summary": "Replay a draft rule set over past investigations",
-        "description": "Contract only until K12 lands. Requires simulator.run.",
-        "x-task": "K12",
-        "x-permission": "simulator.run",
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "example": "ct_01J9Z"
-            },
-            "required": true,
-            "name": "id",
-            "in": "path"
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SimulateBody"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Replay a draft rule set over past investigations",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SimulationResult"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not found",
             "content": {
               "application/json": {
                 "schema": {

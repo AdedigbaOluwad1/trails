@@ -132,7 +132,7 @@ Task IDs match the overview in `docs/TASKS.md`. Dependencies named below may be 
 **Do:** Scheduled probe jobs per tool using the declared sample, producing green, amber or red from status, latency and shape drift. Drift detection compares the response shape to the captured sample.
 **Done when:** tests cover each colour transition; a red required tool blocks a decision.
 
-### - [ ] K12 · Simulator and replay · M
+### - [x] K12 · Simulator and replay · M
 
 **Deps:** K07, K08
 **Do:** Replay a draft rule set or case type version over stored masked investigations and report which dispositions would flip. No customer API calls.
