@@ -1,36 +1,20 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router';
-import { SLA_HOURS } from '@trails/shared';
-import { AreaChart } from '~/components/charts/area-chart';
-import { ProgressBar } from '~/components/charts/progress-bar';
-import { Sparkline } from '~/components/charts/sparkline';
-import { StackedBars, type StackRow, type StackSegment } from '~/components/charts/stacked-bars';
-import { AttentionList } from '~/components/attention-list';
-import { Banner } from '~/components/ui/banner';
+import { Dashboard, type DashboardData } from '~/components/dashboard';
 import { buttonStyles } from '~/components/ui/button';
 import { EmptyState } from '~/components/ui/empty-state';
 import { ErrorCard } from '~/components/ui/error-card';
-import { KpiCard } from '~/components/ui/kpi-card';
 import { PageHeader } from '~/components/ui/page-header';
-import { SectionCard } from '~/components/ui/section-card';
 import { SkeletonCard, SkeletonKpiCard } from '~/components/ui/skeleton';
-import { formatSpan, greeting } from '~/lib/format';
+import { useIntegrity, useMetrics, useOverview } from '~/api/hooks';
+import { POLICY_REASON_SENTENCES, TYPE_LABELS } from '~/lib/labels';
 import { paths } from '~/lib/paths';
-import { TYPE_LABELS } from '~/lib/labels';
-import { useDisputes, useMetrics } from '~/api/hooks';
+import { usePermissions } from '~/lib/use-permissions';
+import type { StackRow } from '~/components/charts/stacked-bars';
 
 export function meta() {
   return [{ title: 'Overview · trails' }];
 }
-
-const SEGMENTS: readonly StackSegment[] = [
-  { key: 'auto', label: 'Auto-resolved', tone: 'success' },
-  { key: 'analyst', label: 'Resolved by analyst', tone: 'info' },
-  { key: 'review', label: 'Needs review', tone: 'warning' },
-  { key: 'escalated', label: 'Escalated', tone: 'accent' },
-  { key: 'rejected', label: 'Rejected', tone: 'neutral' },
-  { key: 'failed', label: 'Failed', tone: 'danger' },
-];
 
 function Loading() {
   return (
@@ -41,26 +25,20 @@ function Loading() {
         <SkeletonKpiCard />
         <SkeletonKpiCard />
       </div>
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_22rem]">
-        <div className="flex flex-col gap-6">
-          <SkeletonCard className="h-72" />
-          <SkeletonCard className="h-64" />
-        </div>
-        <SkeletonCard className="h-96" />
+      <SkeletonCard className="h-80" />
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <SkeletonCard className="h-72 lg:col-span-2" />
+        <SkeletonCard className="h-72" />
       </div>
     </div>
   );
 }
 
 export default function Overview() {
+  const overview = useOverview();
   const metrics = useMetrics();
-  const attention = useDisputes({
-    status: ['awaiting_review', 'escalated'],
-    sort: 'sla_due_at',
-    order: 'asc',
-    pageSize: 5,
-  });
-  const now = Date.now();
+  const permissions = usePermissions();
+  const integrity = useIntegrity(permissions.can('audit.view'));
 
   const throughput = useMemo(() => {
     const hour = new Date().getHours();
@@ -70,7 +48,7 @@ export default function Overview() {
     }));
   }, [metrics.data]);
 
-  const rows = useMemo<StackRow[]>(
+  const outcomeRows = useMemo<StackRow[]>(
     () =>
       (metrics.data?.outcomes_by_type ?? []).map((entry) => ({
         label: TYPE_LABELS[entry.type],
@@ -79,43 +57,74 @@ export default function Overview() {
     [metrics.data],
   );
 
-  if (metrics.isLoading || attention.isLoading) {
+  const data = useMemo<DashboardData | null>(() => {
+    if (!overview.data) return null;
+    const o = overview.data;
+    return {
+      now: o.now,
+      queue: o.queue.map((item) => ({
+        id: item.id,
+        customer: item.customer_name,
+        type: item.classified_type ?? 'unknown',
+        amountMinor: item.amount_minor,
+        slaDueAt: item.sla_due_at,
+        recommendation: item.recommendation,
+        confidence: item.confidence,
+        reasons: item.reasons.map((code) => POLICY_REASON_SENTENCES[code]),
+      })),
+      awaitingCount: o.awaiting_count,
+      atRiskCount: o.at_risk_count,
+      autoResolvedPercent: o.auto_resolved_percent,
+      autoResolvedDelta: o.auto_resolved_delta,
+      autoResolvedTrend: o.trends.auto_resolved,
+      trends: { awaiting: o.trends.awaiting, atRisk: o.trends.at_risk },
+      valueInReviewMinor: o.value_in_review_minor,
+      throughput,
+      outcomeSegments: [],
+      outcomeRows,
+      audit: integrity.data
+        ? {
+            verified: integrity.data.verified,
+            steps: integrity.data.steps_checked,
+            checkedAt: integrity.data.checked_at,
+            brokenAt: integrity.data.broken?.seq,
+          }
+        : null,
+    };
+  }, [overview.data, throughput, outcomeRows, integrity.data]);
+
+  if (overview.isLoading || metrics.isLoading) {
     return (
       <>
-        <PageHeader title="Overview" subtitle={`${greeting()}.`} />
+        <PageHeader title="Overview" />
         <Loading />
       </>
     );
   }
 
-  if (metrics.isError || !metrics.data) {
+  if (overview.isError || !data) {
     return (
       <>
         <PageHeader title="Overview" />
         <ErrorCard
           title="Couldn't load the overview"
           message="Something went wrong on our side. Try again."
-          code={metrics.error instanceof Error ? metrics.error.name : undefined}
-          onRetry={() => void metrics.refetch()}
-          retrying={metrics.isFetching}
+          code={overview.error instanceof Error ? overview.error.name : undefined}
+          onRetry={() => void overview.refetch()}
+          retrying={overview.isFetching}
         />
       </>
     );
   }
 
-  const m = metrics.data;
-  const waiting = (m.counts_by_status.awaiting_review ?? 0) + (m.counts_by_status.escalated ?? 0);
-  const total = Object.values(m.counts_by_status).reduce((sum, value) => sum + value, 0);
-  const slaTotal = m.sla.at_risk + m.sla.breached;
-  const subtitle =
-    waiting === 0
-      ? 'All clear. Nothing is waiting on you.'
-      : `${greeting()}. ${waiting} ${waiting === 1 ? 'case is' : 'cases are'} waiting on you.`;
-
+  const total = Object.values(metrics.data?.counts_by_status ?? {}).reduce(
+    (sum, value) => sum + value,
+    0,
+  );
   if (total === 0) {
     return (
       <>
-        <PageHeader title="Overview" subtitle={subtitle} />
+        <PageHeader title="Overview" subtitle="Nothing to show yet." />
         <div className="rounded-lg border border-border bg-surface">
           <EmptyState
             icon="nav.cases"
@@ -132,117 +141,5 @@ export default function Overview() {
     );
   }
 
-  return (
-    <>
-      <PageHeader
-        title="Overview"
-        subtitle={subtitle}
-        actions={<span className="text-small text-text-3">Last 24 hours</span>}
-      />
-      <div className="flex flex-col gap-6">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <KpiCard
-            label="Median time"
-            value={m.p50_investigation_ms / 1000}
-            format={(v) => `${v.toFixed(1)} s`}
-            context={
-              <span className="flex flex-col gap-2">
-                <span>vs {SLA_HOURS}h limit</span>
-                <ProgressBar
-                  value={m.p50_investigation_ms / (SLA_HOURS * 3_600_000)}
-                  label="Median investigation time against the resolution window"
-                />
-              </span>
-            }
-          />
-          <KpiCard
-            label="Auto-resolved"
-            value={m.auto_resolution_rate * 100}
-            format={(v) => `${Math.round(v)}%`}
-            context={`${m.resolved_count} resolved in total`}
-            chart={
-              <Sparkline data={throughput.map((p) => p.value)} label="Investigations per hour" />
-            }
-          />
-          <KpiCard
-            label="Awaiting review"
-            value={waiting}
-            context={
-              m.oldest_review_at
-                ? `Oldest ${formatSpan(now - m.oldest_review_at)}`
-                : 'Nothing waiting'
-            }
-            to={`${paths.cases}?status=awaiting_review&status=escalated`}
-          />
-          <KpiCard
-            label="SLA at risk"
-            value={slaTotal}
-            context={
-              m.sla.breached > 0
-                ? `${m.sla.breached} overdue`
-                : slaTotal > 0
-                  ? 'Due within 12h'
-                  : 'Nothing close to the limit'
-            }
-            to={`${paths.cases}?sort=sla_due_at&order=asc`}
-          />
-        </div>
-
-        <Banner variant="info">
-          CBN resolution window: {SLA_HOURS}h for failed PoS and web disputes. The ring beside each
-          case counts it down.
-        </Banner>
-
-        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_22rem]">
-          <div className="flex min-w-0 flex-col gap-6">
-            <SectionCard title="Throughput" description="Investigations per hour, last 24 hours">
-              <AreaChart data={throughput} label="Investigations per hour over the last 24 hours" />
-            </SectionCard>
-            <SectionCard title="Outcomes by type" description="How each kind of dispute ended up">
-              {rows.length > 0 ? (
-                <StackedBars segments={SEGMENTS} rows={rows} />
-              ) : (
-                <EmptyState
-                  icon="common.filter"
-                  title="Nothing finished yet"
-                  description="Outcomes appear as investigations complete."
-                />
-              )}
-            </SectionCard>
-          </div>
-          <SectionCard
-            title="Needs your attention"
-            description={waiting > 5 ? `Showing 5 of ${waiting}` : undefined}
-            action={
-              <Link
-                to={`${paths.cases}?status=awaiting_review&status=escalated`}
-                className="rounded-sm text-small text-accent-text underline underline-offset-4"
-              >
-                View all
-              </Link>
-            }
-            className="overflow-hidden [&>div]:p-0"
-          >
-            {attention.isError ? (
-              <div className="p-5">
-                <ErrorCard
-                  title="Couldn't load cases"
-                  onRetry={() => void attention.refetch()}
-                  retrying={attention.isFetching}
-                />
-              </div>
-            ) : attention.data && attention.data.items.length > 0 ? (
-              <AttentionList items={attention.data.items} now={now} />
-            ) : (
-              <EmptyState
-                icon="common.shield_check"
-                title="All clear"
-                description="Nothing is waiting on you."
-              />
-            )}
-          </SectionCard>
-        </div>
-      </div>
-    </>
-  );
+  return <Dashboard data={data} />;
 }

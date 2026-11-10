@@ -4,6 +4,7 @@ import { toConfigUpdate, toPolicyConfig } from './config-map';
 import {
   getApiV1AuditAccess,
   getApiV1AuditActions,
+  getApiV1AuditIntegrity,
   getApiV1AuditInvestigations,
 } from './generated/audit/audit';
 import {
@@ -26,6 +27,7 @@ import {
   postApiV1DisputesIdOverride,
   postApiV1DisputesIdRetry,
 } from './generated/actions/actions';
+import { getApiV1Insights, getApiV1Overview } from './generated/insights/insights';
 import { getApiV1Metrics } from './generated/metrics/metrics';
 import { getApiV1Me } from './generated/system/system';
 import { getApiV1Team, patchApiV1TeamId, postApiV1Team } from './generated/team/team';
@@ -41,6 +43,9 @@ export const keys = {
   profiles: ['profiles'] as const,
   config: ['config'] as const,
   metrics: ['metrics'] as const,
+  overview: ['overview'] as const,
+  insights: (days: number) => ['insights', days] as const,
+  integrity: ['integrity'] as const,
   disputes: (query: DisputeQuery) => ['disputes', query] as const,
   dispute: (id: string) => ['dispute', id] as const,
   trace: (id: string) => ['trace', id] as const,
@@ -67,6 +72,32 @@ export function useMetrics() {
     queryKey: keys.metrics,
     queryFn: () => getApiV1Metrics(),
     refetchInterval: 8_000,
+  });
+}
+
+export function useOverview() {
+  return useQuery({
+    queryKey: keys.overview,
+    queryFn: () => getApiV1Overview(),
+    refetchInterval: 8_000,
+  });
+}
+
+export function useInsights(days: 7 | 30 | 90) {
+  return useQuery({
+    queryKey: keys.insights(days),
+    queryFn: () => getApiV1Insights({ days }),
+    placeholderData: keepPreviousData,
+    staleTime: 30_000,
+  });
+}
+
+export function useIntegrity(enabled: boolean) {
+  return useQuery({
+    queryKey: keys.integrity,
+    queryFn: () => getApiV1AuditIntegrity(),
+    enabled,
+    staleTime: 60_000,
   });
 }
 

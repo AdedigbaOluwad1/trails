@@ -1,14 +1,16 @@
 import type { ReactNode } from 'react';
+import { Link } from 'react-router';
 import type { ClassifiedType } from '@trails/shared';
 import type { AreaPoint } from '~/components/charts/area-chart';
 import { ThroughputColumns } from '~/components/echarts/charts';
 import { CasesPanel, SummaryTiles } from '~/components/dashboard-queue';
 import type { StackRow, StackSegment } from '~/components/charts/stacked-bars';
 import { IntegrityBadge } from '~/components/trace/integrity-badge';
-import { Button } from '~/components/ui/button';
+import { buttonStyles } from '~/components/ui/button';
 import { PageHeader } from '~/components/ui/page-header';
 import { RelativeTime } from '~/components/ui/relative-time';
 import { cn } from '~/lib/cn';
+import { paths } from '~/lib/paths';
 
 export type Recommendation = 'approve' | 'escalate' | 'reject';
 
@@ -26,14 +28,17 @@ export interface QueueItem {
 export interface DashboardData {
   now: number;
   queue: readonly QueueItem[];
+  awaitingCount: number;
+  atRiskCount: number;
   autoResolvedPercent: number;
+  autoResolvedDelta: number | null;
   autoResolvedTrend: readonly number[];
   trends: { awaiting: readonly number[]; atRisk: readonly number[] };
   valueInReviewMinor: number;
   throughput: readonly AreaPoint[];
   outcomeSegments: readonly StackSegment[];
   outcomeRows: readonly StackRow[];
-  audit: { verified: boolean; steps: number; checkedAt: number };
+  audit: { verified: boolean; steps: number; checkedAt: number; brokenAt?: number } | null;
 }
 
 function Card({
@@ -93,7 +98,11 @@ export function Dashboard({ data }: { data: DashboardData }) {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Overview"
-        actions={<Button size="sm">Last 24 hours</Button>}
+        subtitle={
+          data.awaitingCount === 0
+            ? 'All clear. Nothing is waiting on you.'
+            : `${data.awaitingCount} ${data.awaitingCount === 1 ? 'case is' : 'cases are'} waiting on you.`
+        }
         className="mb-0"
       />
 
@@ -101,7 +110,7 @@ export function Dashboard({ data }: { data: DashboardData }) {
       <CasesPanel data={data} />
 
       <div className="grid grid-cols-3 gap-6">
-        <Card title="Cases handled" className="col-span-2">
+        <Card title="Cases handled, last 24 hours" className="col-span-2">
           <ThroughputColumns data={data.throughput} height={240} />
         </Card>
         <Card title="Auto-resolved by dispute type">
@@ -109,17 +118,23 @@ export function Dashboard({ data }: { data: DashboardData }) {
         </Card>
       </div>
 
-      <div className="flex items-center justify-between gap-4 rounded-lg border border-border bg-surface px-5 py-3 shadow-card">
-        <IntegrityBadge verified={data.audit.verified} steps={data.audit.steps} />
-        <span className="flex items-center gap-4 text-small text-text-3">
-          <span>
-            Last checked <RelativeTime at={data.audit.checkedAt} now={data.now} />
+      {data.audit ? (
+        <div className="flex items-center justify-between gap-4 rounded-lg border border-border bg-surface px-5 py-3 shadow-card">
+          <IntegrityBadge
+            verified={data.audit.verified}
+            steps={data.audit.steps}
+            brokenAt={data.audit.brokenAt}
+          />
+          <span className="flex items-center gap-4 text-small text-text-3">
+            <span>
+              Last checked <RelativeTime at={data.audit.checkedAt} now={data.now} />
+            </span>
+            <Link to={paths.audit} className={buttonStyles({ size: 'sm', variant: 'ghost' })}>
+              Open audit
+            </Link>
           </span>
-          <Button size="sm" variant="ghost">
-            Open audit
-          </Button>
-        </span>
-      </div>
+        </div>
+      ) : null}
     </div>
   );
 }
