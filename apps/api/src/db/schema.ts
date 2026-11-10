@@ -1,17 +1,33 @@
-import { index, integer, real, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
+import {
+  index,
+  integer,
+  primaryKey,
+  real,
+  sqliteTable,
+  text,
+  uniqueIndex,
+} from 'drizzle-orm/sqlite-core';
 import {
   ACCESS_ACTIONS,
+  ACTION_STATES,
   AGENT_OUTCOMES,
   AGENT_STEP_KINDS,
   ANALYST_ACTIONS,
+  ANCHOR_KINDS,
+  ANCHOR_STATUSES,
+  CASE_STATES,
   CHANNELS,
   CLASSIFIED_TYPES,
+  CONNECTION_AUTH_TYPES,
   CUSTOMER_SEGMENTS,
+  DEFINITION_STATUSES,
+  DEMO_WORKSPACE_ID,
   DISPUTE_REASON_CODES,
   DISPUTE_STATUSES,
   EXPECTED_DISPOSITIONS,
   INVESTIGATION_STATUSES,
   LEDGER_ENTRY_TYPES,
+  LEDGER_KINDS,
   POLICY_DISPOSITIONS,
   RECOMMENDED_ACTIONS,
   RESOLUTION_ACTIONS,
@@ -22,7 +38,11 @@ import {
   STAFF_STATUSES,
   TRANSACTION_STATUSES,
   TRANSACTION_TYPES,
+  WEBHOOK_STATUSES,
+  WORKSPACE_STATUSES,
 } from '@trails/shared';
+
+const legacyWorkspaceId = () => text('workspace_id').notNull().default(DEMO_WORKSPACE_ID);
 
 export const customers = sqliteTable('customers', {
   id: text('id').primaryKey(),
@@ -85,8 +105,8 @@ export const transactions = sqliteTable(
   ],
 );
 
-export const ledgerEntries = sqliteTable(
-  'ledger_entries',
+export const bankLedgerEntries = sqliteTable(
+  'bank_ledger_entries',
   {
     id: text('id').primaryKey(),
     transactionId: text('transaction_id')
@@ -98,7 +118,7 @@ export const ledgerEntries = sqliteTable(
     memo: text('memo').notNull().default(''),
     postedAt: integer('posted_at').notNull(),
   },
-  (t) => [index('ledger_entries_transaction_idx').on(t.transactionId)],
+  (t) => [index('bank_ledger_entries_transaction_idx').on(t.transactionId)],
 );
 
 export const settlements = sqliteTable(
@@ -120,6 +140,7 @@ export const disputes = sqliteTable(
   'disputes',
   {
     id: text('id').primaryKey(),
+    workspaceId: legacyWorkspaceId(),
     transactionId: text('transaction_id')
       .notNull()
       .references(() => transactions.id),
@@ -139,6 +160,7 @@ export const disputes = sqliteTable(
     updatedAt: integer('updated_at').notNull(),
   },
   (t) => [
+    index('disputes_workspace_idx').on(t.workspaceId),
     index('disputes_status_created_idx').on(t.status, t.createdAt),
     index('disputes_sla_due_idx').on(t.slaDueAt),
   ],
@@ -148,9 +170,13 @@ export const investigations = sqliteTable(
   'investigations',
   {
     id: text('id').primaryKey(),
+    workspaceId: legacyWorkspaceId(),
     disputeId: text('dispute_id')
       .notNull()
       .references(() => disputes.id),
+    caseId: text('case_id').references(() => cases.id),
+    caseTypeVersionId: text('case_type_version_id'),
+    pinnedToolVersionsJson: text('pinned_tool_versions_json'),
     attempt: integer('attempt').notNull().default(1),
     status: text('status', { enum: INVESTIGATION_STATUSES }).notNull().default('running'),
     profile: text('profile').notNull(),
@@ -180,6 +206,7 @@ export const agentSteps = sqliteTable(
   'agent_steps',
   {
     id: text('id').primaryKey(),
+    workspaceId: legacyWorkspaceId(),
     investigationId: text('investigation_id')
       .notNull()
       .references(() => investigations.id),
@@ -198,6 +225,7 @@ export const agentSteps = sqliteTable(
 
 export const analystActions = sqliteTable('analyst_actions', {
   id: text('id').primaryKey(),
+  workspaceId: legacyWorkspaceId(),
   disputeId: text('dispute_id')
     .notNull()
     .references(() => disputes.id),
@@ -210,6 +238,7 @@ export const analystActions = sqliteTable('analyst_actions', {
 
 export const config = sqliteTable('config', {
   key: text('key').primaryKey(),
+  workspaceId: legacyWorkspaceId(),
   valueJson: text('value_json').notNull(),
   updatedAt: integer('updated_at').notNull(),
   updatedBy: text('updated_by').notNull(),
@@ -217,6 +246,7 @@ export const config = sqliteTable('config', {
 
 export const demoCases = sqliteTable('demo_cases', {
   id: text('id').primaryKey(),
+  workspaceId: legacyWorkspaceId(),
   transactionId: text('transaction_id')
     .notNull()
     .references(() => transactions.id),
@@ -231,6 +261,7 @@ export const staff = sqliteTable(
   'staff',
   {
     id: text('id').primaryKey(),
+    workspaceId: legacyWorkspaceId(),
     staffId: text('staff_id').notNull(),
     name: text('name').notNull(),
     email: text('email').notNull(),
@@ -250,6 +281,7 @@ export const accessEvents = sqliteTable(
   'access_events',
   {
     id: text('id').primaryKey(),
+    workspaceId: legacyWorkspaceId(),
     actorEmail: text('actor_email').notNull(),
     action: text('action', { enum: ACCESS_ACTIONS }).notNull(),
     targetEmail: text('target_email').notNull(),
@@ -257,4 +289,350 @@ export const accessEvents = sqliteTable(
     createdAt: integer('created_at').notNull(),
   },
   (t) => [index('access_events_created_idx').on(t.createdAt)],
+);
+
+export const workspaces = sqliteTable(
+  'workspaces',
+  {
+    id: text('id').primaryKey(),
+    name: text('name').notNull(),
+    slug: text('slug').notNull(),
+    plan: text('plan').notNull().default('pilot'),
+    region: text('region').notNull().default('ng'),
+    status: text('status', { enum: WORKSPACE_STATUSES }).notNull().default('active'),
+    autoResolveEnabled: integer('auto_resolve_enabled', { mode: 'boolean' })
+      .notNull()
+      .default(false),
+    autoExecuteEnabled: integer('auto_execute_enabled', { mode: 'boolean' })
+      .notNull()
+      .default(false),
+    shadowMode: integer('shadow_mode', { mode: 'boolean' }).notNull().default(true),
+    dailyAmountCapMinor: integer('daily_amount_cap_minor'),
+    dailyActionLimit: integer('daily_action_limit'),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [uniqueIndex('workspaces_slug_uniq').on(t.slug)],
+);
+
+export const apiKeys = sqliteTable(
+  'api_keys',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => workspaces.id),
+    name: text('name').notNull(),
+    keyPrefix: text('key_prefix').notNull(),
+    keyHash: text('key_hash').notNull(),
+    createdBy: text('created_by').notNull(),
+    createdAt: integer('created_at').notNull(),
+    lastUsedAt: integer('last_used_at'),
+    revokedAt: integer('revoked_at'),
+  },
+  (t) => [
+    uniqueIndex('api_keys_hash_uniq').on(t.keyHash),
+    index('api_keys_workspace_idx').on(t.workspaceId),
+  ],
+);
+
+export const connections = sqliteTable(
+  'connections',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => workspaces.id),
+    name: text('name').notNull(),
+    baseUrl: text('base_url').notNull(),
+    allowedHostsJson: text('allowed_hosts_json').notNull(),
+    authType: text('auth_type', { enum: CONNECTION_AUTH_TYPES }).notNull().default('none'),
+    authHeaderName: text('auth_header_name'),
+    secretCiphertext: text('secret_ciphertext'),
+    secretIv: text('secret_iv'),
+    secretUpdatedAt: integer('secret_updated_at'),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [uniqueIndex('connections_workspace_name_uniq').on(t.workspaceId, t.name)],
+);
+
+export const tools = sqliteTable(
+  'tools',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => workspaces.id),
+    name: text('name').notNull(),
+    currentVersionId: text('current_version_id'),
+    status: text('status', { enum: DEFINITION_STATUSES }).notNull().default('active'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [uniqueIndex('tools_workspace_name_uniq').on(t.workspaceId, t.name)],
+);
+
+export const toolVersions = sqliteTable(
+  'tool_versions',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => workspaces.id),
+    toolId: text('tool_id')
+      .notNull()
+      .references(() => tools.id),
+    version: integer('version').notNull(),
+    definitionJson: text('definition_json').notNull(),
+    definitionHash: text('definition_hash').notNull(),
+    createdBy: text('created_by').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [uniqueIndex('tool_versions_tool_version_uniq').on(t.toolId, t.version)],
+);
+
+export const caseTypes = sqliteTable(
+  'case_types',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => workspaces.id),
+    key: text('key').notNull(),
+    name: text('name').notNull(),
+    currentVersionId: text('current_version_id'),
+    status: text('status', { enum: DEFINITION_STATUSES }).notNull().default('active'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [uniqueIndex('case_types_workspace_key_uniq').on(t.workspaceId, t.key)],
+);
+
+export const caseTypeVersions = sqliteTable(
+  'case_type_versions',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => workspaces.id),
+    caseTypeId: text('case_type_id')
+      .notNull()
+      .references(() => caseTypes.id),
+    version: integer('version').notNull(),
+    definitionJson: text('definition_json').notNull(),
+    definitionHash: text('definition_hash').notNull(),
+    publishedBy: text('published_by').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [uniqueIndex('case_type_versions_type_version_uniq').on(t.caseTypeId, t.version)],
+);
+
+export const cases = sqliteTable(
+  'cases',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => workspaces.id),
+    caseTypeId: text('case_type_id')
+      .notNull()
+      .references(() => caseTypes.id),
+    caseTypeVersionId: text('case_type_version_id')
+      .notNull()
+      .references(() => caseTypeVersions.id),
+    externalRef: text('external_ref'),
+    idempotencyKey: text('idempotency_key'),
+    intakeJson: text('intake_json').notNull(),
+    amountMinor: integer('amount_minor'),
+    state: text('state', { enum: CASE_STATES }).notNull().default('queued'),
+    resolvedBy: text('resolved_by', { enum: RESOLVERS }),
+    resolvedAt: integer('resolved_at'),
+    dueAt: integer('due_at').notNull(),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('cases_workspace_idempotency_uniq').on(t.workspaceId, t.idempotencyKey),
+    index('cases_workspace_state_created_idx').on(t.workspaceId, t.state, t.createdAt),
+    index('cases_workspace_due_idx').on(t.workspaceId, t.dueAt),
+  ],
+);
+
+export const ledgerEntries = sqliteTable(
+  'ledger_entries',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => workspaces.id),
+    caseId: text('case_id').references(() => cases.id),
+    investigationId: text('investigation_id').references(() => investigations.id),
+    seq: integer('seq'),
+    wsSeq: integer('ws_seq').notNull(),
+    kind: text('kind', { enum: LEDGER_KINDS }).notNull(),
+    tool: text('tool'),
+    toolVersionId: text('tool_version_id').references(() => toolVersions.id),
+    inputJson: text('input_json').notNull().default('{}'),
+    outputJson: text('output_json').notNull().default('{}'),
+    inputHash: text('input_hash').notNull(),
+    outputHash: text('output_hash').notNull(),
+    payloadHash: text('payload_hash').notNull(),
+    prevHash: text('prev_hash').notNull(),
+    wsPrevHash: text('ws_prev_hash').notNull(),
+    hash: text('hash').notNull(),
+    encodingVersion: integer('encoding_version').notNull().default(1),
+    latencyMs: integer('latency_ms').notNull().default(0),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('ledger_entries_workspace_seq_uniq').on(t.workspaceId, t.wsSeq),
+    uniqueIndex('ledger_entries_case_seq_uniq').on(t.caseId, t.seq),
+    index('ledger_entries_investigation_idx').on(t.investigationId),
+  ],
+);
+
+export const ledgerBlocks = sqliteTable(
+  'ledger_blocks',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => workspaces.id),
+    blockNo: integer('block_no').notNull(),
+    prevBlockHash: text('prev_block_hash').notNull(),
+    firstWsSeq: integer('first_ws_seq').notNull(),
+    lastWsSeq: integer('last_ws_seq').notNull(),
+    entryCount: integer('entry_count').notNull(),
+    merkleRoot: text('merkle_root').notNull(),
+    encodingVersion: integer('encoding_version').notNull().default(1),
+    sealedAt: integer('sealed_at').notNull(),
+    hash: text('hash').notNull(),
+    signature: text('signature').notNull(),
+    signingKeyId: text('signing_key_id').notNull(),
+    signingAlgorithm: text('signing_algorithm').notNull(),
+  },
+  (t) => [
+    uniqueIndex('ledger_blocks_workspace_no_uniq').on(t.workspaceId, t.blockNo),
+    uniqueIndex('ledger_blocks_workspace_first_seq_uniq').on(t.workspaceId, t.firstWsSeq),
+  ],
+);
+
+export const ledgerAnchors = sqliteTable(
+  'ledger_anchors',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => workspaces.id),
+    blockId: text('block_id')
+      .notNull()
+      .references(() => ledgerBlocks.id),
+    kind: text('kind', { enum: ANCHOR_KINDS }).notNull(),
+    status: text('status', { enum: ANCHOR_STATUSES }).notNull(),
+    attempt: integer('attempt').notNull().default(1),
+    reference: text('reference'),
+    headHash: text('head_hash').notNull(),
+    detail: text('detail'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [index('ledger_anchors_block_idx').on(t.blockId)],
+);
+
+export const actions = sqliteTable(
+  'actions',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => workspaces.id),
+    caseId: text('case_id')
+      .notNull()
+      .references(() => cases.id),
+    investigationId: text('investigation_id').references(() => investigations.id),
+    actionKey: text('action_key').notNull(),
+    outcome: text('outcome').notNull(),
+    paramsJson: text('params_json').notNull(),
+    payloadHash: text('payload_hash').notNull(),
+    amountMinor: integer('amount_minor'),
+    requiresApproval: integer('requires_approval', { mode: 'boolean' }).notNull().default(true),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('actions_case_key_uniq').on(t.caseId, t.actionKey),
+    index('actions_workspace_created_idx').on(t.workspaceId, t.createdAt),
+  ],
+);
+
+export const actionEvents = sqliteTable(
+  'action_events',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => workspaces.id),
+    actionId: text('action_id')
+      .notNull()
+      .references(() => actions.id),
+    seq: integer('seq').notNull(),
+    state: text('state', { enum: ACTION_STATES }).notNull(),
+    actor: text('actor').notNull(),
+    reason: text('reason'),
+    payloadHash: text('payload_hash').notNull(),
+    ledgerEntryId: text('ledger_entry_id').references(() => ledgerEntries.id),
+    detailJson: text('detail_json'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [uniqueIndex('action_events_action_seq_uniq').on(t.actionId, t.seq)],
+);
+
+export const webhookEndpoints = sqliteTable(
+  'webhook_endpoints',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => workspaces.id),
+    name: text('name').notNull(),
+    url: text('url').notNull(),
+    eventsJson: text('events_json').notNull(),
+    secretCiphertext: text('secret_ciphertext').notNull(),
+    secretIv: text('secret_iv').notNull(),
+    status: text('status', { enum: WEBHOOK_STATUSES }).notNull().default('active'),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [uniqueIndex('webhook_endpoints_workspace_name_uniq').on(t.workspaceId, t.name)],
+);
+
+export const breakGlassGrants = sqliteTable(
+  'break_glass_grants',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => workspaces.id),
+    operatorEmail: text('operator_email').notNull(),
+    caseIdsJson: text('case_ids_json').notNull(),
+    reason: text('reason').notNull(),
+    requestedBy: text('requested_by').notNull(),
+    confirmedBy: text('confirmed_by'),
+    startsAt: integer('starts_at').notNull(),
+    expiresAt: integer('expires_at').notNull(),
+    revokedAt: integer('revoked_at'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [index('break_glass_workspace_expires_idx').on(t.workspaceId, t.expiresAt)],
+);
+
+export const platformCounters = sqliteTable(
+  'platform_counters',
+  {
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => workspaces.id),
+    metric: text('metric').notNull(),
+    period: text('period').notNull(),
+    value: integer('value').notNull().default(0),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.workspaceId, t.metric, t.period] })],
 );

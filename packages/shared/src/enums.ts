@@ -124,6 +124,21 @@ export const ID_PREFIXES = {
   demoCase: 'dmo_',
   staff: 'usr_',
   accessEvent: 'acc_',
+  workspace: 'ws_',
+  apiKey: 'key_',
+  connection: 'con_',
+  tool: 'tol_',
+  toolVersion: 'tv_',
+  caseType: 'ct_',
+  caseTypeVersion: 'ctv_',
+  case: 'cas_',
+  ledgerRecord: 'lgr_',
+  ledgerBlock: 'blk_',
+  ledgerAnchor: 'anc_',
+  action: 'axn_',
+  actionEvent: 'aev_',
+  webhookEndpoint: 'whk_',
+  breakGlassGrant: 'bgg_',
 } as const;
 export type IdPrefix = (typeof ID_PREFIXES)[keyof typeof ID_PREFIXES];
 
@@ -135,3 +150,56 @@ export const ACCESS_ACTIONS = [
   'first_sign_in',
 ] as const;
 export type AccessAction = (typeof ACCESS_ACTIONS)[number];
+
+export const WORKSPACE_STATUSES = ['active', 'suspended'] as const;
+export type WorkspaceStatus = (typeof WORKSPACE_STATUSES)[number];
+
+export const CONNECTION_AUTH_TYPES = ['none', 'bearer', 'api_key_header', 'basic'] as const;
+export type ConnectionAuthType = (typeof CONNECTION_AUTH_TYPES)[number];
+
+export const DEFINITION_STATUSES = ['active', 'archived'] as const;
+export type DefinitionStatus = (typeof DEFINITION_STATUSES)[number];
+
+export const CASE_STATES = DISPUTE_STATUSES;
+export type CaseState = DisputeStatus;
+
+export const LEDGER_KINDS = [
+  'system',
+  'model',
+  'tool_call',
+  'tool_result',
+  'decision',
+  'disposition',
+  'action_transition',
+  'analyst_action',
+  'config_change',
+  'access',
+  'break_glass_grant',
+  'break_glass_read',
+  'suspension',
+  'anchor_attempt',
+] as const;
+export type LedgerKind = (typeof LEDGER_KINDS)[number];
+
+export const ACTION_STATES = [
+  'proposed',
+  'awaiting_approval',
+  'approved',
+  'rejected',
+  'shadow',
+  'sent',
+  'confirmed',
+  'failed',
+  'retrying',
+  'failed_final',
+] as const;
+export type ActionState = (typeof ACTION_STATES)[number];
+
+export const ANCHOR_KINDS = ['webhook', 'write_once_storage', 'public_timestamp'] as const;
+export type AnchorKind = (typeof ANCHOR_KINDS)[number];
+
+export const ANCHOR_STATUSES = ['pending', 'sent', 'confirmed', 'failed'] as const;
+export type AnchorStatus = (typeof ANCHOR_STATUSES)[number];
+
+export const WEBHOOK_STATUSES = ['active', 'disabled'] as const;
+export type WebhookStatus = (typeof WEBHOOK_STATUSES)[number];

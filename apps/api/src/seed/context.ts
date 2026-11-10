@@ -5,7 +5,7 @@ import type {
   customers,
   demoCases,
   devices,
-  ledgerEntries,
+  bankLedgerEntries,
   merchants,
   settlements,
   staff,
@@ -21,7 +21,7 @@ export interface SeedData {
   merchants: (typeof merchants.$inferInsert)[];
   devices: (typeof devices.$inferInsert)[];
   transactions: (typeof transactions.$inferInsert)[];
-  ledgerEntries: (typeof ledgerEntries.$inferInsert)[];
+  ledgerEntries: (typeof bankLedgerEntries.$inferInsert)[];
   settlements: (typeof settlements.$inferInsert)[];
   demoCases: (typeof demoCases.$inferInsert)[];
   staff: (typeof staff.$inferInsert)[];

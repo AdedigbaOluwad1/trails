@@ -45,7 +45,7 @@ describe('schema', () => {
         'merchants',
         'devices',
         'transactions',
-        'ledger_entries',
+        'bank_ledger_entries',
         'settlements',
         'disputes',
         'investigations',
@@ -53,8 +53,140 @@ describe('schema', () => {
         'analyst_actions',
         'config',
         'demo_cases',
+        'workspaces',
+        'api_keys',
+        'connections',
+        'tools',
+        'tool_versions',
+        'case_types',
+        'case_type_versions',
+        'cases',
+        'ledger_entries',
+        'ledger_blocks',
+        'ledger_anchors',
+        'actions',
+        'action_events',
+        'webhook_endpoints',
+        'break_glass_grants',
+        'platform_counters',
       ]),
     );
+  });
+
+  it('seeds the demo workspace and defaults legacy rows to it', () => {
+    const ws = db.prepare(`select id, status, shadow_mode as shadow from workspaces`).all();
+    expect(ws).toEqual([{ id: 'ws_demo', status: 'active', shadow: 1 }]);
+    const dispute = db.prepare(`select workspace_id as w from disputes where id = 'dsp_1'`).get();
+    expect(dispute).toEqual({ w: 'ws_demo' });
+  });
+
+  describe('kernel tables', () => {
+    function seedCase() {
+      db.prepare(
+        `insert into case_types (id, workspace_id, key, name, created_at) values ('ct_1','ws_demo','failed-withdrawal','Failed withdrawal',1)`,
+      ).run();
+      db.prepare(
+        `insert into case_type_versions (id, workspace_id, case_type_id, version, definition_json, definition_hash, published_by, created_at)
+         values ('ctv_1','ws_demo','ct_1',1,'{}','h','a@x.example',1)`,
+      ).run();
+      db.prepare(
+        `insert into cases (id, workspace_id, case_type_id, case_type_version_id, idempotency_key, intake_json, due_at, created_at, updated_at)
+         values ('cas_1','ws_demo','ct_1','ctv_1','idem-1','{}',2,1,1)`,
+      ).run();
+    }
+
+    function insertEntry(id: string, caseId: string | null, seq: number | null, wsSeq: number) {
+      return db
+        .prepare(
+          `insert into ledger_entries (id, workspace_id, case_id, seq, ws_seq, kind, input_hash, output_hash, payload_hash, prev_hash, ws_prev_hash, hash, created_at)
+           values (?, 'ws_demo', ?, ?, ?, 'system', 'i', 'o', 'p', 'pp', 'wp', ?, 1)`,
+        )
+        .run(id, caseId, seq, wsSeq, `h_${id}`);
+    }
+
+    it('rejects a second case with the same idempotency key in a workspace', () => {
+      seedCase();
+      const insert = (id: string, key: string | null) =>
+        db
+          .prepare(
+            `insert into cases (id, workspace_id, case_type_id, case_type_version_id, idempotency_key, intake_json, due_at, created_at, updated_at)
+             values (?, 'ws_demo', 'ct_1', 'ctv_1', ?, '{}', 2, 1, 1)`,
+          )
+          .run(id, key);
+      expect(() => insert('cas_2', 'idem-1')).toThrow(/UNIQUE/);
+      insert('cas_3', null);
+      insert('cas_4', null);
+    });
+
+    it('rejects a duplicate workspace sequence on the ledger', () => {
+      seedCase();
+      insertEntry('lgr_1', 'cas_1', 1, 1);
+      expect(() => insertEntry('lgr_2', 'cas_1', 2, 1)).toThrow(/UNIQUE/);
+    });
+
+    it('rejects a duplicate case sequence on the ledger and allows case-less entries', () => {
+      seedCase();
+      insertEntry('lgr_1', 'cas_1', 1, 1);
+      expect(() => insertEntry('lgr_2', 'cas_1', 1, 2)).toThrow(/UNIQUE/);
+      insertEntry('lgr_3', null, null, 3);
+      insertEntry('lgr_4', null, null, 4);
+    });
+
+    it('rejects a second action for the same case and key', () => {
+      seedCase();
+      const insert = (id: string) =>
+        db
+          .prepare(
+            `insert into actions (id, workspace_id, case_id, action_key, outcome, params_json, payload_hash, created_at)
+             values (?, 'ws_demo', 'cas_1', 'reverse_withdrawal', 'reverse', '{}', 'h', 1)`,
+          )
+          .run(id);
+      insert('axn_1');
+      expect(() => insert('axn_2')).toThrow(/UNIQUE/);
+    });
+
+    it('rejects a duplicate action event sequence', () => {
+      seedCase();
+      db.prepare(
+        `insert into actions (id, workspace_id, case_id, action_key, outcome, params_json, payload_hash, created_at)
+         values ('axn_1','ws_demo','cas_1','reverse_withdrawal','reverse','{}','h',1)`,
+      ).run();
+      const insert = (id: string) =>
+        db
+          .prepare(
+            `insert into action_events (id, workspace_id, action_id, seq, state, actor, payload_hash, created_at)
+             values (?, 'ws_demo', 'axn_1', 1, 'proposed', 'system', 'h', 1)`,
+          )
+          .run(id);
+      insert('aev_1');
+      expect(() => insert('aev_2')).toThrow(/UNIQUE/);
+    });
+
+    it('rejects rows pointing at a workspace that does not exist', () => {
+      expect(() =>
+        db
+          .prepare(
+            `insert into api_keys (id, workspace_id, name, key_prefix, key_hash, created_by, created_at)
+             values ('key_1','ws_missing','n','p','h','a',1)`,
+          )
+          .run(),
+      ).toThrow(/FOREIGN KEY/);
+    });
+
+    it('rejects two versions with the same number for one tool', () => {
+      db.prepare(
+        `insert into tools (id, workspace_id, name, created_at) values ('tol_1','ws_demo','get_transaction',1)`,
+      ).run();
+      const insert = (id: string) =>
+        db
+          .prepare(
+            `insert into tool_versions (id, workspace_id, tool_id, version, definition_json, definition_hash, created_by, created_at)
+             values (?, 'ws_demo', 'tol_1', 1, '{}', 'h', 'a', 1)`,
+          )
+          .run(id);
+      insert('tv_1');
+      expect(() => insert('tv_2')).toThrow(/UNIQUE/);
+    });
   });
 
   it('rejects a duplicate (investigation_id, seq) on agent_steps', () => {

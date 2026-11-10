@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { runAtomically } from '../db/batch';
-import { analystActions, customers, disputes, ledgerEntries } from '../db/schema';
+import { analystActions, customers, disputes, bankLedgerEntries } from '../db/schema';
 import { getDisputeById } from '../db/repos/disputes';
 import { listLedgerEntries } from '../db/repos/transactions';
 import { generateSeed, seedDatabase } from '../seed';
@@ -43,7 +43,7 @@ function caseOf(type: string, reason?: string) {
 function counts() {
   const one = (sql: string) => (sqlite.prepare(sql).get() as { n: number }).n;
   return {
-    entries: one('select count(*) as n from ledger_entries'),
+    entries: one('select count(*) as n from bank_ledger_entries'),
     reversed: one(`select count(*) as n from transactions where status = 'reversed'`),
   };
 }
@@ -222,7 +222,7 @@ describe('idempotency', () => {
   it('skips the insert but still finalises when the entry already exists', async () => {
     const txn = caseOf('failed_transfer_debit');
     await openDispute('dsp_1', txn.id);
-    await db.insert(ledgerEntries).values({
+    await db.insert(bankLedgerEntries).values({
       id: 'led_existing',
       transactionId: txn.id,
       entryType: 'reversal',

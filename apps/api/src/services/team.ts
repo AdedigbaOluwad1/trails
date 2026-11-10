@@ -1,4 +1,10 @@
-import { ID_PREFIXES, checkRoleChange, type StaffRole, type StaffStatus } from '@trails/shared';
+import {
+  DEMO_WORKSPACE_ID,
+  ID_PREFIXES,
+  checkRoleChange,
+  type StaffRole,
+  type StaffStatus,
+} from '@trails/shared';
 import { runAtomically } from '../db/batch';
 import type { Db } from '../db/client';
 import { newId } from '../db/ids';
@@ -54,6 +60,7 @@ export async function inviteStaff(
 
   const row: StaffRow = {
     id: newId(ID_PREFIXES.staff, now),
+    workspaceId: DEMO_WORKSPACE_ID,
     staffId: body.staff_id,
     name: body.name,
     email: body.email,
