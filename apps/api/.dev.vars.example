@@ -1,0 +1,32 @@
+# Local development variables for the API Worker.
+# Copy this file to .dev.vars and fill it in. Wrangler reads it during `wrangler dev`.
+
+# Auth. "dev" skips Cloudflare Access. Without a header you are dev@local (admin). The dashboard signs in
+# with a staff ID from the seeded team and sends it as the x-dev-user header. Ignored when AUTH_MODE=access.
+AUTH_MODE=dev
+ADMIN_EMAILS=dev@local
+
+# Only used when AUTH_MODE=access. ADMIN_EMAILS then names who becomes the first admin while the team is empty.
+ACCESS_TEAM_DOMAIN=
+ACCESS_AUD=
+
+# true: run investigations inside the Worker. false: send them through Cloudflare Queues.
+INVESTIGATE_INLINE=true
+
+# AI profiles, as a JSON array on a single line.
+#   hosted: an OpenAI-compatible endpoint. Here, Cloudflare AI Gateway (replace the placeholders).
+#   onprem: any OpenAI-compatible server. Here, Ollama running on this machine.
+#   extra_body (optional): fields merged into every request. Here it turns off thinking for reasoning models on Ollama.
+#   timeout_ms (optional): how long to wait for one model reply before giving up. The default is 60000. Local models that are shared by several cases need more.
+AI_PROFILES='[{"name":"hosted","label":"Hosted","kind":"hosted","base_url":"https://gateway.ai.cloudflare.com/v1/<ACCOUNT_ID>/<GATEWAY_ID>/compat","model":"<provider>/<model>"},{"name":"onprem","label":"On-premise","kind":"onprem","base_url":"http://localhost:11434/v1","model":"<ollama-model>","extra_body":{"reasoning_effort":"none"},"timeout_ms":180000}]'
+
+# Profile used by default. Can be changed later in Settings.
+AI_ACTIVE_PROFILE=onprem
+
+# API keys, one per profile: AI_KEY_<PROFILE NAME IN UPPER CASE>.
+# Leave blank if the server needs no key.
+AI_KEY_HOSTED=
+AI_KEY_ONPREM=
+
+# Only needed if your AI Gateway has authentication enabled.
+AI_GATEWAY_AUTH_TOKEN=

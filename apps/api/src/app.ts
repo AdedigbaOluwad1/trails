@@ -1,0 +1,93 @@
+import { OpenAPIHono } from '@hono/zod-openapi';
+import { APP_NAME } from '@trails/shared';
+import type { Context } from 'hono';
+import { createMiddleware } from 'hono/factory';
+import { enqueueInvestigation } from './queue/producer';
+import { createDb, type Db } from './db/client';
+import { notFound, onError, validationHook } from './errors';
+import { ConfigService } from './config/service';
+import { createAuth } from './middleware/auth';
+import { logger } from './middleware/logger';
+import { requestId } from './middleware/requestId';
+import { health } from './routes/health';
+import { analystActions } from './routes/actions';
+import { audit } from './routes/audit';
+import { config } from './routes/config';
+import { demo } from './routes/demo';
+import { disputes } from './routes/disputes';
+import { metrics } from './routes/metrics';
+import { team } from './routes/team';
+import { me } from './routes/me';
+import type { AuthUser, HonoEnv } from './types';
+import { APP_VERSION } from './version';
+
+export const OPENAPI_CONFIG = {
+  openapi: '3.1.0',
+  info: { title: `${APP_NAME} API`, version: APP_VERSION },
+} as const;
+
+export interface AppDeps {
+  db?: Db;
+  devUser?: AuthUser;
+  fetch?: typeof fetch;
+  enqueue?: (disputeId: string) => Promise<void>;
+}
+
+function executionContext(c: Context<HonoEnv>) {
+  try {
+    return c.executionCtx;
+  } catch {
+    return undefined;
+  }
+}
+
+export function createApp(deps: AppDeps = {}) {
+  const app = new OpenAPIHono<HonoEnv>({ defaultHook: validationHook });
+
+  app.use('*', requestId, logger);
+  app.use(
+    '/api/*',
+    createMiddleware<HonoEnv>(async (c, next) => {
+      const db = deps.db ?? createDb(c.env.DB);
+      c.set('db', db);
+      c.set('fetchFn', deps.fetch ?? fetch);
+      c.set(
+        'enqueue',
+        deps.enqueue ??
+          ((disputeId) =>
+            enqueueInvestigation(c.env, disputeId, {
+              db,
+              config: c.get('config'),
+              fetch: c.get('fetchFn'),
+              ctx: executionContext(c),
+            })),
+      );
+      c.set(
+        'config',
+        new ConfigService({
+          db,
+          kv: c.env.CACHE,
+          aiActiveProfileFallback: c.env.AI_ACTIVE_PROFILE,
+        }),
+      );
+      await next();
+    }),
+  );
+  app.use('/api/*', createAuth({ testUser: deps.devUser }));
+  app.onError(onError);
+  app.notFound(notFound);
+
+  app.route('/api/v1', health);
+  app.route('/api/v1', me);
+  app.route('/api/v1', disputes);
+  app.route('/api/v1', analystActions);
+  app.route('/api/v1', demo);
+  app.route('/api/v1', audit);
+  app.route('/api/v1', metrics);
+  app.route('/api/v1', team);
+  app.route('/api/v1', config);
+
+  app.doc31('/api/v1/openapi.json', OPENAPI_CONFIG);
+
+  return app;
+}

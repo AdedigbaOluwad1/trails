@@ -1,0 +1,3563 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "trails API",
+    "version": "0.1.0"
+  },
+  "components": {
+    "schemas": {
+      "Health": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": ["ok", "version"]
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "example": "validation_error"
+              },
+              "message": {
+                "type": "string"
+              },
+              "details": {},
+              "request_id": {
+                "type": "string"
+              }
+            },
+            "required": ["code", "message"]
+          }
+        },
+        "required": ["error"]
+      },
+      "Me": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "staff_id": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": ["admin", "analyst", "viewer"]
+          },
+          "auth_mode": {
+            "type": "string",
+            "enum": ["dev", "access"]
+          },
+          "signed_in_at": {
+            "type": ["integer", "null"]
+          }
+        },
+        "required": ["email", "name", "staff_id", "role", "auth_mode", "signed_in_at"]
+      },
+      "DisputePage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DisputeListItem"
+            }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "pageSize": {
+            "type": "integer"
+          }
+        },
+        "required": ["items", "total", "page", "pageSize"]
+      },
+      "DisputeListItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "customer_id": {
+            "type": "string"
+          },
+          "customer_name": {
+            "type": "string"
+          },
+          "transaction_id": {
+            "type": "string"
+          },
+          "reason_code": {
+            "type": "string",
+            "enum": ["unauthorised", "duplicate", "failed_transfer", "not_delivered", "other"]
+          },
+          "amount_minor": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "investigating",
+              "awaiting_review",
+              "resolved",
+              "rejected",
+              "escalated",
+              "failed"
+            ]
+          },
+          "resolved_by": {
+            "type": ["string", "null"],
+            "enum": ["agent", "analyst", null]
+          },
+          "classified_type": {
+            "type": ["string", "null"],
+            "enum": [
+              "failed_transfer_debit",
+              "duplicate_charge",
+              "unauthorised_payment",
+              "merchant_non_delivery",
+              "legitimate_transaction",
+              "unknown",
+              null
+            ]
+          },
+          "confidence": {
+            "type": ["number", "null"]
+          },
+          "fraud_suspected": {
+            "type": "boolean"
+          },
+          "policy_disposition": {
+            "type": ["string", "null"],
+            "enum": ["auto_resolve", "needs_review", null]
+          },
+          "sla_due_at": {
+            "type": "integer"
+          },
+          "created_at": {
+            "type": "integer"
+          },
+          "updated_at": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "reference",
+          "customer_id",
+          "customer_name",
+          "transaction_id",
+          "reason_code",
+          "amount_minor",
+          "status",
+          "resolved_by",
+          "classified_type",
+          "confidence",
+          "fraud_suspected",
+          "policy_disposition",
+          "sla_due_at",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "DisputeDetail": {
+        "type": "object",
+        "properties": {
+          "dispute": {
+            "$ref": "#/components/schemas/DisputeSummary"
+          },
+          "transaction": {
+            "$ref": "#/components/schemas/TransactionSummary"
+          },
+          "customer": {
+            "$ref": "#/components/schemas/CustomerSummary"
+          },
+          "investigation": {
+            "type": ["object", "null"],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "attempt": {
+                "type": "integer"
+              },
+              "status": {
+                "type": "string",
+                "enum": ["running", "completed", "failed"]
+              },
+              "profile": {
+                "type": "string"
+              },
+              "provider_kind": {
+                "type": ["string", "null"],
+                "enum": ["hosted", "onprem", null]
+              },
+              "model": {
+                "type": "string"
+              },
+              "outcome": {
+                "type": ["string", "null"],
+                "enum": ["auto_resolve", "escalate", "reject", null]
+              },
+              "confidence": {
+                "type": ["number", "null"]
+              },
+              "risk_level": {
+                "type": ["string", "null"],
+                "enum": ["low", "medium", "high", null]
+              },
+              "fraud_suspected": {
+                "type": "boolean"
+              },
+              "classified_type": {
+                "type": ["string", "null"],
+                "enum": [
+                  "failed_transfer_debit",
+                  "duplicate_charge",
+                  "unauthorised_payment",
+                  "merchant_non_delivery",
+                  "legitimate_transaction",
+                  "unknown",
+                  null
+                ]
+              },
+              "recommended_action": {
+                "type": ["string", "null"],
+                "enum": ["reverse_debit", "refund_duplicate", "none", "manual_review", null]
+              },
+              "reasoning": {
+                "type": ["string", "null"]
+              },
+              "evidence": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/EvidenceItem"
+                }
+              },
+              "customer_message": {
+                "type": ["string", "null"]
+              },
+              "policy_disposition": {
+                "type": ["string", "null"],
+                "enum": ["auto_resolve", "needs_review", null]
+              },
+              "policy_reasons": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "evidence_validation_failed",
+                    "fraud_suspected",
+                    "review_type",
+                    "above_value_cap",
+                    "rejection_needs_confirmation",
+                    "agent_escalated",
+                    "low_confidence",
+                    "type_not_auto_eligible",
+                    "action_type_mismatch",
+                    "insufficient_evidence",
+                    "recommend_only_mode",
+                    "execution_blocked"
+                  ]
+                }
+              },
+              "evidence_valid": {
+                "type": "boolean"
+              },
+              "steps_count": {
+                "type": "integer"
+              },
+              "started_at": {
+                "type": "integer"
+              },
+              "finished_at": {
+                "type": ["integer", "null"]
+              }
+            },
+            "required": [
+              "id",
+              "attempt",
+              "status",
+              "profile",
+              "provider_kind",
+              "model",
+              "outcome",
+              "confidence",
+              "risk_level",
+              "fraud_suspected",
+              "classified_type",
+              "recommended_action",
+              "reasoning",
+              "evidence",
+              "customer_message",
+              "policy_disposition",
+              "policy_reasons",
+              "evidence_valid",
+              "steps_count",
+              "started_at",
+              "finished_at"
+            ]
+          },
+          "analyst_actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnalystAction"
+            }
+          }
+        },
+        "required": ["dispute", "transaction", "customer", "investigation", "analyst_actions"]
+      },
+      "DisputeSummary": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/DisputeListItem"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "customer_notes": {
+                "type": ["string", "null"]
+              },
+              "resolution_action": {
+                "type": ["string", "null"],
+                "enum": ["reverse_debit", "refund_duplicate", "none", null]
+              },
+              "resolved_at": {
+                "type": ["integer", "null"]
+              }
+            },
+            "required": ["customer_notes", "resolution_action", "resolved_at"]
+          }
+        ]
+      },
+      "TransactionSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["card_payment", "transfer", "pos", "web"]
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["mobile", "web", "pos", "atm", "ussd"]
+          },
+          "amount_minor": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["successful", "failed", "pending", "reversed"]
+          },
+          "merchant_name": {
+            "type": ["string", "null"]
+          },
+          "counterparty_name": {
+            "type": ["string", "null"]
+          },
+          "city": {
+            "type": "string"
+          },
+          "ip_country": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "reference",
+          "type",
+          "channel",
+          "amount_minor",
+          "status",
+          "merchant_name",
+          "counterparty_name",
+          "city",
+          "ip_country",
+          "created_at"
+        ]
+      },
+      "CustomerSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "segment": {
+            "type": "string",
+            "enum": ["retail", "sme"]
+          },
+          "home_city": {
+            "type": "string"
+          },
+          "account_age_days": {
+            "type": "integer"
+          },
+          "risk_profile": {
+            "type": "string",
+            "enum": ["low", "medium", "high"]
+          }
+        },
+        "required": ["id", "name", "segment", "home_city", "account_age_days", "risk_profile"]
+      },
+      "EvidenceItem": {
+        "type": "object",
+        "properties": {
+          "tool_call_id": {
+            "type": "string"
+          },
+          "claim": {
+            "type": "string"
+          }
+        },
+        "required": ["tool_call_id", "claim"]
+      },
+      "AnalystAction": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "actor_email": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string",
+            "enum": ["approve", "override", "escalate", "edit_message", "retry"]
+          },
+          "override_action": {
+            "type": ["string", "null"],
+            "enum": ["reverse_debit", "refund_duplicate", "none", null]
+          },
+          "reason": {
+            "type": ["string", "null"]
+          },
+          "created_at": {
+            "type": "integer"
+          }
+        },
+        "required": ["id", "actor_email", "action", "override_action", "reason", "created_at"]
+      },
+      "TraceResponse": {
+        "type": "object",
+        "properties": {
+          "investigation": {
+            "type": ["object", "null"],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "attempt": {
+                "type": "integer"
+              },
+              "status": {
+                "type": "string",
+                "enum": ["running", "completed", "failed"]
+              },
+              "profile": {
+                "type": "string"
+              },
+              "provider_kind": {
+                "type": ["string", "null"],
+                "enum": ["hosted", "onprem", null]
+              },
+              "model": {
+                "type": "string"
+              },
+              "outcome": {
+                "type": ["string", "null"],
+                "enum": ["auto_resolve", "escalate", "reject", null]
+              },
+              "confidence": {
+                "type": ["number", "null"]
+              },
+              "risk_level": {
+                "type": ["string", "null"],
+                "enum": ["low", "medium", "high", null]
+              },
+              "fraud_suspected": {
+                "type": "boolean"
+              },
+              "classified_type": {
+                "type": ["string", "null"],
+                "enum": [
+                  "failed_transfer_debit",
+                  "duplicate_charge",
+                  "unauthorised_payment",
+                  "merchant_non_delivery",
+                  "legitimate_transaction",
+                  "unknown",
+                  null
+                ]
+              },
+              "recommended_action": {
+                "type": ["string", "null"],
+                "enum": ["reverse_debit", "refund_duplicate", "none", "manual_review", null]
+              },
+              "reasoning": {
+                "type": ["string", "null"]
+              },
+              "evidence": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/EvidenceItem"
+                }
+              },
+              "customer_message": {
+                "type": ["string", "null"]
+              },
+              "policy_disposition": {
+                "type": ["string", "null"],
+                "enum": ["auto_resolve", "needs_review", null]
+              },
+              "policy_reasons": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "evidence_validation_failed",
+                    "fraud_suspected",
+                    "review_type",
+                    "above_value_cap",
+                    "rejection_needs_confirmation",
+                    "agent_escalated",
+                    "low_confidence",
+                    "type_not_auto_eligible",
+                    "action_type_mismatch",
+                    "insufficient_evidence",
+                    "recommend_only_mode",
+                    "execution_blocked"
+                  ]
+                }
+              },
+              "evidence_valid": {
+                "type": "boolean"
+              },
+              "steps_count": {
+                "type": "integer"
+              },
+              "started_at": {
+                "type": "integer"
+              },
+              "finished_at": {
+                "type": ["integer", "null"]
+              }
+            },
+            "required": [
+              "id",
+              "attempt",
+              "status",
+              "profile",
+              "provider_kind",
+              "model",
+              "outcome",
+              "confidence",
+              "risk_level",
+              "fraud_suspected",
+              "classified_type",
+              "recommended_action",
+              "reasoning",
+              "evidence",
+              "customer_message",
+              "policy_disposition",
+              "policy_reasons",
+              "evidence_valid",
+              "steps_count",
+              "started_at",
+              "finished_at"
+            ]
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TraceStep"
+            }
+          },
+          "done": {
+            "type": "boolean"
+          }
+        },
+        "required": ["investigation", "steps", "done"]
+      },
+      "TraceStep": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "seq": {
+            "type": "integer"
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["model", "tool", "system"]
+          },
+          "tool_name": {
+            "type": ["string", "null"]
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "input": {},
+          "output": {},
+          "latency_ms": {
+            "type": "integer"
+          },
+          "prev_hash": {
+            "type": "string"
+          },
+          "hash": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "seq",
+          "kind",
+          "tool_name",
+          "title",
+          "summary",
+          "ok",
+          "latency_ms",
+          "prev_hash",
+          "hash",
+          "created_at"
+        ]
+      },
+      "CaseFile": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/DisputeDetail"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "steps": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/TraceStep"
+                }
+              },
+              "chain_verification": {
+                "type": ["object", "null"],
+                "properties": {
+                  "valid": {
+                    "type": "boolean"
+                  },
+                  "checked": {
+                    "type": "integer"
+                  },
+                  "broken_at_seq": {
+                    "type": "integer"
+                  }
+                },
+                "required": ["valid", "checked"]
+              },
+              "generated_at": {
+                "type": "integer"
+              }
+            },
+            "required": ["steps", "chain_verification", "generated_at"]
+          }
+        ]
+      },
+      "CreateDispute": {
+        "type": "object",
+        "properties": {
+          "transaction_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason_code": {
+            "type": "string",
+            "enum": ["unauthorised", "duplicate", "failed_transfer", "not_delivered", "other"]
+          },
+          "customer_notes": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "required": ["transaction_id", "reason_code"]
+      },
+      "ChainVerification": {
+        "type": "object",
+        "properties": {
+          "valid": {
+            "type": "boolean"
+          },
+          "checked": {
+            "type": "integer"
+          },
+          "broken_at_seq": {
+            "type": "integer"
+          }
+        },
+        "required": ["valid", "checked"]
+      },
+      "ApproveBody": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 800
+          }
+        }
+      },
+      "OverrideBody": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["reverse_debit", "refund_duplicate", "none"]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 500
+          },
+          "message": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 800
+          }
+        },
+        "required": ["action", "reason"]
+      },
+      "EscalateBody": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 500
+          }
+        },
+        "required": ["reason"]
+      },
+      "MessageBody": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 800
+          }
+        },
+        "required": ["message"]
+      },
+      "DemoSubmitResult": {
+        "type": "object",
+        "properties": {
+          "created": {
+            "type": "integer"
+          },
+          "dispute_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "remaining": {
+            "type": "integer"
+          }
+        },
+        "required": ["created", "dispute_ids", "remaining"]
+      },
+      "DemoSubmit": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 40
+          },
+          "types": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "failed_transfer_debit",
+                "duplicate_charge",
+                "unauthorised_payment",
+                "merchant_non_delivery",
+                "legitimate_transaction",
+                "unknown"
+              ]
+            }
+          },
+          "all": {
+            "type": "boolean"
+          }
+        }
+      },
+      "EvalResponse": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EvalRow"
+            }
+          },
+          "accuracy": {
+            "type": "number"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/EvalSummary"
+          }
+        },
+        "required": ["rows", "accuracy", "summary"]
+      },
+      "EvalRow": {
+        "type": "object",
+        "properties": {
+          "demo_case_id": {
+            "type": "string"
+          },
+          "dispute_id": {
+            "type": "string"
+          },
+          "scenario": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "investigating",
+              "awaiting_review",
+              "resolved",
+              "rejected",
+              "escalated",
+              "failed"
+            ]
+          },
+          "pending": {
+            "type": "boolean"
+          },
+          "expected_type": {
+            "type": "string",
+            "enum": [
+              "failed_transfer_debit",
+              "duplicate_charge",
+              "unauthorised_payment",
+              "merchant_non_delivery",
+              "legitimate_transaction",
+              "unknown"
+            ]
+          },
+          "actual_type": {
+            "type": ["string", "null"],
+            "enum": [
+              "failed_transfer_debit",
+              "duplicate_charge",
+              "unauthorised_payment",
+              "merchant_non_delivery",
+              "legitimate_transaction",
+              "unknown",
+              null
+            ]
+          },
+          "expected_disposition": {
+            "type": "string",
+            "enum": ["auto_resolve", "needs_review"]
+          },
+          "actual_disposition": {
+            "type": ["string", "null"],
+            "enum": ["auto_resolve", "needs_review", null]
+          },
+          "type_match": {
+            "type": "boolean"
+          },
+          "disposition_match": {
+            "type": "boolean"
+          },
+          "match": {
+            "type": "boolean"
+          },
+          "evidence_valid": {
+            "type": ["boolean", "null"]
+          },
+          "duration_ms": {
+            "type": ["integer", "null"]
+          }
+        },
+        "required": [
+          "demo_case_id",
+          "dispute_id",
+          "scenario",
+          "status",
+          "pending",
+          "expected_type",
+          "actual_type",
+          "expected_disposition",
+          "actual_disposition",
+          "type_match",
+          "disposition_match",
+          "match",
+          "evidence_valid",
+          "duration_ms"
+        ]
+      },
+      "EvalSummary": {
+        "type": "object",
+        "properties": {
+          "total_cases": {
+            "type": "integer"
+          },
+          "submitted": {
+            "type": "integer"
+          },
+          "pending": {
+            "type": "integer"
+          },
+          "evaluated": {
+            "type": "integer"
+          },
+          "classification_accuracy": {
+            "type": "number"
+          },
+          "disposition_accuracy": {
+            "type": "number"
+          },
+          "evidence_validity_rate": {
+            "type": "number"
+          },
+          "avg_investigation_ms": {
+            "type": "number"
+          },
+          "p95_investigation_ms": {
+            "type": "number"
+          },
+          "by_scenario": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "scenario": {
+                  "type": "string"
+                },
+                "total": {
+                  "type": "integer"
+                },
+                "classification_accuracy": {
+                  "type": "number"
+                },
+                "disposition_accuracy": {
+                  "type": "number"
+                }
+              },
+              "required": ["scenario", "total", "classification_accuracy", "disposition_accuracy"]
+            }
+          },
+          "models": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "profile": {
+                  "type": "string"
+                },
+                "model": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "integer"
+                }
+              },
+              "required": ["profile", "model", "count"]
+            }
+          }
+        },
+        "required": [
+          "total_cases",
+          "submitted",
+          "pending",
+          "evaluated",
+          "classification_accuracy",
+          "disposition_accuracy",
+          "evidence_validity_rate",
+          "avg_investigation_ms",
+          "p95_investigation_ms",
+          "by_scenario",
+          "models"
+        ]
+      },
+      "InvestigationAuditPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InvestigationAuditRow"
+            }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "pageSize": {
+            "type": "integer"
+          }
+        },
+        "required": ["items", "total", "page", "pageSize"]
+      },
+      "InvestigationAuditRow": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "dispute_id": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "profile": {
+            "type": "string"
+          },
+          "provider_kind": {
+            "type": ["string", "null"],
+            "enum": ["hosted", "onprem", null]
+          },
+          "steps_count": {
+            "type": "integer"
+          },
+          "duration_ms": {
+            "type": ["integer", "null"]
+          },
+          "status": {
+            "type": "string",
+            "enum": ["running", "completed", "failed"]
+          },
+          "started_at": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "dispute_id",
+          "model",
+          "profile",
+          "provider_kind",
+          "steps_count",
+          "duration_ms",
+          "status",
+          "started_at"
+        ]
+      },
+      "AnalystActionAuditPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnalystActionAuditRow"
+            }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "pageSize": {
+            "type": "integer"
+          }
+        },
+        "required": ["items", "total", "page", "pageSize"]
+      },
+      "AnalystActionAuditRow": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/AnalystAction"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "dispute_id": {
+                "type": "string"
+              }
+            },
+            "required": ["dispute_id"]
+          }
+        ]
+      },
+      "AccessEventPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AccessEvent"
+            }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "pageSize": {
+            "type": "integer"
+          }
+        },
+        "required": ["items", "total", "page", "pageSize"]
+      },
+      "AccessEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "actor_email": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string",
+            "enum": ["invited", "role_changed", "suspended", "reinstated", "first_sign_in"]
+          },
+          "target_email": {
+            "type": "string"
+          },
+          "detail": {
+            "type": ["string", "null"]
+          },
+          "created_at": {
+            "type": "integer"
+          }
+        },
+        "required": ["id", "actor_email", "action", "target_email", "detail", "created_at"]
+      },
+      "Metrics": {
+        "type": "object",
+        "properties": {
+          "counts_by_status": {
+            "type": "object",
+            "properties": {
+              "queued": {
+                "type": "integer"
+              },
+              "investigating": {
+                "type": "integer"
+              },
+              "awaiting_review": {
+                "type": "integer"
+              },
+              "resolved": {
+                "type": "integer"
+              },
+              "rejected": {
+                "type": "integer"
+              },
+              "escalated": {
+                "type": "integer"
+              },
+              "failed": {
+                "type": "integer"
+              }
+            }
+          },
+          "resolved_count": {
+            "type": "integer"
+          },
+          "auto_resolution_rate": {
+            "type": "number"
+          },
+          "review_rate": {
+            "type": "number"
+          },
+          "override_rate": {
+            "type": "number"
+          },
+          "avg_investigation_ms": {
+            "type": "number"
+          },
+          "p50_investigation_ms": {
+            "type": "number"
+          },
+          "p95_investigation_ms": {
+            "type": "number"
+          },
+          "sla": {
+            "type": "object",
+            "properties": {
+              "at_risk": {
+                "type": "integer"
+              },
+              "breached": {
+                "type": "integer"
+              }
+            },
+            "required": ["at_risk", "breached"]
+          },
+          "throughput_by_hour": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "hour": {
+                  "type": "integer"
+                },
+                "count": {
+                  "type": "integer"
+                }
+              },
+              "required": ["hour", "count"]
+            }
+          },
+          "by_type": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "failed_transfer_debit",
+                    "duplicate_charge",
+                    "unauthorised_payment",
+                    "merchant_non_delivery",
+                    "legitimate_transaction",
+                    "unknown"
+                  ]
+                },
+                "count": {
+                  "type": "integer"
+                }
+              },
+              "required": ["type", "count"]
+            }
+          },
+          "outcomes_by_type": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "failed_transfer_debit",
+                    "duplicate_charge",
+                    "unauthorised_payment",
+                    "merchant_non_delivery",
+                    "legitimate_transaction",
+                    "unknown"
+                  ]
+                },
+                "values": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "required": ["type", "values"]
+            }
+          },
+          "provider_usage": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "profile": {
+                  "type": "string"
+                },
+                "model": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "integer"
+                },
+                "avg_ms": {
+                  "type": "number"
+                }
+              },
+              "required": ["profile", "model", "count", "avg_ms"]
+            }
+          },
+          "oldest_review_at": {
+            "type": ["integer", "null"]
+          }
+        },
+        "required": [
+          "counts_by_status",
+          "resolved_count",
+          "auto_resolution_rate",
+          "review_rate",
+          "override_rate",
+          "avg_investigation_ms",
+          "p50_investigation_ms",
+          "p95_investigation_ms",
+          "sla",
+          "throughput_by_hour",
+          "by_type",
+          "outcomes_by_type",
+          "provider_usage",
+          "oldest_review_at"
+        ]
+      },
+      "StaffMember": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "staff_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": ["admin", "analyst", "viewer"]
+          },
+          "status": {
+            "type": "string",
+            "enum": ["invited", "active", "suspended"]
+          },
+          "invited_by": {
+            "type": ["string", "null"]
+          },
+          "created_at": {
+            "type": "integer"
+          },
+          "last_sign_in_at": {
+            "type": ["integer", "null"]
+          }
+        },
+        "required": [
+          "id",
+          "staff_id",
+          "name",
+          "email",
+          "role",
+          "status",
+          "invited_by",
+          "created_at",
+          "last_sign_in_at"
+        ]
+      },
+      "InviteStaff": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+          },
+          "staff_id": {
+            "type": "string",
+            "pattern": "^\\d{4,8}$"
+          },
+          "role": {
+            "type": "string",
+            "enum": ["admin", "analyst", "viewer"]
+          }
+        },
+        "required": ["name", "email", "staff_id", "role"]
+      },
+      "UpdateStaff": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "role": {
+                "type": "string",
+                "enum": ["admin", "analyst", "viewer"]
+              }
+            },
+            "required": ["role"],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": ["suspended", "active"]
+              }
+            },
+            "required": ["status"],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "ConfigValues": {
+        "type": "object",
+        "properties": {
+          "policy.confidence_threshold": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "policy.value_cap_minor": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "policy.auto_types": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "failed_transfer_debit",
+                "duplicate_charge",
+                "unauthorised_payment",
+                "merchant_non_delivery",
+                "legitimate_transaction",
+                "unknown"
+              ]
+            }
+          },
+          "policy.review_types": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "failed_transfer_debit",
+                "duplicate_charge",
+                "unauthorised_payment",
+                "merchant_non_delivery",
+                "legitimate_transaction",
+                "unknown"
+              ]
+            }
+          },
+          "policy.min_evidence_for_auto": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "policy.execution_mode": {
+            "type": "string",
+            "enum": ["execute", "recommend_only"]
+          },
+          "agent.max_steps": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30
+          },
+          "agent.duplicate_window_minutes": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "ai.active_profile": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "policy.confidence_threshold",
+          "policy.value_cap_minor",
+          "policy.auto_types",
+          "policy.review_types",
+          "policy.min_evidence_for_auto",
+          "policy.execution_mode",
+          "agent.max_steps",
+          "agent.duplicate_window_minutes",
+          "ai.active_profile"
+        ]
+      },
+      "ConfigUpdate": {
+        "type": "object",
+        "properties": {
+          "policy.confidence_threshold": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "policy.value_cap_minor": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "policy.auto_types": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "failed_transfer_debit",
+                "duplicate_charge",
+                "unauthorised_payment",
+                "merchant_non_delivery",
+                "legitimate_transaction",
+                "unknown"
+              ]
+            }
+          },
+          "policy.review_types": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "failed_transfer_debit",
+                "duplicate_charge",
+                "unauthorised_payment",
+                "merchant_non_delivery",
+                "legitimate_transaction",
+                "unknown"
+              ]
+            }
+          },
+          "policy.min_evidence_for_auto": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "policy.execution_mode": {
+            "type": "string",
+            "enum": ["execute", "recommend_only"]
+          },
+          "agent.max_steps": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30
+          },
+          "agent.duplicate_window_minutes": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "ai.active_profile": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      },
+      "AiProfile": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["hosted", "onprem"]
+          },
+          "model": {
+            "type": "string"
+          },
+          "endpoint": {
+            "type": "string"
+          },
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "required": ["name", "label", "kind", "model", "endpoint", "active"]
+      },
+      "AiProfileTestResult": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "latency_ms": {
+            "type": "integer"
+          },
+          "model": {
+            "type": "string"
+          },
+          "error": {
+            "type": "string"
+          }
+        },
+        "required": ["ok", "latency_ms", "model"]
+      }
+    },
+    "parameters": {}
+  },
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "tags": ["System"],
+        "summary": "Health check",
+        "responses": {
+          "200": {
+            "description": "The API is up",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me": {
+      "get": {
+        "tags": ["System"],
+        "summary": "The signed-in user",
+        "responses": {
+          "200": {
+            "description": "The signed-in user, their role and how they signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access, or the account is suspended",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/disputes": {
+      "get": {
+        "tags": ["Disputes"],
+        "summary": "List disputes",
+        "parameters": [
+          {
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "queued",
+                    "investigating",
+                    "awaiting_review",
+                    "resolved",
+                    "rejected",
+                    "escalated",
+                    "failed"
+                  ]
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "queued",
+                      "investigating",
+                      "awaiting_review",
+                      "resolved",
+                      "rejected",
+                      "escalated",
+                      "failed"
+                    ]
+                  }
+                }
+              ]
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "failed_transfer_debit",
+                    "duplicate_charge",
+                    "unauthorised_payment",
+                    "merchant_non_delivery",
+                    "legitimate_transaction",
+                    "unknown"
+                  ]
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "failed_transfer_debit",
+                      "duplicate_charge",
+                      "unauthorised_payment",
+                      "merchant_non_delivery",
+                      "legitimate_transaction",
+                      "unknown"
+                    ]
+                  }
+                }
+              ]
+            },
+            "required": false,
+            "name": "type",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "required": false,
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "created_at",
+                "updated_at",
+                "sla_due_at",
+                "amount_minor",
+                "confidence",
+                "priority"
+              ],
+              "default": "created_at"
+            },
+            "required": false,
+            "name": "sort",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": ["asc", "desc"],
+              "default": "desc"
+            },
+            "required": false,
+            "name": "order",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            },
+            "required": false,
+            "name": "pageSize",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of disputes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DisputePage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Disputes"],
+        "summary": "Open a dispute",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateDispute"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new dispute, queued for investigation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DisputeSummary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed to act on cases",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Transaction not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "An open dispute already exists for the transaction",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/disputes/{id}": {
+      "get": {
+        "tags": ["Disputes"],
+        "summary": "Get a dispute",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "example": "dsp_01J9Z"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The dispute with its transaction, customer and latest investigation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DisputeDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Dispute not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/disputes/{id}/trace": {
+      "get": {
+        "tags": ["Disputes"],
+        "summary": "Get the reasoning trace of the latest investigation",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "example": "dsp_01J9Z"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": ["integer", "null"],
+              "minimum": 0,
+              "default": 0
+            },
+            "required": false,
+            "name": "after_seq",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Steps after the given sequence number",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TraceResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Dispute not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/disputes/{id}/case-file": {
+      "get": {
+        "tags": ["Disputes"],
+        "summary": "Download the case file",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "example": "dsp_01J9Z"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON snapshot of the case",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseFile"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Dispute not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/disputes/{id}/verify": {
+      "get": {
+        "tags": ["Disputes"],
+        "summary": "Verify the audit chain of the latest investigation",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "example": "dsp_01J9Z"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Whether every recorded step still matches its hash chain",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChainVerification"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Dispute not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/disputes/{id}/approve": {
+      "post": {
+        "tags": ["Actions"],
+        "summary": "Approve the agent recommendation",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "example": "dsp_01J9Z"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApproveBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The dispute after the recommendation was applied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DisputeDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed to act on cases",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Dispute not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The action is not allowed in the current state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/disputes/{id}/override": {
+      "post": {
+        "tags": ["Actions"],
+        "summary": "Override the agent recommendation",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "example": "dsp_01J9Z"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OverrideBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The dispute after the override was applied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DisputeDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed to act on cases",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Dispute not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The action is not allowed in the current state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/disputes/{id}/escalate": {
+      "post": {
+        "tags": ["Actions"],
+        "summary": "Escalate a dispute",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "example": "dsp_01J9Z"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EscalateBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The escalated dispute",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DisputeDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed to act on cases",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Dispute not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The action is not allowed in the current state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/disputes/{id}/message": {
+      "patch": {
+        "tags": ["Actions"],
+        "summary": "Edit the draft customer message",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "example": "dsp_01J9Z"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The dispute with the edited message",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DisputeDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed to act on cases",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Dispute not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The action is not allowed in the current state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/disputes/{id}/retry": {
+      "post": {
+        "tags": ["Actions"],
+        "summary": "Retry a failed investigation",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "example": "dsp_01J9Z"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The dispute, queued again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DisputeDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed to act on cases",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Dispute not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The action is not allowed in the current state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/demo/submit": {
+      "post": {
+        "tags": ["Demo"],
+        "summary": "Create disputes from unused demo cases",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemoSubmit"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The disputes that were created and queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemoSubmitResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Demo tools are for admins",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/demo/eval": {
+      "get": {
+        "tags": ["Demo"],
+        "summary": "Compare agent results with the expected demo outcomes",
+        "responses": {
+          "200": {
+            "description": "Expected versus actual classification and disposition",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvalResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Demo tools are for admins",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/audit/investigations": {
+      "get": {
+        "tags": ["Audit"],
+        "summary": "List investigations, newest first",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            },
+            "required": false,
+            "name": "pageSize",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of investigations",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvestigationAuditPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed to view the audit log",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/audit/actions": {
+      "get": {
+        "tags": ["Audit"],
+        "summary": "List analyst actions, newest first",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            },
+            "required": false,
+            "name": "pageSize",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of analyst actions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalystActionAuditPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed to view the audit log",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/audit/access": {
+      "get": {
+        "tags": ["Audit"],
+        "summary": "List access changes, newest first",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            },
+            "required": false,
+            "name": "pageSize",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of access changes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessEventPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed to view the audit log",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/metrics": {
+      "get": {
+        "tags": ["Metrics"],
+        "summary": "Dashboard metrics",
+        "responses": {
+          "200": {
+            "description": "Aggregate metrics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Metrics"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed to view cases",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/team": {
+      "get": {
+        "tags": ["Team"],
+        "summary": "List the team",
+        "responses": {
+          "200": {
+            "description": "Everyone with access, active first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StaffMember"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only admins manage the team",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Team"],
+        "summary": "Invite someone to the team",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InviteStaff"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The invited person",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffMember"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only admins manage the team",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "That email or staff ID is already in use",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/team/{id}": {
+      "patch": {
+        "tags": ["Team"],
+        "summary": "Change someone’s role or suspend or restore them",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "example": "usr_01J9Z"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateStaff"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The person after the change",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffMember"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only admins manage the team",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not on the team",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Not allowed: your own account, or the last active admin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/config": {
+      "get": {
+        "tags": ["Config"],
+        "summary": "Get configuration",
+        "responses": {
+          "200": {
+            "description": "All configuration values",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfigValues"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["Config"],
+        "summary": "Update configuration",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfigUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "All configuration values after the update",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfigValues"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed to edit settings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/config/ai-profiles": {
+      "get": {
+        "tags": ["Config"],
+        "summary": "List AI profiles",
+        "responses": {
+          "200": {
+            "description": "Configured AI profiles. Keys and URLs are never returned.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AiProfile"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/config/ai-profiles/{name}/test": {
+      "post": {
+        "tags": ["Config"],
+        "summary": "Test an AI profile",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "example": "onprem"
+            },
+            "required": true,
+            "name": "name",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Result of a one-token test completion",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiProfileTestResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed to edit settings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Profile not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "webhooks": {}
+}
