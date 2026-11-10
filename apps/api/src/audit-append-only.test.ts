@@ -15,13 +15,13 @@ function sourceFiles(dir: string): string[] {
 }
 
 const FORBIDDEN = [
-  /\.(update|delete)\(\s*(agentSteps|analystActions|accessEvents)\b/,
-  /\b(update|delete\s+from)\s+["`]?(agent_steps|analyst_actions|access_events)\b/i,
-  /\.(update|delete)\(\s*schema\.(agentSteps|analystActions|accessEvents)\b/,
+  /\.(update|delete)\(\s*(agentSteps|analystActions|accessEvents|ledgerEntries|ledgerBlocks|ledgerAnchors|actions|actionEvents|toolVersions|caseTypeVersions)\b/,
+  /\b(update|delete\s+from)\s+["`]?(agent_steps|analyst_actions|access_events|ledger_entries|ledger_blocks|ledger_anchors|actions|action_events|tool_versions|case_type_versions)\b/i,
+  /\.(update|delete)\(\s*schema\.(agentSteps|analystActions|accessEvents|ledgerEntries|ledgerBlocks|ledgerAnchors|actions|actionEvents|toolVersions|caseTypeVersions)\b/,
 ];
 
 describe('audit tables are append-only', () => {
-  it('has no UPDATE or DELETE against agent_steps, analyst_actions or access_events in app code', () => {
+  it('has no UPDATE or DELETE against the audit, ledger, action and version tables in app code', () => {
     const offenders = sourceFiles(srcDir).flatMap((file) => {
       const text = readFileSync(file, 'utf8');
       return FORBIDDEN.filter((re) => re.test(text)).map(() => file);
