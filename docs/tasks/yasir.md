@@ -54,7 +54,7 @@ Task IDs match the overview in `docs/TASKS.md`. Dependencies named below may be 
 
 ---
 
-### - [ ] C01 · Platform checks · S
+### - [x] C01 · Platform checks · S
 
 **Owner:** Yasir · **Deps:** none
 **Do:** Check current Cloudflare and runtime documentation for four things and write the answer and the fallback in `docs/DECISIONS.md`:
