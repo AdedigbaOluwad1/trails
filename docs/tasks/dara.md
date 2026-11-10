@@ -53,13 +53,13 @@ Task IDs match the overview in `docs/TASKS.md`. Dependencies named below may be 
 
 ---
 
-### - [ ] C02 · Schema and migration · M
+### - [x] C02 · Schema and migration · M
 
 **Owner:** Dara · **Deps:** none
 **Do:** One migration adding `workspace_id` everywhere and these tables: `workspaces`, `cases` (replaces `disputes`), `connections`, `tools`, `tool_versions`, `case_types`, `case_type_versions`, `actions`, `action_events`, `ledger_entries` (replaces `agent_steps`), `ledger_blocks`, `ledger_anchors`, `api_keys`, `webhook_endpoints`, `break_glass_grants`, `platform_counters`. Drizzle schema updated to match. No UPDATE or DELETE on the ledger and action tables anywhere in app code.
 **Done when:** `pnpm db:migrate:local` applies cleanly from empty; the schema file compiles; the other two have pulled it.
 
-### - [ ] C03 · Contract schemas · M
+### - [x] C03 · Contract schemas · M
 
 **Owner:** Dara writes, others review · **Deps:** C02
 **Do:** Zod schemas in `apps/api/src/schemas` for: tool definition, connection, case type with outcomes and rules, rule expression tree, action definition, ledger entry, block, anchor, proof bundle, role and permission names, platform metrics, and every request and response the tasks below need, using the `z` from `@hono/zod-openapi`.
