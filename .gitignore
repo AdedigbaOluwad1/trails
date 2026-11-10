@@ -1,5 +1,4 @@
-# Local-only project notes. Never commit these.
-docs/
+# Local-only agent notes. Never commit this.
 CLAUDE.md
 
 # Dependencies and build output
