@@ -84,7 +84,7 @@ Task IDs match the overview in `docs/TASKS.md`. Dependencies named below may be 
 **Do:** Binary Merkle tree with domain-separated leaf and node hashing, root, inclusion proof generation and verification.
 **Done when:** tests cover odd leaf counts, single leaf, tampered leaf, tampered sibling.
 
-### - [ ] L03 · Block sealing and signing · M
+### - [x] L03 · Block sealing and signing · M
 
 **Deps:** L02, C01
 **Do:** Block hash over version, workspace, block number, previous block hash, entry range, Merkle root and sealed time. Sign with the algorithm chosen in C01. Key record and rotation entry signed by the previous key.

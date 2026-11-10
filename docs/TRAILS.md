@@ -586,9 +586,9 @@ Every entry sits on two chains. Deleting a whole case, adding one afterwards, or
 ### Blocks, signing, anchoring
 
 - A block seals when N entries have accumulated or T seconds have passed, whichever comes first. An empty period seals nothing.
-- `block.hash = SHA256(version | workspace_id | block_no | prev_block_hash | first_ws_seq | last_ws_seq | merkle_root | sealed_at)`.
+- `block.hash` is SHA-256 over the canonical JSON of the encoding version, `workspace_id`, `block_no`, `prev_block_hash`, `first_ws_seq`, `last_ws_seq`, `merkle_root` and `sealed_at`, encoded the same way as an entry.
 - The Merkle tree uses domain-separated leaf and node hashing. Any entry can be proven part of a sealed block with sibling hashes, without revealing other cases.
-- Each block is signed. Ed25519 if the Workers runtime supports it, otherwise ECDSA P-256 (checked in task C01). The private key is a Worker secret, or customer-held for Enterprise workspaces. Key rotation seals a block that announces the new key, signed by the old one.
+- Each block is signed with Ed25519, which the Workers runtime supports (checked in task C01). The private key is a Worker secret, or customer-held for Enterprise workspaces. Key rotation writes a key record that announces the new key and is signed by the old one, and a ledger entry that carries it. A block is accepted only from the key that was current when it was sealed.
 - Anchors, cheapest to strongest: a **customer webhook** (`ledger.sealed`, the main anchor), **write-once storage** where R2 retention or object lock allows, and an optional **public timestamp**. Each anchor attempt is itself an entry.
 
 ### Verification
