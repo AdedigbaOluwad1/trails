@@ -118,7 +118,7 @@ Task IDs match the overview in `docs/TASKS.md`. Dependencies named below may be 
 **Do:** Remove the mock flag path for finished endpoints and fix drift.
 **Done when:** every screen runs against `pnpm dev` with real data.
 
-### - [ ] Z04 · README and env examples · S
+### - [x] Z04 · README and env examples · S
 
 **Do:** Update the README (plain voice, no mention of tooling or planning files) and the `.example` env files for every new command and variable.
 **Done when:** a new person can run the demo from the README alone.

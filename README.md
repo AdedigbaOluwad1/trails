@@ -129,6 +129,7 @@ AI_KEY_ONPREM=
 
 ```bash
 VITE_ICONS_MODE=api
+VITE_MOCK=0
 ```
 
 Every variable is described in the table further down.
@@ -182,6 +183,16 @@ pnpm dev
 3. Watch the cases move from Queued to Investigating to Resolved or Needs review.
 4. Open a case to see the reasoning trace, the cited evidence and the draft customer message.
 
+### Look around without the API
+
+To explore every screen on built-in sample data, with no API or database running, set `VITE_MOCK=1` in `apps/web/.env` and start only the dashboard:
+
+```bash
+pnpm --filter web dev
+```
+
+The sign-in screen then offers five people: two admins, an analyst, a support agent and a platform operator. Each sees only the pages their role allows. Changes you make last until you reload. On the Ledger page, a button breaks the sample ledger so you can see how a failed verification looks.
+
 To start over, stop the app and run `pnpm db:reset:local`. It clears the local database, applies the migrations and seeds it again.
 
 ## Environment variables
@@ -206,6 +217,7 @@ To start over, stop the app and run `pnpm db:reset:local`. It clears the local d
 | Name              | Required | Description                                                                                                                                  |
 | ----------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | `VITE_ICONS_MODE` | No       | `api` loads icons from the public Iconify API (local development). `offline` bundles them into the build (production and on-premise builds). |
+| `VITE_MOCK`       | No       | `1` runs the dashboard on built-in sample data with no API. Leave at `0` for real use.                                                       |
 
 ## Commands
 
