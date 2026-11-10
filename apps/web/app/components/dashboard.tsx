@@ -1,0 +1,125 @@
+import type { ReactNode } from 'react';
+import type { ClassifiedType } from '@trails/shared';
+import type { AreaPoint } from '~/components/charts/area-chart';
+import { ThroughputColumns } from '~/components/echarts/charts';
+import { CasesPanel, SummaryTiles } from '~/components/dashboard-queue';
+import type { StackRow, StackSegment } from '~/components/charts/stacked-bars';
+import { IntegrityBadge } from '~/components/trace/integrity-badge';
+import { Button } from '~/components/ui/button';
+import { PageHeader } from '~/components/ui/page-header';
+import { RelativeTime } from '~/components/ui/relative-time';
+import { cn } from '~/lib/cn';
+
+export type Recommendation = 'approve' | 'escalate' | 'reject';
+
+export interface QueueItem {
+  id: string;
+  customer: string;
+  type: ClassifiedType;
+  amountMinor: number;
+  slaDueAt: number;
+  recommendation: Recommendation;
+  confidence: number;
+  reasons: readonly string[];
+}
+
+export interface DashboardData {
+  now: number;
+  queue: readonly QueueItem[];
+  autoResolvedPercent: number;
+  autoResolvedTrend: readonly number[];
+  trends: { awaiting: readonly number[]; atRisk: readonly number[] };
+  valueInReviewMinor: number;
+  throughput: readonly AreaPoint[];
+  outcomeSegments: readonly StackSegment[];
+  outcomeRows: readonly StackRow[];
+  audit: { verified: boolean; steps: number; checkedAt: number };
+}
+
+function Card({
+  title,
+  action,
+  children,
+  className,
+}: {
+  title: string;
+  action?: ReactNode;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <section className={cn('rounded-lg border border-border bg-surface shadow-card', className)}>
+      <header className="flex items-center justify-between gap-3 px-5 pt-4">
+        <h2 className="text-h3">{title}</h2>
+        {action}
+      </header>
+      <div className="p-5">{children}</div>
+    </section>
+  );
+}
+
+function OutcomeList({ rows }: { rows: readonly StackRow[] }) {
+  const ranked = rows
+    .map((row) => {
+      const total = Object.values(row.values).reduce((sum, value) => sum + (value ?? 0), 0);
+      const auto = row.values.auto ?? 0;
+      return { label: row.label, total, share: total === 0 ? 0 : Math.round((auto / total) * 100) };
+    })
+    .sort((a, b) => b.total - a.total);
+  return (
+    <ul className="flex flex-col gap-4">
+      {ranked.map((row) => (
+        <li key={row.label} className="flex flex-col gap-1.5">
+          <div className="flex items-baseline justify-between gap-3">
+            <span className="text-small">{row.label}</span>
+            <span className="tabular text-small text-text-2">
+              {row.share}%<span className="text-text-3"> of {row.total}</span>
+            </span>
+          </div>
+          <span className="h-1.5 overflow-hidden rounded-full bg-surface-3">
+            <span
+              className="block h-full rounded-full bg-accent"
+              style={{ width: `${row.share}%` }}
+            />
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function Dashboard({ data }: { data: DashboardData }) {
+  return (
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Overview"
+        actions={<Button size="sm">Last 24 hours</Button>}
+        className="mb-0"
+      />
+
+      <SummaryTiles data={data} />
+      <CasesPanel data={data} />
+
+      <div className="grid grid-cols-3 gap-6">
+        <Card title="Cases handled" className="col-span-2">
+          <ThroughputColumns data={data.throughput} height={240} />
+        </Card>
+        <Card title="Auto-resolved by dispute type">
+          <OutcomeList rows={data.outcomeRows} />
+        </Card>
+      </div>
+
+      <div className="flex items-center justify-between gap-4 rounded-lg border border-border bg-surface px-5 py-3 shadow-card">
+        <IntegrityBadge verified={data.audit.verified} steps={data.audit.steps} />
+        <span className="flex items-center gap-4 text-small text-text-3">
+          <span>
+            Last checked <RelativeTime at={data.audit.checkedAt} now={data.now} />
+          </span>
+          <Button size="sm" variant="ghost">
+            Open audit
+          </Button>
+        </span>
+      </div>
+    </div>
+  );
+}

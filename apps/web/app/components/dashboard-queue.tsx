@@ -1,0 +1,157 @@
+import { formatNaira } from '@trails/shared';
+import type { DashboardData, Recommendation } from '~/components/dashboard';
+import { Sparkline } from '~/components/charts/sparkline';
+import { Button } from '~/components/ui/button';
+import { ConfidenceMeter } from '~/components/ui/confidence-meter';
+import { KpiCard } from '~/components/ui/kpi-card';
+import { Money } from '~/components/ui/money';
+import { SlaRing, slaState } from '~/components/ui/sla-ring';
+import { TypeBadge } from '~/components/ui/type-badge';
+import { cn } from '~/lib/cn';
+
+const HOUR = 3_600_000;
+
+const ADVICE: Record<Recommendation, string> = {
+  approve: 'Approve the refund',
+  escalate: 'Hand to a human',
+  reject: 'Reject the claim',
+};
+
+export function SummaryTiles({ data }: { data: DashboardData }) {
+  const atRisk = data.queue.filter((item) => item.slaDueAt - data.now < 12 * HOUR).length;
+  const { trends } = data;
+  return (
+    <div className="grid grid-cols-4 gap-4">
+      <KpiCard
+        label="Awaiting decision"
+        value={data.queue.length}
+        context="Cases assigned to you"
+        chart={<Sparkline data={trends.awaiting} label="Awaiting decision, last 7 days" />}
+      />
+      <KpiCard
+        label="Overdue or due in 12h"
+        value={atRisk}
+        context="Against the 72-hour CBN window"
+        chart={<Sparkline data={trends.atRisk} label="Cases at risk, last 7 days" />}
+      />
+      <KpiCard
+        label="Value in review"
+        value={data.valueInReviewMinor}
+        format={(v) => formatNaira(Math.round(v)).replace(/\.00$/, '')}
+        context={`Across ${data.queue.length} cases`}
+      />
+      <KpiCard
+        label="Auto-resolved"
+        value={data.autoResolvedPercent}
+        format={(v) => `${Math.round(v)}%`}
+        context="Up 4 points on yesterday"
+        chart={<Sparkline data={data.autoResolvedTrend} label="Auto-resolved, last 7 days" />}
+      />
+    </div>
+  );
+}
+
+const HEADERS = ['Customer', 'Dispute type', 'Amount', 'Agent recommends', 'Deadline', ''] as const;
+
+export function CasesPanel({ data }: { data: DashboardData }) {
+  const { now } = data;
+  const rows = [...data.queue].sort((x, y) => x.slaDueAt - y.slaDueAt);
+
+  return (
+    <section
+      aria-label="Cases awaiting decision"
+      className="overflow-hidden rounded-lg border border-border bg-surface shadow-card"
+    >
+      <header className="flex items-start justify-between gap-4 px-6 py-5">
+        <div className="flex flex-col gap-1">
+          <h2 className="text-h2 font-semibold">Cases awaiting your decision</h2>
+          <p className="text-small text-text-3">
+            Ordered by deadline. The agent advises; you decide.
+          </p>
+        </div>
+        <Button size="sm" variant="secondary">
+          View all cases
+        </Button>
+      </header>
+      <table className="w-full table-fixed border-collapse text-left">
+        <colgroup>
+          <col className="w-[16%]" />
+          <col className="w-[20%]" />
+          <col className="w-[14%]" />
+          <col className="w-[24%]" />
+          <col className="w-[16%]" />
+          <col className="w-[10%]" />
+        </colgroup>
+        <thead>
+          <tr className="bg-surface-2 text-caption text-text-3">
+            {HEADERS.map((header, index) => (
+              <th
+                key={index}
+                scope="col"
+                className={cn('px-6 py-2.5 font-medium', header === 'Amount' && 'text-right')}
+              >
+                {header}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-border">
+          {rows.length === 0 ? (
+            <tr>
+              <td
+                colSpan={HEADERS.length}
+                className="px-6 py-10 text-center text-small text-text-3"
+              >
+                No cases in this view.
+              </td>
+            </tr>
+          ) : (
+            rows.map((item) => {
+              const state = slaState(item.slaDueAt, now);
+              return (
+                <tr
+                  key={item.id}
+                  className="transition-colors duration-fast ease-standard hover:bg-surface-2"
+                >
+                  <td className="px-6 py-4">
+                    <span className="text-body font-medium">{item.customer}</span>
+                  </td>
+                  <td className="px-6 py-4">
+                    <TypeBadge type={item.type} />
+                  </td>
+                  <td className="px-6 py-4 text-right">
+                    <Money minor={item.amountMinor} className="text-body font-medium" />
+                  </td>
+                  <td className="px-6 py-4">
+                    <div className="flex flex-col gap-1">
+                      <span className="text-small">{ADVICE[item.recommendation]}</span>
+                      <ConfidenceMeter value={item.confidence} />
+                    </div>
+                  </td>
+                  <td className="px-6 py-4">
+                    <SlaRing dueAt={item.slaDueAt} now={now} />
+                    <span className="sr-only">{state.label}</span>
+                  </td>
+                  <td className="px-6 py-4 text-right">
+                    <Button
+                      size="sm"
+                      variant={item.recommendation === 'approve' ? 'secondary' : 'primary'}
+                    >
+                      Review
+                    </Button>
+                  </td>
+                </tr>
+              );
+            })
+          )}
+        </tbody>
+      </table>
+      <footer className="flex items-center justify-between border-t border-border px-6 py-3 text-small text-text-3">
+        <span>
+          {rows.length} {rows.length === 1 ? 'case' : 'cases'}
+        </span>
+        <span>Resolution window: 72 hours for failed PoS and web disputes</span>
+      </footer>
+    </section>
+  );
+}
