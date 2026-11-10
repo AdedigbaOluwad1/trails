@@ -3521,6 +3521,134 @@
           }
         }
       },
+      "ApiKeyList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApiKey"
+            }
+          }
+        },
+        "required": ["items"]
+      },
+      "ApiKey": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "key_prefix": {
+            "type": "string"
+          },
+          "created_by": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 1767225600000
+          },
+          "last_used_at": {
+            "type": ["integer", "null"],
+            "minimum": 0,
+            "example": 1767225600000
+          },
+          "revoked_at": {
+            "type": ["integer", "null"],
+            "minimum": 0,
+            "example": 1767225600000
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "key_prefix",
+          "created_by",
+          "created_at",
+          "last_used_at",
+          "revoked_at"
+        ]
+      },
+      "CreatedApiKey": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "$ref": "#/components/schemas/ApiKey"
+          },
+          "secret": {
+            "type": "string",
+            "example": "trk_live_..."
+          }
+        },
+        "required": ["key", "secret"]
+      },
+      "CreateApiKeyBody": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80
+          }
+        },
+        "required": ["name"]
+      },
+      "CreateCaseResult": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/CaseState"
+          },
+          "due_at": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 1767225600000
+          },
+          "created": {
+            "type": "boolean"
+          }
+        },
+        "required": ["id", "state", "due_at", "created"]
+      },
+      "CaseState": {
+        "type": "string",
+        "enum": [
+          "queued",
+          "investigating",
+          "awaiting_review",
+          "resolved",
+          "rejected",
+          "escalated",
+          "failed"
+        ]
+      },
+      "CreateCaseBody": {
+        "type": "object",
+        "properties": {
+          "case_type": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{1,63}$"
+          },
+          "external_ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "intake": {
+            "type": "object",
+            "additionalProperties": {}
+          }
+        },
+        "required": ["case_type", "intake"]
+      },
       "ImportCurlResult": {
         "type": "object",
         "properties": {
@@ -3744,57 +3872,6 @@
           "due_at",
           "created_at"
         ]
-      },
-      "CaseState": {
-        "type": "string",
-        "enum": [
-          "queued",
-          "investigating",
-          "awaiting_review",
-          "resolved",
-          "rejected",
-          "escalated",
-          "failed"
-        ]
-      },
-      "CreateCaseResult": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "state": {
-            "$ref": "#/components/schemas/CaseState"
-          },
-          "due_at": {
-            "type": "integer",
-            "minimum": 0,
-            "example": 1767225600000
-          },
-          "created": {
-            "type": "boolean"
-          }
-        },
-        "required": ["id", "state", "due_at", "created"]
-      },
-      "CreateCaseBody": {
-        "type": "object",
-        "properties": {
-          "case_type": {
-            "type": "string",
-            "pattern": "^[a-z][a-z0-9-]{1,63}$"
-          },
-          "external_ref": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 120
-          },
-          "intake": {
-            "type": "object",
-            "additionalProperties": {}
-          }
-        },
-        "required": ["case_type", "intake"]
       },
       "CsvImportResult": {
         "type": "object",
@@ -5366,83 +5443,6 @@
           }
         },
         "required": ["switch", "value", "reason"]
-      },
-      "ApiKeyList": {
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ApiKey"
-            }
-          }
-        },
-        "required": ["items"]
-      },
-      "ApiKey": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "key_prefix": {
-            "type": "string"
-          },
-          "created_by": {
-            "type": "string"
-          },
-          "created_at": {
-            "type": "integer",
-            "minimum": 0,
-            "example": 1767225600000
-          },
-          "last_used_at": {
-            "type": ["integer", "null"],
-            "minimum": 0,
-            "example": 1767225600000
-          },
-          "revoked_at": {
-            "type": ["integer", "null"],
-            "minimum": 0,
-            "example": 1767225600000
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "key_prefix",
-          "created_by",
-          "created_at",
-          "last_used_at",
-          "revoked_at"
-        ]
-      },
-      "CreatedApiKey": {
-        "type": "object",
-        "properties": {
-          "key": {
-            "$ref": "#/components/schemas/ApiKey"
-          },
-          "secret": {
-            "type": "string",
-            "example": "trk_live_..."
-          }
-        },
-        "required": ["key", "secret"]
-      },
-      "CreateApiKeyBody": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "minLength": 2,
-            "maxLength": 80
-          }
-        },
-        "required": ["name"]
       },
       "WebhookList": {
         "type": "object",
@@ -9509,6 +9509,335 @@
         }
       }
     },
+    "/api/v1/settings/api-keys": {
+      "get": {
+        "operationId": "listApiKeys",
+        "tags": ["Settings"],
+        "summary": "API keys. The secret is never returned after creation",
+        "responses": {
+          "200": {
+            "description": "API keys",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiKeyList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only admins manage API keys",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createApiKey",
+        "tags": ["Settings"],
+        "summary": "Create an API key. The secret is shown once",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateApiKeyBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The key and its secret",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedApiKey"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only admins manage API keys",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/settings/api-keys/{id}": {
+      "delete": {
+        "operationId": "revokeApiKey",
+        "tags": ["Settings"],
+        "summary": "Revoke an API key",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "example": "key_01J9Z"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Revoked"
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only admins manage API keys",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/cases": {
+      "post": {
+        "operationId": "createCase",
+        "tags": ["Cases"],
+        "summary": "Create a case. Repeating the idempotency key returns the first case",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 120,
+              "example": "dispute-evt-8841"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCaseBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The case from an earlier call with the same key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateCaseResult"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "The case was created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateCaseResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The key was used with different content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "listCases",
+        "tags": ["Cases"],
+        "summary": "Case queue with filters",
+        "description": "Contract only until K08 lands. Requires cases.view_status.",
+        "x-task": "K08",
+        "x-permission": "cases.view_status",
+        "parameters": [
+          {
+            "schema": {
+              "$ref": "#/components/schemas/CaseState"
+            },
+            "required": false,
+            "name": "state",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{1,63}$"
+            },
+            "required": false,
+            "name": "case_type",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "required": false,
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": ["integer", "null"]
+            },
+            "required": false,
+            "name": "due_before",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            },
+            "required": false,
+            "name": "page_size",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Case queue with filters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CasePage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/tools/import-curl": {
       "post": {
         "operationId": "importToolFromCurl",
@@ -9644,198 +9973,6 @@
           },
           "404": {
             "description": "Not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/cases": {
-      "get": {
-        "operationId": "listCases",
-        "tags": ["Cases"],
-        "summary": "Case queue with filters",
-        "description": "Contract only until K08 lands. Requires cases.view_status.",
-        "x-task": "K08",
-        "x-permission": "cases.view_status",
-        "parameters": [
-          {
-            "schema": {
-              "$ref": "#/components/schemas/CaseState"
-            },
-            "required": false,
-            "name": "state",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "pattern": "^[a-z][a-z0-9-]{1,63}$"
-            },
-            "required": false,
-            "name": "case_type",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "maxLength": 100
-            },
-            "required": false,
-            "name": "q",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": ["integer", "null"]
-            },
-            "required": false,
-            "name": "due_before",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "default": 1
-            },
-            "required": false,
-            "name": "page",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100,
-              "default": 25
-            },
-            "required": false,
-            "name": "page_size",
-            "in": "query"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Case queue with filters",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CasePage"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "operationId": "createCase",
-        "tags": ["Cases"],
-        "summary": "Create a case. Repeating the idempotency key returns the first case",
-        "description": "Contract only until I01 lands. Requires api_key.",
-        "x-task": "I01",
-        "x-permission": "api_key",
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "minLength": 8,
-              "maxLength": 120,
-              "example": "dispute-evt-8841"
-            },
-            "required": true,
-            "name": "idempotency-key",
-            "in": "header"
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateCaseBody"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Create a case. Repeating the idempotency key returns the first case",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CreateCaseResult"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict with the current state",
             "content": {
               "application/json": {
                 "schema": {
@@ -11455,165 +11592,6 @@
               "type": "string",
               "minLength": 1,
               "example": "psc_01J9Z"
-            },
-            "required": true,
-            "name": "id",
-            "in": "path"
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Done"
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/settings/api-keys": {
-      "get": {
-        "operationId": "listApiKeys",
-        "tags": ["Settings"],
-        "summary": "API keys. The secret is never returned after creation",
-        "description": "Contract only until I01 lands. Requires api_keys.manage.",
-        "x-task": "I01",
-        "x-permission": "api_keys.manage",
-        "responses": {
-          "200": {
-            "description": "API keys. The secret is never returned after creation",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiKeyList"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "operationId": "createApiKey",
-        "tags": ["Settings"],
-        "summary": "Create an API key. The secret is shown once",
-        "description": "Contract only until I01 lands. Requires api_keys.manage.",
-        "x-task": "I01",
-        "x-permission": "api_keys.manage",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateApiKeyBody"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Create an API key. The secret is shown once",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CreatedApiKey"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/settings/api-keys/{id}": {
-      "delete": {
-        "operationId": "revokeApiKey",
-        "tags": ["Settings"],
-        "summary": "Revoke an API key",
-        "description": "Contract only until I01 lands. Requires api_keys.manage.",
-        "x-task": "I01",
-        "x-permission": "api_keys.manage",
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "example": "key_01J9Z"
             },
             "required": true,
             "name": "id",

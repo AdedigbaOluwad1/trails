@@ -18,6 +18,7 @@ export type HonoEnv = {
   Bindings: AppEnv;
   Variables: {
     requestId: string;
+    apiKeyId?: string;
     user: AuthUser;
     scope: Scope;
     db: Db;

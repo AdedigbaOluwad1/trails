@@ -108,7 +108,7 @@ describe('workspace scope in repositories', () => {
     expect(offenders).toEqual([]);
   });
 
-  it('keeps cross-workspace lookups to the staff repository', () => {
+  it('keeps cross-workspace lookups to staff and API key identity', () => {
     const names: string[] = [];
     for (const file of readdirSync(reposDir).filter((f) => /^[A-Za-z]+\.ts$/.test(f))) {
       for (const fn of functionsOf(readFileSync(join(reposDir, file), 'utf8'))) {
@@ -116,6 +116,7 @@ describe('workspace scope in repositories', () => {
       }
     }
     expect(names.sort()).toEqual([
+      'apiKeys.ts:findActiveApiKeyByHashAcrossWorkspaces',
       'staff.ts:emailOrStaffIdTakenAcrossWorkspaces',
       'staff.ts:findStaffByEmailAcrossWorkspaces',
       'staff.ts:findStaffByIdentityAcrossWorkspaces',

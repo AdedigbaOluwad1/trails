@@ -68,7 +68,92 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export const getListCasesUrl = (params?: ListCasesParams,) => {
+export const getCreateCaseUrl = () => {
+
+
+
+
+  return `/api/v1/cases`
+}
+
+/**
+ * @summary Create a case. Repeating the idempotency key returns the first case
+ */
+export const createCase = async (createCaseBody: CreateCaseBody, options?: Parameters<typeof apiFetch>[1]): Promise<CreateCaseResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return apiFetch<CreateCaseResult>(getCreateCaseUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(createCaseBody)
+  }
+);}
+
+
+
+
+
+export const getCreateCaseMutationKey = () => ['createCase'] as const;
+
+export const getCreateCaseMutationOptions = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCase>>, TError,CreateCaseMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createCase>>, TError,CreateCaseMutationVariables, TContext> => {
+
+const mutationKey = getCreateCaseMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createCase>>, CreateCaseMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createCase(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateCaseMutationResult = NonNullable<Awaited<ReturnType<typeof createCase>>>
+    export type CreateCaseMutationBody = BodyType<CreateCaseBody>
+    export type CreateCaseMutationError = ErrorType<Error>
+    export type CreateCaseMutationVariables = {data: BodyType<CreateCaseBody>}
+
+    /** @summary Create a case. Repeating the idempotency key returns the first case */
+export const useCreateCase = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCase>>, TError,CreateCaseMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createCase>>,
+        TError,
+        CreateCaseMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateCaseMutationOptions(options), queryClient);
+    }
+    export const getListCasesUrl = (params?: ListCasesParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -188,96 +273,7 @@ export function useListCases<TData = Awaited<ReturnType<typeof listCases>>, TErr
 
 
 
-export const getCreateCaseUrl = () => {
-
-
-
-
-  return `/api/v1/cases`
-}
-
-/**
- * Contract only until I01 lands. Requires api_key.
- * @summary Create a case. Repeating the idempotency key returns the first case
- */
-export const createCase = async (createCaseBody: CreateCaseBody, options?: Parameters<typeof apiFetch>[1]): Promise<CreateCaseResult> => {
-
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<CreateCaseResult>(getCreateCaseUrl(),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(createCaseBody)
-  }
-);}
-
-
-
-
-
-export const getCreateCaseMutationKey = () => ['createCase'] as const;
-
-export const getCreateCaseMutationOptions = <TError = ErrorType<Error>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCase>>, TError,CreateCaseMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof createCase>>, TError,CreateCaseMutationVariables, TContext> => {
-
-const mutationKey = getCreateCaseMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createCase>>, CreateCaseMutationVariables> = (props) => {
-          const {data} = props ?? {};
-
-          return  createCase(data,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type CreateCaseMutationResult = NonNullable<Awaited<ReturnType<typeof createCase>>>
-    export type CreateCaseMutationBody = BodyType<CreateCaseBody>
-    export type CreateCaseMutationError = ErrorType<Error>
-    export type CreateCaseMutationVariables = {data: BodyType<CreateCaseBody>}
-
-    /**
- * Contract only until I01 lands. Requires api_key.
- * @summary Create a case. Repeating the idempotency key returns the first case
- */
-export const useCreateCase = <TError = ErrorType<Error>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCase>>, TError,CreateCaseMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof createCase>>,
-        TError,
-        CreateCaseMutationVariables,
-        TContext
-      > => {
-      return useMutation(getCreateCaseMutationOptions(options), queryClient);
-    }
-    export const getImportCasesCsvUrl = () => {
+export const getImportCasesCsvUrl = () => {
 
 
 

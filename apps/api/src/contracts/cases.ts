@@ -1,4 +1,3 @@
-import { z } from '@hono/zod-openapi';
 import {
   actionSchema,
   approveActionBodySchema,
@@ -13,8 +12,6 @@ import {
   casePageSchema,
   caseTraceSchema,
   caseViewSchema,
-  createCaseBodySchema,
-  createCaseResultSchema,
   escalateCaseBodySchema,
   overrideCaseBodySchema,
   revealBodySchema,
@@ -36,14 +33,6 @@ import { define, itemsOf } from './define';
 const caseId = idPathParam('cas_01J9Z');
 const actionId = idPathParam('axn_01J9Z');
 
-const idempotencyHeader = z.object({
-  'idempotency-key': z
-    .string()
-    .min(8)
-    .max(120)
-    .openapi({ param: { name: 'idempotency-key', in: 'header' }, example: 'dispute-evt-8841' }),
-});
-
 export const caseContracts = [
   define({
     id: 'listCases',
@@ -55,20 +44,6 @@ export const caseContracts = [
     permission: 'cases.view_status',
     query: caseListQuerySchema,
     ok: casePageSchema,
-  }),
-  define({
-    id: 'createCase',
-    method: 'post',
-    path: '/cases',
-    tag: 'Cases',
-    summary: 'Create a case. Repeating the idempotency key returns the first case',
-    task: 'I01',
-    permission: 'api_key',
-    headers: idempotencyHeader,
-    body: createCaseBodySchema,
-    ok: createCaseResultSchema,
-    status: 201,
-    errors: [409, 429],
   }),
   define({
     id: 'importCasesCsv',

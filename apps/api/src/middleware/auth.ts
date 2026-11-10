@@ -3,8 +3,11 @@ import { createMiddleware } from 'hono/factory';
 import { AccessAuthError, verifyAccessJwt } from '../auth/access';
 import { DEV_EMAIL, resolveStaff } from '../auth/staff';
 import { scopeFor } from '../db/scope';
+import { authenticateApiKey } from '../services/apiKeys';
 import { HttpError } from '../errors';
 import type { AuthUser, HonoEnv } from '../types';
+
+const API_KEY_ROUTES = new Set(['POST /api/v1/cases']);
 
 const PUBLIC_PATHS = new Set(['/api/v1/health', '/api/v1/openapi.json']);
 
@@ -30,8 +33,24 @@ export const createAuth = (options: AuthOptions = {}) =>
       return next();
     }
 
-    const mode = c.env.AUTH_MODE;
     const now = (options.now ?? Date.now)();
+    const bearer = /^Bearer (\S+)$/.exec(c.req.header('authorization') ?? '')?.[1];
+    if (bearer?.startsWith('trk_') && !API_KEY_ROUTES.has(`${c.req.method} ${c.req.path}`)) {
+      throw new HttpError(401, 'unauthorized', 'Authentication required');
+    }
+    if (bearer && API_KEY_ROUTES.has(`${c.req.method} ${c.req.path}`)) {
+      const principal = await authenticateApiKey(c.get('db'), bearer, now);
+      if (!principal) throw new HttpError(401, 'unauthorized', 'Authentication required');
+      c.set('apiKeyId', principal.keyId);
+      c.set('user', {
+        email: `api-key:${principal.keyId}`,
+        role: 'viewer',
+        workspaceId: principal.workspaceId,
+      });
+      return next();
+    }
+
+    const mode = c.env.AUTH_MODE;
     let identity: string;
 
     if (mode === 'dev') {
@@ -74,3 +93,10 @@ export function requirePermission(permission: Permission) {
     await next();
   });
 }
+
+export const requireApiKey = createMiddleware<HonoEnv>(async (c, next) => {
+  if (!c.get('apiKeyId')) {
+    throw new HttpError(401, 'unauthorized', 'Send an API key as a bearer token.');
+  }
+  await next();
+});

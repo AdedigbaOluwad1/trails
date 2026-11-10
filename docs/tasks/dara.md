@@ -144,7 +144,7 @@ Task IDs match the overview in `docs/TASKS.md`. Dependencies named below may be 
 **Do:** Create a tool from a cURL command, capture a sample response, infer fields and suggest masking. A Try it endpoint runs the tool once with sample input.
 **Done when:** a cURL against the demo API produces a working green tool without hand-written JSON. Cut first if time is short, the manual form is enough.
 
-### - [ ] I01 · API keys and idempotent case creation · M
+### - [x] I01 · API keys and idempotent case creation · M
 
 **Owner:** Dara · **Deps:** K08
 **Do:** Workspace API keys (hashed at rest, shown once), `POST /v1/cases` with an idempotency key and intake schema validation.
