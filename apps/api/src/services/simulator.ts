@@ -2,6 +2,7 @@ import type { EvidenceEntry } from '../agent/decision';
 import { validateEvidence } from '../agent/evidence';
 import type { Db } from '../db/client';
 import type { Scope } from '../db/scope';
+import { getCaseById } from '../db/repos/cases';
 import { getDisputeById } from '../db/repos/disputes';
 import { listCompletedForCaseType } from '../db/repos/investigations';
 import { listSteps } from '../db/repos/steps';
@@ -90,18 +91,26 @@ export async function simulateRules(deps: SimulatorDeps, caseTypeId: string, inp
 
   const rows: SimulationRow[] = [];
   for (const investigation of investigations) {
-    const dispute = await getDisputeById(deps.db, deps.scope, investigation.disputeId);
-    if (!dispute) continue;
+    const subject = investigation.disputeId
+      ? await getDisputeById(deps.db, deps.scope, investigation.disputeId)
+      : undefined;
+    const caseRow = investigation.caseId
+      ? await getCaseById(deps.db, deps.scope, investigation.caseId)
+      : undefined;
+    if (!subject && !caseRow) continue;
+    const caseFields: Record<string, unknown> = subject
+      ? {
+          transaction_id: subject.transactionId,
+          customer_id: subject.customerId,
+          amount_minor: subject.amountMinor,
+          reason_code: subject.reasonCode,
+        }
+      : { ...JSON.parse(caseRow!.intakeJson), amount_minor: caseRow!.amountMinor };
     const steps = await listSteps(deps.db, deps.scope, investigation.id);
     const stored = storedDecision(steps, fallbackOutcome);
     const evidence = validateEvidence({ evidence: stored.evidence }, steps, { requirePath: true });
     const facts = buildFacts({
-      caseFields: {
-        transaction_id: dispute.transactionId,
-        customer_id: dispute.customerId,
-        amount_minor: dispute.amountMinor,
-        reason_code: dispute.reasonCode,
-      },
+      caseFields,
       decision: stored.decision,
       evidence,
       steps,
@@ -121,7 +130,7 @@ export async function simulateRules(deps: SimulatorDeps, caseTypeId: string, inp
     const after = summarise(input.draft.rules, input.draft.default);
     rows.push({
       investigation_id: investigation.id,
-      case_id: investigation.disputeId,
+      case_id: (investigation.disputeId ?? investigation.caseId)!,
       before,
       after,
       flipped: before.disposition !== after.disposition,

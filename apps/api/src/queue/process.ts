@@ -15,6 +15,7 @@ import type { AppEnv } from '../env';
 import { getDisputeById, updateDispute } from '../db/repos/disputes';
 import { getLatestInvestigation, updateInvestigation } from '../db/repos/investigations';
 import { getLastStep, listSteps } from '../db/repos/steps';
+import { investigateCase, type CaseInvestigationOutcome } from '../services/caseInvestigation';
 
 export interface ProviderHandle {
   profile: { name: string; model: string };
@@ -213,4 +214,24 @@ function defaultProvider(deps: ProcessDeps) {
     });
     return { profile: { name: profile.name, model: profile.model }, provider };
   };
+}
+
+export async function processCase(
+  deps: ProcessDeps,
+  caseId: string,
+): Promise<CaseInvestigationOutcome> {
+  const values = await deps.config.getAll();
+  const provider = await (deps.getProvider ?? defaultProvider(deps))(values['ai.active_profile']);
+  return investigateCase(
+    {
+      db: deps.db,
+      scope: deps.scope,
+      config: deps.config,
+      provider,
+      masterKey: deps.env.SECRETS_MASTER_KEY,
+      fetch: deps.fetch,
+      now: deps.now,
+    },
+    caseId,
+  );
 }

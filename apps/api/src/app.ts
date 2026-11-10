@@ -2,7 +2,7 @@ import { OpenAPIHono } from '@hono/zod-openapi';
 import { APP_NAME } from '@trails/shared';
 import type { Context } from 'hono';
 import { createMiddleware } from 'hono/factory';
-import { enqueueInvestigation } from './queue/producer';
+import { enqueueCaseInvestigation, enqueueInvestigation } from './queue/producer';
 import { createDb, type Db } from './db/client';
 import { notFound, onError, validationHook } from './errors';
 import { ConfigService } from './config/service';
@@ -40,6 +40,7 @@ export interface AppDeps {
   devUser?: AuthUser;
   fetch?: typeof fetch;
   enqueue?: (disputeId: string) => Promise<void>;
+  enqueueCase?: (caseId: string) => Promise<void>;
 }
 
 function executionContext(c: Context<HonoEnv>) {
@@ -60,6 +61,23 @@ export function createApp(deps: AppDeps = {}) {
       const db = deps.db ?? createDb(c.env.DB);
       c.set('db', db);
       c.set('fetchFn', deps.fetch ?? fetch);
+      c.set(
+        'enqueueCase',
+        deps.enqueueCase
+          ? (_scope, caseId) => deps.enqueueCase!(caseId)
+          : (scope, caseId) =>
+              enqueueCaseInvestigation(c.env, scope, caseId, {
+                db,
+                config: new ConfigService({
+                  db,
+                  scope,
+                  kv: c.env.CACHE,
+                  aiActiveProfileFallback: c.env.AI_ACTIVE_PROFILE,
+                }),
+                fetch: c.get('fetchFn'),
+                ctx: executionContext(c),
+              }),
+      );
       await next();
     }),
   );

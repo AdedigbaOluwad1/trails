@@ -5,7 +5,9 @@ import { caseTypeVersions, investigations } from '../schema';
 
 export type NewInvestigation = Omit<typeof investigations.$inferInsert, 'workspaceId'>;
 export type InvestigationRow = typeof investigations.$inferSelect;
-export type InvestigationPatch = Partial<Omit<NewInvestigation, 'id' | 'disputeId' | 'attempt'>>;
+export type InvestigationPatch = Partial<
+  Omit<NewInvestigation, 'id' | 'disputeId' | 'caseId' | 'attempt'>
+>;
 
 export async function insertInvestigation(db: Db, scope: Scope, row: NewInvestigation) {
   await db.insert(investigations).values({ ...row, workspaceId: scope.workspaceId });
@@ -33,6 +35,23 @@ export async function getLatestInvestigation(db: Db, scope: Scope, disputeId: st
     .orderBy(desc(investigations.attempt))
     .limit(1);
   return rows[0];
+}
+
+export async function getLatestInvestigationForCase(db: Db, scope: Scope, caseId: string) {
+  const rows = await db
+    .select()
+    .from(investigations)
+    .where(
+      and(eq(investigations.workspaceId, scope.workspaceId), eq(investigations.caseId, caseId)),
+    )
+    .orderBy(desc(investigations.attempt))
+    .limit(1);
+  return rows[0];
+}
+
+export async function nextCaseAttempt(db: Db, scope: Scope, caseId: string) {
+  const latest = await getLatestInvestigationForCase(db, scope, caseId);
+  return (latest?.attempt ?? 0) + 1;
 }
 
 export async function nextAttempt(db: Db, scope: Scope, disputeId: string) {

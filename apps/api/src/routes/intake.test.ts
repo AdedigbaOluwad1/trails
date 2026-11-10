@@ -9,9 +9,11 @@ const NOW = Date.UTC(2026, 9, 10, 12);
 const MASTER = 'a-master-key-that-is-at-least-32-characters-long';
 let db: ReturnType<typeof createTestDb>['db'];
 let sqlite: ReturnType<typeof createTestDb>['sqlite'];
+let enqueued: string[];
 
 beforeEach(async () => {
   ({ db, sqlite } = createTestDb());
+  enqueued = [];
   sqlite
     .prepare(
       `insert into workspaces (id, name, slug, created_at, updated_at) values ('ws_other', 'Other', 'other', 1, 1)`,
@@ -68,7 +70,10 @@ function call(
     AI_PROFILES: '[]',
     ...(options.master === null ? {} : { SECRETS_MASTER_KEY: options.master ?? MASTER }),
   } as unknown as AppEnv;
-  return createApp({ db }).request(
+  return createApp({
+    db,
+    enqueueCase: async (id) => void enqueued.push(id),
+  }).request(
     `/api/v1${path}`,
     {
       method,
@@ -238,7 +243,9 @@ describe('provider webhook', () => {
     const { body } = await endpoint();
     const res = await deliver(body.endpoint.id, body.signing_secret, provider());
     expect(res.status).toBe(201);
-    expect(await json(res)).toMatchObject({ state: 'queued', created: true });
+    const created = await json(res);
+    expect(created).toMatchObject({ state: 'queued', created: true });
+    expect(enqueued).toEqual([created.id]);
     const row = sqlite.prepare('select * from cases').get() as Record<string, unknown>;
     expect(row).toMatchObject({
       amount_minor: 250000,
@@ -258,6 +265,7 @@ describe('provider webhook', () => {
     expect(a.status).toBe(201);
     expect(b.status).toBe(200);
     expect(sqlite.prepare('select count(*) as n from cases').get()).toEqual({ n: 1 });
+    expect(enqueued).toHaveLength(1);
   });
 
   it('dedupes by body when there is no idempotency path', async () => {
@@ -336,6 +344,7 @@ describe('CSV import', () => {
     expect(result.duplicates).toBe(1);
     expect(result.rejected.map((r: { row: number }) => r.row)).toEqual([4, 6]);
     expect(sqlite.prepare('select count(*) as n from cases').get()).toEqual({ n: 2 });
+    expect(enqueued).toHaveLength(2);
     const notes = sqlite.prepare('select intake_json from cases').all() as {
       intake_json: string;
     }[];

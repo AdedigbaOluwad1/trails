@@ -3598,6 +3598,83 @@
         },
         "required": ["name"]
       },
+      "CaseTrace": {
+        "type": "object",
+        "properties": {
+          "case_id": {
+            "type": "string"
+          },
+          "investigation_id": {
+            "type": ["string", "null"]
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CaseTraceStep"
+            }
+          }
+        },
+        "required": ["case_id", "investigation_id", "steps"]
+      },
+      "CaseTraceStep": {
+        "type": "object",
+        "properties": {
+          "ws_seq": {
+            "type": "integer"
+          },
+          "seq": {
+            "type": ["integer", "null"]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "system",
+              "model",
+              "tool_call",
+              "tool_result",
+              "decision",
+              "disposition",
+              "action_transition",
+              "analyst_action",
+              "config_change",
+              "access",
+              "break_glass_grant",
+              "break_glass_read",
+              "suspension",
+              "anchor_attempt"
+            ]
+          },
+          "tool": {
+            "type": ["string", "null"]
+          },
+          "tool_version_id": {
+            "type": ["string", "null"]
+          },
+          "input": {},
+          "output": {},
+          "latency_ms": {
+            "type": "integer"
+          },
+          "hash": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 1767225600000
+          }
+        },
+        "required": [
+          "ws_seq",
+          "seq",
+          "kind",
+          "tool",
+          "tool_version_id",
+          "latency_ms",
+          "hash",
+          "created_at"
+        ]
+      },
       "CreateCaseResult": {
         "type": "object",
         "properties": {
@@ -4630,83 +4707,6 @@
           "resolved_at"
         ],
         "additionalProperties": false
-      },
-      "CaseTrace": {
-        "type": "object",
-        "properties": {
-          "case_id": {
-            "type": "string"
-          },
-          "investigation_id": {
-            "type": ["string", "null"]
-          },
-          "steps": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/CaseTraceStep"
-            }
-          }
-        },
-        "required": ["case_id", "investigation_id", "steps"]
-      },
-      "CaseTraceStep": {
-        "type": "object",
-        "properties": {
-          "ws_seq": {
-            "type": "integer"
-          },
-          "seq": {
-            "type": ["integer", "null"]
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "system",
-              "model",
-              "tool_call",
-              "tool_result",
-              "decision",
-              "disposition",
-              "action_transition",
-              "analyst_action",
-              "config_change",
-              "access",
-              "break_glass_grant",
-              "break_glass_read",
-              "suspension",
-              "anchor_attempt"
-            ]
-          },
-          "tool": {
-            "type": ["string", "null"]
-          },
-          "tool_version_id": {
-            "type": ["string", "null"]
-          },
-          "input": {},
-          "output": {},
-          "latency_ms": {
-            "type": "integer"
-          },
-          "hash": {
-            "type": "string"
-          },
-          "created_at": {
-            "type": "integer",
-            "minimum": 0,
-            "example": 1767225600000
-          }
-        },
-        "required": [
-          "ws_seq",
-          "seq",
-          "kind",
-          "tool",
-          "tool_version_id",
-          "latency_ms",
-          "hash",
-          "created_at"
-        ]
       },
       "OverrideCaseBody": {
         "type": "object",
@@ -9665,6 +9665,67 @@
         }
       }
     },
+    "/api/v1/cases/{id}/trace": {
+      "get": {
+        "operationId": "getCaseTrace",
+        "tags": ["Cases"],
+        "summary": "The masked investigation trace for a case",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The latest investigation steps",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseTrace"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not permitted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "That case does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/cases": {
       "post": {
         "operationId": "createCase",
@@ -10402,70 +10463,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CaseView"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/cases/{id}/trace": {
-      "get": {
-        "operationId": "getCaseTrace",
-        "tags": ["Cases"],
-        "summary": "The masked investigation trace for a case",
-        "description": "Contract only until K05 lands. Requires cases.view_content.",
-        "x-task": "K05",
-        "x-permission": "cases.view_content",
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "example": "cas_01J9Z"
-            },
-            "required": true,
-            "name": "id",
-            "in": "path"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The masked investigation trace for a case",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CaseTrace"
                 }
               }
             }

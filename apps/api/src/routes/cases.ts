@@ -1,7 +1,9 @@
 import { createRoute, z } from '@hono/zod-openapi';
 import { COMMON_ERRORS, errorResponse } from '../errors';
 import { requireApiKey } from '../middleware/auth';
-import { createCaseBodySchema, createCaseResultSchema } from '../schemas/cases';
+import { requirePermission } from '../middleware/auth';
+import { caseTraceSchema, createCaseBodySchema, createCaseResultSchema } from '../schemas/cases';
+import { getCaseTrace } from '../services/caseTrace';
 import { createCase } from '../services/cases';
 import { createRouter } from './router';
 
@@ -42,16 +44,40 @@ const createCaseRoute = createRoute({
   },
 });
 
-export const caseRoutes = createRouter().openapi(createCaseRoute, async (c) => {
-  const body = c.req.valid('json');
-  const result = await createCase(
-    { db: c.get('db'), scope: c.get('scope') },
-    {
-      caseType: body.case_type,
-      externalRef: body.external_ref,
-      intake: body.intake,
-      idempotencyKey: c.req.valid('header')['idempotency-key'],
-    },
-  );
-  return c.json(result, result.created ? 201 : 200);
+const traceRoute = createRoute({
+  method: 'get',
+  path: '/cases/{id}/trace',
+  operationId: 'getCaseTrace',
+  tags: ['Cases'],
+  summary: 'The masked investigation trace for a case',
+  middleware: [requirePermission('cases.view')],
+  request: { params: z.object({ id: z.string().min(1).max(64) }) },
+  responses: {
+    200: json('The latest investigation steps', caseTraceSchema),
+    401: COMMON_ERRORS[401],
+    403: errorResponse('Not permitted'),
+    404: errorResponse('That case does not exist'),
+  },
 });
+
+export const caseRoutes = createRouter()
+  .openapi(traceRoute, async (c) =>
+    c.json(await getCaseTrace(c.get('db'), c.get('scope'), c.req.valid('param').id), 200),
+  )
+  .openapi(createCaseRoute, async (c) => {
+    const body = c.req.valid('json');
+    const result = await createCase(
+      {
+        db: c.get('db'),
+        scope: c.get('scope'),
+        onCreated: (id) => c.get('enqueueCase')(c.get('scope'), id),
+      },
+      {
+        caseType: body.case_type,
+        externalRef: body.external_ref,
+        intake: body.intake,
+        idempotencyKey: c.req.valid('header')['idempotency-key'],
+      },
+    );
+    return c.json(result, result.created ? 201 : 200);
+  });

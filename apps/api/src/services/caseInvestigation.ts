@@ -1,0 +1,175 @@
+import type { CaseState, PolicyDisposition } from '@trails/shared';
+import { validateEvidence } from '../agent/evidence';
+import { composeSystemPrompt, composeUserMessage } from '../agent/composer';
+import { buildDecisionSpec } from '../agent/caseTypeDecision';
+import { dispositionFor } from '../agent/disputeFlow';
+import { createGatewayRuntime, resolveCaseTools } from '../agent/gatewayRuntime';
+import { runAgent } from '../agent/loop';
+import { createDemoBank, createDemoFetch } from '../demoBank/app';
+import { recordToolCall } from '../health/record';
+import { toolHealthStates } from '../health/probe';
+import type { ConfigService } from '../config/service';
+import type { Db } from '../db/client';
+import { newId } from '../db/ids';
+import type { Scope } from '../db/scope';
+import { getCaseById, updateCase } from '../db/repos/cases';
+import {
+  getLatestInvestigationForCase,
+  insertInvestigation,
+  nextCaseAttempt,
+  updateInvestigation,
+} from '../db/repos/investigations';
+import { listSteps } from '../db/repos/steps';
+import type { LLMProvider } from '../ai/provider';
+import { pinCaseTypeForInvestigation } from './caseTypes';
+
+export interface CaseInvestigationDeps {
+  db: Db;
+  scope: Scope;
+  config: ConfigService;
+  provider: { profile: { name: string; model: string }; provider: LLMProvider };
+  masterKey: string | undefined;
+  fetch?: typeof fetch;
+  now?: () => number;
+}
+
+export type CaseInvestigationOutcome =
+  | { outcome: 'skipped'; reason: 'not_found' | 'not_open' }
+  | {
+      outcome: 'resolved' | 'needs_review';
+      investigationId: string;
+      disposition: PolicyDisposition;
+    };
+
+const OPEN_STATES: CaseState[] = ['queued', 'investigating'];
+
+export async function investigateCase(
+  deps: CaseInvestigationDeps,
+  caseId: string,
+): Promise<CaseInvestigationOutcome> {
+  const { db, scope, config } = deps;
+  const now = deps.now ?? Date.now;
+  const row = await getCaseById(db, scope, caseId);
+  if (!row) return { outcome: 'skipped', reason: 'not_found' };
+  if (!OPEN_STATES.includes(row.state)) return { outcome: 'skipped', reason: 'not_open' };
+
+  await updateCase(db, scope, caseId, { state: 'investigating' }, now());
+  try {
+    const values = await config.getAll();
+    const pinned = await pinCaseTypeForInvestigation({ db, scope }, row.caseTypeVersionId);
+    const { resolved } = await resolveCaseTools(db, scope, Object.keys(pinned.toolVersions));
+    const facts = JSON.parse(row.intakeJson) as Record<string, unknown>;
+    const bank = createDemoBank({ db, scope, now });
+    const gatewayFetch = createDemoFetch(bank, deps.fetch ?? fetch);
+
+    const run = await runAgent({
+      db,
+      scope,
+      provider: deps.provider.provider,
+      caseId,
+      subject: 'case',
+      systemPrompt: composeSystemPrompt(pinned.definition, { maxSteps: values['agent.max_steps'] }),
+      userMessage: composeUserMessage(pinned.definition, caseId, facts),
+      tools: createGatewayRuntime({
+        gateway: { db, scope, masterKey: deps.masterKey, fetch: gatewayFetch, now },
+        tools: resolved,
+        facts,
+        onCall: async (record, timeoutMs) => {
+          await recordToolCall({ db, scope, now }, record, timeoutMs, 'investigation');
+        },
+      }),
+      decision: buildDecisionSpec(pinned.definition),
+      config: { maxSteps: values['agent.max_steps'] },
+      profile: deps.provider.profile,
+      caseTypeVersionId: pinned.caseTypeVersionId,
+      pinnedToolVersions: pinned.toolVersions,
+      now,
+    });
+
+    const { decision } = run;
+    const steps = await listSteps(db, scope, run.investigationId);
+    const evidence = validateEvidence(decision, steps, { requirePath: true });
+    const requiredTools = await toolHealthStates(
+      db,
+      scope,
+      pinned.definition.tools.filter((t) => t.required).map((t) => t.name),
+    );
+    const policy = dispositionFor({
+      definition: pinned.definition,
+      decision,
+      evidence,
+      steps,
+      facts: { ...facts, amount_minor: row.amountMinor ?? facts.amount_minor },
+      values,
+      requiredTools,
+    });
+
+    await updateInvestigation(db, scope, run.investigationId, {
+      status: 'completed',
+      outcomeKey: decision.outcome,
+      confidence: decision.confidence,
+      riskLevel: decision.risk_level,
+      fraudSuspected: decision.fraud_suspected,
+      reasoning: decision.reasoning,
+      evidenceJson: JSON.stringify(evidence.evidence),
+      customerMessage: decision.customer_message,
+      policyDisposition: policy.disposition,
+      policyReasonsJson: JSON.stringify(policy.reasons),
+      evidenceValid: evidence.valid,
+      finishedAt: now(),
+    });
+
+    const resolvedNow = policy.disposition === 'auto_resolve';
+    await updateCase(
+      db,
+      scope,
+      caseId,
+      resolvedNow
+        ? { state: 'resolved', resolvedBy: 'agent', resolvedAt: now() }
+        : { state: 'awaiting_review' },
+      now(),
+    );
+    return {
+      outcome: resolvedNow ? 'resolved' : 'needs_review',
+      investigationId: run.investigationId,
+      disposition: policy.disposition,
+    };
+  } catch (error) {
+    const latest = await getLatestInvestigationForCase(db, scope, caseId).catch(() => undefined);
+    if (latest?.status === 'running') {
+      await updateInvestigation(db, scope, latest.id, {
+        status: 'failed',
+        error: 'Investigation failed',
+        finishedAt: now(),
+      }).catch(() => undefined);
+    }
+    throw error;
+  }
+}
+
+export async function failExhaustedCase(db: Db, scope: Scope, caseId: string, now: () => number) {
+  const row = await getCaseById(db, scope, caseId);
+  if (!row || row.state === 'resolved' || row.state === 'rejected') return;
+
+  const latest = await getLatestInvestigationForCase(db, scope, caseId);
+  if (!latest) {
+    await insertInvestigation(db, scope, {
+      id: newId('inv_', now()),
+      caseId,
+      attempt: await nextCaseAttempt(db, scope, caseId),
+      status: 'failed',
+      profile: 'none',
+      model: 'none',
+      error: 'The investigation could not be started. Check the service logs.',
+      startedAt: now(),
+      finishedAt: now(),
+    });
+  } else if (latest.status === 'running') {
+    await updateInvestigation(db, scope, latest.id, {
+      status: 'failed',
+      error: 'Retries were exhausted before the investigation finished.',
+      finishedAt: now(),
+    });
+  }
+  await updateCase(db, scope, caseId, { state: 'failed' }, now());
+}

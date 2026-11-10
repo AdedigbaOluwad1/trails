@@ -10,7 +10,12 @@ import {
 import type { Db } from '../db/client';
 import type { Scope } from '../db/scope';
 import { newId } from '../db/ids';
-import { insertInvestigation, nextAttempt, updateInvestigation } from '../db/repos/investigations';
+import {
+  insertInvestigation,
+  nextAttempt,
+  nextCaseAttempt,
+  updateInvestigation,
+} from '../db/repos/investigations';
 import { appendStep, type AppendStepInput } from './audit';
 import type { DecisionSpec, ToolRuntime, ToolRunOutcome } from './runtime';
 
@@ -28,6 +33,7 @@ export interface AgentRunInput<D> {
   scope: Scope;
   provider: LLMProvider;
   caseId: string;
+  subject?: 'dispute' | 'case';
   systemPrompt: string;
   userMessage: string;
   tools: ToolRuntime;
@@ -54,11 +60,15 @@ export async function runAgent<D>(input: AgentRunInput<D>): Promise<AgentRunResu
   const { db, scope, provider, caseId, config, profile, tools, decision: spec } = input;
   const now = input.now ?? Date.now;
 
-  const attempt = await nextAttempt(db, scope, caseId);
+  const subject = input.subject ?? 'dispute';
+  const attempt =
+    subject === 'case'
+      ? await nextCaseAttempt(db, scope, caseId)
+      : await nextAttempt(db, scope, caseId);
   const investigationId = newId(ID_PREFIXES.investigation, now());
   await insertInvestigation(db, scope, {
     id: investigationId,
-    disputeId: caseId,
+    ...(subject === 'case' ? { caseId } : { disputeId: caseId }),
     attempt,
     status: 'running',
     profile: profile.name,
@@ -116,7 +126,12 @@ export async function runAgent<D>(input: AgentRunInput<D>): Promise<AgentRunResu
   try {
     await record({
       kind: 'system',
-      input: { dispute_id: caseId, attempt, profile: profile.name, model: profile.model },
+      input: {
+        ...(subject === 'case' ? { case_id: caseId } : { dispute_id: caseId }),
+        attempt,
+        profile: profile.name,
+        model: profile.model,
+      },
       output: { message: 'Investigation started' },
     });
 

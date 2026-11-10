@@ -13,11 +13,13 @@ import {
 } from '../db/repos/investigations';
 import { newId } from '../db/ids';
 import { INVESTIGATION_DLQ, INVESTIGATION_QUEUE } from './names';
-import { processDispute, type ProcessDeps } from './process';
+import { failExhaustedCase } from '../services/caseInvestigation';
+import { processCase, processDispute, type ProcessDeps } from './process';
 
 const messageSchema = z.object({
   workspaceId: z.string().min(1).max(64).default(DEMO_WORKSPACE_ID),
-  disputeId: z.string().min(1).max(64),
+  disputeId: z.string().min(1).max(64).optional(),
+  caseId: z.string().min(1).max(64).optional(),
 });
 const RETRY_DELAY_SECONDS = 5;
 
@@ -72,18 +74,29 @@ export async function handleQueue(
         message.ack();
         return;
       }
-      const { disputeId } = parsed.data;
+      const { disputeId, caseId } = parsed.data;
+      if (!disputeId === !caseId) {
+        logEvent('error', { msg: 'invalid_queue_message', queue: batch.queue });
+        message.ack();
+        return;
+      }
       const scope = scopeFor(parsed.data.workspaceId);
       const processDeps = buildDeps(env, deps, scope);
       try {
-        if (isDlq)
-          await failExhaustedDispute(processDeps.db, scope, disputeId, processDeps.now ?? Date.now);
-        else await processDispute(processDeps, disputeId);
+        const clock = processDeps.now ?? Date.now;
+        if (caseId) {
+          if (isDlq) await failExhaustedCase(processDeps.db, scope, caseId, clock);
+          else await processCase(processDeps, caseId);
+        } else if (isDlq) {
+          await failExhaustedDispute(processDeps.db, scope, disputeId!, clock);
+        } else {
+          await processDispute(processDeps, disputeId!);
+        }
         message.ack();
       } catch (error) {
         logEvent('error', {
           msg: isDlq ? 'dlq_handling_failed' : 'investigation_failed',
-          dispute_id: disputeId,
+          ...(caseId ? { case_id: caseId } : { dispute_id: disputeId }),
           attempts: message.attempts,
           error: error instanceof Error ? error.name : 'unknown',
         });

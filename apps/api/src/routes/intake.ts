@@ -182,11 +182,14 @@ export const intake = createRouter()
   .openapi(csvRoute, async (c) => {
     const input = c.req.valid('json');
     return c.json(
-      await importCsv(deps(c), {
-        caseType: input.case_type,
-        csv: input.csv,
-        columnMap: input.column_map,
-      }),
+      await importCsv(
+        { ...deps(c), onCreated: (id) => c.get('enqueueCase')(c.get('scope'), id) },
+        {
+          caseType: input.case_type,
+          csv: input.csv,
+          columnMap: input.column_map,
+        },
+      ),
       200,
     );
   });
@@ -194,7 +197,11 @@ export const intake = createRouter()
 export const intakeWebhook = createRouter().openapi(receiveRoute, async (c) => {
   const raw = await c.req.text();
   const result = await receiveWebhook(
-    { db: c.get('db'), masterKey: c.env.SECRETS_MASTER_KEY },
+    {
+      db: c.get('db'),
+      masterKey: c.env.SECRETS_MASTER_KEY,
+      onCreated: c.get('enqueueCase'),
+    },
     c.req.valid('param').endpoint_id,
     raw,
     c.req.valid('header')['x-trails-signature'],

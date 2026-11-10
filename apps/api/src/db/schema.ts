@@ -171,10 +171,9 @@ export const investigations = sqliteTable(
   {
     id: text('id').primaryKey(),
     workspaceId: legacyWorkspaceId(),
-    disputeId: text('dispute_id')
-      .notNull()
-      .references(() => disputes.id),
+    disputeId: text('dispute_id').references(() => disputes.id),
     caseId: text('case_id').references(() => cases.id),
+    outcomeKey: text('outcome_key'),
     caseTypeVersionId: text('case_type_version_id'),
     pinnedToolVersionsJson: text('pinned_tool_versions_json'),
     attempt: integer('attempt').notNull().default(1),
@@ -199,7 +198,10 @@ export const investigations = sqliteTable(
     startedAt: integer('started_at').notNull(),
     finishedAt: integer('finished_at'),
   },
-  (t) => [index('investigations_dispute_attempt_idx').on(t.disputeId, t.attempt)],
+  (t) => [
+    index('investigations_dispute_attempt_idx').on(t.disputeId, t.attempt),
+    index('investigations_case_attempt_idx').on(t.caseId, t.attempt),
+  ],
 );
 
 export const agentSteps = sqliteTable(

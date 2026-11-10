@@ -68,6 +68,106 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
+export const getGetCaseTraceUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/cases/${id}/trace`
+}
+
+/**
+ * @summary The masked investigation trace for a case
+ */
+export const getCaseTrace = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<CaseTrace> => {
+
+  return apiFetch<CaseTrace>(getGetCaseTraceUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCaseTraceQueryKey = (id: string,) => {
+    return [
+    `/api/v1/cases/${id}/trace`
+    ] as const;
+    }
+
+
+export const getGetCaseTraceQueryOptions = <TData = Awaited<ReturnType<typeof getCaseTrace>>, TError = ErrorType<Error>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCaseTrace>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCaseTraceQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCaseTrace>>> = ({ signal }) => getCaseTrace(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCaseTrace>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetCaseTraceQueryResult = NonNullable<Awaited<ReturnType<typeof getCaseTrace>>>
+export type GetCaseTraceQueryError = ErrorType<Error>
+
+
+/** @summary The masked investigation trace for a case */
+export function useGetCaseTrace<TData = Awaited<ReturnType<typeof getCaseTrace>>, TError = ErrorType<Error>>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCaseTrace>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCaseTrace>>,
+          TError,
+          Awaited<ReturnType<typeof getCaseTrace>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary The masked investigation trace for a case */
+export function useGetCaseTrace<TData = Awaited<ReturnType<typeof getCaseTrace>>, TError = ErrorType<Error>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCaseTrace>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCaseTrace>>,
+          TError,
+          Awaited<ReturnType<typeof getCaseTrace>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary The masked investigation trace for a case */
+export function useGetCaseTrace<TData = Awaited<ReturnType<typeof getCaseTrace>>, TError = ErrorType<Error>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCaseTrace>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary The masked investigation trace for a case */
+export function useGetCaseTrace<TData = Awaited<ReturnType<typeof getCaseTrace>>, TError = ErrorType<Error>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCaseTrace>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetCaseTraceQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 export const getCreateCaseUrl = () => {
 
 
@@ -460,119 +560,6 @@ export function useGetCase<TData = Awaited<ReturnType<typeof getCase>>, TError =
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getGetCaseQueryOptions(id,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getGetCaseTraceUrl = (id: string,) => {
-
-
-
-
-  return `/api/v1/cases/${id}/trace`
-}
-
-/**
- * Contract only until K05 lands. Requires cases.view_content.
- * @summary The masked investigation trace for a case
- */
-export const getCaseTrace = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<CaseTrace> => {
-
-  return apiFetch<CaseTrace>(getGetCaseTraceUrl(id),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-);}
-
-
-
-
-
-export const getGetCaseTraceQueryKey = (id: string,) => {
-    return [
-    `/api/v1/cases/${id}/trace`
-    ] as const;
-    }
-
-
-export const getGetCaseTraceQueryOptions = <TData = Awaited<ReturnType<typeof getCaseTrace>>, TError = ErrorType<Error>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCaseTrace>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getGetCaseTraceQueryKey(id);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCaseTrace>>> = ({ signal }) => getCaseTrace(id, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCaseTrace>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type GetCaseTraceQueryResult = NonNullable<Awaited<ReturnType<typeof getCaseTrace>>>
-export type GetCaseTraceQueryError = ErrorType<Error>
-
-
-/**
- * Contract only until K05 lands. Requires cases.view_content.
- * @summary The masked investigation trace for a case
- */
-export function useGetCaseTrace<TData = Awaited<ReturnType<typeof getCaseTrace>>, TError = ErrorType<Error>>(
- id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCaseTrace>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getCaseTrace>>,
-          TError,
-          Awaited<ReturnType<typeof getCaseTrace>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * Contract only until K05 lands. Requires cases.view_content.
- * @summary The masked investigation trace for a case
- */
-export function useGetCaseTrace<TData = Awaited<ReturnType<typeof getCaseTrace>>, TError = ErrorType<Error>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCaseTrace>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getCaseTrace>>,
-          TError,
-          Awaited<ReturnType<typeof getCaseTrace>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * Contract only until K05 lands. Requires cases.view_content.
- * @summary The masked investigation trace for a case
- */
-export function useGetCaseTrace<TData = Awaited<ReturnType<typeof getCaseTrace>>, TError = ErrorType<Error>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCaseTrace>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * Contract only until K05 lands. Requires cases.view_content.
- * @summary The masked investigation trace for a case
- */
-export function useGetCaseTrace<TData = Awaited<ReturnType<typeof getCaseTrace>>, TError = ErrorType<Error>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCaseTrace>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getGetCaseTraceQueryOptions(id,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

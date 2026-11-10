@@ -77,7 +77,7 @@ export const audit = createRouter()
         ...result,
         items: result.items.map((row) => ({
           id: row.id,
-          dispute_id: row.disputeId,
+          dispute_id: row.disputeId!,
           model: row.model,
           profile: row.profile,
           provider_kind: profileKind(c.env.AI_PROFILES, row.profile),

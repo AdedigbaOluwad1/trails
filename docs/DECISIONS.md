@@ -770,3 +770,11 @@ An intake endpoint maps a provider payload to a case type's intake fields by dot
 - `CaseListItem` carries `confidence`, `disposition` and `pending_action` for every role. Support should receive a list item without them, as it does for case detail. The mock returns nulls for support until the contract changes.
 - Analysts cannot list a case type's outcomes (`case_types.manage` only), so the override dialog takes the outcome key as text.
 - Members and roles still use the old `/team` endpoints with `viewer`. They move to `support` when the member endpoints are in the contract.
+
+## D-093 Cases are investigated through the queue (bridge)
+
+- A new case (from `POST /cases`, the intake webhook or CSV import) sends `{ workspaceId, caseId }` to the investigation queue. The queue message now carries a `caseId` or a `disputeId`, never both. A failed send is logged and does not fail the create, because the case stays `queued`.
+- `investigations.dispute_id` is nullable and `investigations.case_id` is used for cases. `outcome_key` holds the case type's own outcome key, since the old `outcome` and `recommended_action` columns only fit the dispute outcomes. Migration `0006` rebuilds the table to drop NOT NULL.
+- `investigateCase` runs the version the case was created on (not the current one), pins tool versions, runs the loop through the gateway, validates evidence, and decides with the rules and guardrails. Auto-resolve sets the case to `resolved` by `agent`, anything else to `awaiting_review`, retries exhaust to `failed`. No action is executed yet: that is the actions work on `feat/ledger-actions-roles`, and `ws_seq` in the trace mirrors the step `seq` until the ledger exists.
+- `GET /cases/{id}/trace` (permission `cases.view` until the new roles land) returns the latest investigation. The audit list stays dispute-only until the console moves to cases (case investigations are read through the trace). The dispute path is unchanged.
+- Facts come from the stored intake plus `amount_minor`; the demo bank host is answered in-process, as for disputes.

@@ -15,6 +15,7 @@ export interface CaseDeps {
   db: Db;
   scope: Scope;
   now?: () => number;
+  onCreated?: (caseId: string) => Promise<void>;
 }
 
 export interface CreateCaseInput {
@@ -79,6 +80,15 @@ export async function createCase(deps: CaseDeps, input: CreateCaseInput) {
     const raced = await getCaseByIdempotencyKey(deps.db, deps.scope, input.idempotencyKey);
     if (raced) return replay(raced, caseType.id, intakeJson);
     throw error;
+  }
+  if (deps.onCreated) {
+    try {
+      await deps.onCreated(row.id);
+    } catch {
+      console.error(
+        JSON.stringify({ level: 'error', msg: 'enqueue_case_failed', case_id: row.id }),
+      );
+    }
   }
   return result(row, true);
 }

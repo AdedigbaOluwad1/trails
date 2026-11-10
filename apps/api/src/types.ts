@@ -25,5 +25,6 @@ export type HonoEnv = {
     config: ConfigService;
     fetchFn: typeof fetch;
     enqueue: (disputeId: string) => Promise<void>;
+    enqueueCase: (scope: Scope, caseId: string) => Promise<void>;
   };
 };

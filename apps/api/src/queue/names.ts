@@ -3,5 +3,6 @@ export const INVESTIGATION_DLQ = 'dispute-investigations-dlq';
 
 export interface InvestigationMessage {
   workspaceId: string;
-  disputeId: string;
+  disputeId?: string;
+  caseId?: string;
 }

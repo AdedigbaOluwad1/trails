@@ -181,7 +181,12 @@ export async function signBody(secret: string, rawBody: string) {
 }
 
 export async function receiveWebhook(
-  deps: { db: Db; masterKey: string | undefined; now?: () => number },
+  deps: {
+    db: Db;
+    masterKey: string | undefined;
+    now?: () => number;
+    onCreated?: (scope: Scope, caseId: string) => Promise<void>;
+  },
   endpointId: string,
   rawBody: string,
   signatureHeader: string | undefined,
@@ -237,7 +242,12 @@ export async function receiveWebhook(
       ? `${endpoint.id}:${given}`.slice(0, 120)
       : `${endpoint.id}:${(await sha256Hex(rawBody)).slice(0, 40)}`;
   return createCase(
-    { db: deps.db, scope, now: deps.now },
+    {
+      db: deps.db,
+      scope,
+      now: deps.now,
+      onCreated: deps.onCreated && ((id) => deps.onCreated!(scope, id)),
+    },
     {
       caseType: endpoint.caseTypeKey,
       intake: mapped.intake,
@@ -247,7 +257,9 @@ export async function receiveWebhook(
 }
 
 export async function importCsv(
-  deps: Pick<IntakeDeps, 'db' | 'scope' | 'now'>,
+  deps: Pick<IntakeDeps, 'db' | 'scope' | 'now'> & {
+    onCreated?: (caseId: string) => Promise<void>;
+  },
   input: { caseType: string; csv: string; columnMap: Record<string, string> },
 ) {
   const definition: CaseTypeDefinitionData = await loadDefinition(deps, input.caseType);

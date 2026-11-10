@@ -1,4 +1,4 @@
-import { count, desc, eq } from 'drizzle-orm';
+import { and, count, desc, eq, isNotNull } from 'drizzle-orm';
 import type { Db } from '../client';
 import type { Scope } from '../scope';
 import { analystActions, investigations } from '../schema';
@@ -11,6 +11,10 @@ function window(page: number, pageSize: number) {
 
 export async function listInvestigationAudit(db: Db, scope: Scope, page: number, pageSize: number) {
   const w = window(page, pageSize);
+  const dispute = and(
+    eq(investigations.workspaceId, scope.workspaceId),
+    isNotNull(investigations.disputeId),
+  );
   const [items, total] = await Promise.all([
     db
       .select({
@@ -24,14 +28,11 @@ export async function listInvestigationAudit(db: Db, scope: Scope, page: number,
         finishedAt: investigations.finishedAt,
       })
       .from(investigations)
-      .where(eq(investigations.workspaceId, scope.workspaceId))
+      .where(dispute)
       .orderBy(desc(investigations.startedAt), desc(investigations.id))
       .limit(w.pageSize)
       .offset(w.offset),
-    db
-      .select({ total: count() })
-      .from(investigations)
-      .where(eq(investigations.workspaceId, scope.workspaceId)),
+    db.select({ total: count() }).from(investigations).where(dispute),
   ]);
   return { items, total: total[0]?.total ?? 0, page: w.page, pageSize: w.pageSize };
 }
