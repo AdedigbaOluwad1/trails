@@ -740,3 +740,12 @@ Checked against Cloudflare's documentation on 10 November 2026. Numbering starts
 - `packages/shared/src/access.ts` holds the four role names, the 29 permission names the contract already used, one fixed bundle per role, and `checkAccess(principal, plane, permission)`, which answers `unauthenticated`, `wrong_plane` or `missing_permission`. `schemas/access.ts` now takes its lists from there, as D-073 asked. The exported API document is unchanged.
 - The bundles follow TRAILS.md section 11. An admin has no `decisions.override` or `actions.decide`, so the person who writes the rules does not approve their output, and no `values.reveal`, which the document gives to analysts only. The stopgap in `services/session.ts` on `feat/kernel` gives an admin every workspace permission. When both are on `main`, the session should read `permissionsOf` (R03).
 - Not replaced yet: `STAFF_ROLES` (`admin`, `analyst`, `viewer`) and the six old permissions stay in `permissions.ts`. The handlers, the `staff` rows, the `/team` endpoints and the team screen all use them, so swapping the list alone would break what runs today. R03 moves the handlers to the new permissions and `viewer` rows become `support` in a migration then. `checkRoleChange` accepts both sets of roles until that happens.
+
+## D-097 Ledger encoding, Merkle tree, blocks and keys (L01 to L03)
+
+Pure functions in `apps/api/src/ledger`. No new dependency: SHA-256 and Ed25519 come from Web Crypto.
+
+- **Canonical JSON, version 1.** Keys sorted by UTF-16 code unit, no whitespace, strings and numbers written as `JSON.stringify` writes them, `undefined` properties dropped, nulls kept. NaN, infinities, `undefined` inside an array, bigint and anything that is not a plain object or array are refused, because they have no single encoding.
+- **Entry hash.** SHA-256 over the canonical JSON of the fifteen fields in TRAILS.md section 12, under snake_case names, plus `record: "trails.ledger.entry"`. Every hashed record carries its record type and `encoding_version`, so an entry hash cannot be passed off as a block or key hash. A field that is absent is written as `null`. An entry outside a case has a null `case_id` and `seq` and the zero hash as `prev_hash`.
+- **Value hashes.** `input_hash`, `output_hash` and `payload_hash` are SHA-256 over the canonical JSON of the full value, taken before anything is shortened or masked.
+- **Vectors.** The expected hashes in the tests were computed with Python's `hashlib` and `json`, not with this code.

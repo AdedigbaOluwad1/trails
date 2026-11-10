@@ -72,7 +72,7 @@ Task IDs match the overview in `docs/TASKS.md`. Dependencies named below may be 
 **Do:** In `packages/shared`, replace `STAFF_ROLES` with the workspace roles `admin`, `analyst`, `support` and add the platform role `platform_operator`. Define the finer permission list (see Roles and access) and the role to permission bundles. Keep `checkRoleChange` and its tests, adapted.
 **Done when:** shared tests pass, including that `support` has no evidence permission and `platform_operator` has no case permission.
 
-### - [ ] L01 · Canonical encoding and hashing · M
+### - [x] L01 · Canonical encoding and hashing · M
 
 **Deps:** none
 **Do:** In a ledger module with pure functions: versioned canonical JSON, SHA-256 hex, entry hash over the full field set (workspace, case, investigation, seq, ws_seq, timestamp, kind, tool, tool version, input hash, output hash, payload hash, both previous hashes, encoding version). Known-answer vectors.
