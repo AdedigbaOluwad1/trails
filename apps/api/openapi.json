@@ -3649,6 +3649,263 @@
         },
         "required": ["case_type", "intake"]
       },
+      "IntakeEndpointList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IntakeEndpoint"
+            }
+          }
+        },
+        "required": ["items"]
+      },
+      "IntakeEndpoint": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "case_type": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{1,63}$"
+          },
+          "mapping": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IntakeMappingEntry"
+            },
+            "minItems": 1,
+            "maxItems": 40
+          },
+          "idempotency_path": {
+            "type": ["string", "null"]
+          },
+          "event_filter": {
+            "type": ["object", "null"],
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "equals": {
+                "type": "string"
+              }
+            },
+            "required": ["path", "equals"]
+          },
+          "url": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 1767225600000
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "case_type",
+          "mapping",
+          "idempotency_path",
+          "event_filter",
+          "url",
+          "created_at"
+        ]
+      },
+      "IntakeMappingEntry": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,63}$"
+          },
+          "path": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_]+(?:\\.[A-Za-z0-9_]+|\\[\\d+\\])*$",
+            "example": "data.customer.email"
+          },
+          "default": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        "required": ["target", "path"]
+      },
+      "CreatedIntakeEndpoint": {
+        "type": "object",
+        "properties": {
+          "endpoint": {
+            "$ref": "#/components/schemas/IntakeEndpoint"
+          },
+          "signing_secret": {
+            "type": "string"
+          }
+        },
+        "required": ["endpoint", "signing_secret"]
+      },
+      "CreateIntakeEndpointBody": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80
+          },
+          "case_type": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{1,63}$"
+          },
+          "mapping": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IntakeMappingEntry"
+            },
+            "minItems": 1,
+            "maxItems": 40
+          },
+          "idempotency_path": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "event_filter": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "equals": {
+                "type": "string",
+                "maxLength": 100
+              }
+            },
+            "required": ["path", "equals"]
+          }
+        },
+        "required": ["name", "case_type", "mapping"]
+      },
+      "IntakeMappingPreview": {
+        "type": "object",
+        "properties": {
+          "intake": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": ["field", "message"]
+            }
+          }
+        },
+        "required": ["intake", "errors"]
+      },
+      "IntakeMappingPreviewBody": {
+        "type": "object",
+        "properties": {
+          "case_type": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{1,63}$"
+          },
+          "mapping": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IntakeMappingEntry"
+            },
+            "minItems": 1,
+            "maxItems": 40
+          },
+          "payload": {
+            "type": "object",
+            "additionalProperties": {}
+          }
+        },
+        "required": ["case_type", "mapping", "payload"]
+      },
+      "CsvImportResult": {
+        "type": "object",
+        "properties": {
+          "created": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "duplicates": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "rejected": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "row": {
+                  "type": "integer"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": ["row", "message"]
+            }
+          }
+        },
+        "required": ["created", "duplicates", "rejected"]
+      },
+      "CsvImportBody": {
+        "type": "object",
+        "properties": {
+          "case_type": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{1,63}$"
+          },
+          "csv": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000000
+          },
+          "column_map": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "default": {}
+          }
+        },
+        "required": ["case_type", "csv"]
+      },
+      "IntakeIgnored": {
+        "type": "object",
+        "properties": {
+          "ignored": {
+            "type": "boolean",
+            "enum": [true]
+          }
+        },
+        "required": ["ignored"]
+      },
       "ImportCurlResult": {
         "type": "object",
         "properties": {
@@ -3872,57 +4129,6 @@
           "due_at",
           "created_at"
         ]
-      },
-      "CsvImportResult": {
-        "type": "object",
-        "properties": {
-          "created": {
-            "type": "integer",
-            "minimum": 0
-          },
-          "duplicates": {
-            "type": "integer",
-            "minimum": 0
-          },
-          "rejected": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "row": {
-                  "type": "integer"
-                },
-                "message": {
-                  "type": "string"
-                }
-              },
-              "required": ["row", "message"]
-            }
-          }
-        },
-        "required": ["created", "duplicates", "rejected"]
-      },
-      "CsvImportBody": {
-        "type": "object",
-        "properties": {
-          "case_type": {
-            "type": "string",
-            "pattern": "^[a-z][a-z0-9-]{1,63}$"
-          },
-          "csv": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 2000000
-          },
-          "column_map": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "string"
-            },
-            "default": {}
-          }
-        },
-        "required": ["case_type", "csv"]
       },
       "CaseView": {
         "oneOf": [
@@ -5745,206 +5951,6 @@
           }
         },
         "required": ["operator_email", "case_ids", "reason", "duration_minutes"]
-      },
-      "IntakeEndpointList": {
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/IntakeEndpoint"
-            }
-          }
-        },
-        "required": ["items"]
-      },
-      "IntakeEndpoint": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "case_type": {
-            "type": "string",
-            "pattern": "^[a-z][a-z0-9-]{1,63}$"
-          },
-          "mapping": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/IntakeMappingEntry"
-            },
-            "minItems": 1,
-            "maxItems": 40
-          },
-          "idempotency_path": {
-            "type": ["string", "null"]
-          },
-          "event_filter": {
-            "type": ["object", "null"],
-            "properties": {
-              "path": {
-                "type": "string"
-              },
-              "equals": {
-                "type": "string"
-              }
-            },
-            "required": ["path", "equals"]
-          },
-          "url": {
-            "type": "string"
-          },
-          "created_at": {
-            "type": "integer",
-            "minimum": 0,
-            "example": 1767225600000
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "case_type",
-          "mapping",
-          "idempotency_path",
-          "event_filter",
-          "url",
-          "created_at"
-        ]
-      },
-      "IntakeMappingEntry": {
-        "type": "object",
-        "properties": {
-          "target": {
-            "type": "string",
-            "pattern": "^[a-z][a-z0-9_]{1,63}$"
-          },
-          "path": {
-            "type": "string",
-            "pattern": "^[A-Za-z0-9_]+(?:\\.[A-Za-z0-9_]+|\\[\\d+\\])*$",
-            "example": "data.customer.email"
-          },
-          "default": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "number"
-              },
-              {
-                "type": "boolean"
-              }
-            ]
-          }
-        },
-        "required": ["target", "path"]
-      },
-      "CreatedIntakeEndpoint": {
-        "type": "object",
-        "properties": {
-          "endpoint": {
-            "$ref": "#/components/schemas/IntakeEndpoint"
-          },
-          "signing_secret": {
-            "type": "string"
-          }
-        },
-        "required": ["endpoint", "signing_secret"]
-      },
-      "CreateIntakeEndpointBody": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "minLength": 2,
-            "maxLength": 80
-          },
-          "case_type": {
-            "type": "string",
-            "pattern": "^[a-z][a-z0-9-]{1,63}$"
-          },
-          "mapping": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/IntakeMappingEntry"
-            },
-            "minItems": 1,
-            "maxItems": 40
-          },
-          "idempotency_path": {
-            "type": "string",
-            "maxLength": 200
-          },
-          "event_filter": {
-            "type": "object",
-            "properties": {
-              "path": {
-                "type": "string",
-                "maxLength": 200
-              },
-              "equals": {
-                "type": "string",
-                "maxLength": 100
-              }
-            },
-            "required": ["path", "equals"]
-          }
-        },
-        "required": ["name", "case_type", "mapping"]
-      },
-      "IntakeMappingPreview": {
-        "type": "object",
-        "properties": {
-          "intake": {
-            "type": "object",
-            "additionalProperties": {}
-          },
-          "errors": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "field": {
-                  "type": "string"
-                },
-                "message": {
-                  "type": "string"
-                }
-              },
-              "required": ["field", "message"]
-            }
-          }
-        },
-        "required": ["intake", "errors"]
-      },
-      "IntakeMappingPreviewBody": {
-        "type": "object",
-        "properties": {
-          "case_type": {
-            "type": "string",
-            "pattern": "^[a-z][a-z0-9-]{1,63}$"
-          },
-          "mapping": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/IntakeMappingEntry"
-            },
-            "minItems": 1,
-            "maxItems": 40
-          },
-          "payload": {
-            "type": "object",
-            "additionalProperties": {}
-          }
-        },
-        "required": ["case_type", "mapping", "payload"]
-      },
-      "ProviderPayload": {
-        "type": "object",
-        "additionalProperties": {}
       },
       "PlatformHealth": {
         "type": "object",
@@ -9838,6 +9844,381 @@
         }
       }
     },
+    "/api/v1/intake-endpoints": {
+      "get": {
+        "operationId": "listIntakeEndpoints",
+        "tags": ["Intake"],
+        "summary": "Inbound endpoints that map a provider payload to a case",
+        "responses": {
+          "200": {
+            "description": "Endpoints",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntakeEndpointList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only admins manage intake",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createIntakeEndpoint",
+        "tags": ["Intake"],
+        "summary": "Create an inbound endpoint with a field mapping. The signing secret is shown once",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateIntakeEndpointBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The endpoint and its signing secret",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedIntakeEndpoint"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only admins manage intake",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "An endpoint with that name exists",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Secret storage is not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/intake-endpoints/preview": {
+      "post": {
+        "operationId": "previewIntakeMapping",
+        "tags": ["Intake"],
+        "summary": "Show what a sample payload would map to, without creating a case",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IntakeMappingPreviewBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The mapped intake and any problems",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntakeMappingPreview"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only admins manage intake",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/cases/import-csv": {
+      "post": {
+        "operationId": "importCasesCsv",
+        "tags": ["Cases"],
+        "summary": "Create cases from a CSV backlog",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CsvImportBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "How many rows were created, repeated or rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CsvImportResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only admins manage intake",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/intake/{endpoint_id}": {
+      "post": {
+        "operationId": "receiveIntakeWebhook",
+        "tags": ["Intake"],
+        "summary": "Receive a provider webhook and map it to a case",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "example": "ine_01J9Z"
+            },
+            "required": true,
+            "name": "endpoint_id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "example": "sha256=3f1c..."
+            },
+            "required": false,
+            "name": "x-trails-signature",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The case from an earlier delivery",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateCaseResult"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "The case was created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateCaseResult"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "The event was valid but does not match the filter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntakeIgnored"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The delivery conflicts with an earlier one",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/tools/import-curl": {
       "post": {
         "operationId": "importToolFromCurl",
@@ -9983,68 +10364,6 @@
           },
           "429": {
             "description": "Too many requests",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/cases/import-csv": {
-      "post": {
-        "operationId": "importCasesCsv",
-        "tags": ["Cases"],
-        "summary": "Create cases from a CSV backlog",
-        "description": "Contract only until I02 lands. Requires cases.create.",
-        "x-task": "I02",
-        "x-permission": "cases.create",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CsvImportBody"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Create cases from a CSV backlog",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CsvImportResult"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Not allowed",
             "content": {
               "application/json": {
                 "schema": {
@@ -12227,294 +12546,6 @@
           },
           "409": {
             "description": "Conflict with the current state",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/intake-endpoints": {
-      "get": {
-        "operationId": "listIntakeEndpoints",
-        "tags": ["Intake"],
-        "summary": "Inbound endpoints that map a provider payload to a case",
-        "description": "Contract only until I02 lands. Requires case_types.manage.",
-        "x-task": "I02",
-        "x-permission": "case_types.manage",
-        "responses": {
-          "200": {
-            "description": "Inbound endpoints that map a provider payload to a case",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/IntakeEndpointList"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "operationId": "createIntakeEndpoint",
-        "tags": ["Intake"],
-        "summary": "Create an inbound endpoint with a field mapping",
-        "description": "Contract only until I02 lands. Requires case_types.manage.",
-        "x-task": "I02",
-        "x-permission": "case_types.manage",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateIntakeEndpointBody"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Create an inbound endpoint with a field mapping",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CreatedIntakeEndpoint"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict with the current state",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/intake-endpoints/preview": {
-      "post": {
-        "operationId": "previewIntakeMapping",
-        "tags": ["Intake"],
-        "summary": "Show what a sample payload would map to, without creating a case",
-        "description": "Contract only until I02 lands. Requires case_types.manage.",
-        "x-task": "I02",
-        "x-permission": "case_types.manage",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/IntakeMappingPreviewBody"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Show what a sample payload would map to, without creating a case",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/IntakeMappingPreview"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/intake/{endpoint_id}": {
-      "post": {
-        "operationId": "receiveIntakeWebhook",
-        "tags": ["Intake"],
-        "summary": "Receive a provider webhook and map it to a case",
-        "description": "Contract only until I02 lands. Requires signed_webhook.",
-        "x-task": "I02",
-        "x-permission": "signed_webhook",
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "example": "ine_01J9Z"
-            },
-            "required": true,
-            "name": "endpoint_id",
-            "in": "path"
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ProviderPayload"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Receive a provider webhook and map it to a case",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CreateCaseResult"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests",
             "content": {
               "application/json": {
                 "schema": {

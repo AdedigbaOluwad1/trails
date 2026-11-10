@@ -150,7 +150,7 @@ Task IDs match the overview in `docs/TASKS.md`. Dependencies named below may be 
 **Do:** Workspace API keys (hashed at rest, shown once), `POST /v1/cases` with an idempotency key and intake schema validation.
 **Done when:** repeating a call with the same key creates one case.
 
-### - [ ] I02 · Intake mapping · M
+### - [x] I02 · Intake mapping · M
 
 **Owner:** Dara · **Deps:** I01
 **Do:** Inbound endpoint that maps a provider payload to the intake schema by paths. CSV import for backlogs.

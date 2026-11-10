@@ -27,6 +27,7 @@ export interface AuthOptions {
 export const createAuth = (options: AuthOptions = {}) =>
   createMiddleware<HonoEnv>(async (c, next) => {
     if (PUBLIC_PATHS.has(c.req.path)) return next();
+    if (c.req.method === 'POST' && /^\/api\/v1\/intake\/[^/]+$/.test(c.req.path)) return next();
 
     if (options.testUser) {
       c.set('user', { ...options.testUser });

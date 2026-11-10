@@ -18,6 +18,7 @@ import { connections } from './routes/connections';
 import { caseTypes } from './routes/caseTypes';
 import { apiKeys } from './routes/apiKeys';
 import { caseRoutes } from './routes/cases';
+import { intake, intakeWebhook } from './routes/intake';
 import { packs } from './routes/packs';
 import { tools } from './routes/tools';
 import { demo } from './routes/demo';
@@ -113,6 +114,8 @@ export function createApp(deps: AppDeps = {}) {
   app.route('/api/v1', packs);
   app.route('/api/v1', apiKeys);
   app.route('/api/v1', caseRoutes);
+  app.route('/api/v1', intake);
+  app.route('/api/v1', intakeWebhook);
 
   registerContracts(app);
 

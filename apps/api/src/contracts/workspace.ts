@@ -1,14 +1,5 @@
-import { z } from '@hono/zod-openapi';
 import { sessionSchema } from '../schemas/access';
-import {
-  createIntakeEndpointBodySchema,
-  createdIntakeEndpointSchema,
-  intakeEndpointSchema,
-  intakeMappingPreviewBodySchema,
-  intakeMappingPreviewSchema,
-} from '../schemas/intake';
-import { createCaseResultSchema } from '../schemas/cases';
-import { idPathParam, jsonRecord } from '../schemas/primitives';
+import { idPathParam } from '../schemas/primitives';
 import { workspaceMetricsSchema } from '../schemas/platform';
 import {
   breakGlassGrantSchema,
@@ -25,13 +16,6 @@ import {
   webhookEndpointSchema,
 } from '../schemas/settings';
 import { define, itemsOf } from './define';
-
-const endpointParam = z.object({
-  endpoint_id: z
-    .string()
-    .min(1)
-    .openapi({ param: { name: 'endpoint_id', in: 'path' }, example: 'ine_01J9Z' }),
-});
 
 export const workspaceContracts = [
   define({
@@ -227,54 +211,5 @@ export const workspaceContracts = [
     params: idPathParam('bgg_01J9Z'),
     ok: breakGlassGrantSchema,
     errors: [404, 409],
-  }),
-  define({
-    id: 'listIntakeEndpoints',
-    method: 'get',
-    path: '/intake-endpoints',
-    tag: 'Intake',
-    summary: 'Inbound endpoints that map a provider payload to a case',
-    task: 'I02',
-    permission: 'case_types.manage',
-    ok: itemsOf(intakeEndpointSchema, 'IntakeEndpointList'),
-  }),
-  define({
-    id: 'createIntakeEndpoint',
-    method: 'post',
-    path: '/intake-endpoints',
-    tag: 'Intake',
-    summary: 'Create an inbound endpoint with a field mapping',
-    task: 'I02',
-    permission: 'case_types.manage',
-    body: createIntakeEndpointBodySchema,
-    ok: createdIntakeEndpointSchema,
-    status: 201,
-    errors: [404, 409],
-  }),
-  define({
-    id: 'previewIntakeMapping',
-    method: 'post',
-    path: '/intake-endpoints/preview',
-    tag: 'Intake',
-    summary: 'Show what a sample payload would map to, without creating a case',
-    task: 'I02',
-    permission: 'case_types.manage',
-    body: intakeMappingPreviewBodySchema,
-    ok: intakeMappingPreviewSchema,
-    errors: [404],
-  }),
-  define({
-    id: 'receiveIntakeWebhook',
-    method: 'post',
-    path: '/intake/{endpoint_id}',
-    tag: 'Intake',
-    summary: 'Receive a provider webhook and map it to a case',
-    task: 'I02',
-    permission: 'signed_webhook',
-    params: endpointParam,
-    body: jsonRecord.openapi('ProviderPayload'),
-    ok: createCaseResultSchema,
-    status: 201,
-    errors: [404, 429],
   }),
 ];

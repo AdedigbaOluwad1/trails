@@ -17,7 +17,6 @@ import {
   revealBodySchema,
   revealResultSchema,
 } from '../schemas/cases';
-import { csvImportBodySchema, csvImportResultSchema } from '../schemas/intake';
 import {
   ledgerBlockSchema,
   ledgerEntryPageQuerySchema,
@@ -44,17 +43,6 @@ export const caseContracts = [
     permission: 'cases.view_status',
     query: caseListQuerySchema,
     ok: casePageSchema,
-  }),
-  define({
-    id: 'importCasesCsv',
-    method: 'post',
-    path: '/cases/import-csv',
-    tag: 'Cases',
-    summary: 'Create cases from a CSV backlog',
-    task: 'I02',
-    permission: 'cases.create',
-    body: csvImportBodySchema,
-    ok: csvImportResultSchema,
   }),
   define({
     id: 'getCase',

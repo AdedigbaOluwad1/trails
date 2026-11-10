@@ -282,7 +282,6 @@ export const getImportCasesCsvUrl = () => {
 }
 
 /**
- * Contract only until I02 lands. Requires cases.create.
  * @summary Create cases from a CSV backlog
  */
 export const importCasesCsv = async (csvImportBody: CsvImportBody, options?: Parameters<typeof apiFetch>[1]): Promise<CsvImportResult> => {
@@ -348,10 +347,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ImportCasesCsvMutationError = ErrorType<Error>
     export type ImportCasesCsvMutationVariables = {data: BodyType<CsvImportBody>}
 
-    /**
- * Contract only until I02 lands. Requires cases.create.
- * @summary Create cases from a CSV backlog
- */
+    /** @summary Create cases from a CSV backlog */
 export const useImportCasesCsv = <TError = ErrorType<Error>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof importCasesCsv>>, TError,ImportCasesCsvMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<

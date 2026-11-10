@@ -117,6 +117,7 @@ describe('workspace scope in repositories', () => {
     }
     expect(names.sort()).toEqual([
       'apiKeys.ts:findActiveApiKeyByHashAcrossWorkspaces',
+      'intakeEndpoints.ts:getIntakeEndpointByIdAcrossWorkspaces',
       'staff.ts:emailOrStaffIdTakenAcrossWorkspaces',
       'staff.ts:findStaffByEmailAcrossWorkspaces',
       'staff.ts:findStaffByIdentityAcrossWorkspaces',

@@ -340,6 +340,26 @@ export const apiKeys = sqliteTable(
   ],
 );
 
+export const intakeEndpoints = sqliteTable(
+  'intake_endpoints',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => workspaces.id),
+    name: text('name').notNull(),
+    caseTypeKey: text('case_type_key').notNull(),
+    mappingJson: text('mapping_json').notNull(),
+    idempotencyPath: text('idempotency_path'),
+    eventFilterJson: text('event_filter_json'),
+    secretCiphertext: text('secret_ciphertext').notNull(),
+    secretIv: text('secret_iv').notNull(),
+    createdBy: text('created_by').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [uniqueIndex('intake_endpoints_workspace_name_uniq').on(t.workspaceId, t.name)],
+);
+
 export const connections = sqliteTable(
   'connections',
   {

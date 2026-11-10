@@ -36,6 +36,13 @@
       "when": 1794310654635,
       "tag": "0004_tool_health",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1794312037375,
+      "tag": "0005_intake_endpoints",
+      "breakpoints": true
     }
   ]
 }
