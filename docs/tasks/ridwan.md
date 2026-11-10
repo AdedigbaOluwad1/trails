@@ -64,7 +64,7 @@ Task IDs match the overview in `docs/TASKS.md`. Dependencies named below may be 
 **Do:** Navigation and routes switch on the user's permissions. A separate platform shell. `support` sees only the pages they can use.
 **Done when:** each role's mock session shows the correct navigation; forbidden routes show a clear state.
 
-### - [ ] W02 · Tools screens · L
+### - [x] W02 · Tools screens · L
 
 **Deps:** C05
 **Do:** List with status dots and latency; detail with definition, sample, drift, probe history; create and edit form; Try it panel; secrets write-only.
