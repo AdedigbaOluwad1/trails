@@ -1,345 +1,241 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router';
-import { CLASSIFIED_TYPES, type ClassifiedType, type DisputeStatus } from '@trails/shared';
+import { useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router';
+import { useListCases } from '~/api/generated/cases/cases';
+import type { CaseState } from '~/api/generated/model';
+import { ApiError } from '~/api/errors';
 import { AppIcon } from '~/components/app-icon';
-import { CasesTable, type CaseRow, type SortKey } from '~/components/cases-table';
-import { Button } from '~/components/ui/button';
-import { Checkbox } from '~/components/ui/checkbox';
 import { EmptyState } from '~/components/ui/empty-state';
 import { ErrorCard } from '~/components/ui/error-card';
 import { Input } from '~/components/ui/field';
+import { Money } from '~/components/ui/money';
 import { PageHeader } from '~/components/ui/page-header';
-import { Popover } from '~/components/ui/popover';
-import { Select } from '~/components/ui/select';
-import { SegmentedControl } from '~/components/ui/segmented-control';
+import { RelativeTime } from '~/components/ui/relative-time';
 import { SkeletonTableRows } from '~/components/ui/skeleton';
-import { Tabs, TabsList, TabsTrigger } from '~/components/ui/tabs';
+import { StatusPill } from '~/components/ui/status-pill';
 import { TablePagination } from '~/components/ui/table-pagination';
-import { TYPE_LABELS } from '~/lib/labels';
-import { paths } from '~/lib/paths';
-import { PAGE_SIZES, useCasesParams, type CasesParams } from '~/lib/use-cases-params';
-import { useDisputes, useMe, useMetrics } from '~/api/hooks';
-import type { DisputeListItem } from '~/api/types';
+import { Tabs, TabsList, TabsTrigger } from '~/components/ui/tabs';
+import { usePermissions } from '~/lib/use-permissions';
+import { cn } from '~/lib/cn';
 
 export function meta() {
   return [{ title: 'Cases · trails' }];
 }
 
-interface TabDef {
-  value: string;
-  label: string;
-  statuses: DisputeStatus[];
-}
-
-const TABS: TabDef[] = [
-  { value: 'all', label: 'All', statuses: [] },
-  { value: 'review', label: 'Needs review', statuses: ['awaiting_review', 'escalated'] },
-  { value: 'active', label: 'Investigating', statuses: ['queued', 'investigating'] },
-  { value: 'done', label: 'Resolved', statuses: ['resolved', 'rejected'] },
-  { value: 'failed', label: 'Failed', statuses: ['failed'] },
+const TABS: { value: string; label: string; state?: CaseState }[] = [
+  { value: 'all', label: 'All' },
+  { value: 'awaiting_review', label: 'Needs review', state: 'awaiting_review' },
+  { value: 'escalated', label: 'Escalated', state: 'escalated' },
+  { value: 'investigating', label: 'Investigating', state: 'investigating' },
+  { value: 'resolved', label: 'Resolved', state: 'resolved' },
+  { value: 'failed', label: 'Failed', state: 'failed' },
 ];
 
-const SORT_OPTIONS = [
-  { value: 'priority', label: 'Priority', sort: null, order: 'asc' },
-  { value: 'sla', label: 'Most urgent', sort: 'sla_due_at', order: 'asc' },
-  { value: 'newest', label: 'Newest first', sort: 'updated_at', order: 'desc' },
-  { value: 'oldest', label: 'Oldest first', sort: 'updated_at', order: 'asc' },
-  { value: 'amount', label: 'Largest amount', sort: 'amount_minor', order: 'desc' },
-] as const;
-
-const DENSITY_KEY = 'trails-density';
-
-function sameSet(a: readonly string[], b: readonly string[]) {
-  return a.length === b.length && a.every((value) => b.includes(value));
-}
-
-function activeTab(params: CasesParams) {
-  return TABS.find((tab) => sameSet(tab.statuses, params.status))?.value ?? 'custom';
-}
-
-function sortValue(params: CasesParams) {
-  return (
-    SORT_OPTIONS.find(
-      (option) =>
-        option.sort === params.sort && (option.sort === null || option.order === params.order),
-    )?.value ?? 'priority'
-  );
-}
-
-function toRow(item: DisputeListItem): CaseRow {
-  return {
-    id: item.id,
-    customer: item.customer_name,
-    type: item.classified_type,
-    amountMinor: item.amount_minor,
-    confidence: item.confidence,
-    status: item.status,
-    resolvedBy: item.resolved_by,
-    slaDueAt: item.sla_due_at,
-    updatedAt: item.updated_at,
-  };
-}
-
-function TypeFilter({
-  value,
-  onChange,
-}: {
-  value: ClassifiedType[];
-  onChange: (next: ClassifiedType[]) => void;
-}) {
-  return (
-    <Popover
-      align="start"
-      className="w-64"
-      trigger={
-        <Button>
-          <AppIcon name="common.filter" size={16} />
-          {value.length > 0 ? `Type · ${value.length}` : 'Type'}
-        </Button>
-      }
-    >
-      <fieldset className="flex flex-col gap-1">
-        <legend className="mb-2 text-caption text-text-2">Dispute type</legend>
-        {CLASSIFIED_TYPES.map((type) => (
-          <label
-            key={type}
-            className="flex h-9 items-center gap-3 rounded-md px-2 text-small hover:bg-surface-2"
-          >
-            <Checkbox
-              checked={value.includes(type)}
-              onChange={(event) =>
-                onChange(
-                  event.target.checked ? [...value, type] : value.filter((item) => item !== type),
-                )
-              }
-            />
-            {TYPE_LABELS[type]}
-          </label>
-        ))}
-        {value.length > 0 ? (
-          <Button
-            size="sm"
-            variant="ghost"
-            className="mt-2 self-start"
-            onClick={() => onChange([])}
-          >
-            Clear
-          </Button>
-        ) : null}
-      </fieldset>
-    </Popover>
-  );
-}
-
 export default function Cases() {
-  const navigate = useNavigate();
-  const { params, update, query, filtered } = useCasesParams();
-  const disputes = useDisputes(query);
-  const metrics = useMetrics();
-  const me = useMe();
-  const [, setSearchParams] = useSearchParams();
-  const [search, setSearch] = useState(params.q);
-  const [density, setDensity] = useState<'comfortable' | 'compact'>('comfortable');
-  const [announcement, setAnnouncement] = useState('');
-  const previous = useRef<Map<string, string>>(new Map());
-  const now = Date.now();
+  const [params, setParams] = useSearchParams();
+  const permissions = usePermissions();
+  const content = permissions.has('cases.view_content');
+  const tab = TABS.find((t) => t.value === params.get('state')) ?? TABS[0]!;
+  const q = params.get('q') ?? '';
+  const page = Math.max(1, Number(params.get('page') ?? 1));
+  const pageSize = Number(params.get('page_size') ?? 25);
+  const [search, setSearch] = useState(q);
+
+  const cases = useListCases({
+    ...(tab.state ? { state: tab.state } : {}),
+    ...(q ? { q } : {}),
+    page,
+    page_size: pageSize,
+  });
+
+  const update = (patch: Record<string, string | null>) =>
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        for (const [key, value] of Object.entries(patch)) {
+          if (value === null || value === '') next.delete(key);
+          else next.set(key, value);
+        }
+        return next;
+      },
+      { replace: true },
+    );
 
   useEffect(() => {
-    const stored = window.localStorage.getItem(DENSITY_KEY);
-    if (stored === 'compact' || stored === 'comfortable') setDensity(stored);
-  }, []);
-
-  useEffect(() => {
-    setSearch(params.q);
-  }, [params.q]);
-
-  useEffect(() => {
-    if (search === params.q) return;
-    const timer = window.setTimeout(() => update({ q: search }), 250);
+    if (search === q) return;
+    const timer = window.setTimeout(() => update({ q: search, page: null }), 250);
     return () => window.clearTimeout(timer);
-  }, [search, params.q, update]);
+  });
 
-  useEffect(() => {
-    const items = disputes.data?.items;
-    if (!items) return;
-    const next = new Map(items.map((item) => [item.id, `${item.status}:${item.updated_at}`]));
-    let changed = 0;
-    for (const [id, signature] of next) {
-      const before = previous.current.get(id);
-      if (before !== undefined && before !== signature) changed += 1;
-    }
-    previous.current = next;
-    if (changed > 0) setAnnouncement(`${changed} ${changed === 1 ? 'case' : 'cases'} updated`);
-  }, [disputes.data]);
-
-  const counts = metrics.data?.counts_by_status;
-  const tabCount = (tab: TabDef) =>
-    counts
-      ? tab.statuses.length === 0
-        ? Object.values(counts).reduce((a, b) => a + b, 0)
-        : tab.statuses.reduce((sum, status) => sum + (counts[status] ?? 0), 0)
-      : undefined;
-
-  const rows = useMemo(() => disputes.data?.items.map(toRow) ?? [], [disputes.data]);
-  const total = disputes.data?.total ?? 0;
-  const tab = activeTab(params);
-
-  const changeDensity = (value: 'comfortable' | 'compact') => {
-    setDensity(value);
-    window.localStorage.setItem(DENSITY_KEY, value);
-  };
-
-  const changeSort = (sort: SortKey | null, order: 'asc' | 'desc') => update({ sort, order });
-
-  const clearFilters = () => {
-    setSearch('');
-    update({ status: [], type: [], q: '' });
-  };
+  const columns = content ? 7 : 5;
+  const now = Date.now();
 
   return (
     <>
       <PageHeader
         title="Cases"
-        subtitle="Every dispute the agent has seen, with the ones that need you first."
-        actions={
-          me.data?.role === 'admin' ? (
-            <Button
-              onClick={() =>
-                setSearchParams(
-                  (current) => {
-                    const next = new URLSearchParams(current);
-                    next.set('demo', '1');
-                    return next;
-                  },
-                  { replace: true },
-                )
-              }
-            >
-              Submit demo cases
-            </Button>
-          ) : null
+        subtitle={
+          content
+            ? 'Everything the agent is working on or has decided.'
+            : 'Status and deadlines, so you can answer customers.'
         }
       />
-
-      <div className="flex flex-col gap-4">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <Tabs
-          value={tab}
-          onValueChange={(value) =>
-            update({ status: TABS.find((item) => item.value === value)?.statuses ?? [] })
-          }
+          value={tab.value}
+          onValueChange={(value) => update({ state: value === 'all' ? null : value, page: null })}
         >
-          <TabsList label="Case status">
-            {TABS.map((item) => (
-              <TabsTrigger key={item.value} value={item.value} count={tabCount(item)}>
-                {item.label}
+          <TabsList label="Filter cases by state">
+            {TABS.map((t) => (
+              <TabsTrigger key={t.value} value={t.value}>
+                {t.label}
               </TabsTrigger>
             ))}
-            {tab === 'custom' ? <TabsTrigger value="custom">Custom</TabsTrigger> : null}
           </TabsList>
         </Tabs>
-
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="relative w-full max-w-sm">
-            <AppIcon
-              name="common.search"
-              size={16}
-              className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-text-3"
-            />
-            <Input
-              type="search"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search id, reference, customer…"
-              aria-label="Search cases"
-              className="pl-9"
-            />
-          </div>
-          <TypeFilter value={params.type} onChange={(type) => update({ type })} />
-          <label className="flex items-center gap-2 text-small text-text-2">
-            Sort
-            <Select
-              value={sortValue(params)}
-              onChange={(event) => {
-                const option = SORT_OPTIONS.find((item) => item.value === event.target.value);
-                if (option) update({ sort: option.sort, order: option.order });
-              }}
-            >
-              {SORT_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </Select>
-          </label>
-          <SegmentedControl
-            label="Row density"
-            className="ml-auto"
-            options={[
-              { value: 'comfortable', label: 'Comfortable' },
-              { value: 'compact', label: 'Compact' },
-            ]}
-            value={density}
-            onChange={changeDensity}
+        <div className="relative w-72">
+          <AppIcon
+            name="common.search"
+            size={16}
+            className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-text-3"
+          />
+          <Input
+            aria-label="Search cases"
+            placeholder="Search by reference or id"
+            className="pl-9"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
           />
         </div>
-
-        <div role="status" aria-live="polite" className="sr-only">
-          {announcement}
-        </div>
-
-        {disputes.isLoading ? (
-          <div className="rounded-lg border border-border bg-surface shadow-card">
-            <SkeletonTableRows rows={8} columns={8} />
-          </div>
-        ) : disputes.isError ? (
-          <ErrorCard
-            title="Couldn't load cases"
-            layout="centered"
-            className="py-16"
-            message="Something went wrong on our side. Try again."
-            onRetry={() => void disputes.refetch()}
-            retrying={disputes.isFetching}
-          />
-        ) : rows.length === 0 ? (
-          <div className="rounded-lg border border-border bg-surface shadow-card">
-            {filtered ? (
-              <EmptyState
-                icon="common.filter"
-                title="Nothing matches those filters"
-                description="Try a different status or clear the type filter."
-                action={<Button onClick={clearFilters}>Clear filters</Button>}
-              />
-            ) : (
-              <EmptyState
-                icon="nav.cases"
-                title="No cases yet"
-                description="Submit a dispute to watch the agent work."
-              />
-            )}
-          </div>
-        ) : (
-          <CasesTable
-            rows={rows}
-            density={density}
-            now={now}
-            sort={params.sort as SortKey | null}
-            order={params.order}
-            onSortChange={changeSort}
-            onOpen={(id) => navigate(paths.case(id))}
-            busy={disputes.isFetching && disputes.isPlaceholderData}
-            footer={
-              <TablePagination
-                total={total}
-                page={params.page}
-                pageSize={params.pageSize}
-                pageSizes={PAGE_SIZES}
-                onPageChange={(page) => update({ page }, { resetPage: false })}
-                onPageSizeChange={(pageSize) => update({ pageSize })}
-              />
-            }
-          />
-        )}
       </div>
+
+      {cases.isError ? (
+        <ErrorCard
+          message={
+            cases.error instanceof ApiError ? cases.error.message : 'Cases could not be loaded.'
+          }
+          onRetry={() => void cases.refetch()}
+          retrying={cases.isFetching}
+        />
+      ) : (
+        <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-card">
+          <table className="w-full text-left text-small">
+            <caption className="sr-only">Cases</caption>
+            <thead className="border-b border-border bg-surface-2 text-caption text-text-3">
+              <tr>
+                <th scope="col" className="px-4 py-3 font-medium">
+                  Case
+                </th>
+                <th scope="col" className="px-4 py-3 font-medium">
+                  State
+                </th>
+                <th scope="col" className="px-4 py-3 text-right font-medium">
+                  Amount
+                </th>
+                <th scope="col" className="px-4 py-3 font-medium">
+                  Outcome
+                </th>
+                {content ? (
+                  <>
+                    <th scope="col" className="px-4 py-3 text-right font-medium">
+                      Confidence
+                    </th>
+                    <th scope="col" className="px-4 py-3 font-medium">
+                      Waiting on
+                    </th>
+                  </>
+                ) : null}
+                <th scope="col" className="px-4 py-3 font-medium">
+                  Due
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {cases.isPending ? (
+                <tr>
+                  <td colSpan={columns} className="p-0">
+                    <SkeletonTableRows rows={6} columns={columns} />
+                  </td>
+                </tr>
+              ) : cases.data.items.length === 0 ? (
+                <tr>
+                  <td colSpan={columns}>
+                    <EmptyState
+                      icon="nav.cases"
+                      title={q || tab.state ? 'No cases match' : 'No cases yet'}
+                      description={
+                        q || tab.state
+                          ? 'Try a different state or search.'
+                          : 'Cases appear here as soon as they arrive.'
+                      }
+                    />
+                  </td>
+                </tr>
+              ) : (
+                cases.data.items.map((item) => {
+                  const late =
+                    item.due_at < now && item.state !== 'resolved' && item.state !== 'rejected';
+                  return (
+                    <tr
+                      key={item.id}
+                      className="border-b border-border last:border-0 hover:bg-surface-2"
+                    >
+                      <td className="px-4 py-3">
+                        <Link
+                          to={`/dashboard/cases/${item.id}`}
+                          className="font-medium hover:underline focus-visible:underline"
+                        >
+                          {item.external_ref ?? item.id}
+                        </Link>
+                        <p className="text-text-3">{item.case_type_name}</p>
+                      </td>
+                      <td className="px-4 py-3">
+                        <StatusPill status={item.state} />
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        {item.amount_minor === null ? '—' : <Money minor={item.amount_minor} />}
+                      </td>
+                      <td className="px-4 py-3 text-text-2">
+                        {item.outcome?.replaceAll('_', ' ') ?? '—'}
+                      </td>
+                      {content ? (
+                        <>
+                          <td className="tabular px-4 py-3 text-right">
+                            {item.confidence === null
+                              ? '—'
+                              : `${Math.round(item.confidence * 100)}%`}
+                          </td>
+                          <td className="px-4 py-3">
+                            {item.pending_action ? (
+                              <span className="text-warning">An action to approve</span>
+                            ) : (
+                              <span className="text-text-3">—</span>
+                            )}
+                          </td>
+                        </>
+                      ) : null}
+                      <td className={cn('px-4 py-3', late && 'text-danger')}>
+                        <RelativeTime at={item.due_at} />
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+          {cases.data ? (
+            <TablePagination
+              total={cases.data.total}
+              page={cases.data.page}
+              pageSize={cases.data.pageSize}
+              onPageChange={(next) => update({ page: String(next) })}
+              onPageSizeChange={(size) => update({ page_size: String(size), page: null })}
+            />
+          ) : null}
+        </div>
+      )}
+      <span className="sr-only" aria-live="polite">
+        {cases.isFetching && !cases.isPending ? 'Refreshing cases' : ''}
+      </span>
     </>
   );
 }

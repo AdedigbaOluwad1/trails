@@ -585,13 +585,17 @@ const routes: Route[] = [
     pattern: /^\/cases$/,
     permission: 'cases.view_status',
     plane: 'workspace',
-    run: ({ query }) => {
+    run: ({ query, role }) => {
       const state = query.get('state');
       const q = query.get('q')?.toLowerCase();
       const list = seed.CASES.filter(
         (c) =>
           (!state || c.state === state) &&
           (!q || c.id.includes(q) || (c.external_ref ?? '').toLowerCase().includes(q)),
+      ).map((c) =>
+        role === 'support'
+          ? { ...c, confidence: null, disposition: null as never, pending_action: false }
+          : c,
       );
       return page(list, query);
     },

@@ -1,379 +1,402 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Link, useParams } from 'react-router';
+import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import type { ResolutionAction } from '@trails/shared';
-import { AppIcon } from '~/components/app-icon';
-import { ActionDialogsHost } from '~/components/case/action-dialogs-host';
-import { EvidencePanel } from '~/components/case/evidence-panel';
-import { MessageEditor } from '~/components/case/message-editor';
-import { SummaryPanel } from '~/components/case/summary-panel';
-import { TracePanel } from '~/components/case/trace-panel';
-import { DecisionCard, type DecisionAction } from '~/components/decision-card';
+import {
+  getGetCaseQueryKey,
+  useEscalateCase,
+  useGetCase,
+  useGetCaseTrace,
+  useOverrideCaseDecision,
+} from '~/api/generated/cases/cases';
+import type { CaseDetail, VerifiedEvidence } from '~/api/generated/model';
+import { ApiError } from '~/api/errors';
+import { ActionStatePill, ShadowBadge } from '~/components/actions/action-state';
+import { NoteForm } from '~/components/case/notes';
+import { ReasonDialog } from '~/components/case/reason-dialog';
+import { SupportCaseView } from '~/components/case/support-view';
+import { Banner } from '~/components/ui/banner';
 import { Button, buttonStyles } from '~/components/ui/button';
-import { CopyableId } from '~/components/ui/copyable-id';
-import { EmptyState } from '~/components/ui/empty-state';
 import { ErrorCard } from '~/components/ui/error-card';
+import { Field, Input } from '~/components/ui/field';
+import { Money } from '~/components/ui/money';
+import { PageHeader } from '~/components/ui/page-header';
+import { RelativeTime } from '~/components/ui/relative-time';
 import { SectionCard } from '~/components/ui/section-card';
 import { SkeletonCard } from '~/components/ui/skeleton';
-import { SlaRing } from '~/components/ui/sla-ring';
 import { StatusPill } from '~/components/ui/status-pill';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '~/components/ui/tabs';
-import { ACTIONABLE, approveBlockedReason, toDecisionData, toResolution } from '~/lib/case-view';
-import { paths } from '~/lib/paths';
-import { useMediaQuery } from '~/lib/use-media-query';
+import { cn } from '~/lib/cn';
+import { shortId } from '~/lib/format';
 import { usePermissions } from '~/lib/use-permissions';
-import { getApiV1DisputesIdCaseFile } from '~/api/generated/disputes/disputes';
-import {
-  useApprove,
-  useConfig,
-  useDispute,
-  useEditMessage,
-  useEscalate,
-  useOverride,
-  useRetry,
-  useTrace,
-  useVerify,
-} from '~/api/hooks';
-import { ApiError } from '~/api/errors';
 
 export function meta() {
   return [{ title: 'Case · trails' }];
 }
 
-function errorText(error: unknown) {
-  return error instanceof ApiError ? error.message : 'Something went wrong on our side. Try again.';
+function messageOf(error: unknown, fallback: string) {
+  return error instanceof ApiError ? error.message : fallback;
 }
 
-function isTyping(target: EventTarget | null) {
-  const el = target as HTMLElement | null;
-  return !!el && (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName));
+function EvidenceRow({ item }: { item: VerifiedEvidence }) {
+  return (
+    <li
+      className={cn(
+        'rounded-md border p-3 text-small',
+        item.verified ? 'border-border' : 'border-danger/40 bg-danger-soft',
+      )}
+    >
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span className="font-mono text-code">{item.path}</span>
+        <span className="text-text-3">step {item.step_id}</span>
+        <span className={cn('font-medium', item.verified ? 'text-success' : 'text-danger')}>
+          {item.verified ? 'Verified against the stored result' : 'Could not be verified'}
+        </span>
+      </div>
+      <p className="mt-1 text-text-2">{item.supports}</p>
+      {item.quote ? <p className="mt-1 text-text-3">Quoted: “{item.quote}”</p> : null}
+      {item.verified && item.value !== null ? (
+        <p className="mt-1 text-text-3">Stored value: {item.value}</p>
+      ) : null}
+      {item.problem ? <p className="mt-1 text-danger">{item.problem}</p> : null}
+    </li>
+  );
 }
 
-export default function CaseDetail() {
-  const { id = '' } = useParams();
-  const wide = useMediaQuery('(min-width: 1100px)');
-  const detail = useDispute(id);
-  const trace = useTrace(id);
-  const config = useConfig();
-  const steps = trace.data?.steps ?? [];
-  const done = trace.data?.done ?? false;
-  const verify = useVerify(id, done && steps.length > 0);
-
-  const recommendedReject = detail.data?.investigation?.outcome === 'reject';
-  const approve = useApprove(id, recommendedReject ? 'rejected' : 'resolved');
-  const override = useOverride(id);
-  const escalate = useEscalate(id);
-  const editMessage = useEditMessage(id);
-  const retry = useRetry(id);
-
-  const [overrideOpen, setOverrideOpen] = useState(false);
-  const [escalateOpen, setEscalateOpen] = useState(false);
-  const [highlightedId, setHighlightedId] = useState<string | null>(null);
-  const [tab, setTab] = useState('investigation');
-  const [exporting, setExporting] = useState(false);
-  const highlightTimer = useRef<number>(0);
-
-  const status = detail.data?.dispute.status;
-  const permissions = usePermissions();
-  const canAct = permissions.can('cases.act');
-  const actionable = !!status && ACTIONABLE.has(status) && canAct;
-  const inReview = !!status && ACTIONABLE.has(status);
-
-  const jumpToStep = useCallback(
-    (stepId: string) => {
-      const scroll = () => {
-        setHighlightedId(stepId);
-        document
-          .getElementById(`step-${stepId}`)
-          ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        window.clearTimeout(highlightTimer.current);
-        highlightTimer.current = window.setTimeout(() => setHighlightedId(null), 1300);
-      };
-      if (!wide && tab !== 'investigation') {
-        setTab('investigation');
-        window.setTimeout(scroll, 80);
-      } else scroll();
-    },
-    [wide, tab],
-  );
-
-  const disabledReasons = useMemo(() => {
-    if (!detail.data) return {};
-    if (!canAct) {
-      const reason = 'Your role can view cases but not act on them.';
-      return { approve: reason, override: reason, escalate: reason };
-    }
-    return {
-      approve: approveBlockedReason(detail.data),
-      escalate: status === 'escalated' ? 'This case is already escalated.' : undefined,
-    };
-  }, [detail.data, status, canAct]);
-
-  const pending: DecisionAction | null = approve.isPending
-    ? 'approve'
-    : override.isPending
-      ? 'override'
-      : escalate.isPending
-        ? 'escalate'
-        : null;
-
-  const onAction = useCallback(
-    (action: DecisionAction) => {
-      if (action === 'approve') {
-        if (disabledReasons.approve) return;
-        approve.mutate(undefined, {
-          onSuccess: () => toast.success('Done. The customer message is ready to send.'),
-          onError: (error) => toast.error(errorText(error)),
-        });
-      } else if (action === 'override') setOverrideOpen(true);
-      else if (!disabledReasons.escalate) setEscalateOpen(true);
-    },
-    [approve, disabledReasons.approve, disabledReasons.escalate],
-  );
-
-  useEffect(() => {
-    if (!actionable) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.metaKey || event.ctrlKey || event.altKey || isTyping(event.target)) return;
-      if (document.querySelector('[role="dialog"]')) return;
-      const key = event.key.toLowerCase();
-      if (key === 'a') onAction('approve');
-      else if (key === 'o') onAction('override');
-      else if (key === 'e') onAction('escalate');
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [actionable, onAction]);
-
-  useEffect(() => () => window.clearTimeout(highlightTimer.current), []);
-
-  const exportCaseFile = async () => {
-    setExporting(true);
-    try {
-      const file = await getApiV1DisputesIdCaseFile(id);
-      const url = URL.createObjectURL(
-        new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' }),
-      );
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `case-${id}.json`;
-      link.click();
-      URL.revokeObjectURL(url);
-    } catch (error) {
-      toast.error(errorText(error));
-    } finally {
-      setExporting(false);
-    }
-  };
-
-  if (detail.isLoading) {
+function Trace({ caseId }: { caseId: string }) {
+  const trace = useGetCaseTrace(caseId);
+  if (trace.isError) {
     return (
-      <div className="flex flex-col gap-6">
-        <div className="h-9" />
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[17.5rem_minmax(0,1fr)_18.75rem]">
-          <SkeletonCard className="h-96" />
-          <SkeletonCard className="h-96" />
-          <SkeletonCard className="h-96" />
-        </div>
-      </div>
-    );
-  }
-
-  if (detail.isError || !detail.data) {
-    const notFound = detail.error instanceof ApiError && detail.error.status === 404;
-    return notFound ? (
-      <div className="rounded-lg border border-border bg-surface shadow-card">
-        <EmptyState
-          icon="nav.cases"
-          title="Case not found"
-          description="It may have been removed, or the link is wrong."
-          action={
-            <Link to={paths.cases} className={buttonStyles({ variant: 'primary' })}>
-              Back to cases
-            </Link>
-          }
-        />
-      </div>
-    ) : (
       <ErrorCard
-        title="Couldn't load this case"
-        message={errorText(detail.error)}
-        onRetry={() => void detail.refetch()}
-        retrying={detail.isFetching}
+        message={messageOf(trace.error, 'The trace could not be loaded.')}
+        onRetry={() => void trace.refetch()}
       />
     );
   }
-
-  const d = detail.data;
-  const decision = toDecisionData(d, config.data?.confidence_threshold ?? 0.9);
-  const resolution = toResolution(d);
-  const cardState =
-    status === 'failed'
-      ? 'failed'
-      : status === 'queued' || status === 'investigating' || !decision
-        ? 'investigating'
-        : inReview
-          ? 'needs_review'
-          : 'resolved';
-  const open = !['resolved', 'rejected'].includes(d.dispute.status);
-
-  const decisionColumn = (
-    <div className="flex min-w-0 flex-col gap-6">
-      <DecisionCard
-        state={cardState}
-        decision={decision ?? undefined}
-        resolution={resolution ?? undefined}
-        disabledReasons={disabledReasons}
-        pending={pending}
-        onAction={onAction}
-        onRetry={
-          canAct
-            ? () =>
-                retry.mutate(undefined, {
-                  onSuccess: () => toast.success('Investigation restarted.'),
-                  onError: (error) => toast.error(errorText(error)),
-                })
-            : undefined
-        }
-        retrying={retry.isPending}
-      />
-      <SectionCard
-        title="Reasoning trace"
-        description={
-          steps.length > 0 ? `${steps.length} ${steps.length === 1 ? 'step' : 'steps'}` : undefined
-        }
-        action={
-          !done ? (
-            <span className="inline-flex items-center gap-2 text-caption text-accent-text">
-              <span
-                className="size-1.5 animate-pulse-dot rounded-full bg-accent"
-                aria-hidden="true"
-              />
-              Live
-            </span>
-          ) : null
-        }
-      >
-        <TracePanel
-          steps={steps}
-          done={done}
-          queued={status === 'queued'}
-          highlightedId={highlightedId}
-          verify={{ data: verify.data, isLoading: verify.isLoading, isError: verify.isError }}
-        />
-      </SectionCard>
-    </div>
+  if (trace.isPending) return <SkeletonCard className="h-48" />;
+  if (trace.data.steps.length === 0)
+    return <p className="text-small text-text-2">No steps were recorded.</p>;
+  return (
+    <ol className="flex flex-col gap-2">
+      {trace.data.steps.map((step) => (
+        <li key={step.ws_seq} className="rounded-md border border-border p-3 text-small">
+          <details>
+            <summary className="flex cursor-pointer flex-wrap items-center gap-x-4 gap-y-1">
+              <span className="tabular w-10 text-text-3">#{step.seq ?? step.ws_seq}</span>
+              <span className="font-medium">{step.kind.replaceAll('_', ' ')}</span>
+              {step.tool ? <span className="font-mono text-code">{step.tool}</span> : null}
+              <span className="tabular text-text-3">{step.latency_ms} ms</span>
+              <span className="font-mono text-code text-text-3">{shortId(step.hash)}</span>
+            </summary>
+            <div className="mt-3 grid grid-cols-2 gap-3 max-md:grid-cols-1">
+              {[
+                ['Input', step.input],
+                ['Output', step.output],
+              ].map(([label, value]) => (
+                <div key={String(label)}>
+                  <h4 className="mb-1 text-caption text-text-3">{String(label)}</h4>
+                  <pre className="max-h-48 overflow-auto rounded-md bg-surface-2 p-2 font-mono text-code">
+                    {value === null ? 'None' : JSON.stringify(value, null, 2)}
+                  </pre>
+                </div>
+              ))}
+            </div>
+          </details>
+        </li>
+      ))}
+    </ol>
   );
+}
 
-  const sideColumn = (
-    <div className="flex min-w-0 flex-col gap-6">
-      <SectionCard title="Cited evidence" description="Click to jump to the step">
-        <EvidencePanel
-          evidence={d.investigation?.evidence ?? []}
-          steps={steps}
-          onJump={jumpToStep}
-        />
-      </SectionCard>
-      <SectionCard title="Customer message" description="Plain English, no internal jargon">
-        <MessageEditor
-          message={d.investigation?.customer_message ?? null}
-          editable={actionable}
-          saving={editMessage.isPending}
-          onSave={(message) =>
-            editMessage.mutate(message, {
-              onSuccess: () => toast.success('Message saved.'),
-              onError: (error) => toast.error(errorText(error)),
-            })
-          }
-        />
-      </SectionCard>
-    </div>
-  );
+function FullCase({ view }: { view: CaseDetail }) {
+  const client = useQueryClient();
+  const permissions = usePermissions();
+  const override = useOverrideCaseDecision();
+  const escalate = useEscalateCase();
+  const [dialog, setDialog] = useState<'override' | 'escalate' | null>(null);
+  const [outcome, setOutcome] = useState('');
+  const [error, setError] = useState<string | null>(null);
+
+  const investigation = view.investigation;
+  const decision = investigation?.decision ?? null;
+  const done = () => {
+    void client.invalidateQueries({ queryKey: getGetCaseQueryKey(view.id) });
+    setDialog(null);
+    setOutcome('');
+    setError(null);
+  };
+  const outcomeValid = /^[a-z][a-z0-9_]{1,63}$/.test(outcome);
 
   return (
     <>
-      <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-4">
-          <Link
-            to={paths.cases}
-            className="inline-flex items-center gap-1 rounded-sm text-small text-text-2 transition-colors duration-fast ease-standard hover:text-text"
-          >
-            <AppIcon name="common.chevron" size={16} className="rotate-90" />
-            Cases
-          </Link>
-          <CopyableId id={d.dispute.id} className="text-body" />
-          <StatusPill status={d.dispute.status} resolvedBy={d.dispute.resolved_by ?? undefined} />
-          {open ? <SlaRing dueAt={d.dispute.sla_due_at} /> : null}
-        </div>
-        <Button loading={exporting} loadingLabel="Exporting…" onClick={() => void exportCaseFile()}>
-          <AppIcon name="common.download" size={16} />
-          Export case file
-        </Button>
-      </header>
-
-      {wide ? (
-        <div className="grid grid-cols-[17.5rem_minmax(0,1fr)_18.75rem] items-start gap-6 min-[1536px]:grid-cols-[20rem_minmax(0,1fr)_21.25rem]">
-          <SummaryPanel detail={d} />
-          {decisionColumn}
-          {sideColumn}
-        </div>
-      ) : (
-        <Tabs value={tab} onValueChange={setTab}>
-          <TabsList label="Case sections">
-            <TabsTrigger value="summary">Summary</TabsTrigger>
-            <TabsTrigger value="investigation">Investigation</TabsTrigger>
-            <TabsTrigger value="evidence">Evidence</TabsTrigger>
-          </TabsList>
-          <TabsContent value="summary" className="pt-6">
-            <SummaryPanel detail={d} />
-          </TabsContent>
-          <TabsContent value="investigation" className="pt-6">
-            {decisionColumn}
-          </TabsContent>
-          <TabsContent value="evidence" className="pt-6">
-            {sideColumn}
-          </TabsContent>
-        </Tabs>
-      )}
-
-      <ActionDialogsHost
-        overrideOpen={overrideOpen}
-        escalateOpen={escalateOpen}
-        onOverrideOpenChange={setOverrideOpen}
-        onEscalateOpenChange={setEscalateOpen}
-        overridePending={override.isPending}
-        escalatePending={escalate.isPending}
-        overrideError={override.error ? errorText(override.error) : undefined}
-        escalateError={escalate.error ? errorText(escalate.error) : undefined}
-        onOverride={(body: { action: ResolutionAction; reason: string }) =>
-          override.mutate(body, {
-            onSuccess: () => {
-              setOverrideOpen(false);
-              toast.success('Done. The decision is recorded in the audit trail.');
-            },
-            onError: (error) => {
-              if (error instanceof ApiError && error.status === 409) {
-                setOverrideOpen(false);
-                toast.error(error.message);
-              }
-            },
-          })
+      <PageHeader
+        title={view.external_ref ?? view.id}
+        subtitle={`${view.case_type_name} · version ${shortId(view.case_type_version_id)}`}
+        actions={
+          <>
+            {permissions.has('cases.escalate') ? (
+              <Button variant="secondary" onClick={() => setDialog('escalate')}>
+                Escalate
+              </Button>
+            ) : null}
+            {permissions.has('decisions.override') ? (
+              <Button variant="primary" onClick={() => setDialog('override')} disabled={!decision}>
+                Override decision
+              </Button>
+            ) : null}
+          </>
         }
-        onEscalate={(reason) =>
-          escalate.mutate(reason, {
-            onSuccess: () => {
-              setEscalateOpen(false);
-              toast.success('Sent to a senior analyst.');
+      />
+      <div className="mb-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-small text-text-2">
+        <StatusPill status={view.state} resolvedBy={view.resolved_by ?? undefined} />
+        {view.amount_minor !== null ? (
+          <Money minor={view.amount_minor} className="text-text" />
+        ) : null}
+        <span>
+          Due <RelativeTime at={view.due_at} />
+        </span>
+        <span className="tabular">{view.ledger_entry_count} ledger entries</span>
+      </div>
+
+      {investigation && !investigation.evidence_valid ? (
+        <Banner variant="warning" title="Some evidence could not be verified" className="mb-6">
+          This decision cannot resolve the case on its own. A person has to look at it.
+        </Banner>
+      ) : null}
+      {investigation?.status === 'failed' ? (
+        <Banner variant="danger" title="The investigation failed" className="mb-6">
+          {investigation.error ?? 'No reason was recorded.'}
+        </Banner>
+      ) : null}
+
+      <Tabs defaultValue="decision">
+        <TabsList label="Case sections">
+          <TabsTrigger value="decision">Decision</TabsTrigger>
+          <TabsTrigger value="actions">Actions ({view.actions.length})</TabsTrigger>
+          <TabsTrigger value="intake">Intake</TabsTrigger>
+          <TabsTrigger value="trace">Trace</TabsTrigger>
+          <TabsTrigger value="notes">Notes</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="decision" className="mt-6 flex flex-col gap-6">
+          {decision ? (
+            <>
+              <SectionCard title="Decision">
+                <div className="flex flex-col gap-3 text-small">
+                  <div className="flex flex-wrap items-center gap-4">
+                    <span className="text-h3">{decision.outcome.replaceAll('_', ' ')}</span>
+                    <span className="tabular text-text-2">
+                      {Math.round(decision.confidence * 100)}% confident
+                    </span>
+                    {investigation?.disposition ? (
+                      <span
+                        className={cn(
+                          'rounded-full px-2.5 py-0.5 text-caption',
+                          investigation.disposition === 'auto_resolve'
+                            ? 'bg-success-soft text-success'
+                            : 'bg-warning-soft text-warning',
+                        )}
+                      >
+                        {investigation.disposition === 'auto_resolve'
+                          ? 'Resolves automatically'
+                          : 'Needs a person'}
+                      </span>
+                    ) : null}
+                  </div>
+                  <p>{decision.summary}</p>
+                  {investigation && investigation.disposition_reasons.length > 0 ? (
+                    <p className="text-text-2">
+                      Why:{' '}
+                      {investigation.disposition_reasons
+                        .map((r) => r.replaceAll('_', ' '))
+                        .join(', ')}
+                      .
+                    </p>
+                  ) : null}
+                  {decision.flags.length > 0 ? (
+                    <p className="text-text-2">Flags: {decision.flags.join(', ')}</p>
+                  ) : null}
+                  {decision.message_to_requester ? (
+                    <blockquote className="border-l-4 border-border-strong pl-4 text-text-2">
+                      {decision.message_to_requester}
+                    </blockquote>
+                  ) : null}
+                </div>
+              </SectionCard>
+              <SectionCard
+                title="Evidence"
+                description="Each claim is checked against the stored tool result."
+              >
+                {investigation && investigation.evidence.length > 0 ? (
+                  <ul className="flex flex-col gap-3">
+                    {investigation.evidence.map((item, i) => (
+                      <EvidenceRow key={`${item.step_id}-${item.path}-${i}`} item={item} />
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-small text-text-2">The decision cites no evidence.</p>
+                )}
+              </SectionCard>
+            </>
+          ) : (
+            <SectionCard title="Decision">
+              <p className="text-small text-text-2">
+                {view.state === 'queued' || view.state === 'investigating'
+                  ? 'The agent is still working on this case.'
+                  : 'There is no decision for this case.'}
+              </p>
+            </SectionCard>
+          )}
+        </TabsContent>
+
+        <TabsContent value="actions" className="mt-6">
+          <SectionCard title="Actions" description="What the decision set in motion.">
+            {view.actions.length === 0 ? (
+              <p className="text-small text-text-2">No action was proposed for this case.</p>
+            ) : (
+              <ul className="flex flex-col divide-y divide-border">
+                {view.actions.map((action) => (
+                  <li
+                    key={action.id}
+                    className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3 text-small"
+                  >
+                    <span className="font-medium">{action.action_key.replaceAll('_', ' ')}</span>
+                    {action.amount_minor !== null ? <Money minor={action.amount_minor} /> : null}
+                    <ActionStatePill state={action.state} />
+                    {action.shadow ? <ShadowBadge /> : null}
+                    {permissions.has('actions.decide') && action.state === 'awaiting_approval' ? (
+                      <Link
+                        to="/dashboard/approvals"
+                        className={buttonStyles({ variant: 'secondary', size: 'sm' })}
+                      >
+                        Open in approvals
+                      </Link>
+                    ) : null}
+                    <RelativeTime at={action.updated_at} className="ml-auto text-text-3" />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </SectionCard>
+        </TabsContent>
+
+        <TabsContent value="intake" className="mt-6">
+          <SectionCard title="Intake">
+            <dl className="grid grid-cols-[10rem_1fr] gap-x-4 gap-y-2 text-small">
+              {Object.entries(view.intake).map(([key, value]) => (
+                <div key={key} className="contents">
+                  <dt className="text-text-3">{key.replaceAll('_', ' ')}</dt>
+                  <dd>{typeof value === 'object' ? JSON.stringify(value) : String(value)}</dd>
+                </div>
+              ))}
+            </dl>
+          </SectionCard>
+        </TabsContent>
+
+        <TabsContent value="trace" className="mt-6">
+          <SectionCard title="Trace" description="Every step the agent took, in order.">
+            <Trace caseId={view.id} />
+          </SectionCard>
+        </TabsContent>
+
+        <TabsContent value="notes" className="mt-6">
+          <SectionCard title="Add a note">
+            <NoteForm caseId={view.id} />
+          </SectionCard>
+        </TabsContent>
+      </Tabs>
+
+      <ReasonDialog
+        open={dialog === 'override'}
+        title="Override the decision"
+        description="You are replacing the agent's outcome. Your reason is written to the record."
+        confirmLabel="Override"
+        pending={override.isPending}
+        error={error}
+        extraValid={outcomeValid}
+        extra={
+          <Field label="New outcome" hint="The outcome key, for example manual_review.">
+            {({ id, describedBy }) => (
+              <Input
+                id={id}
+                aria-describedby={describedBy}
+                className="font-mono"
+                value={outcome}
+                onChange={(e) => setOutcome(e.target.value)}
+              />
+            )}
+          </Field>
+        }
+        onCancel={() => {
+          setDialog(null);
+          setError(null);
+        }}
+        onConfirm={(reason) =>
+          override.mutate(
+            { id: view.id, data: { outcome, reason } },
+            {
+              onSuccess: () => {
+                toast.success('Decision overridden.');
+                done();
+              },
+              onError: (c) => setError(messageOf(c, 'The override failed.')),
             },
-            onError: (error) => {
-              if (error instanceof ApiError && error.status === 409) {
-                setEscalateOpen(false);
-                toast.error(error.message);
-              }
+          )
+        }
+      />
+      <ReasonDialog
+        open={dialog === 'escalate'}
+        title="Escalate this case"
+        description="It moves to the escalated queue for a senior reviewer."
+        confirmLabel="Escalate"
+        tone="warning"
+        pending={escalate.isPending}
+        error={error}
+        onCancel={() => {
+          setDialog(null);
+          setError(null);
+        }}
+        onConfirm={(reason) =>
+          escalate.mutate(
+            { id: view.id, data: { reason } },
+            {
+              onSuccess: () => {
+                toast.success('Case escalated.');
+                done();
+              },
+              onError: (c) => setError(messageOf(c, 'The case could not be escalated.')),
             },
-          })
+          )
         }
       />
     </>
+  );
+}
+
+export default function CaseDetailRoute() {
+  const { id = '' } = useParams();
+  const caseQuery = useGetCase(id);
+
+  if (caseQuery.isError) {
+    const notFound = caseQuery.error instanceof ApiError && caseQuery.error.status === 404;
+    return (
+      <ErrorCard
+        title={notFound ? 'Case not found' : 'This case did not load'}
+        message={messageOf(caseQuery.error, 'Try again.')}
+        onRetry={notFound ? undefined : () => void caseQuery.refetch()}
+        retrying={caseQuery.isFetching}
+        action={
+          <Link to="/dashboard/cases" className={buttonStyles({ variant: 'secondary' })}>
+            Back to cases
+          </Link>
+        }
+      />
+    );
+  }
+  if (caseQuery.isPending) return <SkeletonCard className="h-96" />;
+  return caseQuery.data.view === 'support' ? (
+    <SupportCaseView view={caseQuery.data} />
+  ) : (
+    <FullCase view={caseQuery.data} />
   );
 }

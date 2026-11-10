@@ -82,7 +82,7 @@ Task IDs match the overview in `docs/TASKS.md`. Dependencies named below may be 
 **Do:** Intake schema, tool picker, outcomes with `auto_eligible`, rules editor over the expression tree, publish creates a version, simulator results view showing flipped cases.
 **Done when:** a rule edit shows flipped cases before publish.
 
-### - [ ] W05 · Cases and case detail, updated · M
+### - [x] W05 · Cases and case detail, updated · M
 
 **Deps:** C05
 **Do:** Rename disputes to cases. Case detail shows trace, evidence with verified paths, decision, disposition, actions and their states. Support gets a reduced view.
