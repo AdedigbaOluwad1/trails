@@ -1,4 +1,7 @@
-import { useGetPlatformHealth } from '~/api/generated/platform/platform';
+import { useState } from 'react';
+import { useGetPlatformHealth, useGetPlatformMetrics } from '~/api/generated/platform/platform';
+import { Sparkline } from '~/components/charts/sparkline';
+import { SegmentedControl } from '~/components/ui/segmented-control';
 import { ApiError } from '~/api/errors';
 import { ErrorCard } from '~/components/ui/error-card';
 import { KpiCard } from '~/components/ui/kpi-card';
@@ -21,6 +24,8 @@ const HEALTH_DOTS = {
 
 export default function PlatformHealth() {
   const health = useGetPlatformHealth({ query: { refetchInterval: 15_000 } });
+  const [days, setDays] = useState<7 | 30 | 90>(30);
+  const metrics = useGetPlatformMetrics({ days });
 
   if (health.isError) {
     return (
@@ -92,6 +97,62 @@ export default function PlatformHealth() {
           </ul>
         ) : (
           <div className="h-6" />
+        )}
+      </SectionCard>
+      <SectionCard
+        title="Usage"
+        description="Totals across all workspaces. Counts only."
+        className="mt-6"
+        action={
+          <SegmentedControl
+            label="Period"
+            value={String(days) as '7' | '30' | '90'}
+            onChange={(value) => setDays(Number(value) as 7 | 30 | 90)}
+            options={[
+              { value: '7', label: '7 days' },
+              { value: '30', label: '30 days' },
+              { value: '90', label: '90 days' },
+            ]}
+          />
+        }
+      >
+        {metrics.isError ? (
+          <p className="text-small text-danger">Usage could not be loaded.</p>
+        ) : !metrics.data ? (
+          <div className="h-16" />
+        ) : (
+          <ul className="grid grid-cols-3 gap-6 max-md:grid-cols-1">
+            {[
+              {
+                label: 'Cases opened',
+                total: metrics.data.totals.cases_opened,
+                series: metrics.data.daily.map((d) => d.cases_opened),
+              },
+              {
+                label: 'Investigations',
+                total: metrics.data.totals.investigations,
+                series: metrics.data.daily.map((d) => d.investigations),
+              },
+              {
+                label: 'Tokens',
+                total: metrics.data.totals.tokens,
+                series: metrics.data.daily.map((d) => d.tokens),
+              },
+            ].map((item) => (
+              <li key={item.label} className="flex items-center justify-between gap-4">
+                <div>
+                  <p className="text-caption text-text-3">{item.label}</p>
+                  <p className="tabular text-h2">{item.total.toLocaleString('en-NG')}</p>
+                </div>
+                <Sparkline
+                  data={item.series}
+                  label={`${item.label} per day`}
+                  width={120}
+                  height={40}
+                />
+              </li>
+            ))}
+          </ul>
         )}
       </SectionCard>
     </>

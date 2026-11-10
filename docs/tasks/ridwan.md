@@ -106,7 +106,7 @@ Task IDs match the overview in `docs/TASKS.md`. Dependencies named below may be 
 **Do:** Shadow mode, auto-resolve, auto-execution, caps and the kill switch, with the two-admin confirmation flow; model profile; members and roles; API keys; webhooks.
 **Done when:** enabling auto-execution shows the simulator agreement rate and the shadow log first.
 
-### - [ ] W09 · Platform console · M
+### - [x] W09 · Platform console · M
 
 **Deps:** C05
 **Do:** System health, queue depth, error rates, tenant list with usage counts, onboarding form, suspend and restore. No link anywhere to tenant content.

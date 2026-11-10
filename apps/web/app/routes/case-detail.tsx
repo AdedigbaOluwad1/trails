@@ -14,7 +14,7 @@ import type { CaseDetail, VerifiedEvidence } from '~/api/generated/model';
 import { ApiError } from '~/api/errors';
 import { ActionStatePill, ShadowBadge } from '~/components/actions/action-state';
 import { NoteForm } from '~/components/case/notes';
-import { ReasonDialog } from '~/components/case/reason-dialog';
+import { ReasonDialog } from '~/components/ui/reason-dialog';
 import { SupportCaseView } from '~/components/case/support-view';
 import { Banner } from '~/components/ui/banner';
 import { Button, buttonStyles } from '~/components/ui/button';

@@ -10,7 +10,7 @@ import {
 import type { Action } from '~/api/generated/model';
 import { ApiError } from '~/api/errors';
 import { ActionStatePill, ShadowBadge } from '~/components/actions/action-state';
-import { ReasonDialog } from '~/components/case/reason-dialog';
+import { ReasonDialog } from '~/components/ui/reason-dialog';
 import { Banner } from '~/components/ui/banner';
 import { Button } from '~/components/ui/button';
 import { Dialog } from '~/components/ui/dialog';

@@ -34,6 +34,7 @@ export default [
   ]),
   route('platform', 'routes/platform-shell.tsx', [
     index('routes/platform-health.tsx'),
+    route('tenants', 'routes/platform-tenants.tsx'),
     route('*', 'routes/not-found.tsx', { id: 'platform-not-found' }),
   ]),
   ...devRoutes,
