@@ -589,3 +589,14 @@ Impact: components/ui/{spinner,badge,avatar,status-pill,risk-pill,role-pill,type
 - Old fonts and Hugeicons were already gone from `package.json`. `build:prod` (offline icons) output contains no Iconify API URLs.
 - README and `.example` files need no change: no new commands or env vars.
 - Not verified: a visual or screen-reader pass in a browser. Contrast is covered by unit tests on generated schemes only.
+
+## D-071 Overview and Insights from real data
+
+- The overview and Insights screens use the design system's Dashboard and Insights components, fed by three new endpoints: `GET /overview`, `GET /insights?days=7|30|90` and `GET /audit/integrity`. Nothing new is stored. Everything is derived from `disputes`, `investigations`, `analyst_actions` and `agent_steps`.
+- Daily trends are reconstructed, not snapshotted. A case counts as waiting on a person at the end of a day if it had been opened, was not yet closed, and is not currently queued or investigating. A failed case with no `resolved_at` is treated as closed at its last update. The last point is computed the same way, so it can differ from the live count by cases still being investigated.
+- Days start at local midnight in West Africa Time (UTC+1, no daylight saving). The heatmap uses the same offset. A per-workspace timezone is a later change.
+- Analyst agreement is approvals divided by approvals plus overrides. Escalations and message edits are not counted.
+- The median resolution time switches from minutes to hours once it reaches two hours. The trend series uses the same unit.
+- The integrity check verifies the hash chains of the 100 most recently finished investigations on each request, cached for a minute in the browser. It does not cover older investigations. Replace it with a stored, scheduled result when volume grows.
+- `ThroughputHeatmap` keeps its generated sample grid when no `data` is passed, so the design gallery still renders. Product screens always pass real data.
+- Known stale content: the entries from D-060 onward describe the reverted Material 3 migration in the old repository and do not apply to this codebase.

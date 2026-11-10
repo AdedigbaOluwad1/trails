@@ -451,10 +451,32 @@ const HEAT_DATA: [number, number, number][] = DAYS.flatMap((_, day) =>
 export function ThroughputHeatmap({
   height = 260,
   className,
+  data,
 }: {
   height?: number;
   className?: string;
+  data?: readonly (readonly number[])[];
 }) {
+  const cells = useMemo(
+    () =>
+      data
+        ? data.flatMap((line, day) =>
+            line.map((value, hour): [number, number, number] => [hour, day, value]),
+          )
+        : HEAT_DATA,
+    [data],
+  );
+  const peak = useMemo(() => Math.max(1, ...cells.map((cell) => cell[2])), [cells]);
+  const summary = useMemo(() => {
+    if (!data) return 'Busiest on weekday working hours, quiet overnight and at weekends.';
+    const best = cells.reduce(
+      (top, cell) => (cell[2] > top[2] ? cell : top),
+      cells[0] ?? [0, 0, 0],
+    );
+    return best[2] === 0
+      ? 'No cases opened in this period.'
+      : `Busiest on ${DAYS[best[1]]} at ${HOURS[best[0]]}, with ${best[2]} cases.`;
+  }, [cells, data]);
   const build = useMemo(
     () => (t: ChartTokens) => ({
       grid: { left: 8, right: 8, top: 8, bottom: 4, containLabel: true },
@@ -480,25 +502,25 @@ export function ThroughputHeatmap({
       visualMap: {
         show: false,
         min: 0,
-        max: 24,
+        max: peak,
         inRange: { color: [withAlpha(t.accent, 0.08), t.aiTo, t.aiFrom] },
       },
       series: [
         {
           type: 'heatmap',
-          data: HEAT_DATA,
+          data: cells,
           itemStyle: { borderColor: t.surface, borderWidth: 3, borderRadius: 6 },
           emphasis: { itemStyle: { borderColor: t.text2 } },
         },
       ],
     }),
-    [],
+    [cells, peak],
   );
   return (
     <EChart
       build={build}
-      label="Cases handled by weekday and hour"
-      summary="Busiest on weekday working hours, quiet overnight and at weekends."
+      label="Cases opened by weekday and hour"
+      summary={summary}
       height={height}
       className={className}
     />
