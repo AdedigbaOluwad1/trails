@@ -6,9 +6,11 @@ import {
   ScrollRestoration,
   isRouteErrorResponse,
 } from 'react-router';
+import { QueryClientProvider } from '@tanstack/react-query';
 import type { Route } from './+types/root';
 import { AppLoading } from '~/components/app-loading';
 import { ErrorCard } from '~/components/ui/error-card';
+import { queryClient } from '~/lib/query-client';
 import { Toaster } from '~/components/ui/toaster';
 import { TooltipProvider } from '~/components/ui/tooltip';
 import { ThemeProvider, themeInitScript } from '~/lib/theme';
@@ -42,12 +44,14 @@ export function HydrateFallback() {
 
 export default function App() {
   return (
-    <ThemeProvider>
-      <TooltipProvider>
-        <Outlet />
-        <Toaster />
-      </TooltipProvider>
-    </ThemeProvider>
+    <QueryClientProvider client={queryClient}>
+      <ThemeProvider>
+        <TooltipProvider>
+          <Outlet />
+          <Toaster />
+        </TooltipProvider>
+      </ThemeProvider>
+    </QueryClientProvider>
   );
 }
 
