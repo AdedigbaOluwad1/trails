@@ -65,7 +65,7 @@ Task IDs match the overview in `docs/TASKS.md`. Dependencies named below may be 
 **Do:** Zod schemas in `apps/api/src/schemas` for: tool definition, connection, case type with outcomes and rules, rule expression tree, action definition, ledger entry, block, anchor, proof bundle, role and permission names, platform metrics, and every request and response the tasks below need, using the `z` from `@hono/zod-openapi`.
 **Done when:** `pnpm openapi:export` and `pnpm --filter web api:generate` run; Ridwan can import generated types for every screen they will build.
 
-### - [ ] K01 · Workspace scope in repositories · L
+### - [x] K01 · Workspace scope in repositories · L
 
 **Deps:** C02, C03
 **Do:** Every repository function takes a scope object `{ workspaceId }` and every query uses it. Rename disputes to cases. Add a test that greps repo code for queries without a scope, in the style of the append-only test.
