@@ -95,7 +95,7 @@ Task IDs match the overview in `docs/TASKS.md`. Dependencies named below may be 
 **Do:** The loop takes its tool list, instructions and decision schema from the case type version. `submit_decision` is generated per case type with the outcome enum. Prompt composer wraps free text in `<untrusted>` tags. Token budget, step cap, forced final call stay.
 **Done when:** the existing loop tests pass against a scripted fake provider using a generated case type; no hardcoded outcome or tool names remain in the loop.
 
-### - [ ] K06 · Evidence validator, tightened · M
+### - [x] K06 · Evidence validator, tightened · M
 
 **Deps:** K05
 **Do:** Evidence must reference a step and a JSON path that exists in the stored response and, when a quote is given, the value must match. Unverifiable evidence marks the decision invalid and forces review.

@@ -3,6 +3,10 @@ import { RISK_LEVELS } from '@trails/shared';
 import { isParseError, type ToolDef } from '../ai/provider';
 import type { CaseTypeDefinitionData } from './composer';
 import { SUBMIT_DECISION, evidenceEntrySchema, normalizeDecisionArgs } from './decision';
+
+const requiredPathEvidence = evidenceEntrySchema.extend({
+  path: evidenceEntrySchema.shape.path.unwrap(),
+});
 import type { DecisionSpec } from './runtime';
 
 export function buildDecisionSchema(outcomeKeys: [string, ...string[]]) {
@@ -14,7 +18,7 @@ export function buildDecisionSchema(outcomeKeys: [string, ...string[]]) {
     risk_level: z.enum(RISK_LEVELS),
     fraud_suspected: z.boolean().default(false),
     reasoning: z.string().min(50).max(1500).describe('Why, citing the evidence'),
-    evidence: z.array(evidenceEntrySchema).min(1).max(10),
+    evidence: z.array(requiredPathEvidence).min(1).max(10),
     customer_message: z
       .string()
       .min(20)

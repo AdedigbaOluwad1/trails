@@ -56,7 +56,14 @@ function decision(stepId: string, overrides: Record<string, unknown> = {}) {
     risk_level: 'low',
     reasoning:
       'The payment check shows the payment failed, so the customer should receive their money back.',
-    evidence: [{ tool_call_id: stepId, claim: 'The payment status is failed.' }],
+    evidence: [
+      {
+        tool_call_id: stepId,
+        claim: 'The payment status is failed.',
+        path: 'status',
+        quote: 'failed',
+      },
+    ],
     customer_message: 'Your payment did not complete and we are returning the money to you now.',
     ...overrides,
   };
@@ -235,6 +242,25 @@ describe('agent loop with a generated case type', () => {
     expect(result.decision.outcome).toBe('refund_customer');
     const steps = await listSteps(db, DEMO_SCOPE, result.investigationId);
     expect(steps.some((s) => s.inputJson.includes('decision_rejected'))).toBe(true);
+  });
+
+  it('rejects evidence without a field path', async () => {
+    const { runtime } = await build();
+    const { provider } = createScriptedProvider([
+      toolTurn([{ name: 'check_payment', arguments: {} }]),
+      toolTurn([
+        {
+          name: 'submit_decision',
+          arguments: decision('S1', { evidence: [{ tool_call_id: 'S1', claim: 'It failed.' }] }),
+        },
+      ]),
+      toolTurn([{ name: 'submit_decision', arguments: decision('S1') }]),
+    ]);
+    const result = await run(provider, runtime);
+    const steps = await listSteps(db, DEMO_SCOPE, result.investigationId);
+    expect(steps.find((s) => s.inputJson.includes('decision_rejected'))?.outputJson).toContain(
+      'evidence.0.path',
+    );
   });
 
   it('falls back to a non-automatic outcome of the case type when no decision arrives', async () => {
