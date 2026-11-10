@@ -1,0 +1,591 @@
+# DECISIONS
+
+Shared with the team. An entry is added whenever the build deviates from the spec, picks between ambiguous options, or adds a dependency. Newest entries at the bottom.
+
+Format:
+
+```
+## D-0XX · Short title
+Date · Task (T..)
+Decision: what was chosen.
+Why: one or two lines.
+Impact: files, specs or tasks affected.
+```
+
+---
+
+## D-001 · Rejections always need analyst confirmation
+
+Date: before build · Spec §0, §7
+Decision: the agent can recommend a rejection, but the policy engine always routes it to an analyst. There is no auto-reject in the MVP.
+Why: safer for customers and stricter than the PRD.
+Impact: policy rule `rejection_needs_confirmation`; approve on a reject recommendation yields `rejected`.
+
+## D-002 · One Worker serves the API and the dashboard
+
+Date: before build · Spec §0, §2
+Decision: static assets and `/api/*` are served by a single Worker, so there is no CORS.
+Why: simpler deploy, one origin behind Cloudflare Access.
+Impact: assets config in `wrangler.jsonc`. Fallback if `run_worker_first` misbehaves: two deployments plus CORS.
+
+## D-003 · Polling instead of WebSockets or SSE
+
+Date: before build · Spec §0, §15
+Decision: TanStack Query polling drives the live queue and the reasoning trace.
+Why: least moving parts for the MVP. Trace lag is at most about 1.5 seconds.
+
+## D-004 · Hash-chained audit steps
+
+Date: before build · Spec §6.4
+Decision: each agent step stores the hash of the previous step, so tampering is detectable.
+Why: "append-only" alone is not verifiable. Wording everywhere says tamper-evident, never "cannot be edited".
+
+## D-005 · Provider layer speaks OpenAI-compatible only
+
+Date: before build · Spec §8
+Decision: one adapter covers hosted models (through Cloudflare AI Gateway) and on-premise servers (Ollama, vLLM).
+Why: keeps the agent model-agnostic with the least code.
+Impact: provider-specific code is not allowed outside `apps/api/src/ai/`.
+
+## D-006 · API schemas live in the API app, not in `packages/shared`
+
+Date: before build · Spec §1, CLAUDE.md rule 3
+Decision: Zod schemas use the `z` re-exported by `@hono/zod-openapi`. `packages/shared` holds enums, constants and money helpers only.
+Why: avoids having two Zod instances. The web app gets its types from Orval.
+
+## D-007 · On-premise scope in the MVP
+
+Date: before build · Spec §8, §17
+Decision: the on-premise story in the MVP is the AI model running inside the bank's network, reached over a tunnel. Case data still lives in Cloudflare (D1, R2, Queues, KV).
+Why: those bindings do not exist on Node. A fully in-house deployment needs storage and queue adapters, which are out of scope for the MVP.
+Impact: the pitch and README must say "the model runs in-house", not "nothing leaves the building". A full in-house package is a post-MVP item.
+
+## D-008 · Turborepo for task orchestration
+
+Date: 2026-10-10 · T00
+Decision: added `turbo` (not in the original stack) to run `dev`, `build`, `typecheck` and `test` across workspaces. `lint` and `format` run once from the root with ESLint and Prettier.
+Why: requested by the user; gives task caching and dependency-ordered builds across `apps/*` and `packages/*`.
+Impact: root `turbo.json` uses `tasks`. `agentGuidance` is set to `false` so turbo stops generating an `AGENTS.md`. `devEngines.packageManager` is pinned to `^11.25.0` because turbo requires a single-major range.
+
+## D-009 · TypeScript pinned to 6.x
+
+Date: 2026-10-10 · T00
+Decision: `typescript@^6` instead of 7.
+Why: `typescript-eslint@8.71` throws at startup on TS 7.0. Revisit when typescript-eslint supports TS 7.1 or later.
+Impact: root devDependencies only.
+
+## D-010 · Env example files and unimplemented root scripts
+
+Date: 2026-10-10 · T00
+Decision: `apps/api/.dev.vars.example` and `apps/web/.env.example` were written with blank values. The real `.dev.vars` and `.env` were moved from the repo root into `apps/api` and `apps/web`. Root scripts not yet implementable (`db:migrate:local`, `db:seed`, `openapi:export`, `eval`, `deploy`) are stubs that print a message.
+Why: Wrangler and Vite read env files from the app directory. T00 allows stubs.
+Impact: later tasks replace the stubs.
+
+## D-011 · APP_NAME is "Resolve"
+
+Date: 2026-10-10 · T01
+Decision: `APP_NAME = 'Resolve'` instead of the spec placeholder "Dispute Agent".
+Why: the README and repo already use Resolve. One constant, easy to change.
+
+## D-012 · React Router v8 and latest versions across the stack
+
+Date: 2026-10-10 · T19
+Decision: use React Router v8 (current release) instead of v7, and install the latest release of every package. CLAUDE.md, SPEC §0 and §15, and TASKS T19 now say v8.
+Why: requested by the user. The v8 upgrade guide lists no SPA mode changes. Framework mode needs Node 22.22 or newer, Vite 7 or newer and React 19.2.7 or newer, all satisfied.
+Impact: apps/web. TypeScript stays on 6.x (D-009) because typescript-eslint does not support 7 yet.
+
+## D-013 · Web scaffold details (T19)
+
+Date: 2026-10-10 · T19
+Decision: (1) Geist fonts come from `@fontsource-variable/geist` and `@fontsource-variable/geist-mono` so they are bundled and work offline. (2) `html` keeps the 16px root and `body` sets 14px/22px, so Tailwind's 4px spacing scale stays exact (a 14px root would make 1 unit 3.5px). (3) Added an `--accent-contrast` token for text on accent fills (white in light, near-black in dark) so shadcn's `primary-foreground` meets contrast. (4) Type scale is exposed as `text-display`, `text-kpi`, `text-h1` to `text-h3`, `text-body`, `text-small`, `text-caption`, `text-code`. (5) `components.json` keeps `iconLibrary: lucide` until T22 swaps generated icons for `AppIcon`; no lucide package is installed yet. (6) The dev-only tokens route is registered in `routes.ts` only when `NODE_ENV` is not production.
+Why: offline/on-premise builds, exact grid, accessible contrast.
+Impact: apps/web/app/styles/tokens.css, app/lib/theme.tsx.
+
+## D-014 · Icon layer (T22, part 1)
+
+Date: 2026-10-10 · T22
+Decision: added `@iconify-json/hugeicons` as a devDependency (source for the offline bundle and `icons:check`). `app/lib/icons.generated.ts` is generated by `icons:build`, committed, and excluded from Prettier and ESLint. In offline mode Vite aliases `~/components/icon-renderer` to `icon-renderer.offline.tsx`, so the online Iconify component (and its API client) is not in the bundle at all. `icons:check` verifies each name against the Iconify API, the local set, and the offline bundle.
+Why: UI-DESIGN §2.5 requires no runtime network calls offline. Verified by grepping a production build: no `api.iconify.design` offline, present in api mode.
+Impact: apps/web/app/components/app-icon.tsx, icon-renderer*.tsx, app/lib/icons.ts, scripts/. T22 is not ticked yet; the components half is still open.
+
+## D-015 · /design route is the audit surface (T22)
+
+Date: 2026-10-10 · T22
+Decision: `/design` is a normal route (also in production builds) showing every token and component, with a Single / Side by side switch that renders each specimen in forced light and dark panels (`.light` and `.dark` token scopes). Charts are hand-built SVG on the tokens, with no chart library. Added `--ai-from` and `--ai-to` so the AI gradient stops are tokens. No tests written for these components yet, by request.
+Why: user wants to audit and iterate the design system visually before building screens.
+Impact: apps/web/app/design/_, app/components/ui/_. Remove or gate the route before a customer-facing deploy.
+
+## D-016 · radix-ui for overlays and form controls (T22, batch 2)
+
+Date: 2026-10-10 · T22
+Decision: added `radix-ui` (the primitive set shadcn/ui is built on) for Tooltip, Dialog, Popover, Tabs, Switch, Slider and RadioGroup. Components are hand-written wrappers in `app/components/ui/` that use design tokens only. The cases table on `/design` is plain semantic HTML; TanStack Table arrives with T24.
+Why: focus trapping, Esc handling, keyboard behaviour and ARIA come for free and are already part of the stack through shadcn/ui.
+Impact: apps/web dependencies.
+
+## D-017 · Root font size 95%, spacing pinned to 4px
+
+Date: 2026-10-10 · T22
+Decision: `html { font-size: 95% }` scales all rem-based type (body 14px becomes 13.3px) and `--spacing: 4px` is set in the Tailwind theme so spacing, heights and widths stay on the exact 4px grid regardless of root size.
+Why: user wants slightly smaller type. Scaling the root alone would also shrink the spacing scale to 3.8px and break tuned heights. Supersedes the 16px-root note in D-013.
+Impact: apps/web/app/styles/tokens.css. Fixed-px items (icons, SVG charts, radii) are unchanged.
+
+## D-018 · /design and /brand are dev-only; brand mark built as vector
+
+Date: 2026-10-10 · T22
+Decision: `/design`, `/brand`, `/_dev/tokens` and `/_dev/icons` are registered in `routes.ts` only when `NODE_ENV` is not production. A production build contains none of their code, so the URLs 404. This supersedes the production note in D-015. The brand mark is hand-built SVG (`app/components/brand-mark.tsx`): a single stroke of weight 6 on a 64 unit grid, stem plus semicircular bowl that returns to the stem, then a 45 degree leg, with flat terminal cuts. A first attempt (ring with a tail) read as a Q or magnifying glass and was dropped.
+Why: user asked for dev-only pages. The brief forbids a magnifier read and asks for an R made from one line.
+Impact: palette (violet UI vs red and navy deck) is still open; the lockup puts an R mark beside a wordmark that starts with R, which doubles the letter. App shell, loading screen and favicon still use the sparkle tile until the mark is approved.
+
+## D-019 · Brand mark is E · Slice
+
+Date: 2026-10-10 · T22
+Decision: the Resolve mark is the Slice: a disc (radius 22 on a 64 unit grid) cut by a 4 unit horizontal gap, with the top half shifted right and the bottom half shifted left by 5. It lives in `app/components/brand-mark.tsx` as `BrandMark` and `BrandTile` (accent tile, mark at 72% of the tile). It replaces the placeholder sparkle in the sidebar and the loading screen, and `apps/web/public/favicon.svg` is the favicon. Supersedes the R mark described in D-018. Concepts B, D, F and G stay on `/brand` for the record.
+Why: chosen by the user after the concepts board. Reads cleanly from 16px to 128px and avoids the shield, check and magnifier clichés.
+Impact: the favicon uses fixed hex values (`#5b4bff` tile, white mark) because a static asset cannot read CSS variables. In dark theme the in-app tile uses the accent-contrast token for the mark, so it is near-black on the lighter violet. The palette decision (violet vs the deck's red and navy) is still open.
+
+## D-020 · Loading animation runs on the logo halves
+
+Date: 2026-10-10 · T22
+Decision: the app loading screen no longer uses the gradient ring. The two halves of the Slice animate in CSS: they slide past each other, close into a whole disc, hold briefly, then separate mirrored, alternating every 1.6 s. Reduced motion shows the static mark. The motion is pure CSS (`slice-half-top`, `slice-half-bottom` in `tokens.css`) so it works before any script runs.
+Why: user asked for the animation to live on the logo itself, which also says "two records settling" in the product's own terms.
+Impact: `BrandMark` and `BrandTile` take an `animated` prop. `loader-ring` and `loader-glow` removed.
+
+## D-021 · Contrast fixes and control-border token (T22 close-out)
+
+Date: 2026-10-10 · T22
+Decision: a contrast script over the real token values found failures. Light-mode status colors were darkened slightly so labels on their tinted backgrounds reach 4.5:1: `--success` #138a4b to #117c44, `--warning` #b25e09 to #a95909, `--danger` #d12f3a to #c92d38. A new `--control-border` token (#888892 light, #666673 dark, at least 3:1 on surfaces) is used for the boundaries of inputs, textareas, selects and radios; `--border-strong` stays a decorative hairline. Dark mode needed no color changes. After this every tested pair passes in both themes.
+Why: T22 acceptance requires contrast checked in both themes. Darkening `--border-strong` globally would have made every outlined chip and button heavy.
+Impact: tokens.css, field.tsx, select.tsx, form-controls.tsx. Not covered by the check: chart series colors, text over gradients, switch track in the off state, disabled states.
+
+## D-022 · Screens are built on a mock API layer first
+
+Date: 2026-10-10 · T21, T23 to T31
+Decision: screens are built against `apps/web/app/mocks/` (`api.ts`, `store.ts`, `scenarios.ts`, `hooks.ts`, `types.ts`) instead of the real API. The mock follows the SPEC §11 request and response shapes, has latency, a seeded in-memory database, a state machine with 409 errors, and time-driven investigations (queued to investigating to decided, one step every 1.4 s) so polling and live traces behave like production. Screens import data only from `~/mocks/hooks`. Web types currently come from `mocks/types.ts` (a hand-written copy of the API shapes), which deviates from CLAUDE.md rule 3 until Orval exists.
+Why: the API (T02 to T18) is not built yet and the UI has been the focus. The mock keeps the work swappable: when Orval hooks exist, each screen changes its import and `mocks/` is deleted.
+Impact: added `@tanstack/react-query` and `@tanstack/react-table` (both in the stack). `apps/web/app/mocks/*` is temporary. T20 (Orval) and the unticked T21 acceptance (provider pill from `/config/ai-profiles`) are still open. The mock policy in `store.ts` is a rough copy of SPEC §7 and is not the real engine.
+
+## D-023 · Simulated bank sign-in and /dashboard gating
+
+Date: 2026-10-10 · T21
+Decision: `/` is a sign-in screen and the whole app lives under `/dashboard/*`, guarded by a `clientLoader` on the shell route that redirects to `/` when there is no session. Sign-in is simulated the way bank staff tools work: staff ID, then a 6-digit token code, or single sign-on. The session is a localStorage entry in `mocks/session.ts` with a two-person staff directory (admin and analyst); sign out clears it and the query cache. In development, `/?as=<staffId>` signs in directly (compiled out of production builds).
+Why: staff at a bank do not sign in with email and password, and unauthenticated users should never reach case data.
+Impact: this replaces the SPEC auth model only in the mock. Real authentication is Cloudflare Access (SPEC §11, T32): the login screen will become a landing page that hands off to Access, and `/me` will come from the verified JWT. `MeResponse` now carries `name`, `staff_id` and a sign-in method for the user tray.
+
+## D-024 · Cases table stays a custom semantic table (no TanStack Table)
+
+Date: 2026-10-10 · T24
+Decision: the cases list uses the custom `CasesTable` (semantic `<table>`, roving-focus rows, URL-driven sort, filter and pagination) instead of TanStack Table. `@tanstack/react-table` was installed and then removed.
+Why: sorting, filtering and paging are all server-side (URL params into the API), so the library would only add column-definition ceremony. TanStack Table v9 is a new plugin-based API; `useLegacyTable` exists but adds a compatibility layer for no gain. Revisit if client-side grouping or column visibility is needed.
+Impact: T24 says "TanStack Table"; the acceptance criteria (shareable URLs, keyboard navigation, polling stop, empty and error states) are met without it.
+
+## D-025 · Case detail switches to tabs below 1280px
+
+Date: 2026-10-10 · T25 to T27
+Decision: the three-column case detail (summary, investigation, evidence) is used from 1280px viewport width; below that it becomes tabs (Summary, Investigation, Evidence). UI-DESIGN §9 says 1100px, but that assumes the sidebar auto-collapses under 1280px, which is not built; with the 248px sidebar, three columns under 1280px leave the centre column too narrow for the trace.
+Why: keep the reasoning trace readable.
+Impact: `routes/case-detail.tsx` (`useMediaQuery('(min-width: 1280px)')`). Revisit if the sidebar gains auto-collapse.
+
+## D-026 · Desktop-only: 1024px minimum, 90% zoom below 1200px
+
+Date: 2026-10-10 · T36
+Decision: the app is for bank desktops. Below 1024px viewport width a full-screen "Use a larger screen" message replaces the app (CSS-only switch via `.app-root` and `.screen-too-small`, so there is no flash; the app stays mounted underneath). From 1024 to 1199px the app renders at 90% using CSS `zoom` on `.app-root`. Floating panels (popover, tooltip, dialog, sheet, command palette, toasts) are portaled outside `.app-root`, so each applies the same zoom to its own content (`ui-zoom`); zooming `body` made Radix popper panels land 100px off their triggers. Below 1280px the sidebar is forced to its collapsed 72px form, and case detail keeps three columns down to 1100px and uses tabs below that. Viewport-height layouts use `h-app` and `min-h-app` (`100dvh / zoom`).
+Why: requested by the user; this is what keeps three-column case detail and wide tables readable at 1024.
+Impact: supersedes the 1280px threshold in D-025. Tailwind breakpoints still evaluate against the real viewport, so layouts that should be wide at 1024 to 1199 use `lg:` instead of `xl:`. Verified at 1024, 1100, 1199, 1200, 1279, 1280 and 1440 on every dashboard screen: no horizontal scroll, and popover, user tray, tooltip, palette and drawer positions measured against their triggers.
+
+## D-027 · Roles and the team live in the app (admin, analyst, viewer)
+
+Date: 2026-10-10 · beyond the task list
+Decision: three roles, managed in the app by admins on a Team screen: admin (everything), analyst (act on cases), viewer (read-only, audit visible). Staff are invited with a name, email, staff ID and role; the first sign-in activates them; suspending blocks sign-in and ends the session on the next request. Admins cannot change or suspend themselves, and the last active admin cannot be removed. Access changes are recorded in an append-only access log shown in Audit. The rules are one shared pure module (`@resolve/shared` permissions, unit tested) so the API and web agree. Specified in SPEC §18.
+Why: requested by the user. With Cloudflare Access alone there is no staff list, no suspension, no read-only role and no record of who can do what, which a bank will ask for.
+Impact: mock data in `mocks/staff.ts` (persisted in localStorage so invites survive reload) enforces permissions on every mock API call the way the real API must. `ADMIN_EMAILS` shrinks to bootstrapping the first admin. Web types remain hand-written under D-022 until Orval exists.
+
+## D-028 · Worker skeleton (T02)
+
+Date: 2026-10-10 · T02
+Decision: `wrangler.jsonc` uses placeholder D1/KV ids (real ids are set at deploy time); local dev needs none. `worker-configuration.d.ts` is generated by `pnpm --filter api types` and committed, excluded from ESLint and Prettier. `AppEnv` in `env.ts` extends the generated `Env` with the `AI_KEY_*` secrets. pnpm `allowBuilds` enables esbuild and workerd postinstall. The queue handler only acks until T16. Queue bindings load under `wrangler dev` with the local queue; `INVESTIGATE_INLINE=true` remains the default fallback.
+Why: keeps typecheck working without a Cloudflare account.
+Impact: apps/api/wrangler.jsonc, apps/api/src/env.ts, pnpm-workspace.yaml.
+
+## D-029 · Drizzle on the stable 0.45 line; better-sqlite3 for schema tests (T03)
+
+Date: 2026-10-10 · T03
+Decision: drizzle-orm 0.45.4 and drizzle-kit 0.31 (stable) instead of the `@rc` tag the Drizzle D1 guide shows. Migrations are generated into `src/db/migrations` and applied with `wrangler d1 migrations apply DB --local`, so drizzle-kit needs no Cloudflare credentials. `better-sqlite3` (dev only, native build allowed in `pnpm-workspace.yaml`) runs the migration SQL in memory for schema tests. Enum columns reuse the arrays from `@resolve/shared`. Staff and access-event tables from D-027 are not in this schema; the team lives in the app on mock data for now.
+Why: stable release for a hackathon MVP; no heavy D1 test pool setup.
+Impact: apps/api/src/db/, drizzle.config.ts, root `db:migrate:local`.
+
+## D-030 · Repos, config cache and ids (T04)
+
+Date: 2026-10-10 · T04
+Decision: `zod` 4.6.5 and `@hono/zod-openapi` 1.6.3 are pinned exactly (peer range `zod ^4`); config key schemas already use the re-exported `z`. Repos take a `Db` typed as `BaseSQLiteDatabase<'sync' | 'async'>` so the same code runs on D1 and on better-sqlite3 in tests. The config cache stores `cachedAt` inside the KV value and treats it as stale after 30 s, because KV `expirationTtl` has a 60 s minimum; the entry itself expires at 60 s. IDs are prefix plus a ULID built in `db/ids.ts` with WebCrypto (no `ulid` dependency). The metrics repo returns raw aggregates; rates and percentiles are computed in T08. `steps` and `actions` repos export only insert and read; `audit-append-only.test.ts` greps app code for UPDATE/DELETE on those tables.
+Why: avoids a new dependency and keeps the 30 s cache semantics from the spec.
+Impact: apps/api/src/db/repos/_, apps/api/src/config/_, apps/api/src/db/ids.ts.
+
+## D-031 · Seed generator (T05)
+
+Date: 2026-10-10 · T05
+Decision: `generateSeed({ seed, now })` is pure and deterministic (mulberry32 PRNG, seeded ULIDs); `insertSeed` chunks rows to the 100 bound-parameter limit per statement (verified in D1 limits docs) and sends them with `db.batch` in groups of 50 statements, falling back to sequential awaits on better-sqlite3. `pnpm db:seed` runs `src/seed/run.ts` through `tsx` and Wrangler's `getPlatformProxy`, so it writes to the same local D1 state as `wrangler dev`; it skips if customers already exist. `tsx` is a new dev dependency, for running the TypeScript seed script in Node. Ambiguous duplicate pairs are expected to classify as `legitimate_transaction`. One unauthorised note contains an injection attempt on purpose, to exercise rule 7. Background spend is 8 transactions per customer (about 384 in total including scenarios).
+Open conflict for T18: `/demo/reset` must wipe tables including `agent_steps` and `analyst_actions`, which the append-only rule and its grep test forbid. `seedDatabase` is insert-only; the wipe is not implemented yet and needs a decision (an explicit, narrow exemption for demo reset, or reset by recreating the database).
+Impact: apps/api/src/seed/*, root and api `db:seed` scripts.
+
+## D-032 · Hono app, middleware and OpenAPI (T06)
+
+Date: 2026-10-10 · T06
+Decision: `createApp()` is an `OpenAPIHono` with a shared `defaultHook` that returns the standard error shape (`validation_error`, `details: [{ in, path, message }]`). Error bodies add `request_id` inside `error`. Routers are built with `createRouter()` and mounted at `/api/v1`, so the exported document has full `/api/v1/...` paths. The document is OpenAPI 3.1 (`doc31`) and `pnpm openapi:export` writes `apps/api/openapi.json`; a test fails when the committed file drifts from the generated one. Auth: `AUTH_MODE=dev` signs in `dev@local` (admin); any other mode returns 401 until T32. `/health` and `/openapi.json` are public. `requirePermission(permission)` uses `can()` from the shared package, so `PUT /config` and the analyst actions can return 403 for non-admins in T08 and T17. `/me` returns `{ email, role }` for now (name and staff_id arrive with the staff table, §18). OpenAPI validity is checked structurally (version, summaries, tags, responses, no dangling refs) rather than with a validator package, to avoid another dependency.
+Risk: `wrangler.jsonc` defaults `AUTH_MODE` to `dev`. Deploy (T34) must set `AUTH_MODE=access` or the deployed API is open.
+Impact: apps/api/src/{app,errors,types}.ts, middleware/_, routes/_, scripts/export-openapi.ts, apps/api/openapi.json.
+
+## D-033 · No in-app demo reset; CLI seeding instead (resolves D-031 conflict)
+
+Date: 2026-10-10 · T05/T06 follow-up
+Decision: `POST /demo/reset` is dropped. Rule 8 stays absolute: no UPDATE or DELETE on `agent_steps` or `analyst_actions` anywhere in app code, no exemptions. Local start-over is `pnpm db:reset:local` (clears `.wrangler/state`, migrates, seeds). A deployed database is seeded once with `pnpm --filter api db:seed:sql` plus `wrangler d1 execute --remote --file`; starting over means recreating the remote database. The seed SQL is rendered through a drizzle sqlite-proxy that captures statements, so it shares the same generator and chunking as `db:seed`. The web demo drawer's Reset section and its mock are removed. `tsx` kept as a dev dependency (confirmed).
+Also: `wrangler.jsonc` now defaults `AUTH_MODE` to `access` and `ADMIN_EMAILS` to empty, so a deploy fails closed; local use sets `AUTH_MODE=dev` in `.dev.vars`. D1 `database_name` is `resolve-db` to match the README.
+Impact: T18 drops `/demo/reset` and its acceptance line about restoring seeded state; T30 drops the reset action. SPEC §11 and §14 mention reset and are superseded by this entry.
+
+## D-034 · Disputes read endpoints (T07)
+
+Date: 2026-10-10 · T07
+Decision: response shapes follow `apps/web/app/mocks/types.ts` (snake_case) so wiring the UI is a swap. `createApp({ db })` accepts an injected `Db` for route tests; production builds it from `env.DB` per request. Reads require `cases.view`. List filters `status` and `type` accept one value or repeated keys; page and pageSize are validated (400 outside 1.. and 1..100), not clamped. Case file is served from R2 `cases/{id}/case-file.json` when present, otherwise generated; `chain_verification` is `null` until T11 provides `verifyChain`. `GET /disputes/{id}/verify` belongs to T11 and is not in T07.
+Deviations from the UI mock, to settle at wire-in: trace steps return raw `input`/`output` plus a generic `title` and `summary` instead of a per-tool `details` map; `provider_kind` is nullable (derived from `AI_PROFILES`, null if the profile is unknown); `sort` accepts only the four spec fields (`created_at`, `sla_due_at`, `amount_minor`, `confidence`), so the mock's `updated_at` and `priority` sorts are not available.
+Impact: apps/api/src/{schemas,presenters,services,routes/disputes.ts}, openapi.json.
+
+## D-035 · Create dispute, metrics, config endpoints (T08)
+
+Date: 2026-10-10 · T08
+Decision: `POST /disputes` needs `cases.act` (viewers get 403), returns 201 with the dispute summary, copies amount and customer from the transaction, sets `sla_due_at = now + 72 h`, and answers 409 `dispute_exists` (with the existing `dispute_id`) while a dispute that is not resolved or rejected exists for the transaction. The enqueue call is a no-op stub in `queue/producer.ts` until T16. Two concurrent creates can both pass the check; a partial unique index on open disputes would close that and is not added yet.
+`GET /config` returns the spec's dotted keys (`policy.confidence_threshold`, ...), not the mock's short `PolicyConfig`. `PUT /config` takes a strict partial of those keys, needs `settings.edit`, rejects an `ai.active_profile` that is not in `AI_PROFILES`, and writes `updated_by`. `GET /config/ai-profiles` never returns keys or base URLs. The UI will need to map its settings form to the dotted keys at wire-in.
+Metrics follow §13 plus two fields the UI mock already uses: `outcomes_by_type` and `oldest_review_at`. `throughput_by_hour` has 24 entries, `hour` 0 to 23 where 23 is the current clock hour. `review_rate` = (awaiting_review + escalated + analyst-closed) / finished investigations. `auto_resolution_rate` and `override_rate` use analyst and agent closed disputes as denominators. Percentiles are nearest-rank in JS.
+Also: `ai/profiles.ts` now parses `AI_PROFILES` once (T09 will add active-profile resolution), and `createApp({ devUser })` lets tests act as analyst or viewer in dev auth mode.
+Impact: routes/{disputes,metrics,config}.ts, services/metrics.ts, schemas/{config,metrics}.ts, ai/profiles.ts, queue/producer.ts, openapi.json.
+
+## D-036 · Provider layer (T09)
+
+Date: 2026-10-10 · T09
+Decision: one OpenAI-compatible adapter (`ai/providers/openai-compatible.ts`) using `fetch`, 60 s timeout, 2 retries with exponential backoff (500 ms, 1 s) on 429, 5xx, network errors and timeouts, `Retry-After` honoured and capped at 10 s. Client errors (4xx other than 429) are not retried. Malformed tool arguments come back as `{ __parse_error: true, raw }`; code fences are stripped. Error messages redact the API key and gateway token and are capped at 200 characters. `cf-aig-authorization` is sent only for profiles of kind `hosted`, so the gateway token never goes to an on-prem server. `AI_KEY_<NAME>` uses the upper-cased profile name with non-alphanumerics turned into underscores. `POST /config/ai-profiles/{name}/test` needs `settings.edit`, always answers 200 with `ok` true or false (404 only for an unknown profile) and uses a 15 s timeout.
+Verified against current Cloudflare docs: AI Gateway compat base URL `https://gateway.ai.cloudflare.com/v1/{account_id}/{gateway_id}/compat`, model `{provider}/{model}`, provider key as bearer, `cf-aig-authorization: Bearer ...` when the gateway is authenticated. Cloudflare marks `/compat/chat/completions` deprecated for plain chat completions but says it keeps working; the OpenAI-compatible REST endpoint `https://api.cloudflare.com/client/v4/accounts/{id}/ai/v1` is the recommended alternative and needs only a different `base_url` in the profile, no code change.
+Impact: apps/api/src/ai/*, routes/config.ts, openapi.json.
+
+## D-037 · Mock bank tools (T10)
+
+Date: 2026-10-10 · T10
+Decision: eight tools in `agent/tools/` (one file each) behind `runTool(ctx, name, args)` and `toolDefs()`; `submit_decision` is added by the agent loop (T12/T13). Every call returns `{ ok: true, data } | { ok: false, error }` and never throws: unknown tool, unparseable arguments (`__parse_error`), Zod failures and tool errors all become readable messages; unexpected errors become a generic message.
+Dispute scope: `ToolContext` carries the dispute's `customerId` and `transactionId`. Tools refuse any other customer's transaction or customer id, so injected instructions cannot widen what the model can read. Merchant lookups are not scoped (merchants are shared reference data), but the prior-purchase count is always for the dispute's customer.
+Untrusted data (rule 7): merchant names, counterparty names and ledger memos inside tool output are wrapped in `<untrusted>`, and any `<untrusted>` tags inside the text are stripped first. Counterparty names are reduced to first name plus last initial. Customer full names and phone numbers are never returned; account references are re-masked to `****1234`.
+Details beyond §5: `get_transaction` also returns `merchant_id` (needed for `get_merchant_info`) and an ISO timestamp; `get_ledger_entries` adds a `summary` with `has_debit` and `has_credit_or_reversal`; `find_related_transactions` adds `relation` (`before` or `after`) so the model can pick the later duplicate; `typical_amount_minor` is the median of successful transactions in the last 90 days excluding the disputed one; `get_customer_history` allows `limit` up to 50 (default 20).
+Output limit: 4 KB per result; the longest list is trimmed first and `truncated: true` is added; unshrinkable output is replaced by a short note. JSON Schema for the model comes from `z.toJSONSchema(params, { io: 'input' })` so defaulted fields are optional.
+Impact: apps/api/src/agent/tools/*, new read functions in db/repos/transactions.ts and disputes.ts.
+
+## D-038 · Audit writer and hash chain (T11)
+
+Date: 2026-10-10 · T11
+Decision: `agent/audit.ts` implements §6.4 as written (`sha256hex(prev_hash | seq | kind | tool_name | canonicalJson(input) | canonicalJson(output))`, genesis `0` x 64, WebCrypto). Inputs and outputs over 4 KB are replaced by `{ truncated, original_bytes, preview }` before hashing and storing. `verifyChain` checks, per step and in order: contiguous `seq`, `prev_hash` equals the previous stored hash, and the recomputed hash equals the stored one (from the stored JSON re-canonicalised, so whitespace-only edits do not count as tampering). It reports the first failing `seq`; `checked` counts steps examined including the failing one.
+Concurrency: appends for one investigation are serialised in-process, and a unique-violation on `(investigation_id, seq)` triggers a re-read and retry (up to 8 times) for conflicts across isolates.
+Limits (consistent with D-004 wording, tamper-evident not tamper-proof): deleting the tail of a chain, or rewriting a whole chain from some seq onward with recomputed hashes, cannot be seen from the chain alone. A later step can anchor it by storing the final hash outside D1 (for example in the case file in R2); not done in the MVP.
+Also: `GET /disputes/{id}/verify` (no investigation yet returns `{ valid: true, checked: 0 }`) and the case file's `chain_verification` is now computed for generated files.
+Impact: apps/api/src/agent/audit.ts, services/disputeView.ts, routes/disputes.ts, openapi.json.
+
+## D-039 · Prompt and decision schema (T12)
+
+Date: 2026-10-10 · T12
+Decision: `agent/decision.ts` holds the Zod `decisionSchema` (§6.3, strict types, no coercion, unknown fields stripped), `submitDecisionTool` (JSON Schema generated from the Zod schema with `io: 'input'`) and `parseDecision`, whose error text names the failing fields and never echoes their values, so it is safe to send back to the model. `agent/prompt.ts` renders the system prompt in the §6.1 order and takes `duplicateWindowMinutes` and `maxSteps` from config. Two lines go beyond §6.1 and are meant to help weaker models: amounts are in kobo, and the outcome that goes with each classification is stated (failed transfer and duplicate: `auto_resolve`; unauthorised, non-delivery and unknown: `escalate`; legitimate: `reject`). The user message always wraps customer notes in `<untrusted>`, strips any tags inside the notes, and uses a placeholder when there are none. The rendered system prompt is covered by a committed snapshot (`agent/__snapshots__`), so wording changes show up in review.
+Also recorded the audit chain limitation (D-038) in SPEC §17 and in the README.
+Impact: apps/api/src/agent/{decision,prompt}.ts and tests, README.
+
+## D-040 · Agent loop (T13)
+
+Date: 2026-10-10 · T13
+Decision: `runAgent` follows §6.2. It creates the investigation row (status `running`, profile and model recorded), writes a `system` start step, then for each model turn writes a `model` step and one `tool` step per tool call, in call order, even though the tools run in parallel. Tool messages carry `{ step_id, ok, data | error }`. An invalid `submit_decision` is answered with a tool error (and a `decision_rejected` system step); one retry is allowed, then a forced final call with only `submit_decision` and `tool_choice` set. A second no-tool-call answer also goes to the forced call. If that does not give a valid decision, `FALLBACK_DECISION` is used (`escalate`, confidence 0, `unknown`, no evidence, safe customer message) and a `fallback_decision` step is written. Model-step input stores only a summary (turn, message count), not the prompt.
+The loop updates `steps_count` and token counters as it goes but does not finalise the investigation: evidence validation, policy, status `completed`, `finished_at` and the decision fields are written by the orchestrator (T14 to T16). If the provider throws, the investigation is marked `failed` with a sanitised error and the error is re-thrown, so a queue retry starts a new attempt with a fresh chain.
+Found while running against live Workers AI (llama-3.3-70b-instruct-fp8-fast): it rejects assistant messages with `content: null` next to tool calls, so the adapter now sends `""`; its errors arrive as `{"errors":[{"message":...}]}`, which the adapter now reads. In three live runs (duplicate, failed transfer, unauthorised) the classifications were all correct, evidence cited real tool steps and chains verified; confidences were 0.9, 0.9 and 0.5 (fraud flagged). The model made one tool call per turn, used 7 or 8 turns and about 24 to 30 thousand input tokens per case, and the final decision came from the forced call. If cost or latency matters, raise `agent.max_steps` or trim tool output, not the prompt.
+Impact: apps/api/src/agent/loop.ts, test/fakeProvider.ts, ai/providers/openai-compatible.ts, prompt.ts (parallel tool call hint) and its snapshot.
+
+## D-041 · Evidence validator and policy engine (T14)
+
+Date: 2026-10-10 · T14
+Decision: `validateEvidence` and `applyPolicy` are pure functions in `agent/evidence.ts` and `agent/policy.ts`. Evidence is valid only if at least one item is cited, every claim is non-blank, and every `tool_call_id` is a step of this investigation with kind `tool` whose stored output has `ok: true`; the problem list says which item failed and why. `applyPolicy` evaluates all eleven §7.2 rules in order and returns every triggered reason; the disposition is `auto_resolve` only when none fired. `policyConfigFrom` maps the dotted config keys to camelCase. `unknown` always counts as a review type even if an admin lists it as auto-eligible. Thresholds are inclusive (confidence equal to the threshold passes, amount equal to the cap passes). Rule 3 cannot fire alone for `unauthorised_payment` or `merchant_non_delivery`: they also trip rules 8 and 9 because they have no auto action; that is intended.
+Fix found while designing this: `limitForStorage` (T11) replaced oversized outputs with a preview that dropped the tool result's `ok` flag, which would have made a cited step look failed. It now keeps `ok` on truncated objects.
+Impact: apps/api/src/agent/{evidence,policy,audit}.ts and tests.
+
+## D-042 · Resolution executor and case file (T15)
+
+Date: 2026-10-10 · T15
+Decision: `executeResolution({ db, disputeId, action, actor })` reads the dispute fresh and applies §10 in one atomic write set. `reverse_debit` inserts a `reversal` entry for the full amount on the disputed transaction, copying the account reference from its debit; `refund_duplicate` finds the matching pair (same customer, merchant and amount, successful or already reversed, inside the duplicate window, default 10 minutes) and refunds the later transaction, whichever of the two was disputed; `none` changes no ledger rows. The dispute always gets `status` (`resolved`, or `rejected` for `none`), `resolution_action`, `resolved_by`, `resolved_at`, `updated_at`. If no duplicate pair exists the executor throws `ExecutionError('no_duplicate_pair')` and writes nothing, so callers (queue consumer, analyst endpoints) must treat it as "send to review" or a 409. A dispute that is already `resolved` or `rejected` is returned unchanged (`skipped: 'already_final'`). If the reversal or refund entry already exists the insert is skipped and the dispute is still finalised (`skipped: 'entry_exists'`).
+Atomicity: `db/batch.ts` `runAtomically` uses D1 `batch()` in production and a SQLite transaction on better-sqlite3 in tests. Both were checked: tests force a failure on the last statement (a trigger on `disputes`) and see no partial writes, and a throwaway run against the real local D1 showed the same rollback.
+Case file: `writeCaseFile(bucket, db, disputeId)` builds the case file (dispute, transaction, customer, latest investigation, steps, analyst actions, chain verification, `generated_at`) and puts it at `cases/{id}/case-file.json`; callers decide what to do if R2 fails, since the ledger change must not be undone by a snapshot failure.
+Impact: apps/api/src/agent/{executor,caseFile}.ts, db/batch.ts, db/repos/resolution.ts; the seed insert now reuses `hasBatch`.
+
+## D-043 · Queue pipeline, retries and DLQ (T16)
+
+Date: 2026-10-10 · T16
+Decision: `queue/process.ts` `processDispute` implements §9 steps 1 to 5: skip unless the dispute is `queued` or `investigating`; set `investigating`; read config; resolve the active profile; run the agent; validate evidence; apply policy; finalise the investigation row (`completed`, decision fields, disposition, reasons, `finished_at`); set the dispute's classified type; for `auto_resolve` call the executor as actor `agent`; otherwise set `awaiting_review`; write the case file (a failure here is logged and does not fail the job); log one JSON line with ids, status and timing only. The consumer routes by `batch.queue`, validates message bodies (invalid ones are acked and dropped), processes messages concurrently with `Promise.allSettled`, acks on success and calls `retry({ delaySeconds: 5 * attempts })` on error. The DLQ consumer marks the dispute `failed`, makes sure the latest investigation carries an error (it creates a failed investigation row if none exists), and leaves resolved or rejected disputes alone.
+Inline mode (`INVESTIGATE_INLINE=true`): the producer runs the same `processDispute` through `ctx.waitUntil` and marks the dispute `failed` if it throws, since inline mode has no retries. If enqueueing fails, `POST /disputes` still returns 201 with the dispute in status `failed` so an analyst can retry it. `POST /disputes` gets its enqueue function from the app (`createApp({ enqueue })` in tests).
+New reason code `execution_blocked` (shared enum, web label added): the policy said auto-resolve but the executor could not apply it (for example no duplicate pair found), so the case goes to review with an audit step `execution_blocked`. It is added by the processor, not by `applyPolicy`.
+Verified end to end on `wrangler dev` with Workers AI in inline mode: queued, investigating (step count rising), resolved by the agent in about 30 seconds, reversal posted, chain valid, case file served, metrics updated. Queue mode was exercised only through the fake batch tests; `wrangler dev` was not run with `INVESTIGATE_INLINE=false`.
+Reminder for T34: `wrangler.jsonc` still defaults `INVESTIGATE_INLINE` to `"true"`; set it to `"false"` for deploys so investigations run through Queues.
+Impact: apps/api/src/queue/*, index.ts, app.ts, routes/disputes.ts, packages/shared enums, apps/web labels, openapi.json.
+
+## D-044 · Analyst action endpoints (T17)
+
+Date: 2026-10-10 · T17
+Decision: `POST /disputes/{id}/approve|override|escalate|retry` and `PATCH /disputes/{id}/message`, all behind `cases.act`, all returning the full dispute detail. Rules, from §4:
+
+- approve: from `awaiting_review` or `escalated`. A `reject` outcome becomes action `none` (dispute `rejected`); `reverse_debit` or `refund_duplicate` is applied; any other recommendation gives 409 `no_action`; no finished investigation gives 409 `no_recommendation`. An optional `message` replaces the draft customer message in the same step.
+- override: body `{ action, reason, message? }`, reason at least 10 characters after trimming. `none` rejects, the other actions resolve.
+- escalate: only from `awaiting_review`, body `{ reason }` with the same 10 character minimum (the spec does not give a minimum; chosen so the audit trail carries a real reason).
+- message: 20 to 800 characters, only while `awaiting_review` or `escalated`; replaces `customer_message` on the latest investigation (the agent's original text stays in the audit steps).
+- retry: only from `failed`, sets `queued` and enqueues. If a retry is already underway (`queued` or `investigating`) it is a no-op.
+- Repeating approve, override or escalate on an already `resolved` or `rejected` dispute is a no-op that returns the current state and writes no action row. Every other disallowed transition is 409 `invalid_state` with the current status in `details`. If the fix cannot be applied (no duplicate pair) the answer is 409 `execution_failed` and nothing is written.
+  Atomicity: for approve and override the `analyst_actions` row and the optional message change are passed to the executor as extra statements, so ledger entry, transaction status, dispute update and audit row commit together or not at all. Escalate, message and retry use the same atomic helper. The case file in R2 is refreshed after every successful action (best effort).
+  `analyst_actions` is written through an insert-only builder (`actionInsert`); the append-only guard test still passes.
+  Verified on `wrangler dev` with a live-model case: approve gave 409 `no_action` for a manual-review recommendation, escalate (repeat was a no-op), message edit, override with a short reason gave 400, override resolved with a reversal, a second override was a no-op, the ledger showed one reversal and the audit chain verified.
+  Impact: apps/api/src/{routes/actions.ts,services/analystActions.ts,schemas/actions.ts}, agent/executor.ts (extra statements), openapi.json.
+
+## D-045 · Demo submit and eval (T18)
+
+Date: 2026-10-10 · T18
+Decision: `POST /demo/submit` (admin, `demo.use`) takes `{ count?, types?, all? }` (default 3 cases, `all` submits everything left), turns unused `demo_cases` into queued disputes (dispute insert and "consumed" mark in one atomic write), skips a case whose transaction already has an open dispute, then enqueues each. It returns `{ created, dispute_ids, remaining }`. There is no reset (D-033); the eval uses up the 40 cases and `pnpm db:reset:local` brings them back.
+`GET /demo/eval` returns `{ rows, accuracy, summary }`. `rows` keep the UI mock's fields (`dispute_id`, `expected_type`, `actual_type`, `expected_disposition`, `actual_disposition`, `match`) and add scenario, status, pending flag, per-field matches, evidence validity and duration. A case is evaluated once its latest investigation completed or failed; still running ones are `pending` and left out of the accuracy. A failed investigation counts as a miss. Actual disposition is the investigation's policy disposition, so an `execution_blocked` downgrade counts as `needs_review`. `summary` holds classification accuracy, disposition accuracy, evidence validity, average and p95 duration, a per-scenario table and the models used. Scenarios: failed_transfer, duplicate_charge (including the ambiguous pairs), unauthorised, non_delivery, legitimate.
+`pnpm eval [--profile name]` (`src/scripts/eval*.ts`) submits all cases, polls every 5 s (timeout one hour), prints the report and exits 0 when targets are met (classification and disposition at least 90%, evidence validity 100%), 1 when not, 2 when the run itself failed. `--profile` switches the active profile through `PUT /config` and restores it in a `finally`. Reads `API_URL` (default `http://localhost:8787`) and repeated `--header` flags.
+Acceptance: a scripted "expected answer" provider runs all 40 cases through the real pipeline and `runEval` reports 100% on classification, disposition and evidence; wrong answers and invented evidence are reported as misses. Verified on `wrangler dev` with the live model for two cases (both correct, valid evidence, average 46 seconds with two running together) and the CLI error paths; the full 40-case live run was not done because of its cost and time.
+Inline mode now runs at most three investigations at once (`queue/limiter.ts`) so `all: true` does not fire 40 simultaneous model calls. For deployed queue mode, set `max_concurrency` on the consumer in `wrangler.jsonc` (T34) for the same reason; also note an inline investigation shares its request's subrequest budget, so inline mode is meant for local use.
+Impact: apps/api/src/{routes/demo.ts,services/demo.ts,services/evaluation.ts,scripts/eval*.ts,queue/limiter.ts}, README.
+
+## D-046 · Orval client, fetcher and query client (T20)
+
+Date: 2026-10-10 · T20
+Decision: `orval` (in the approved stack) is a dev dependency of `apps/web`; `pnpm --filter web api:generate` reads `../api/openapi.json` and writes `app/api/generated` (tags-split, one folder per API tag, models in `generated/model`, `clean: true`). Generated files are committed (they are excluded from Prettier and ESLint) so a fresh clone typechecks without running the generator; never edit them by hand.
+Config choices found by trying them: `override.fetch.includeHttpResponseReturnType: false` makes every generated function and hook return the parsed body instead of `{ data, status, headers }`, which matches the shape the UI mocks already return, so wiring a screen is a swap of the hook. Setting `query.useMutation: true` explicitly makes Orval also generate GETs as mutations, so the defaults are used (GET becomes a query, everything else a mutation).
+`app/api/fetcher.ts` exports `apiFetch(url, init)` (the mutator), `ErrorType` and `BodyType`. Paths in the OpenAPI document already start with `/api/v1` (D-032), so the fetcher adds no base URL. It sends `credentials: 'include'`, sets JSON headers, parses JSON (empty bodies give `undefined`) and throws `ApiError` with `status`, `code`, `message`, `details` and `requestId` (from the error body, falling back to the `x-request-id` header; odd or non-JSON error bodies get code `http_error`). Network failures become `ApiError` with status 0 and code `network_error` and a friendly message; aborts are rethrown untouched so React Query can cancel cleanly.
+`ApiError` now lives in `app/api/errors.ts`; the mock layer re-exports it from `~/mocks/types` so existing mock code keeps working with the same constructor arguments.
+Query client defaults: `staleTime` 5 s, one retry for server errors and none for 4xx, no refetch on window focus, and no polling in background tabs (`refetchIntervalInBackground: false`), which covers the "pause when hidden" rule. Per-screen polling intervals (3 s list, 1.5 s detail and trace) are set by the screens in T24 to T26.
+`apps/web/vitest.config.ts` adds the `~` alias and a node environment (the Vite config loads the React Router plugin, which cannot run under Vitest).
+Verified: `/me`, `/health`, a validation error and a 404 all work through the Vite dev proxy to `wrangler dev`.
+Impact: apps/web/{orval.config.ts,vitest.config.ts,app/api/*,app/lib/query-client.ts,app/mocks/types.ts}.
+
+## D-047 · Profile `extra_body` and reasoning models on Ollama (T33 groundwork)
+
+Date: 2026-10-10 · detour between T20 and T21
+Decision: an `AI_PROFILES` entry may carry `extra_body`, an object merged into every chat request for that profile. The keys `model`, `messages`, `tools`, `tool_choice`, `max_tokens`, `temperature` and `stream` are ignored there, so a profile cannot change what the agent sends. It is never returned by `GET /config/ai-profiles`. Reason: reasoning models need a switch to turn thinking off and each server spells it differently.
+Measured on Ollama 0.34.4 with `qwen3.6:latest` (35.5B mixture of experts; capabilities tools and thinking) on the user's machine, same one-line question: default 32 s and 272 tokens; `reasoning_effort: "none"` 0.3 s and 4 tokens; `think: false` on `/v1/chat/completions` had no effect (still thinking). So the working setting for Ollama's OpenAI-compatible endpoint is `"extra_body": {"reasoning_effort": "none"}`.
+Two real investigations on that profile (duplicate charge, unauthorised payment): both classified correctly, evidence valid, chains valid, 22 and 28 seconds, 2 and 3 model turns (the model batches tool calls), 5.5K and 9.9K input tokens. The Workers AI llama model needed 7 to 8 turns and 24K to 30K input tokens for similar cases, so the speed follow-up in D-040 applies to that model, not to Qwen. The profile test endpoint takes 0.7 s on this setup.
+Impact: ai/profiles.ts, ai/providers/openai-compatible.ts, `.dev.vars.example`, README.
+
+## D-048 · Short step references and per-profile timeout (from the first on-prem eval)
+
+Date: 2026-10-10 · follow-up to T18
+Evidence from the first `pnpm eval --profile onprem` run (qwen3.6, three cases at a time): classification and disposition 95%, evidence validity 92.1%. Two cases failed on the adapter's 60 s timeout, and three finished cases cited step IDs that do not exist because the model mistyped or invented the 26 character ULIDs.
+Decision 1: tool results now carry `step_id` as a short reference, `S<n>`, where n counts tool results only (`S1` is the first tool result, `S2` the second; model and system steps are not numbered, so a short reference can never land on one), and the prompt tells the model to copy it exactly. `validateEvidence` resolves `S<n>` (case and surrounding spaces ignored) or an exact full step ID to the real step and checks it the same way as before (must be a `tool` step with `ok: true`). Anything else, including near misses such as a changed case or a typo, is rejected; nothing is guessed. The validator returns the evidence with references replaced by the real step IDs and the processor stores that version, so the stored decision, the UI and the case file always point at real steps. Integrity is unchanged: a reference only resolves to a step that exists in this investigation's hash chain.
+Decision 2: a profile may set `timeout_ms` (1000 to 900000, default 60000), used for every model call of that profile; the profile test endpoint uses the smaller of that and 15 s. The user's local profile uses 180000.
+Impact: agent/{evidence,loop,prompt,decision}.ts, queue/process.ts, ai/profiles.ts, routes/config.ts, README, `.dev.vars.example`.
+
+Result of the re-run after both fixes (qwen3.6 on Ollama, reasoning off, 40 fresh demo cases, 3 at a time): all 40 finished, no timeouts; classification 100%, disposition 97.5%, evidence validity 97.5%, average 104.7 s and p95 162.7 s per case under 3-way concurrency (first run: 95%, 95%, 92.1%, two failures). The two remaining misses came from two different cases: one cited `S1` when `S1` was still the system start step (fixed by numbering tool results only), and one failed transfer was classified correctly but cited a single piece of evidence, so the policy (two required) sent it to review (prompt now asks for at least two tool results when recommending an automatic fix). Both of those changes were made after the run and are not yet measured by an eval.
+
+## D-049 · Dashboard wired to the real API
+
+Date: 2026-10-10 · between T20 and T21
+Decision: the data screens now use the generated Orval client through `app/api/hooks.ts` (same hook names the screens already used, so the screens changed only in their imports): overview and metrics, cases list and search, case detail with live polling (list 3 s while anything is queued or investigating, detail 1.5 s while active, trace 1.5 s until done, appending steps with `after_seq`), analyst actions with the existing optimistic status updates, chain verification and case-file download, settings (profiles, switching the active profile, profile test, policy config), the audit log's investigations and actions tabs, and the demo drawer. UI types now come from the generated models via `app/api/types.ts` (`InvestigationSummary` is derived from `DisputeDetail`; `DisputeQuery` is derived from the generated list params), which removes the hand-copied type file. The settings screen keeps its four short fields; `app/api/config-map.ts` maps them to the dotted config keys.
+Still simulated in the browser (`app/mocks/`, now only session, staff, team and access events): sign-in, the Team page, and the access-changes tab. They need the staff table, `/team`, `/audit/access` and Cloudflare Access sign-in from §18 and T32. The mock disputes store and scenario builder were deleted.
+API changes made for the dashboard: `sort` now also accepts `priority` (awaiting review, escalated, failed, investigating, queued, resolved, rejected, then earliest SLA) and `updated_at`; new `GET /audit/investigations` and `GET /audit/actions` (paged, `audit.view`); trace summaries for model turns say which tools were requested or what the model said. Contract fix found by the typed client: registering a schema and then using `.nullable()` on it made the registered component itself nullable in OpenAPI (`ChainVerification`, `InvestigationSummary`); the nullable uses now wrap an unregistered base shape.
+UI notes: the trace "details" rows are now derived in the browser from the tool result (`lib/step-details.ts`: scalars and one level of nesting, money and times formatted, raw IDs and ISO duplicates hidden, untrusted tags removed). The decision card shows the provider kind only when known. Table error states (cases, audit tabs, team) use the centered layout with extra vertical padding to match the empty states.
+Verified: every generated call the screens use was exercised through the Vite proxy against the live API with the 40 evaluation disputes (filters, priority sort, search, detail, incremental trace, chain verification, case file, metrics, config, profiles, both audit lists, eval, and the typed 404 and 400 errors). Not verified: the screens were not opened in a browser in this session, so layout, polling behaviour and the new error-state spacing still need a visual check.
+
+## D-050 · Staff accounts, team management and Cloudflare Access sign-in (T32, SPEC §18)
+
+Date: 2026-10-10 · T32 and the simulated pages
+Decision: the last simulated pieces of the dashboard are real. New tables `staff` (unique email and staff ID) and `access_events` (append-only; the guard test now covers it and the repo exports only insert and read). Endpoints: `GET/POST /team` and `PATCH /team/{id}` (role, or suspend or reinstate), all behind `team.manage`; `GET /audit/access` (paged, `audit.view`); `GET /me` now returns `{ email, name, staff_id, role, auth_mode, signed_in_at }`.
+Authentication: `AUTH_MODE=access` verifies the `Cf-Access-Jwt-Assertion` token with WebCrypto, no library: RS256 only (so `alg: none` and HS256 are refused), signature against the team's JWKS, audience, issuer `https://{team domain}`, `exp` and `nbf` with 30 s leeway, and an email claim. Keys are cached for an hour in the isolate, refreshed once when an unknown key id shows up (at most once a minute), and the last good keys are reused if the key endpoint fails; with no keys it fails closed. Failures return a generic 401 and log only the reason, never the token. Service tokens are not accepted for the dashboard API because they carry no email.
+Authorisation: after identity, the person is looked up in `staff` on every request, so suspending takes effect on the next request and role changes apply immediately. No row means 403 `no_access`; suspended means 403 `suspended`; an invited person is activated on first request and a `first_sign_in` event is written; `last_sign_in_at` refreshes at most hourly. First admin: in Access mode only, while the team is empty, an email listed in `ADMIN_EMAILS` is created as an active admin (and logged); once anyone exists `ADMIN_EMAILS` no longer grants anything.
+Local development: `AUTH_MODE=dev` has no tokens. A request without a header runs as `dev@local` (a virtual admin if no staff row exists, otherwise that row). The dashboard signs in by staff ID and sends it as `x-dev-user`; the API honours that header only in dev mode (a test checks it is ignored in Access mode) and accepts a staff ID or an email. The dashboard stores the dev identity in localStorage and the code is compiled out of production builds.
+Team rules are the shared `checkRoleChange` (no self-change, never the last active admin) plus: inviting normalises the email, rejects a duplicate email or staff ID with 409 `duplicate` and `details.field`, and writes an `invited` event; changing to the current role or suspending someone already suspended is a no-op with no event; reinstating restores `active` if the person had signed in, otherwise `invited`. Through the API the last-admin rule cannot trigger (the acting admin is always a second active admin), so it is tested on the service as a safety net against races.
+The seed now includes a demo team (a real `dev@local` admin 100001, admins 100482 and 100517, analyst 100731, viewer 100905, suspended 100288, invited 100346) and three access events, also in the SQL export.
+Dashboard: the `app/mocks` folder is gone. Sign-in: in development a staff ID form checked against the real API (the token and single-sign-on steps of the simulation are removed); in production a landing page that continues to the app, which then checks `/me`; both show a notice when someone was sent back (`ended`, `suspended`, `no_access`). The shell's route loader calls `/me` through a shared query client and redirects on 401 or 403; `/me` is re-checked every minute so a suspension is noticed while the app is open. Sign-out clears the dev identity locally and goes to `/cdn-cgi/access/logout` in production. Team and Audit's access tab use the generated hooks.
+Tests: 17 new JWT tests with generated key pairs (valid, wrong audience, expired, not yet valid, bad signature, forged key id, tampered payload, wrong issuer, alg none and HS256, malformed, no email, key caching, rotation, refetch limits, key endpoint failure), 18 for the sign-in flows, about 30 for team and access log rules.
+Verified end to end on `wrangler dev` plus the Vite proxy: every seeded identity, the suspended and unknown cases, first sign-in activation, invite, duplicate, bad staff ID, promote, suspend then immediate block, reinstate, self-demotion refused, the access log. Not verified: the screens were not opened in a browser, and the Access path was tested with generated keys but not against a real Cloudflare Access application.
+Impact: apps/api/src/{auth,middleware/auth.ts,routes/{team,me,audit}.ts,services/team.ts,schemas/team.ts,db/repos/{staff,accessEvents}.ts,seed/team.ts}, migration 0001, README, apps/web/app/{lib/session.ts,api/hooks.ts,routes/{login,shell,team,audit}.tsx}.
+
+## D-051 · Tolerant decision parsing and a clearer forced final call (found testing Workers AI)
+
+Date: 2026-10-10 · quick check of the hosted profile after the staff and auth work
+Finding: Workers AI (llama-3.3-70b) sometimes sends fields in the wrong JSON type: `evidence` as a JSON-encoded string and `fraud_suspected` as `"false"`. The strict schema rejected that decision. It happened on the last allowed turn, so the only chance left was the forced final call, which answered with confidence 0 (it read "run out of turns" as a reason to report no confidence) and sent a correct duplicate-charge case to review for `low_confidence`.
+Decision 1: `normalizeDecisionArgs` runs before the strict Zod check and reads only unambiguous text encodings: an `evidence` string that parses to a JSON array, `"true"` or `"false"` (any case, trimmed) for `fraud_suspected`, and plain decimal text for `confidence`. Everything else (words like `high` or `maybe`, `0.9x`, an evidence string that parses to an object, numbers where a boolean belongs) is still rejected, and all range, length and enum checks still apply to the result. This replaces the earlier test that insisted on rejecting any string-typed value.
+Decision 2: the forced final-call message now says to base confidence on the strength of the evidence already gathered, not on the turns running out, and to send evidence as an array and `fraud_suspected` as a boolean.
+Live check on Workers AI after the change (3 cases): failed transfer and one duplicate charge resolved automatically (confidence 0.9 and 0.95, valid evidence, no rejected decisions); a second duplicate was classified `legitimate_transaction` with confidence 0.9 and went to review, which is a model judgment error and not a parsing problem. Over all six hosted runs today classification was 5 of 6 and evidence validity 6 of 6.
+Impact: apps/api/src/agent/{decision,loop}.ts and tests.
+
+## D-052 · Deploying from GitHub Actions (T34)
+
+Date: 2026-10-10 · T34
+Decision: `.github/workflows/ci.yml` has two jobs. `check` (every push and pull request): install with a frozen lockfile, `format:check`, typecheck, lint, test. `deploy` (pushes to `main` and manual runs, after `check`, in the `production` environment, one at a time, never cancelled midway): skips itself with a notice if `CLOUDFLARE_API_TOKEN` or `CLOUDFLARE_ACCOUNT_ID` is missing, otherwise runs `pnpm run deploy`: build the web app with offline icons (`build:prod`), `deploy:prepare`, then `deploy:release` (remote D1 migrations, `wrangler deploy`, bulk upload of Worker secrets, secrets file removed afterwards). Node 24; pnpm is installed explicitly (`npm install --global pnpm@11.25.0`) after Node because `pnpm/action-setup` can object to a version in both its input and `devEngines`, which could not be tested here. Third-party actions are limited to checkout and setup-node at v4.
+Provisioning without a login: `deploy:prepare` calls the Cloudflare REST API with the token, looks up the D1 database, KV namespace, R2 bucket and queues by name (names come from `wrangler.jsonc`, the KV title is `<worker>-cache`) and creates only what is missing. It is idempotent by construction and tested against a stateful fake of the API (second and third runs create nothing; similar names such as `resolve-db-old` are not mistaken for the real ones; paginated KV listing). I chose this over Wrangler's own automatic provisioning because the docs do not say what a repeat deploy does when the IDs cannot be written back to the repo, and a duplicate database would split production data. `D1_DATABASE_ID` and `KV_NAMESPACE_ID` variables skip the lookups. List endpoints were checked in the Cloudflare API docs; the create calls use the same collection paths (`POST /d1/database`, `/storage/kv/namespaces`, `/r2/buckets`, `/queues`) and have not been run against a real account.
+The committed `wrangler.jsonc` stays generic and local-safe (placeholder IDs, `AUTH_MODE` access). The deploy renders `wrangler.deploy.json` (gitignored, written next to it so relative paths hold) with real IDs and production values: `AUTH_MODE=access`, `INVESTIGATE_INLINE=false`, the Access domain and audience, `ADMIN_EMAILS`, a single `hosted` Workers AI profile (no `localhost` profile in production), and `max_concurrency: 3` on the investigation queue consumer to protect the model from bursts. Missing Access values do not fail the deploy: it ships locked (every request refused) and prints a warning, because the Access audience tag cannot exist before the Worker's address does. Secrets (`AI_KEY_HOSTED`, optional `AI_GATEWAY_AUTH_TOKEN`) go to a mode-600 temporary file and are never written to the config.
+Verified locally: `wrangler deploy --dry-run` accepts the rendered config (all bindings resolve, 70 assets read, no warnings); the production build has no reference to the public Iconify API and no dev-only routes; `wrangler dev` with the built assets serves the app at `/`, static files, SPA deep links, and `/api/*` from the Worker. Not verified: an actual deploy, the Access path against a real Access application, and the workflow running on GitHub.
+Production data: the pipeline never seeds. `db:seed:sql` now leaves out the demo team by default (`--with-team` adds it) because a non-empty team disables the first-admin bootstrap and would put fake admins into production. `pnpm deploy` is a built-in pnpm command, so the documented command is `pnpm run deploy`.
+Impact: .github/workflows/ci.yml, apps/api/src/{deploy,scripts/prepare-deploy.ts,test/fakeCloudflare.ts}, package scripts, .gitignore, README (deploy section rewritten).
+
+## D-053 · R2 is optional at deploy time (first CI run)
+
+Date: 2026-10-11 · T34
+Finding: the first real deploy run stopped with `GET /r2/buckets failed with 403: Please enable R2 through the Cloudflare Dashboard (code 10042)`. R2 must be switched on once per account (and can ask for a payment method), which is an account setting and not a token problem. The error hint also wrongly told the user to check token permissions.
+Decision: `CloudflareApiError` now carries Cloudflare's error code, and code 10042 produces its own hint. The provisioning step treats "R2 not enabled" as a normal outcome: everything else (D1, KV, queues) is still set up, the rendered config leaves out the `r2_buckets` binding, and the deploy prints a warning with the fix. Other R2 failures (wrong token, server errors) still stop the deploy. The app already supports a missing bucket: the case-file endpoint builds the file on request when no snapshot exists, analyst actions and finished investigations skip the snapshot (`writeCaseFile` returns false), and none of that fails a request. Once R2 is enabled, the next deploy creates the bucket and adds the binding on its own. Verified with a Wrangler dry run of the no-R2 config and with tests that run the case-file endpoint, an analyst action and a full investigation with no bucket at all.
+Also found by the new tests before it reached production: an edit that stopped the error code from being passed along had silently not applied, which would have made the fallback never trigger.
+Impact: apps/api/src/deploy/*, scripts/prepare-deploy.ts, agent/caseFile.ts, routes/disputes.ts, services/analystActions.ts, README.
+
+## Theme taken from the sibling design system
+
+- Palette, radii, type and focus/button/brand tokens now follow the sibling design system: navy-ink text on blue-slate neutrals in light, graphite in dark, cobalt accent (own button token), ink brand colour, cobalt focus, radii 6/10/14/20, headings at 600.
+- Primary colour is cobalt (`#2450d6` light, `#7b9bff` dark), chosen over teal, mulberry and ink from a side-by-side preview; the sibling system's orange and navy are not used. Info moved to teal to stay clear of the blue. Added `--danger-contrast` for text on destructive buttons.
+- New dependencies: `@fontsource-variable/figtree` (UI face) and `@fontsource-variable/nunito` (wordmark), replacing Geist for sans. Geist Mono stays for IDs and code.
+- Cards lose the rest shadow, section card headers lose their rule, gradient strip removed from the decision card, KPI sparkline and progress bar removed, greeting dropped from Overview, CBN window note moved into the header line.
+- Outcomes chart uses accent for auto-resolved, warning and danger for their meanings, and neutral steps for the rest.
+- `docs/UI-DESIGN.md` §2.1 to §2.3 still list the old violet values.
+
+## D-054 · Migrate the web UI to Material 3 Expressive (M3-0)
+
+Date: 2026-11-06 · Phase 0 of the Material migration
+Decision: the web app moves from the sibling-system theme to Material 3 Expressive. Radix primitives and Tailwind v4 stay; components are restyled to the M3 spec rather than replaced by a component library. Spacious density first; compact density is a later phase. Light and dark schemes from day one, high-contrast schemes after the base is stable.
+Why not a library: `@material/web` says in its README that it is in maintenance mode pending new maintainers and has no Expressive components. MUI follows an older Material spec and would replace Radix and the whole `components/ui` layer.
+Source of values: token numbers were read from the `@material/web` 2.5.0 package (Apache-2.0): `tokens/versions/latest/sass` and `labs/gb/styles` (including an official `tailwind.scss` mapping of `--md-sys-*` onto Tailwind v4 `@theme`). Values are copied into our own `tokens.css`; the package is not a dependency. The m3.material.io pages render client-side and could not be fetched, so spec prose (component anatomy, Expressive behaviors) is not verified from the site; every component is checked against the token files above and, where they are silent, recorded here.
+Impact: apps/web/app/styles, components, routes; docs/M3-MIGRATION.md holds the mapping and phases.
+
+## D-055 · Dynamic color with material-color-utilities (M3-0)
+
+Date: 2026-11-06
+Decision: add `@material/material-color-utilities` 0.4.0 (Apache-2.0, no runtime dependencies, published 2026-01-21) so the palette is generated at runtime from a seed color. It exports `DynamicScheme`, `Variant`, `SchemeTonalSpot`, `SchemeExpressive`, `SchemeVibrant`, `SchemeFidelity`, contrast levels from -1 to 1 and a spec version option.
+Seed: default stays the current cobalt `#2450d6`. Open for review: whether the seed is chosen per browser (Settings, Appearance) or also set per organisation through config.
+Variant: default is Tonal Spot so the primary stays recognisably the brand blue. The library's `SchemeExpressive` variant is a different thing from the Expressive design language: it detaches the primary hue from the seed. Shape, motion and type are Expressive regardless of the variant.
+No flash on load: the computed variables are cached in `localStorage` and applied by the inline theme script before first paint, as the theme class is today.
+Semantic status colors (success, warning, info) are M3 custom colors, generated by the same library and harmonized toward the primary, each with color, on-color, container and on-container roles.
+Impact: apps/web/package.json, app/lib/theme.tsx, app/styles/tokens.css.
+
+## D-056 · Roboto Flex and Roboto Mono (M3-0)
+
+Date: 2026-11-06
+Decision: `@fontsource-variable/roboto-flex` 5.3.0 (import the `full.css` build, which keeps the wght, wdth, opsz and GRAD axes the Expressive type scale uses) and `@fontsource-variable/roboto-mono` 5.3.0 replace Figtree, Nunito, Geist and Geist Mono. The wordmark moves from Nunito to Roboto Flex with width and weight axes. Old font packages are removed in the cleanup phase, not before, so each phase builds.
+Impact: apps/web/package.json, tokens.css, brand-mark.
+
+## D-057 · Material Symbols replace Hugeicons (M3-0)
+
+Date: 2026-11-06
+Decision: icons come from `@iconify-json/material-symbols` (1.2.97), Rounded style, with the filled variant for selected states. The `AppIcon` wrapper, the semantic keys in `app/lib/icons.ts` and the offline bundle script stay; only the names and the Iconify prefix change. `icons:check` and `icons:build` are updated for the new prefix. Production still makes no runtime call to the public Iconify API. Rule 15 in CLAUDE.md names Hugeicons and needs the same one-word edit when this lands (Phase 2).
+Impact: app/lib/icons.ts, app-icon.tsx, scripts/icons-*.mjs, package.json.
+
+## D-058 · Spring motion without a new dependency (M3-0)
+
+Date: 2026-11-06
+Decision: the Expressive spring tokens are kept as data (spatial: fast 1400/0.9, default 700/0.9, slow 300/0.9; effects: fast 3800/1, default 1600/1, slow 800/1; stiffness/damping). CSS has no springs, so for CSS transitions we precompute each token into a `linear()` easing curve and a duration at build time, exposed as `--md-sys-motion-spring-*`. Shape morph on press and layout movement use the `motion` package already in the app with the same stiffness and damping. Duration and cubic-bezier easing tokens from the spec stay for simple fades. `prefers-reduced-motion` switches springs to effects-only fades.
+Impact: tokens.css, a small token script, components with press, selection and enter animations.
+
+## D-059 · Spacious density is the baseline (M3-0)
+
+Date: 2026-11-06
+Decision: components are built at M3's default (spacious) sizes. Sizes read from a density token so compact can be added later without editing components. Two existing workarounds conflict with this and are removed in Phase 4: the `--app-zoom: 0.9` scale under 1200px and the hard hide of the app under 1024px (`screen-too-small`). They are replaced by M3 window size classes (compact, medium, expanded) with a navigation bar, rail and drawer.
+Impact: tokens.css, shell, screen-too-small.
+
+## D-060 · Phase 1 token layer (M3-1)
+
+Date: 2026-11-06 · Phase 1 of the Material migration
+Built: `app/lib/m3/` (options, scheme, spring, runtime, use-dynamic-color), `app/styles/m3.css` (shape, state, focus, elevation, motion), `app/styles/m3.generated.css` (colors for light, dark and `prefers-contrast: more`, plus spring tokens; written by `pnpm --filter web tokens:generate`, ignored by Prettier, checked by a test that fails when it is stale).
+Spec version `2025`, variant Tonal Spot, seed `#2450d6`. For this seed the variants give primary `#515d8c` (Tonal Spot), `#044ae5` (Vibrant), `#0037b4` (Fidelity), `#455aaa` (Expressive variant, hue detached from the seed). Changing the default is one constant in `options.ts`.
+Status colors: `success`, `warning`, `info` are built from a tonal palette of the source color harmonized toward the seed, on fixed tones (light 40/100/90/10, dark 80/20/30/90, with medium and high contrast sets). The first attempt used the Fidelity scheme and produced dark containers, because Fidelity puts the source color in the container role; tests caught it.
+Tests: every text pair (on-X on X, on-surface on all five containers, on-surface-variant, status on surface and on container) is at least 4.5:1 for 6 seeds, 6 variants and both modes; at least 7:1 at high contrast on the default seed; outline at least 3:1 on surface.
+Legacy names: `--bg`, `--surface`, `--accent`, `--danger` and the rest are now aliases of M3 roles in `tokens.css`, so every screen already uses the generated palette. One rename was unavoidable because Tailwind's `surface` now means the M3 page surface: 83 uses of the old card `surface` became `surface-container-low` and 18 uses of `bg` became `surface`. `--color-secondary` and `--color-primary` now mean the M3 roles (no usage of the old secondary existed).
+Not changed yet: radii (Tailwind `rounded-*` still 6/10/14/20, M3 shape tokens exist beside them), fonts, icons, density, `--app-zoom`. Those are Phases 2 to 4.
+Runtime dynamic color: `applyDynamicTheme` loads the generator on demand, writes a `<style id="m3-dynamic-theme">` with boosted specificity (`html:root`, `html.dark`) and caches it in `localStorage` (`resolve-m3-theme`); the inline init script re-inserts it before first paint. The library is not in any client chunk until a seed picker calls it (checked in the production build). There is no picker yet; it belongs to Settings in Phase 7.
+New dev dependency: `tsx` in `apps/web` (already used by the api package) because `@material/material-color-utilities` has an extensionless internal import that plain Node cannot load. Vitest inlines that package for the same reason.
+Not verified: no screenshots (no browser available in this session). The compiled CSS was inspected and the dev server returns 200 for `/` and `/design`; contrast was checked by test, not by eye. Status color tone sets were checked at standard and high contrast only.
+Impact: apps/web/{app/lib/m3,app/styles,scripts,vitest.config.ts,package.json}, .prettierignore, README, 51 component and route files for the class rename.
+
+## D-061 · Phase 2: type, icons and shape (M3-2)
+
+Date: 2026-11-06
+Fonts: `@fontsource-variable/roboto-flex` (the `opsz.css` build: weight and optical size, about 84 KB for Latin) and `@fontsource-variable/roboto-mono`. Roboto Flex has no `ROND` axis, so the emphasized styles use only the weights from the spec (500 or 700) and the browser's automatic optical sizing; the wordmark is Roboto Flex at weight 800. Removed: Figtree, Nunito, Geist, Geist Mono. `html` is now 100% (it was 95%), so rem sizes match the spec's px values.
+Type scale: `app/lib/m3/typescale.ts` is the single source (15 styles, regular and emphasized, sizes, line heights, tracking and weights from the `@material/web` token files). It generates `m3-type.generated.css` (a Tailwind `@theme` plus an `@source inline` safelist so gallery classes built from strings still compile) and feeds the `tailwind-merge` config in `cn()`. Without that config `text-body-md` was read as a text color and silently dropped next to `text-text-2`; the same bug existed for the old `text-small` and `text-h2`. Tests cover it.
+Class mapping applied to 238 uses: display to emphasized-headline-lg, kpi to emphasized-display-sm, meter to emphasized-headline-md, h1 to emphasized-headline-sm, h2 to emphasized-title-lg, h3 to emphasized-title-md, body and small to body-md, caption to label-md, code to body-sm. Body and small are now the same size (14px); the old 13px had no M3 equivalent. Headings use the emphasized set to keep roughly the weight they had.
+Icons: `@iconify-json/material-symbols` 1.2.97, Rounded. In this Iconify set the plain `-rounded` glyph is the filled one and `-outline-rounded` is outlined, so every key resolves to the outlined name (the M3 default) and the five `nav.*` keys also have a filled name in `ICONS_FILLED`, used when the item is selected (`AppIcon filled`). 47 keys, 53 bundled icons. `icons:check` passes against the live Iconify API, the local set and the offline bundle; `build:prod` still has no runtime Iconify calls. Smartphone has no `-rounded` icon; `phone-android` is used. Removed `@iconify-json/hugeicons`. CLAUDE.md rule 15 and the stack line now say Material Symbols.
+Shape: Tailwind radii follow Google's mapping: xs 4, sm 8, md 12, lg 16, xl 20, 2xl 28, 3xl 32, 4xl 48, all pointing at `--md-sys-shape-corner-*`. Existing `rounded-*` classes grew by 2 to 4 px.
+Not verified: no screenshots. Glyph choices for the trace and type icons are my picks from the Material Symbols names and have not been looked at; `/_dev/icons` shows them all.
+Impact: apps/web/{app/styles,app/lib/{icons.ts,cn.ts,m3/typescale.ts},app/components,app/routes,app/design,app/brand,scripts,package.json}, README, CLAUDE.md.
+
+## D-062 · Phase 3A: actions (M3-3a)
+
+Date: 2026-11-06
+Source: sizes, shapes and colors read from `@material/web` 2.5.0 component tokens (`button-{xsmall..xlarge}`, `icon-button-*`, `fab*`, `extended-fab-*`, `filter-chip`, `assist-chip`, `outlined-segmented-button`, `button-filled|tonal|outlined|text|elevated`).
+Button: variants `filled`, `tonal`, `elevated`, `outlined`, `text` and `destructive` (filled with the error roles; M3 has none, so this one is ours). Sizes `xs` 32, `sm` 40 (default), `md` 56, `lg` 96, `xl` 136 px, with the spec's padding, gap and label style per size. Shapes `round` (default) and `square`. Pressing morphs the corners to the spec's pressed shape using the fast spatial spring (a `linear()` transition on `border-radius`); the round radius is half the height rather than `9999px`, so the morph is visible. Toggle buttons (`selected` prop, `aria-pressed`) swap round and square. State layers (8, 12, 12 percent) come from a shared `m3-state-layer` utility on a `::before`; disabled is 12 percent container and 38 percent content; the focus ring is 3 px, 2 px outside, in `secondary` as the spec says (`--focus` changed from primary).
+No ripple: Expressive replaces it with the shape morph and state layer.
+Defaults kept for migration: the default variant stays `outlined` (the old `secondary`), although M3's own default is filled, so the 71 buttons that name no variant keep their meaning. `size="icon"` and `size="icon-sm"` still exist on `Button` (40 and 32 px squares) so the 12 existing icon buttons did not need rewriting; new code should use `IconButton`, which adds the standard, filled, tonal and outlined styles, narrow and wide widths, and a filled glyph when selected.
+Migration: 75 `<Button>` tags rewritten by a brace-aware script (`primary` to `filled`, `secondary` to `outlined`, `ghost` to `text`, `size="sm"` to `xs` so the compact buttons stay compact); `buttonStyles` call sites updated; the decision card's action variants renamed. Default buttons are now 40 px instead of 36 px, in line with the spacious decision.
+New: `IconButton`, `Fab` (small, medium, large, extended; five tones, elevation 3), `Chip` (assist, filter with check, input with remove, suggestion; 32 px, small radius). Segmented control rebuilt as the outlined segmented button (40 px, outline, secondary container when selected, a check replaces the icon); it lost the sliding thumb.
+Icon sizes now include 28, 32, 36 and 40 (large icon buttons and FABs).
+Gallery: `/design` has an Actions section with every variant, size, shape, toggle, state, icon button, FAB and chip.
+Not verified: no screenshots; the shape morph and chip padding were checked in the compiled CSS, not on screen. Large and extra large buttons exist but nothing uses them yet.
+Impact: components/ui/{button,icon-button,fab,chip,segmented-control}.tsx, styles/tokens.css, design/actions.tsx, routes/design.tsx and about 30 files that use Button.
+
+## D-063 · Phase 3B: inputs (M3-3b)
+
+Date: 2026-11-06
+Text fields: outlined, 56 px, 4 px radius, 1 px `outline` border (hover `on-surface`, focus `primary` plus a 2 px ring, error `error`), body-large text. The label floats onto the border when the field is focused or has a value; it is a `<label>` that follows the input and reacts to `:placeholder-shown`, so `Input` and `Textarea` always carry a placeholder (a single space unless one is given). A real placeholder stays hidden until focus, but only inside `Field`; a bare `Input` (the cases search) keeps a normal visible placeholder and is 40 px tall. The label's background matches the field's fill (`surface-container-low`) to notch the outline, so a field on a surface of another color shows its own fill. Supporting and error text sit below in body-small. `Field`'s call signature did not change, so none of its 17 call sites were edited.
+Select: native `<select>` restyled as an outlined field (40 px, or 32 px small) with a trailing arrow; it has no floating label. The M3 menu-style select needs a Radix Select and is left for Phase 3C with menus.
+Checkbox: native input hidden over a 40 px state layer, 18 px box with 2 px border, check icon, primary when selected, error when `aria-invalid`. Indeterminate is not built; nothing uses it.
+Radio: 20 px ring with 10 px dot inside a 40 px state layer. Switch: 52 by 32 px track, 2 px outline; the handle is 16 px unselected, 24 px selected and 28 px while pressed, moved with the fast spatial spring (the `m3-spatial` utility). No icon in the handle. Slider: 16 px track (`primary` over `secondary-container`), 4 by 44 px handle that narrows to 2 px on press, with a 6 px gap cut around it by an outline in the surface color; this assumes the slider sits on `surface-container-low`. OTP boxes follow the outlined field style at 56 px.
+Cases filter rows grew to 40 px to hold the checkbox target. Gallery: a new Inputs section replaces the old input and segmented specimens (segmented lives in Actions).
+Not verified: no screenshots; floating-label behavior, the notch and the switch handle motion were checked in compiled CSS only.
+Impact: components/ui/{field,checkbox,form-controls,select,otp-input}.tsx, styles/tokens.css, routes/cases.tsx, design/{inputs,controls}.tsx, routes/design.tsx.
+
+## D-064 · Phase 3C: containers and overlays (M3-3c)
+
+Date: 2026-11-06
+Values from `@material/web` 2.5.0 tokens (`dialog`, `sheet-side`, `plain-tooltip`, `snackbar`, cards, `primary-navigation-tab`, `banner`).
+Dialog: `surface-container-high`, 28 px radius (`rounded-2xl`), elevation 3, headline-small title, no border; the footer lost its top rule and tinted background and holds the actions at the end, as in the spec. The scrim lost its blur (the spec scrim is a flat 32% color). Dialog tones use the M3 container roles (info, warning from the custom status colors, danger from `error-container`). The side sheet is `surface-container-low`, 16 px start corners, elevation 1, title-large. The command palette and settings save bar use the same dialog and snackbar treatments.
+Popover is a menu surface (`surface-container`, 12 px radius, elevation 2). The spec token says 4 px for menus; that looked inconsistent next to 12 px cards, so 12 px is my choice. The real menu pattern (list items with state layers) has no component yet; nothing in the app needs it beyond the user menu.
+Tooltip: plain tooltip, `inverse-surface`, body-small, 4 px radius, no arrow (the spec has none). Snackbar (sonner): `inverse-surface`, 4 px radius, elevation 3, action in `inverse-primary`.
+Tabs: primary tabs, 48 px tall, title-small labels, a 3 px indicator with rounded top corners, divider in `surface-variant`, state layer on hover; the count chip uses `surface-container-high`.
+Banner: status containers (`*-container` with `on-*-container` text), no border, title-small.
+Cards: new `Card` (elevated, filled, outlined) and `InteractiveCard` (state layer, corners morph on press). `SectionCard` and the other existing panels were not switched: they keep `surface-container-low` with a hairline, which is close to an elevated card without the shadow. I left them because changing every panel's fill changes the whole app, and I cannot look at it. Switching them is one class string in `SectionCard` if you want it.
+Not built: M3 menu list, date and time pickers, bottom sheets, full-screen dialog, search bar. None are used.
+Not verified: no screenshots; contrast of the new pairings follows the role pairings tested in Phase 1.
+Impact: components/ui/{dialog,sheet,popover,tooltip,toaster,tabs,banner,card}.tsx, components/command-palette.tsx, routes/settings.tsx, design/cards.tsx.
+
+## D-065 · Phase 3D: indicators (M3-3d)
+
+Date: 2026-11-06
+Spinner is now the Material circular indicator: a round-capped arc that grows and shrinks while rotating (rotation 1.568 s, arc 1.333 s), without a track. `CircularProgress` is the 48 px standalone version; the 16 px inline version is what buttons use. Under reduced motion the arc stops at a fixed length instead of collapsing to a dot.
+`LoadingIndicator` (Expressive): 48 px circle (optional `primary-container` container) holding a 38 px shape that rotates and changes corner radius. This is an approximation: the real indicator morphs between polygons (cookie, pentagon and so on), which needs a path-morphing library or hand-built SVG paths; I did not add either. Revisit if it is visible enough to matter.
+Linear progress (`ProgressBar`): 4 px, `primary` on `surface-container-highest`, rounded ends; tones map to the status roles; the wavy Expressive variant is not built.
+`Badge`: 6 px error dot, or a 16 px count with label-small, capped at `max`+. Avatar: 40 px, `primary-container`. Status, risk, role and type pills use container and on-container roles; they stay fully rounded pills, not 8 px chips, to keep how the app reads.
+Skeletons keep the existing shimmer (M3 has no skeleton spec).
+Phase 3 is complete: actions (D-062), inputs (D-063), containers and overlays (D-064), indicators (D-065). Open items for later phases: menu list pattern, Radix select with menu, wavy progress, polygon loading indicator, `SectionCard` fill, indeterminate checkbox.
+Impact: components/ui/{spinner,badge,avatar,status-pill,risk-pill,role-pill,type-badge}.tsx, components/charts/progress-bar.tsx, styles/tokens.css, design/indicators.tsx.
+
+## D-066 Shell navigation and rounded controls (Phase 4)
+
+- Window size classes: under 600px a bottom navigation bar, 600 to 839px a collapsed rail (toggle disabled), 840px and up a drawer that can collapse to a rail (persisted in `resolve-sidebar-collapsed`).
+- Top app bar is 64px on `surface` with a full-radius search bar; search becomes an icon button under 640px.
+- Removed `--app-zoom`, `ui-zoom`, `h-app`, `.app-root` zoom and `ScreenTooSmall`. Screens below 840px are not redesigned until Phase 7.
+- Footer items (Demo, dev design/brand) are not shown in the bottom bar; reachable by the command palette.
+- Per user request, text inputs and selects are fully rounded (pill); textarea uses `rounded-3xl`. Buttons already default to the round shape.
+
+## D-067 Data components (Phase 5)
+
+- Kept the hand-built cases table (keyboard row navigation, aria-sort) instead of moving to TanStack Table; the plan's wording did not require it and the swap adds risk without user value. Restyled to M3: 28px container, `surface-container` header at 48px, rows 64px (spacious) or 56px, state-layer hover and focus, `secondary-container` selected row with a primary edge.
+- KPI card is a filled `surface-container-low` card with 28px shape; charts and the SLA ring use M3 roles (`primary`, `outline-variant`, status colors). SLA ring stroke is 3.
+
+## D-068 Product components (Phase 6)
+
+- Decision card, section card: filled `surface-container-low` cards, 28px shape, no border. Inner dividers use `outline-variant`.
+- Trust cues keep their meaning: integrity badge is a pill in `success-container` (verified) or `error-container` (failed), so a broken chain is visible without reading text. Failure and override markers use container roles with matching on-colors.
+- Evidence chip is an assist chip in `secondary-container`, 32px, with a state layer. Untrusted quote keeps a 4px left rule in `outline-variant`.
+- The AI gradient (`--ai-from` primary, `--ai-to` tertiary) is kept for model steps and the confidence arc.
+- Provider pill, error card and command palette selection moved to container roles in the same pass.
+
+## D-069 Screens (Phase 7)
+
+- All routes moved from legacy color names to M3 roles. Outlined containers (tables, panels) use `rounded-xl border-outline-variant bg-surface`; filled cards use `surface-container-low`.
+- Settings gets an Appearance card (seed color, palette style, contrast, reset) backed by `useDynamicColor`. Per browser, not per user, so no API change.
+- Layouts keep their existing breakpoints. Case detail's three-column grid collapses below `lg`; screens were not redesigned for phones beyond that. Revisit with compact density.
+
+## D-070 Cleanup (Phase 8)
+
+- Removed every legacy color alias (`--bg`, `--surface-2`, `--text-2`, `--accent*`, `--danger*`, `--border*`, shadcn names such as `card`, `muted`, `ring`) from `tokens.css`; all code uses M3 roles. Kept `--focus`, `--ai-*`, `--scrim`, `--shadow-1/2` and the duration aliases.
+- `/design` and `/dev/tokens` share one swatch list in `token-data.ts` in M3 role names.
+- Old fonts and Hugeicons were already gone from `package.json`. `build:prod` (offline icons) output contains no Iconify API URLs.
+- README and `.example` files need no change: no new commands or env vars.
+- Not verified: a visual or screen-reader pass in a browser. Contrast is covered by unit tests on generated schemes only.
