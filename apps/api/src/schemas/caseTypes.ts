@@ -200,6 +200,7 @@ export const packSchema = z
     key: kebabKey,
     name: z.string(),
     description: z.string(),
+    connection: z.object({ key: kebabKey, base_url: z.string().url() }).optional(),
     tools: z.array(z.object({ definition: z.unknown(), sample: z.record(z.string(), scalar) })),
     case_type: caseTypeDefinitionSchema,
   })

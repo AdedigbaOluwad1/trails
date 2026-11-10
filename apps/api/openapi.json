@@ -2564,7 +2564,7 @@
           },
           "mask": {
             "type": "string",
-            "enum": ["none", "email", "phone", "account", "last4", "full"]
+            "enum": ["none", "email", "phone", "account", "last4", "name", "full"]
           }
         },
         "required": ["path", "meaning"]
@@ -3333,6 +3333,77 @@
         },
         "required": ["definition"]
       },
+      "PackList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PackSummary"
+            }
+          }
+        },
+        "required": ["items"]
+      },
+      "PackSummary": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{1,63}$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "tool_count": {
+            "type": "integer"
+          },
+          "imported": {
+            "type": "boolean"
+          }
+        },
+        "required": ["key", "name", "description", "tool_count", "imported"]
+      },
+      "ImportPackResult": {
+        "type": "object",
+        "properties": {
+          "case_type_id": {
+            "type": "string"
+          },
+          "case_type_version_id": {
+            "type": "string"
+          },
+          "tool_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "missing_connections": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{1,63}$"
+            }
+          }
+        },
+        "required": ["case_type_id", "case_type_version_id", "tool_ids", "missing_connections"]
+      },
+      "ImportPackBody": {
+        "type": "object",
+        "properties": {
+          "connection_map": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "default": {}
+          }
+        }
+      },
       "ImportCurlResult": {
         "type": "object",
         "properties": {
@@ -3349,7 +3420,7 @@
                 },
                 "mask": {
                   "type": "string",
-                  "enum": ["none", "email", "phone", "account", "last4", "full"]
+                  "enum": ["none", "email", "phone", "account", "last4", "name", "full"]
                 },
                 "reason": {
                   "type": "string"
@@ -3576,77 +3647,6 @@
           }
         },
         "required": ["rules", "default"]
-      },
-      "PackList": {
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PackSummary"
-            }
-          }
-        },
-        "required": ["items"]
-      },
-      "PackSummary": {
-        "type": "object",
-        "properties": {
-          "key": {
-            "type": "string",
-            "pattern": "^[a-z][a-z0-9-]{1,63}$"
-          },
-          "name": {
-            "type": "string"
-          },
-          "description": {
-            "type": "string"
-          },
-          "tool_count": {
-            "type": "integer"
-          },
-          "imported": {
-            "type": "boolean"
-          }
-        },
-        "required": ["key", "name", "description", "tool_count", "imported"]
-      },
-      "ImportPackResult": {
-        "type": "object",
-        "properties": {
-          "case_type_id": {
-            "type": "string"
-          },
-          "case_type_version_id": {
-            "type": "string"
-          },
-          "tool_ids": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "missing_connections": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "pattern": "^[a-z][a-z0-9-]{1,63}$"
-            }
-          }
-        },
-        "required": ["case_type_id", "case_type_version_id", "tool_ids", "missing_connections"]
-      },
-      "ImportPackBody": {
-        "type": "object",
-        "properties": {
-          "connection_map": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "string"
-            },
-            "default": {}
-          }
-        }
       },
       "CasePage": {
         "type": "object",
@@ -9294,6 +9294,136 @@
         }
       }
     },
+    "/api/v1/packs": {
+      "get": {
+        "operationId": "listPacks",
+        "tags": ["Packs"],
+        "summary": "Packs that can be imported",
+        "responses": {
+          "200": {
+            "description": "Packs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PackList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only admins import packs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/packs/{key}/import": {
+      "post": {
+        "operationId": "importPack",
+        "tags": ["Packs"],
+        "summary": "Import a pack: its tools and its case type",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{1,63}$",
+              "example": "failed-withdrawal"
+            },
+            "required": true,
+            "name": "key",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportPackBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "What was created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportPackResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only admins import packs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A connection the pack needs is missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/tools/import-curl": {
       "post": {
         "operationId": "importToolFromCurl",
@@ -9523,142 +9653,6 @@
           },
           "404": {
             "description": "Not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/packs": {
-      "get": {
-        "operationId": "listPacks",
-        "tags": ["Packs"],
-        "summary": "Packs that can be imported",
-        "description": "Contract only until K09 lands. Requires case_types.manage.",
-        "x-task": "K09",
-        "x-permission": "case_types.manage",
-        "responses": {
-          "200": {
-            "description": "Packs that can be imported",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PackList"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/packs/{key}/import": {
-      "post": {
-        "operationId": "importPack",
-        "tags": ["Packs"],
-        "summary": "Import a pack: its tools and its case type",
-        "description": "Contract only until K09 lands. Requires case_types.manage.",
-        "x-task": "K09",
-        "x-permission": "case_types.manage",
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "pattern": "^[a-z][a-z0-9-]{1,63}$",
-              "example": "failed-withdrawal"
-            },
-            "required": true,
-            "name": "key",
-            "in": "path"
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ImportPackBody"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Import a pack: its tools and its case type",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ImportPackResult"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict with the current state",
             "content": {
               "application/json": {
                 "schema": {

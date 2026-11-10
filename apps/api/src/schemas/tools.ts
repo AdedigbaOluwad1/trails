@@ -11,7 +11,7 @@ export const FIELD_KINDS = [
   'timestamp',
   'identifier',
 ] as const;
-export const MASK_KINDS = ['none', 'email', 'phone', 'account', 'last4', 'full'] as const;
+export const MASK_KINDS = ['none', 'email', 'phone', 'account', 'last4', 'name', 'full'] as const;
 
 export const bindingSchema = z
   .union([

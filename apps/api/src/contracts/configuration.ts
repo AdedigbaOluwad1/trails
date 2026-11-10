@@ -1,10 +1,4 @@
-import { z } from '@hono/zod-openapi';
-import {
-  importPackBodySchema,
-  importPackResultSchema,
-  packSummarySchema,
-} from '../schemas/caseTypes';
-import { idPathParam, kebabKey } from '../schemas/primitives';
+import { idPathParam } from '../schemas/primitives';
 import { simulateBodySchema, simulationResultSchema } from '../schemas/simulator';
 import {
   importCurlBodySchema,
@@ -12,13 +6,10 @@ import {
   toolTestBodySchema,
   toolTestResultSchema,
 } from '../schemas/tools';
-import { define, itemsOf } from './define';
+import { define } from './define';
 
 const toolId = idPathParam('tol_01J9Z');
 const caseTypeId = idPathParam('ct_01J9Z');
-const packKey = z.object({
-  key: kebabKey.openapi({ param: { name: 'key', in: 'path' }, example: 'failed-withdrawal' }),
-});
 
 export const configurationContracts = [
   define({
@@ -57,29 +48,5 @@ export const configurationContracts = [
     body: simulateBodySchema,
     ok: simulationResultSchema,
     errors: [404],
-  }),
-  define({
-    id: 'listPacks',
-    method: 'get',
-    path: '/packs',
-    tag: 'Packs',
-    summary: 'Packs that can be imported',
-    task: 'K09',
-    permission: 'case_types.manage',
-    ok: itemsOf(packSummarySchema, 'PackList'),
-  }),
-  define({
-    id: 'importPack',
-    method: 'post',
-    path: '/packs/{key}/import',
-    tag: 'Packs',
-    summary: 'Import a pack: its tools and its case type',
-    task: 'K09',
-    permission: 'case_types.manage',
-    params: packKey,
-    body: importPackBodySchema,
-    ok: importPackResultSchema,
-    status: 201,
-    errors: [404, 409],
   }),
 ];

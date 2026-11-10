@@ -14,5 +14,6 @@ export const ImportCurlResultSuggestedMasksItemMask = {
   phone: 'phone',
   account: 'account',
   last4: 'last4',
+  name: 'name',
   full: 'full',
 } as const;

@@ -1,4 +1,4 @@
-import { maskAccount } from '../agent/tools/mask';
+import { maskAccount, maskName } from '../agent/tools/mask';
 import type { ToolDefinitionData } from './inputs';
 
 export type ResponseField = ToolDefinitionData['response']['fields'][number];
@@ -36,6 +36,7 @@ export function applyMask(mask: ResponseField['mask'], value: unknown): unknown 
   if (mask === 'full') return '[redacted]';
   const text = String(value);
   if (mask === 'email') return maskEmail(text);
+  if (mask === 'name') return maskName(text);
   if (mask === 'phone' || mask === 'last4') return maskLast4(text);
   return maskAccount(text);
 }

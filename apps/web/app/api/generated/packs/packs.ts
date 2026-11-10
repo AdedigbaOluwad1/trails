@@ -66,7 +66,6 @@ export const getListPacksUrl = () => {
 }
 
 /**
- * Contract only until K09 lands. Requires case_types.manage.
  * @summary Packs that can be imported
  */
 export const listPacks = async ( options?: Parameters<typeof apiFetch>[1]): Promise<PackList> => {
@@ -113,10 +112,7 @@ export type ListPacksQueryResult = NonNullable<Awaited<ReturnType<typeof listPac
 export type ListPacksQueryError = ErrorType<Error>
 
 
-/**
- * Contract only until K09 lands. Requires case_types.manage.
- * @summary Packs that can be imported
- */
+/** @summary Packs that can be imported */
 export function useListPacks<TData = Awaited<ReturnType<typeof listPacks>>, TError = ErrorType<Error>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPacks>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -127,10 +123,7 @@ export function useListPacks<TData = Awaited<ReturnType<typeof listPacks>>, TErr
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * Contract only until K09 lands. Requires case_types.manage.
- * @summary Packs that can be imported
- */
+/** @summary Packs that can be imported */
 export function useListPacks<TData = Awaited<ReturnType<typeof listPacks>>, TError = ErrorType<Error>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPacks>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -141,18 +134,12 @@ export function useListPacks<TData = Awaited<ReturnType<typeof listPacks>>, TErr
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * Contract only until K09 lands. Requires case_types.manage.
- * @summary Packs that can be imported
- */
+/** @summary Packs that can be imported */
 export function useListPacks<TData = Awaited<ReturnType<typeof listPacks>>, TError = ErrorType<Error>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPacks>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * Contract only until K09 lands. Requires case_types.manage.
- * @summary Packs that can be imported
- */
+/** @summary Packs that can be imported */
 export function useListPacks<TData = Awaited<ReturnType<typeof listPacks>>, TError = ErrorType<Error>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPacks>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
@@ -179,7 +166,6 @@ export const getImportPackUrl = (key: string,) => {
 }
 
 /**
- * Contract only until K09 lands. Requires case_types.manage.
  * @summary Import a pack: its tools and its case type
  */
 export const importPack = async (key: string,
@@ -246,10 +232,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ImportPackMutationError = ErrorType<Error>
     export type ImportPackMutationVariables = {key: string;data: BodyType<ImportPackBody>}
 
-    /**
- * Contract only until K09 lands. Requires case_types.manage.
- * @summary Import a pack: its tools and its case type
- */
+    /** @summary Import a pack: its tools and its case type */
 export const useImportPack = <TError = ErrorType<Error>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof importPack>>, TError,ImportPackMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<

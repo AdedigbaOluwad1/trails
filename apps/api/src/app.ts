@@ -16,6 +16,7 @@ import { audit } from './routes/audit';
 import { config } from './routes/config';
 import { connections } from './routes/connections';
 import { caseTypes } from './routes/caseTypes';
+import { packs } from './routes/packs';
 import { tools } from './routes/tools';
 import { demo } from './routes/demo';
 import { disputes } from './routes/disputes';
@@ -107,6 +108,7 @@ export function createApp(deps: AppDeps = {}) {
   app.route('/api/v1', connections);
   app.route('/api/v1', tools);
   app.route('/api/v1', caseTypes);
+  app.route('/api/v1', packs);
 
   registerContracts(app);
 
