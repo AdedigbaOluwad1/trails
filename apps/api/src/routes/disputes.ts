@@ -155,13 +155,13 @@ disputes.use('/disputes/*', requirePermission('cases.view'));
 
 disputes.openapi(listRoute, async (c) => {
   const query = c.req.valid('query');
-  const result = await listDisputes(c.get('db'), query);
+  const result = await listDisputes(c.get('db'), c.get('scope'), query);
   return c.json({ ...result, items: result.items.map(toDisputeListItem) }, 200);
 });
 
 disputes.openapi(detailRoute, async (c) => {
   const { id } = c.req.valid('param');
-  const detail = await loadDisputeDetail(c.get('db'), id, c.env.AI_PROFILES);
+  const detail = await loadDisputeDetail(c.get('db'), c.get('scope'), id, c.env.AI_PROFILES);
   if (!detail) throw disputeNotFound(id);
   return c.json(detail.body, 200);
 });
@@ -169,7 +169,7 @@ disputes.openapi(detailRoute, async (c) => {
 disputes.openapi(traceRoute, async (c) => {
   const { id } = c.req.valid('param');
   const { after_seq } = c.req.valid('query');
-  const trace = await loadTrace(c.get('db'), id, after_seq, c.env.AI_PROFILES);
+  const trace = await loadTrace(c.get('db'), c.get('scope'), id, after_seq, c.env.AI_PROFILES);
   if (!trace) throw disputeNotFound(id);
   return c.json(trace, 200);
 });
@@ -177,10 +177,10 @@ disputes.openapi(traceRoute, async (c) => {
 disputes.openapi(caseFileRoute, async (c) => {
   const { id } = c.req.valid('param');
   const db = c.get('db');
-  const stored = c.env.EVIDENCE ? await c.env.EVIDENCE.get(caseFileKey(id)) : null;
+  const stored = c.env.EVIDENCE ? await c.env.EVIDENCE.get(caseFileKey(c.get('scope'), id)) : null;
   const file = stored
     ? ((await stored.json()) as NonNullable<Awaited<ReturnType<typeof buildCaseFile>>>)
-    : await buildCaseFile(db, id, Date.now(), c.env.AI_PROFILES);
+    : await buildCaseFile(db, c.get('scope'), id, Date.now(), c.env.AI_PROFILES);
   if (!file) throw disputeNotFound(id);
   c.header('content-disposition', `attachment; filename="case-${id}.json"`);
   return c.json(file, 200);
@@ -194,7 +194,7 @@ disputes.openapi(createRouteDef, async (c) => {
   if (!transaction) {
     throw new HttpError(404, 'not_found', `Transaction ${body.transaction_id} was not found`);
   }
-  const open = await findOpenDisputeForTransaction(db, transaction.id);
+  const open = await findOpenDisputeForTransaction(db, c.get('scope'), transaction.id);
   if (open) {
     throw new HttpError(
       409,
@@ -208,7 +208,7 @@ disputes.openapi(createRouteDef, async (c) => {
 
   const now = Date.now();
   const id = newId(ID_PREFIXES.dispute, now);
-  await insertDispute(db, {
+  await insertDispute(db, c.get('scope'), {
     id,
     transactionId: transaction.id,
     customerId: transaction.customerId,
@@ -224,17 +224,17 @@ disputes.openapi(createRouteDef, async (c) => {
     await c.get('enqueue')(id);
   } catch {
     console.error(JSON.stringify({ level: 'error', msg: 'enqueue_failed', dispute_id: id }));
-    await updateDispute(db, id, { status: 'failed' }, Date.now());
+    await updateDispute(db, c.get('scope'), id, { status: 'failed' }, Date.now());
   }
 
-  const detail = await loadDisputeDetail(db, id, c.env.AI_PROFILES);
+  const detail = await loadDisputeDetail(db, c.get('scope'), id, c.env.AI_PROFILES);
   if (!detail) throw new HttpError(500, 'internal_error', 'Dispute could not be read back');
   return c.json(detail.body.dispute, 201);
 });
 
 disputes.openapi(verifyRoute, async (c) => {
   const { id } = c.req.valid('param');
-  const result = await loadVerification(c.get('db'), id);
+  const result = await loadVerification(c.get('db'), c.get('scope'), id);
   if (!result) throw disputeNotFound(id);
   return c.json(result, 200);
 });

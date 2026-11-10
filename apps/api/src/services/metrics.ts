@@ -5,6 +5,7 @@ import {
   type DisputeStatus,
 } from '@trails/shared';
 import type { Db } from '../db/client';
+import type { Scope } from '../db/scope';
 import {
   countByClassifiedType,
   countDisputesByStatus,
@@ -45,7 +46,7 @@ function outcomeKey(status: DisputeStatus, resolvedBy: string | null) {
   }
 }
 
-export async function computeMetrics(db: Db, now: number) {
+export async function computeMetrics(db: Db, scope: Scope, now: number) {
   const [
     statusRows,
     resolverRows,
@@ -58,16 +59,16 @@ export async function computeMetrics(db: Db, now: number) {
     outcomeRows,
     oldestReview,
   ] = await Promise.all([
-    countDisputesByStatus(db),
-    countTerminalByResolver(db),
-    countOverrides(db),
-    listFinishedInvestigations(db),
-    countSla(db, now),
-    throughputByHour(db, now - HOURS * MS_PER_HOUR),
-    countByClassifiedType(db),
-    providerUsage(db),
-    countOutcomesByType(db),
-    oldestReviewCreatedAt(db),
+    countDisputesByStatus(db, scope),
+    countTerminalByResolver(db, scope),
+    countOverrides(db, scope),
+    listFinishedInvestigations(db, scope),
+    countSla(db, scope, now),
+    throughputByHour(db, scope, now - HOURS * MS_PER_HOUR),
+    countByClassifiedType(db, scope),
+    providerUsage(db, scope),
+    countOutcomesByType(db, scope),
+    oldestReviewCreatedAt(db, scope),
   ]);
 
   const counts = Object.fromEntries(DISPUTE_STATUSES.map((s) => [s, 0])) as Record<

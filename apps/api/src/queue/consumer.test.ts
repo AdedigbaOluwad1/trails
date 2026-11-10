@@ -1,3 +1,4 @@
+import { DEMO_SCOPE } from '../db/scope';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AppEnv } from '../env';
 import { ConfigService } from '../config/service';
@@ -31,6 +32,7 @@ beforeEach(async () => {
   r2 = createFakeR2();
   config = new ConfigService({
     db,
+    scope: DEMO_SCOPE,
     kv: createFakeKv().kv,
     aiActiveProfileFallback: 'onprem',
     now: () => NOW,
@@ -121,7 +123,7 @@ describe('investigation queue', () => {
     await handleQueue(batch(INVESTIGATION_QUEUE, [msg]), env(), providerDeps(goodScript(txn.id)));
     expect(msg.ack).toHaveBeenCalledOnce();
     expect(msg.retry).not.toHaveBeenCalled();
-    expect((await getDisputeById(db, 'dsp_1'))!.status).toBe('resolved');
+    expect((await getDisputeById(db, DEMO_SCOPE, 'dsp_1'))!.status).toBe('resolved');
   });
 
   it('acks a repeat delivery of a finished dispute without doing any work', async () => {
@@ -193,7 +195,7 @@ describe('investigation queue', () => {
     await handleQueue(batch(INVESTIGATION_QUEUE, [good, bad]), env(), deps);
     expect(good.ack).toHaveBeenCalledOnce();
     expect(bad.retry).toHaveBeenCalledOnce();
-    expect((await getDisputeById(db, 'dsp_ok'))!.status).toBe('resolved');
+    expect((await getDisputeById(db, DEMO_SCOPE, 'dsp_ok'))!.status).toBe('resolved');
   });
 
   it('acks and drops messages with an invalid body', async () => {
@@ -224,14 +226,14 @@ describe('dead-letter queue', () => {
       );
       expect(m.retry).toHaveBeenCalled();
     }
-    expect((await getDisputeById(db, 'dsp_1'))!.status).toBe('investigating');
+    expect((await getDisputeById(db, DEMO_SCOPE, 'dsp_1'))!.status).toBe('investigating');
 
     const dead = message({ disputeId: 'dsp_1' }, 4);
     await handleQueue(batch(INVESTIGATION_DLQ, [dead]), env(), providerDeps([]));
 
     expect(dead.ack).toHaveBeenCalledOnce();
-    expect((await getDisputeById(db, 'dsp_1'))!.status).toBe('failed');
-    const latest = (await getLatestInvestigation(db, 'dsp_1'))!;
+    expect((await getDisputeById(db, DEMO_SCOPE, 'dsp_1'))!.status).toBe('failed');
+    const latest = (await getLatestInvestigation(db, DEMO_SCOPE, 'dsp_1'))!;
     expect(latest.status).toBe('failed');
     expect(latest.error).toBeTruthy();
     expect(latest.attempt).toBe(3);
@@ -241,8 +243,8 @@ describe('dead-letter queue', () => {
     await queueDispute('dsp_1');
     const dead = message({ disputeId: 'dsp_1' }, 4);
     await handleQueue(batch(INVESTIGATION_DLQ, [dead]), env(), providerDeps([]));
-    expect((await getDisputeById(db, 'dsp_1'))!.status).toBe('failed');
-    const latest = (await getLatestInvestigation(db, 'dsp_1'))!;
+    expect((await getDisputeById(db, DEMO_SCOPE, 'dsp_1'))!.status).toBe('failed');
+    const latest = (await getLatestInvestigation(db, DEMO_SCOPE, 'dsp_1'))!;
     expect(latest).toMatchObject({ status: 'failed', attempt: 1 });
     expect(latest.error).toContain('could not be started');
   });
@@ -259,6 +261,6 @@ describe('dead-letter queue', () => {
     await handleQueue(batch(INVESTIGATION_DLQ, [a, b]), env(), providerDeps([]));
     expect(a.ack).toHaveBeenCalledOnce();
     expect(b.ack).toHaveBeenCalledOnce();
-    expect((await getDisputeById(db, 'dsp_1'))!.status).toBe('resolved');
+    expect((await getDisputeById(db, DEMO_SCOPE, 'dsp_1'))!.status).toBe('resolved');
   });
 });

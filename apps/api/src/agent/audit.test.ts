@@ -1,3 +1,4 @@
+import { DEMO_SCOPE } from '../db/scope';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestDb } from '../test/db';
 import { addDispute, addInvestigation, addTransaction, seedBase } from '../test/fixtures';
@@ -92,7 +93,7 @@ describe('audit chain', () => {
 
   async function buildChain(count: number, investigationId = 'inv_1') {
     for (let i = 1; i <= count; i++) {
-      await appendStep(db, {
+      await appendStep(db, DEMO_SCOPE, {
         investigationId,
         kind: i === 1 ? 'system' : i % 2 === 0 ? 'model' : 'tool',
         toolName: i % 2 === 1 && i > 1 ? 'get_ledger_entries' : null,
@@ -126,7 +127,7 @@ describe('audit chain', () => {
   });
 
   it('returns the stored step with an stp_ id and canonical JSON', async () => {
-    const step = await appendStep(db, {
+    const step = await appendStep(db, DEMO_SCOPE, {
       investigationId: 'inv_1',
       kind: 'tool',
       toolName: 'get_transaction',
@@ -140,16 +141,16 @@ describe('audit chain', () => {
   });
 
   it('verifies a fresh chain, including an empty one', async () => {
-    expect(await verifyChain(db, 'inv_1')).toEqual({ valid: true, checked: 0 });
+    expect(await verifyChain(db, DEMO_SCOPE, 'inv_1')).toEqual({ valid: true, checked: 0 });
     await buildChain(5);
-    expect(await verifyChain(db, 'inv_1')).toEqual({ valid: true, checked: 5 });
+    expect(await verifyChain(db, DEMO_SCOPE, 'inv_1')).toEqual({ valid: true, checked: 5 });
   });
 
   it('keeps chains of different investigations independent', async () => {
     await buildChain(2, 'inv_1');
     await buildChain(3, 'inv_2');
-    expect(await verifyChain(db, 'inv_1')).toEqual({ valid: true, checked: 2 });
-    expect(await verifyChain(db, 'inv_2')).toEqual({ valid: true, checked: 3 });
+    expect(await verifyChain(db, DEMO_SCOPE, 'inv_1')).toEqual({ valid: true, checked: 2 });
+    expect(await verifyChain(db, DEMO_SCOPE, 'inv_2')).toEqual({ valid: true, checked: 3 });
     const first = sqlite
       .prepare(`select prev_hash from agent_steps where investigation_id = 'inv_2' and seq = 1`)
       .get() as { prev_hash: string };
@@ -163,7 +164,11 @@ describe('audit chain', () => {
         `update agent_steps set output_json = '{"ok":true,"data":{"rows":[999]}}' where seq = 3`,
       )
       .run();
-    expect(await verifyChain(db, 'inv_1')).toEqual({ valid: false, checked: 3, broken_at_seq: 3 });
+    expect(await verifyChain(db, DEMO_SCOPE, 'inv_1')).toEqual({
+      valid: false,
+      checked: 3,
+      broken_at_seq: 3,
+    });
   });
 
   it.each([
@@ -175,7 +180,7 @@ describe('audit chain', () => {
   ])('detects a changed %s', async (_label, statement, seq) => {
     await buildChain(5);
     sqlite.prepare(statement).run();
-    const result = await verifyChain(db, 'inv_1');
+    const result = await verifyChain(db, DEMO_SCOPE, 'inv_1');
     expect(result.valid).toBe(false);
     expect(result.broken_at_seq).toBe(seq);
   });
@@ -197,20 +202,26 @@ describe('audit chain', () => {
     sqlite
       .prepare(`update agent_steps set output_json = '{"forged":true}', hash = ? where seq = 2`)
       .run(forged);
-    expect(await verifyChain(db, 'inv_1')).toMatchObject({ valid: false, broken_at_seq: 3 });
+    expect(await verifyChain(db, DEMO_SCOPE, 'inv_1')).toMatchObject({
+      valid: false,
+      broken_at_seq: 3,
+    });
   });
 
   it('detects a missing step in the middle of the chain', async () => {
     await buildChain(4);
     sqlite.pragma('foreign_keys = OFF');
     sqlite.prepare('delete from agent_steps where seq = 2').run();
-    expect(await verifyChain(db, 'inv_1')).toMatchObject({ valid: false, broken_at_seq: 2 });
+    expect(await verifyChain(db, DEMO_SCOPE, 'inv_1')).toMatchObject({
+      valid: false,
+      broken_at_seq: 2,
+    });
   });
 
   it('produces contiguous sequence numbers for concurrent appends', async () => {
     const results = await Promise.all(
       Array.from({ length: 25 }, (_, i) =>
-        appendStep(db, {
+        appendStep(db, DEMO_SCOPE, {
           investigationId: 'inv_1',
           kind: 'tool',
           toolName: 'get_transaction',
@@ -224,11 +235,11 @@ describe('audit chain', () => {
       sqlite.prepare('select seq from agent_steps order by seq').all() as { seq: number }[]
     ).map((r) => r.seq);
     expect(seqs).toEqual(Array.from({ length: 25 }, (_, i) => i + 1));
-    expect(await verifyChain(db, 'inv_1')).toEqual({ valid: true, checked: 25 });
+    expect(await verifyChain(db, DEMO_SCOPE, 'inv_1')).toEqual({ valid: true, checked: 25 });
   });
 
   it('truncates oversized outputs before hashing and storing, and still verifies', async () => {
-    const step = await appendStep(db, {
+    const step = await appendStep(db, DEMO_SCOPE, {
       investigationId: 'inv_1',
       kind: 'tool',
       toolName: 'get_customer_history',
@@ -237,12 +248,17 @@ describe('audit chain', () => {
     });
     expect(step.outputJson.length).toBeLessThan(4096);
     expect(JSON.parse(step.outputJson)).toMatchObject({ truncated: true });
-    expect(await verifyChain(db, 'inv_1')).toEqual({ valid: true, checked: 1 });
+    expect(await verifyChain(db, DEMO_SCOPE, 'inv_1')).toEqual({ valid: true, checked: 1 });
   });
 
   it('rethrows errors that are not sequence conflicts', async () => {
     await expect(
-      appendStep(db, { investigationId: 'inv_missing', kind: 'system', input: {}, output: {} }),
+      appendStep(db, DEMO_SCOPE, {
+        investigationId: 'inv_missing',
+        kind: 'system',
+        input: {},
+        output: {},
+      }),
     ).rejects.toThrow();
   });
 });

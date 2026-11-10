@@ -52,61 +52,61 @@ Task IDs match the overview in `docs/TASKS.md`. Dependencies named below may be 
 
 ---
 
-### - [ ] C05 · Mock API for the web track · S
+### - [x] C05 · Mock API for the web track · S
 
 **Owner:** Ridwan · **Deps:** C03
 **Do:** MSW handlers or a Vite dev mock returning realistic data for every new endpoint, so screens can be built before the API exists.
 **Done when:** `pnpm dev` with a mock flag renders the shell with fake data for each new route.
 
-### - [ ] W01 · Role-aware shell · M
+### - [x] W01 · Role-aware shell · M
 
 **Deps:** C04, C05
 **Do:** Navigation and routes switch on the user's permissions. A separate platform shell. `support` sees only the pages they can use.
 **Done when:** each role's mock session shows the correct navigation; forbidden routes show a clear state.
 
-### - [ ] W02 · Tools screens · L
+### - [x] W02 · Tools screens · L
 
 **Deps:** C05
 **Do:** List with status dots and latency; detail with definition, sample, drift, probe history; create and edit form; Try it panel; secrets write-only.
 **Done when:** a tool can be created, tested and shown green against the mock.
 
-### - [ ] W03 · Connections screen · S
+### - [x] W03 · Connections screen · S
 
 **Deps:** C05
 **Do:** Hosts, auth type, secret rotation with write-only fields.
 **Done when:** secret values are never rendered back.
 
-### - [ ] W04 · Case types and rules editor · L
+### - [x] W04 · Case types and rules editor · L
 
 **Deps:** C05
 **Do:** Intake schema, tool picker, outcomes with `auto_eligible`, rules editor over the expression tree, publish creates a version, simulator results view showing flipped cases.
 **Done when:** a rule edit shows flipped cases before publish.
 
-### - [ ] W05 · Cases and case detail, updated · M
+### - [x] W05 · Cases and case detail, updated · M
 
 **Deps:** C05
 **Do:** Rename disputes to cases. Case detail shows trace, evidence with verified paths, decision, disposition, actions and their states. Support gets a reduced view.
 **Done when:** the support view shows no trace or evidence even in the DOM.
 
-### - [ ] W06 · Approval queue · M
+### - [x] W06 · Approval queue · M
 
 **Deps:** C05
 **Do:** Pending external actions with the exact payload, amount, evidence summary, approve and reject (reason required), shadow actions marked clearly.
 **Done when:** approve and reject work against the mock with keyboard only.
 
-### - [ ] W07 · Ledger and audit screen · M
+### - [x] W07 · Ledger and audit screen · M
 
 **Deps:** C05
 **Do:** Verification status for the current range, last sealed block, last anchor per kind, proof download, first broken entry on failure.
 **Done when:** a mocked break is shown clearly and the case no longer reads as clean.
 
-### - [ ] W08 · Safety and settings · M
+### - [x] W08 · Safety and settings · M
 
 **Deps:** C05
 **Do:** Shadow mode, auto-resolve, auto-execution, caps and the kill switch, with the two-admin confirmation flow; model profile; members and roles; API keys; webhooks.
 **Done when:** enabling auto-execution shows the simulator agreement rate and the shadow log first.
 
-### - [ ] W09 · Platform console · M
+### - [x] W09 · Platform console · M
 
 **Deps:** C05
 **Do:** System health, queue depth, error rates, tenant list with usage counts, onboarding form, suspend and restore. No link anywhere to tenant content.
@@ -118,7 +118,7 @@ Task IDs match the overview in `docs/TASKS.md`. Dependencies named below may be 
 **Do:** Remove the mock flag path for finished endpoints and fix drift.
 **Done when:** every screen runs against `pnpm dev` with real data.
 
-### - [ ] Z04 · README and env examples · S
+### - [x] Z04 · README and env examples · S
 
 **Do:** Update the README (plain voice, no mention of tooling or planning files) and the `.example` env files for every new command and variable.
 **Done when:** a new person can run the demo from the README alone.

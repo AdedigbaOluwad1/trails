@@ -86,6 +86,7 @@ const retryRoute = createRoute({
 async function actionContext(c: Context<HonoEnv>): Promise<actions.ActionContext> {
   return {
     db: c.get('db'),
+    scope: c.get('scope'),
     actor: c.get('user').email,
     bucket: c.env.EVIDENCE,
     aiProfilesJson: c.env.AI_PROFILES,

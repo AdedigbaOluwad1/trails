@@ -1,3 +1,4 @@
+import { DEMO_SCOPE } from '../db/scope';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { MS_PER_HOUR } from '@trails/shared';
 import { analystActions } from '../db/schema';
@@ -112,7 +113,7 @@ describe('computeMetrics', () => {
   });
 
   it('counts disputes by status with zeros for empty ones', async () => {
-    const m = await computeMetrics(db, NOW);
+    const m = await computeMetrics(db, DEMO_SCOPE, NOW);
     expect(m.counts_by_status).toEqual({
       queued: 1,
       investigating: 1,
@@ -126,26 +127,26 @@ describe('computeMetrics', () => {
   });
 
   it('computes the resolution, review and override rates', async () => {
-    const m = await computeMetrics(db, NOW);
+    const m = await computeMetrics(db, DEMO_SCOPE, NOW);
     expect(m.auto_resolution_rate).toBeCloseTo(2 / 4);
     expect(m.review_rate).toBeCloseTo(4 / 6);
     expect(m.override_rate).toBeCloseTo(1 / 2);
   });
 
   it('computes average, p50 and p95 investigation time', async () => {
-    const m = await computeMetrics(db, NOW);
+    const m = await computeMetrics(db, DEMO_SCOPE, NOW);
     expect(m.avg_investigation_ms).toBeCloseTo(40_000 / 6);
     expect(m.p50_investigation_ms).toBe(3000);
     expect(m.p95_investigation_ms).toBe(20_000);
   });
 
   it('counts open disputes at risk and breached', async () => {
-    const m = await computeMetrics(db, NOW);
+    const m = await computeMetrics(db, DEMO_SCOPE, NOW);
     expect(m.sla).toEqual({ at_risk: 1, breached: 1 });
   });
 
   it('buckets the last 24 hours of finished investigations', async () => {
-    const m = await computeMetrics(db, NOW);
+    const m = await computeMetrics(db, DEMO_SCOPE, NOW);
     expect(m.throughput_by_hour).toHaveLength(24);
     const counts = Object.fromEntries(m.throughput_by_hour.map((h) => [h.hour, h.count]));
     expect(counts[23]).toBe(2);
@@ -156,7 +157,7 @@ describe('computeMetrics', () => {
   });
 
   it('groups by type, outcome and provider', async () => {
-    const m = await computeMetrics(db, NOW);
+    const m = await computeMetrics(db, DEMO_SCOPE, NOW);
     expect(m.by_type).toHaveLength(5);
     expect(m.by_type).toContainEqual({ type: 'unauthorised_payment', count: 2 });
     const unauthorised = m.outcomes_by_type.find((o) => o.type === 'unauthorised_payment');
@@ -167,13 +168,13 @@ describe('computeMetrics', () => {
   });
 
   it('reports the oldest case waiting for review', async () => {
-    const m = await computeMetrics(db, NOW);
+    const m = await computeMetrics(db, DEMO_SCOPE, NOW);
     expect(m.oldest_review_at).toBe(NOW - 6 * HOUR);
   });
 
   it('returns zeros on an empty database', async () => {
     const empty = createTestDb().db;
-    const m = await computeMetrics(empty, NOW);
+    const m = await computeMetrics(empty, DEMO_SCOPE, NOW);
     expect(m).toMatchObject({
       resolved_count: 0,
       auto_resolution_rate: 0,

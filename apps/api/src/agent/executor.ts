@@ -6,6 +6,7 @@ import {
 } from '@trails/shared';
 import { runAtomically } from '../db/batch';
 import type { Db } from '../db/client';
+import type { Scope } from '../db/scope';
 import { newId } from '../db/ids';
 import { getDisputeById } from '../db/repos/disputes';
 import {
@@ -31,6 +32,7 @@ export class ExecutionError extends Error {
 
 export interface ExecuteInput {
   db: Db;
+  scope: Scope;
   disputeId: string;
   action: ResolutionAction;
   actor: Resolver;
@@ -52,10 +54,10 @@ const DEFAULT_DUPLICATE_WINDOW_MINUTES = 10;
 const FALLBACK_ACCOUNT_REF = '****0000';
 
 export async function executeResolution(input: ExecuteInput): Promise<ExecutionResult> {
-  const { db, disputeId, action, actor } = input;
+  const { db, scope, disputeId, action, actor } = input;
   const now = input.now ?? Date.now();
 
-  const dispute = await getDisputeById(db, disputeId);
+  const dispute = await getDisputeById(db, scope, disputeId);
   if (!dispute) throw new ExecutionError('dispute_not_found', `Dispute ${disputeId} was not found`);
 
   if (dispute.status === 'resolved' || dispute.status === 'rejected') {
@@ -120,7 +122,12 @@ export async function executeResolution(input: ExecuteInput): Promise<ExecutionR
   }
 
   statements.push(
-    disputeResolutionUpdate(db, disputeId, { status: finalStatus, action, resolvedBy: actor, now }),
+    disputeResolutionUpdate(db, scope, disputeId, {
+      status: finalStatus,
+      action,
+      resolvedBy: actor,
+      now,
+    }),
   );
   statements.push(...(input.extraStatements ?? []));
   await runAtomically(db, statements);

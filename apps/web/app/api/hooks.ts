@@ -30,6 +30,7 @@ import {
 import { getApiV1Insights, getApiV1Overview } from './generated/insights/insights';
 import { getApiV1Metrics } from './generated/metrics/metrics';
 import { getApiV1Me } from './generated/system/system';
+import { getSession } from './generated/session/session';
 import { getApiV1Team, patchApiV1TeamId, postApiV1Team } from './generated/team/team';
 import type { InviteStaff } from './generated/model';
 import type { DisputeDetail, DisputeQuery, PolicyConfig, TraceResponse } from './types';
@@ -38,6 +39,7 @@ const ACTIVE = new Set<string>(['queued', 'investigating']);
 
 export const keys = {
   me: ['me'] as const,
+  session: ['session'] as const,
   team: ['team'] as const,
   access: (page: number, pageSize: number) => ['audit', 'access', page, pageSize] as const,
   profiles: ['profiles'] as const,
@@ -298,6 +300,15 @@ export function useDemoSubmit() {
 
 export function useDemoEval(enabled: boolean) {
   return useQuery({ queryKey: keys.eval, queryFn: () => getApiV1DemoEval(), enabled });
+}
+
+export function useSession() {
+  return useQuery({
+    queryKey: keys.session,
+    queryFn: () => getSession(),
+    staleTime: 30_000,
+    refetchInterval: 60_000,
+  });
 }
 
 export function useMe() {

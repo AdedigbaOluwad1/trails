@@ -1,4 +1,5 @@
-import type { Decision } from './decision';
+import type { EvidenceEntry } from './decision';
+import { readPath } from '../gateway/shape';
 
 export interface EvidenceStep {
   id: string;
@@ -10,23 +11,56 @@ export interface EvidenceStep {
 export interface EvidenceCheck {
   valid: boolean;
   problems: string[];
-  evidence: Decision['evidence'];
+  evidence: EvidenceEntry[];
+}
+
+export interface EvidenceOptions {
+  requirePath?: boolean;
 }
 
 const SHORT_REF = /^\s*S(\d+)\s*$/i;
 
-function toolSucceeded(outputJson: string): boolean {
+interface StoredOutput {
+  ok?: unknown;
+  truncated?: unknown;
+  output?: unknown;
+  data?: unknown;
+}
+
+function parseOutput(outputJson: string): StoredOutput | null {
   try {
-    const parsed = JSON.parse(outputJson) as { ok?: unknown } | null;
-    return parsed?.ok === true;
+    const parsed: unknown = JSON.parse(outputJson);
+    return parsed !== null && typeof parsed === 'object' ? (parsed as StoredOutput) : null;
   } catch {
-    return false;
+    return null;
   }
 }
 
+type Lookup = { found: true; value: unknown } | { found: false; reason: 'truncated' | 'missing' };
+
+function lookupPath(stored: StoredOutput, path: string): Lookup {
+  if (stored.truncated === true) return { found: false, reason: 'truncated' };
+  const root = stored.output ?? stored.data;
+  if (root === null || typeof root !== 'object') return { found: false, reason: 'missing' };
+  if (Object.prototype.hasOwnProperty.call(root, path)) {
+    return { found: true, value: (root as Record<string, unknown>)[path] };
+  }
+  const value = readPath(root, path);
+  return value === undefined ? { found: false, reason: 'missing' } : { found: true, value };
+}
+
+function sameValue(value: unknown, quote: string): boolean {
+  const wanted = quote.trim();
+  if (typeof value === 'number') return Number(wanted) === value && wanted !== '';
+  if (typeof value === 'string') return value.trim() === wanted;
+  if (typeof value === 'boolean') return String(value) === wanted.toLowerCase();
+  return value === null && wanted.toLowerCase() === 'null';
+}
+
 export function validateEvidence(
-  decision: Pick<Decision, 'evidence'>,
+  decision: { evidence: EvidenceEntry[] },
   steps: EvidenceStep[],
+  options: EvidenceOptions = {},
 ): EvidenceCheck {
   const problems: string[] = [];
   const byId = new Map(steps.map((step) => [step.id, step]));
@@ -44,12 +78,34 @@ export function validateEvidence(
       problems.push(`${label}: ${item.tool_call_id} is not a step of this investigation.`);
       return item;
     }
+    const resolved = { ...item, tool_call_id: step.id };
     if (step.kind !== 'tool') {
       problems.push(`${label}: ${item.tool_call_id} is not a tool call.`);
-    } else if (!toolSucceeded(step.outputJson)) {
-      problems.push(`${label}: ${item.tool_call_id} did not return a successful result.`);
+      return resolved;
     }
-    return { ...item, tool_call_id: step.id };
+    const stored = parseOutput(step.outputJson);
+    if (stored?.ok !== true) {
+      problems.push(`${label}: ${item.tool_call_id} did not return a successful result.`);
+      return resolved;
+    }
+
+    if (item.path === undefined) {
+      if (options.requirePath) problems.push(`${label}: no field path was given.`);
+      return resolved;
+    }
+    const found = lookupPath(stored, item.path);
+    if (!found.found) {
+      problems.push(
+        found.reason === 'truncated'
+          ? `${label}: the stored result was cut short, so ${item.path} cannot be verified.`
+          : `${label}: ${item.path} is not in the result of ${item.tool_call_id}.`,
+      );
+      return resolved;
+    }
+    if (item.quote !== undefined && !sameValue(found.value, item.quote)) {
+      problems.push(`${label}: the quote does not match the value at ${item.path}.`);
+    }
+    return resolved;
   });
 
   return { valid: problems.length === 0, problems, evidence };

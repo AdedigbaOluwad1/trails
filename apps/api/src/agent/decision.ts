@@ -11,7 +11,16 @@ export const evidenceEntrySchema = z.object({
     .max(64)
     .describe('The step_id (for example S3) returned by the tool call that supports this claim'),
   claim: z.string().trim().min(1).max(400).describe('What that tool result shows'),
+  path: z
+    .string()
+    .regex(/^[A-Za-z0-9_]+[.[\]A-Za-z0-9_]*$/)
+    .max(200)
+    .optional()
+    .describe('The field in that tool result that shows it, exactly as listed in its Returns'),
+  quote: z.string().max(200).optional().describe('The value of that field, copied exactly'),
 });
+
+export type EvidenceEntry = z.infer<typeof evidenceEntrySchema>;
 
 export const decisionSchema = z.object({
   classified_type: z.enum(CLASSIFIED_TYPES).describe('What kind of dispute this is'),

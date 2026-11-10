@@ -1,6 +1,7 @@
+import { DEMO_SCOPE } from '../db/scope';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createFakeKv, createTestDb } from '../test/db';
-import { CONFIG_CACHE_KEY, ConfigService, ConfigValidationError } from './service';
+import { configCacheKey, ConfigService, ConfigValidationError } from './service';
 
 describe('ConfigService', () => {
   let db: ReturnType<typeof createTestDb>['db'];
@@ -15,6 +16,7 @@ describe('ConfigService', () => {
     clock = 1_000_000;
     service = new ConfigService({
       db,
+      scope: DEMO_SCOPE,
       kv: fake.kv,
       aiActiveProfileFallback: 'onprem',
       now: () => clock,
@@ -61,7 +63,7 @@ describe('ConfigService', () => {
     await service.getAll();
     sqlite
       .prepare(
-        `insert into config (key, value_json, updated_at, updated_by) values ('agent.max_steps', '3', 1, 'x') on conflict(key) do update set value_json = '3'`,
+        `insert into config (key, value_json, updated_at, updated_by) values ('agent.max_steps', '3', 1, 'x') on conflict(workspace_id, key) do update set value_json = '3'`,
       )
       .run();
 
@@ -76,7 +78,7 @@ describe('ConfigService', () => {
     await service.getAll();
     await service.update({ 'agent.max_steps': 5 }, 'dev@local');
     expect(await service.get('agent.max_steps')).toBe(5);
-    expect(fake.store.has(CONFIG_CACHE_KEY)).toBe(true);
+    expect(fake.store.has(configCacheKey(DEMO_SCOPE))).toBe(true);
   });
 
   it('ignores stored values that no longer validate', async () => {

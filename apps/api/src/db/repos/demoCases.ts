@@ -1,19 +1,28 @@
 import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import type { ClassifiedType } from '@trails/shared';
 import type { Db } from '../client';
+import type { Scope } from '../scope';
 import { demoCases, disputes, investigations } from '../schema';
 
 export type DemoCaseRow = typeof demoCases.$inferSelect;
 
-export async function listDemoCases(db: Db) {
-  return db.select().from(demoCases).orderBy(asc(demoCases.id));
+export async function listDemoCases(db: Db, scope: Scope) {
+  return db
+    .select()
+    .from(demoCases)
+    .where(eq(demoCases.workspaceId, scope.workspaceId))
+    .orderBy(asc(demoCases.id));
 }
 
 export async function listUnconsumedDemoCases(
   db: Db,
+  scope: Scope,
   opts: { types?: ClassifiedType[]; limit?: number } = {},
 ) {
-  const filters = [isNull(demoCases.consumedDisputeId)];
+  const filters = [
+    eq(demoCases.workspaceId, scope.workspaceId),
+    isNull(demoCases.consumedDisputeId),
+  ];
   if (opts.types?.length) filters.push(inArray(demoCases.expectedClassifiedType, opts.types));
   const query = db
     .select()
@@ -23,23 +32,26 @@ export async function listUnconsumedDemoCases(
   return opts.limit ? query.limit(opts.limit) : query;
 }
 
-export async function markDemoCaseConsumed(db: Db, id: string, disputeId: string) {
-  await db.update(demoCases).set({ consumedDisputeId: disputeId }).where(eq(demoCases.id, id));
+export async function markDemoCaseConsumed(db: Db, scope: Scope, id: string, disputeId: string) {
+  await demoCaseConsumedUpdate(db, scope, id, disputeId);
 }
 
-export function demoCaseConsumedUpdate(db: Db, id: string, disputeId: string) {
-  return db.update(demoCases).set({ consumedDisputeId: disputeId }).where(eq(demoCases.id, id));
+export function demoCaseConsumedUpdate(db: Db, scope: Scope, id: string, disputeId: string) {
+  return db
+    .update(demoCases)
+    .set({ consumedDisputeId: disputeId })
+    .where(and(eq(demoCases.workspaceId, scope.workspaceId), eq(demoCases.id, id)));
 }
 
-export async function countUnconsumedDemoCases(db: Db) {
+export async function countUnconsumedDemoCases(db: Db, scope: Scope) {
   const rows = await db
     .select({ id: demoCases.id })
     .from(demoCases)
-    .where(isNull(demoCases.consumedDisputeId));
+    .where(and(eq(demoCases.workspaceId, scope.workspaceId), isNull(demoCases.consumedDisputeId)));
   return rows.length;
 }
 
-export async function listDemoEvalRows(db: Db) {
+export async function listDemoEvalRows(db: Db, scope: Scope) {
   return db
     .select({
       demoCaseId: demoCases.id,
@@ -58,7 +70,13 @@ export async function listDemoEvalRows(db: Db) {
       finishedAt: investigations.finishedAt,
     })
     .from(demoCases)
-    .innerJoin(disputes, eq(disputes.id, demoCases.consumedDisputeId))
+    .innerJoin(
+      disputes,
+      and(
+        eq(disputes.id, demoCases.consumedDisputeId),
+        eq(disputes.workspaceId, scope.workspaceId),
+      ),
+    )
     .leftJoin(
       investigations,
       and(
@@ -69,5 +87,6 @@ export async function listDemoEvalRows(db: Db) {
         ),
       ),
     )
+    .where(eq(demoCases.workspaceId, scope.workspaceId))
     .orderBy(asc(demoCases.id));
 }

@@ -74,9 +74,12 @@ const updateRoute = createRoute({
 });
 
 export const team = createRouter()
-  .openapi(listRoute, async (c) => c.json(await listTeam(c.get('db')), 200))
+  .openapi(listRoute, async (c) => c.json(await listTeam(c.get('db'), c.get('scope')), 200))
   .openapi(inviteRoute, async (c) =>
-    c.json(await inviteStaff(c.get('db'), c.get('user').email, c.req.valid('json')), 201),
+    c.json(
+      await inviteStaff(c.get('db'), c.get('scope'), c.get('user').email, c.req.valid('json')),
+      201,
+    ),
   )
   .openapi(updateRoute, async (c) => {
     const { id } = c.req.valid('param');
@@ -84,7 +87,7 @@ export const team = createRouter()
     const actor = c.get('user').email;
     const member =
       'role' in body
-        ? await changeRole(c.get('db'), actor, id, body.role)
-        : await changeStatus(c.get('db'), actor, id, body.status);
+        ? await changeRole(c.get('db'), c.get('scope'), actor, id, body.role)
+        : await changeStatus(c.get('db'), c.get('scope'), actor, id, body.status);
     return c.json(member, 200);
   });

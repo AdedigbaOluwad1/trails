@@ -1,3 +1,4 @@
+import { DEMO_SCOPE } from '../db/scope';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../app';
 import type { AppEnv } from '../env';
@@ -259,13 +260,13 @@ describe('last active admin safety net', () => {
     sqlite.prepare(`update staff set status = 'suspended' where id = 'usr_chi'`).run();
     const { changeRole, changeStatus } = await import('../services/team');
     await expect(
-      changeRole(db, 'someone-else@bank.example', 'usr_ada', 'viewer'),
+      changeRole(db, DEMO_SCOPE, 'someone-else@bank.example', 'usr_ada', 'viewer'),
     ).rejects.toMatchObject({
       status: 409,
       code: 'last_admin',
     });
     await expect(
-      changeStatus(db, 'someone-else@bank.example', 'usr_ada', 'suspended'),
+      changeStatus(db, DEMO_SCOPE, 'someone-else@bank.example', 'usr_ada', 'suspended'),
     ).rejects.toMatchObject({ status: 409, code: 'last_admin' });
     expect(events()).toEqual([]);
     expect(sqlite.prepare(`select role, status from staff where id = 'usr_ada'`).get()).toEqual({
@@ -276,7 +277,13 @@ describe('last active admin safety net', () => {
 
   it('allows it while another admin is still active', async () => {
     const { changeRole } = await import('../services/team');
-    const result = await changeRole(db, 'someone-else@bank.example', 'usr_ada', 'viewer');
+    const result = await changeRole(
+      db,
+      DEMO_SCOPE,
+      'someone-else@bank.example',
+      'usr_ada',
+      'viewer',
+    );
     expect(result.role).toBe('viewer');
   });
 });

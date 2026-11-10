@@ -1,3 +1,4 @@
+import { DEMO_SCOPE } from '../db/scope';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { runAtomically } from '../db/batch';
 import { analystActions, customers, disputes, bankLedgerEntries } from '../db/schema';
@@ -62,6 +63,7 @@ describe('reverse_debit', () => {
 
     const result = await executeResolution({
       db,
+      scope: DEMO_SCOPE,
       disputeId: 'dsp_1',
       action: 'reverse_debit',
       actor: 'agent',
@@ -86,7 +88,7 @@ describe('reverse_debit', () => {
     expect(reversal.memo).toContain(txn.reference);
     expect(reversal.accountRef).toMatch(/^\*{4}\d{4}$/);
     expect(counts()).toEqual({ entries: before.entries + 1, reversed: before.reversed + 1 });
-    expect(await getDisputeById(db, 'dsp_1')).toMatchObject({
+    expect(await getDisputeById(db, DEMO_SCOPE, 'dsp_1')).toMatchObject({
       status: 'resolved',
       resolutionAction: 'reverse_debit',
       resolvedBy: 'agent',
@@ -102,6 +104,7 @@ describe('refund_duplicate', () => {
     await openDispute('dsp_1', later.id);
     const result = await executeResolution({
       db,
+      scope: DEMO_SCOPE,
       disputeId: 'dsp_1',
       action: 'refund_duplicate',
       actor: 'agent',
@@ -126,6 +129,7 @@ describe('refund_duplicate', () => {
     await openDispute('dsp_1', earlier.id);
     const result = await executeResolution({
       db,
+      scope: DEMO_SCOPE,
       disputeId: 'dsp_1',
       action: 'refund_duplicate',
       actor: 'analyst',
@@ -135,7 +139,7 @@ describe('refund_duplicate', () => {
     expect((await listLedgerEntries(db, earlier.id)).some((e) => e.entryType === 'refund')).toBe(
       false,
     );
-    expect(await getDisputeById(db, 'dsp_1')).toMatchObject({ resolvedBy: 'analyst' });
+    expect(await getDisputeById(db, DEMO_SCOPE, 'dsp_1')).toMatchObject({ resolvedBy: 'analyst' });
   });
 
   it('refuses when no duplicate pair exists and writes nothing', async () => {
@@ -147,6 +151,7 @@ describe('refund_duplicate', () => {
     const before = counts();
     const promise = executeResolution({
       db,
+      scope: DEMO_SCOPE,
       disputeId: 'dsp_1',
       action: 'refund_duplicate',
       actor: 'analyst',
@@ -155,14 +160,20 @@ describe('refund_duplicate', () => {
     await expect(promise).rejects.toBeInstanceOf(ExecutionError);
     await expect(promise).rejects.toMatchObject({ code: 'no_duplicate_pair' });
     expect(counts()).toEqual(before);
-    expect((await getDisputeById(db, 'dsp_1'))!.status).toBe('awaiting_review');
+    expect((await getDisputeById(db, DEMO_SCOPE, 'dsp_1'))!.status).toBe('awaiting_review');
   });
 
   it('does not match a pair that is outside the window', async () => {
     const ambiguous = caseOf('legitimate_transaction', 'duplicate');
     await openDispute('dsp_1', ambiguous.id);
     await expect(
-      executeResolution({ db, disputeId: 'dsp_1', action: 'refund_duplicate', actor: 'agent' }),
+      executeResolution({
+        db,
+        scope: DEMO_SCOPE,
+        disputeId: 'dsp_1',
+        action: 'refund_duplicate',
+        actor: 'agent',
+      }),
     ).rejects.toMatchObject({ code: 'no_duplicate_pair' });
   });
 });
@@ -174,6 +185,7 @@ describe('none', () => {
     const before = counts();
     const result = await executeResolution({
       db,
+      scope: DEMO_SCOPE,
       disputeId: 'dsp_1',
       action: 'none',
       actor: 'analyst',
@@ -186,7 +198,7 @@ describe('none', () => {
       ledgerEntryId: null,
     });
     expect(counts()).toEqual(before);
-    expect(await getDisputeById(db, 'dsp_1')).toMatchObject({
+    expect(await getDisputeById(db, DEMO_SCOPE, 'dsp_1')).toMatchObject({
       status: 'rejected',
       resolutionAction: 'none',
       resolvedBy: 'analyst',
@@ -200,6 +212,7 @@ describe('idempotency', () => {
     await openDispute('dsp_1', txn.id);
     await executeResolution({
       db,
+      scope: DEMO_SCOPE,
       disputeId: 'dsp_1',
       action: 'reverse_debit',
       actor: 'agent',
@@ -209,6 +222,7 @@ describe('idempotency', () => {
 
     const again = await executeResolution({
       db,
+      scope: DEMO_SCOPE,
       disputeId: 'dsp_1',
       action: 'reverse_debit',
       actor: 'agent',
@@ -216,7 +230,7 @@ describe('idempotency', () => {
     });
     expect(again).toMatchObject({ applied: false, status: 'resolved', skipped: 'already_final' });
     expect(counts()).toEqual(after);
-    expect((await getDisputeById(db, 'dsp_1'))!.resolvedAt).toBe(NOW);
+    expect((await getDisputeById(db, DEMO_SCOPE, 'dsp_1'))!.resolvedAt).toBe(NOW);
   });
 
   it('skips the insert but still finalises when the entry already exists', async () => {
@@ -234,6 +248,7 @@ describe('idempotency', () => {
     const before = counts();
     const result = await executeResolution({
       db,
+      scope: DEMO_SCOPE,
       disputeId: 'dsp_1',
       action: 'reverse_debit',
       actor: 'agent',
@@ -245,15 +260,27 @@ describe('idempotency', () => {
       ledgerEntryId: 'led_existing',
     });
     expect(counts().entries).toBe(before.entries);
-    expect((await getDisputeById(db, 'dsp_1'))!.status).toBe('resolved');
+    expect((await getDisputeById(db, DEMO_SCOPE, 'dsp_1'))!.status).toBe('resolved');
   });
 
   it('never creates two reversals even for two different disputes on one transaction', async () => {
     const txn = caseOf('failed_transfer_debit');
     await openDispute('dsp_1', txn.id);
-    await executeResolution({ db, disputeId: 'dsp_1', action: 'reverse_debit', actor: 'agent' });
+    await executeResolution({
+      db,
+      scope: DEMO_SCOPE,
+      disputeId: 'dsp_1',
+      action: 'reverse_debit',
+      actor: 'agent',
+    });
     await openDispute('dsp_2', txn.id);
-    await executeResolution({ db, disputeId: 'dsp_2', action: 'reverse_debit', actor: 'analyst' });
+    await executeResolution({
+      db,
+      scope: DEMO_SCOPE,
+      disputeId: 'dsp_2',
+      action: 'reverse_debit',
+      actor: 'analyst',
+    });
     const reversals = (await listLedgerEntries(db, txn.id)).filter(
       (e) => e.entryType === 'reversal',
     );
@@ -264,7 +291,13 @@ describe('idempotency', () => {
 describe('failures', () => {
   it('throws for an unknown dispute', async () => {
     await expect(
-      executeResolution({ db, disputeId: 'dsp_none', action: 'none', actor: 'agent' }),
+      executeResolution({
+        db,
+        scope: DEMO_SCOPE,
+        disputeId: 'dsp_none',
+        action: 'none',
+        actor: 'agent',
+      }),
     ).rejects.toMatchObject({ code: 'dispute_not_found' });
   });
 
@@ -276,10 +309,16 @@ describe('failures', () => {
     );
     const before = counts();
     await expect(
-      executeResolution({ db, disputeId: 'dsp_1', action: 'reverse_debit', actor: 'agent' }),
+      executeResolution({
+        db,
+        scope: DEMO_SCOPE,
+        disputeId: 'dsp_1',
+        action: 'reverse_debit',
+        actor: 'agent',
+      }),
     ).rejects.toThrow();
     expect(counts()).toEqual(before);
-    expect((await getDisputeById(db, 'dsp_1'))!.status).toBe('awaiting_review');
+    expect((await getDisputeById(db, DEMO_SCOPE, 'dsp_1'))!.status).toBe('awaiting_review');
   });
 });
 
@@ -316,7 +355,7 @@ describe('case file snapshot', () => {
     await openDispute('dsp_1', txn.id);
     const { addInvestigation } = await import('../test/fixtures');
     addInvestigation(db, 'inv_1', 'dsp_1', { status: 'completed', finishedAt: NOW });
-    await appendStep(db, {
+    await appendStep(db, DEMO_SCOPE, {
       investigationId: 'inv_1',
       kind: 'tool',
       toolName: 'get_transaction',
@@ -332,10 +371,10 @@ describe('case file snapshot', () => {
     });
 
     const r2 = createFakeR2();
-    expect(caseFileKey('dsp_1')).toBe('cases/dsp_1/case-file.json');
-    expect(await writeCaseFile(r2.bucket, db, 'dsp_1', { now: LATER })).toBe(true);
+    expect(caseFileKey(DEMO_SCOPE, 'dsp_1')).toBe('ws_demo/cases/dsp_1/case-file.json');
+    expect(await writeCaseFile(r2.bucket, db, DEMO_SCOPE, 'dsp_1', { now: LATER })).toBe(true);
 
-    const stored = JSON.parse(r2.store.get('cases/dsp_1/case-file.json')!);
+    const stored = JSON.parse(r2.store.get('ws_demo/cases/dsp_1/case-file.json')!);
     expect(Object.keys(stored).sort()).toEqual([
       'analyst_actions',
       'chain_verification',
@@ -358,7 +397,7 @@ describe('case file snapshot', () => {
 
   it('returns false and writes nothing for an unknown dispute', async () => {
     const r2 = createFakeR2();
-    expect(await writeCaseFile(r2.bucket, db, 'dsp_none')).toBe(false);
+    expect(await writeCaseFile(r2.bucket, db, DEMO_SCOPE, 'dsp_none')).toBe(false);
     expect(r2.store.size).toBe(0);
   });
 
@@ -366,12 +405,20 @@ describe('case file snapshot', () => {
     const txn = caseOf('failed_transfer_debit');
     await openDispute('dsp_1', txn.id);
     const r2 = createFakeR2();
-    await writeCaseFile(r2.bucket, db, 'dsp_1', { now: NOW });
-    expect(JSON.parse(r2.store.get('cases/dsp_1/case-file.json')!).dispute.status).toBe(
+    await writeCaseFile(r2.bucket, db, DEMO_SCOPE, 'dsp_1', { now: NOW });
+    expect(JSON.parse(r2.store.get('ws_demo/cases/dsp_1/case-file.json')!).dispute.status).toBe(
       'awaiting_review',
     );
-    await executeResolution({ db, disputeId: 'dsp_1', action: 'reverse_debit', actor: 'agent' });
-    await writeCaseFile(r2.bucket, db, 'dsp_1', { now: LATER });
-    expect(JSON.parse(r2.store.get('cases/dsp_1/case-file.json')!).dispute.status).toBe('resolved');
+    await executeResolution({
+      db,
+      scope: DEMO_SCOPE,
+      disputeId: 'dsp_1',
+      action: 'reverse_debit',
+      actor: 'agent',
+    });
+    await writeCaseFile(r2.bucket, db, DEMO_SCOPE, 'dsp_1', { now: LATER });
+    expect(JSON.parse(r2.store.get('ws_demo/cases/dsp_1/case-file.json')!).dispute.status).toBe(
+      'resolved',
+    );
   });
 });

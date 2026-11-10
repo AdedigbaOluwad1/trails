@@ -136,7 +136,7 @@ describe('approve', () => {
       expect.objectContaining({ action: 'approve', actor_email: 'ada@bank.test' }),
     ]);
     expect(ledger(txn.id)).toEqual(['debit', 'reversal']);
-    const stored = JSON.parse(r2.store.get('cases/dsp_1/case-file.json')!);
+    const stored = JSON.parse(r2.store.get('ws_demo/cases/dsp_1/case-file.json')!);
     expect(stored.dispute.status).toBe('resolved');
     expect(stored.analyst_actions).toHaveLength(1);
   });
@@ -382,7 +382,8 @@ describe('edit message', () => {
     expect(body.investigation.customer_message).toBe(message);
     expect(body.analyst_actions[0]).toMatchObject({ action: 'edit_message', reason: null });
     expect(
-      JSON.parse(r2.store.get('cases/dsp_1/case-file.json')!).investigation.customer_message,
+      JSON.parse(r2.store.get('ws_demo/cases/dsp_1/case-file.json')!).investigation
+        .customer_message,
     ).toBe(message);
   });
 

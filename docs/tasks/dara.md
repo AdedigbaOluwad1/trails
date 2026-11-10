@@ -53,61 +53,61 @@ Task IDs match the overview in `docs/TASKS.md`. Dependencies named below may be 
 
 ---
 
-### - [ ] C02 · Schema and migration · M
+### - [x] C02 · Schema and migration · M
 
 **Owner:** Dara · **Deps:** none
 **Do:** One migration adding `workspace_id` everywhere and these tables: `workspaces`, `cases` (replaces `disputes`), `connections`, `tools`, `tool_versions`, `case_types`, `case_type_versions`, `actions`, `action_events`, `ledger_entries` (replaces `agent_steps`), `ledger_blocks`, `ledger_anchors`, `api_keys`, `webhook_endpoints`, `break_glass_grants`, `platform_counters`. Drizzle schema updated to match. No UPDATE or DELETE on the ledger and action tables anywhere in app code.
 **Done when:** `pnpm db:migrate:local` applies cleanly from empty; the schema file compiles; the other two have pulled it.
 
-### - [ ] C03 · Contract schemas · M
+### - [x] C03 · Contract schemas · M
 
 **Owner:** Dara writes, others review · **Deps:** C02
 **Do:** Zod schemas in `apps/api/src/schemas` for: tool definition, connection, case type with outcomes and rules, rule expression tree, action definition, ledger entry, block, anchor, proof bundle, role and permission names, platform metrics, and every request and response the tasks below need, using the `z` from `@hono/zod-openapi`.
 **Done when:** `pnpm openapi:export` and `pnpm --filter web api:generate` run; Ridwan can import generated types for every screen they will build.
 
-### - [ ] K01 · Workspace scope in repositories · L
+### - [x] K01 · Workspace scope in repositories · L
 
 **Deps:** C02, C03
 **Do:** Every repository function takes a scope object `{ workspaceId }` and every query uses it. Rename disputes to cases. Add a test that greps repo code for queries without a scope, in the style of the append-only test.
 **Done when:** all existing repo tests pass under a default demo workspace; the scope grep test passes.
 
-### - [ ] K02 · Connections and secrets · M
+### - [x] K02 · Connections and secrets · M
 
 **Deps:** K01
 **Do:** Connection model with host allow-list, auth type, and secrets encrypted with AES-GCM using a per-workspace key derived from a Worker secret. Secrets are write-only through the API. A host check rejects private ranges and anything off the allow-list at call time.
 **Done when:** unit tests cover encrypt and decrypt round trip, key separation between workspaces, host allow-list, and private range rejection.
 
-### - [ ] K03 · Tool definitions as data · M
+### - [x] K03 · Tool definitions as data · M
 
 **Deps:** K01
 **Do:** Tool and tool version rows, immutable versions, input schema, bound inputs (`from case field` or constant), request template, response field mapping, and declared sample. Repository and service layer. No free text from model output reaches a URL, header or body.
 **Done when:** creating a tool twice makes two versions; editing never mutates an old version; tests prove model-supplied strings cannot change host or path.
 
-### - [ ] K04 · Tool gateway pipeline · L
+### - [x] K04 · Tool gateway pipeline · L
 
 **Deps:** K02, K03
 **Do:** The ten-step gateway from the architecture: validate input, bind, authorise, call with timeout and retry on idempotent reads, size limit, field selection, mask per field, hash the full response before truncating, store, wrap as untrusted. Tool call emits a ledger-ready record with `input_hash`, `output_hash` and `tool_version_id`.
 **Done when:** tests with mocked `fetch` cover success, timeout, retry, oversize, masking, injection text in a response, and a red host.
 
-### - [ ] K05 · Generic agent loop and prompt composer · L
+### - [x] K05 · Generic agent loop and prompt composer · L
 
 **Deps:** K04
 **Do:** The loop takes its tool list, instructions and decision schema from the case type version. `submit_decision` is generated per case type with the outcome enum. Prompt composer wraps free text in `<untrusted>` tags. Token budget, step cap, forced final call stay.
 **Done when:** the existing loop tests pass against a scripted fake provider using a generated case type; no hardcoded outcome or tool names remain in the loop.
 
-### - [ ] K06 · Evidence validator, tightened · M
+### - [x] K06 · Evidence validator, tightened · M
 
 **Deps:** K05
 **Do:** Evidence must reference a step and a JSON path that exists in the stored response and, when a quote is given, the value must match. Unverifiable evidence marks the decision invalid and forces review.
 **Done when:** unit tests cover missing step, missing path, quote mismatch and match.
 
-### - [ ] K07 · Rule evaluator and guardrails · L
+### - [x] K07 · Rule evaluator and guardrails · L
 
 **Deps:** K05
 **Do:** The JSON expression tree (`all`, `any`, `not`, comparison operators) over facts `case.*`, `decision.*`, `evidence.*`, `tool.<name>.<path>`. First match wins. Code guardrails that cannot be configured away: invalid evidence, outcome not `auto_eligible`, `recommend_only` or `shadow` workspace, red required tool. Replaces `policy.ts` and the `policy.*` config keys.
 **Done when:** table-driven tests cover each guardrail and rule ordering; the old policy test cases are ported and pass.
 
-### - [ ] K08 · Case types and versions · M
+### - [x] K08 · Case types and versions · M
 
 **Deps:** K07
 **Do:** Case type with intake schema, tool picker, outcomes, instructions, rules, SLA hours. Publishing creates an immutable version. Every investigation records the case type version and each tool version used.

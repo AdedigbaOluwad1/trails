@@ -176,3 +176,98 @@ describe('validateEvidence', () => {
     );
   });
 });
+
+describe('field paths and quotes', () => {
+  const gatewayStep: EvidenceStep = {
+    id: 'stp_gw',
+    seq: 1,
+    kind: 'tool',
+    outputJson: JSON.stringify({
+      ok: true,
+      output: { status: 'failed', 'customer.account': '****6789', amount: 500000, flagged: false },
+    }),
+  };
+  const legacyStep: EvidenceStep = {
+    id: 'stp_legacy',
+    seq: 2,
+    kind: 'tool',
+    outputJson: JSON.stringify({
+      ok: true,
+      data: { settlement: { status: 'pending' }, rows: [{ n: 1 }] },
+    }),
+  };
+  const truncatedStep: EvidenceStep = {
+    id: 'stp_cut',
+    seq: 3,
+    kind: 'tool',
+    outputJson: JSON.stringify({ ok: true, truncated: true, preview: '...' }),
+  };
+  const all = [gatewayStep, legacyStep, truncatedStep];
+  const check = (entry: Record<string, unknown>, options = {}) =>
+    validateEvidence(
+      decisionWith([{ tool_call_id: 'stp_gw', claim: 'c', ...entry }] as Decision['evidence']),
+      all,
+      options,
+    );
+
+  it('accepts a path that exists and a quote that matches', () => {
+    expect(check({ path: 'status', quote: 'failed' }).valid).toBe(true);
+    expect(check({ path: 'customer.account', quote: '****6789' }).valid).toBe(true);
+    expect(check({ path: 'amount', quote: '500000' }).valid).toBe(true);
+    expect(check({ path: 'flagged', quote: 'false' }).valid).toBe(true);
+    expect(check({ path: 'status' }).valid).toBe(true);
+  });
+
+  it('follows nested paths in older stored results', () => {
+    const result = validateEvidence(
+      decisionWith([
+        { tool_call_id: 'stp_legacy', claim: 'c', path: 'settlement.status', quote: 'pending' },
+        { tool_call_id: 'stp_legacy', claim: 'c', path: 'rows[0].n', quote: '1' },
+      ]),
+      all,
+    );
+    expect(result.valid).toBe(true);
+  });
+
+  it('flags a missing step', () => {
+    const result = check({ tool_call_id: 'stp_nope', path: 'status' });
+    expect(result.valid).toBe(false);
+    expect(result.problems[0]).toContain('not a step');
+  });
+
+  it('flags a path that is not in the stored response', () => {
+    const result = check({ path: 'settlement.status' });
+    expect(result.valid).toBe(false);
+    expect(result.problems[0]).toContain('is not in the result');
+  });
+
+  it('flags a quote that does not match', () => {
+    const result = check({ path: 'status', quote: 'success' });
+    expect(result.valid).toBe(false);
+    expect(result.problems[0]).toContain('quote does not match');
+    expect(check({ path: 'amount', quote: '500001' }).valid).toBe(false);
+    expect(check({ path: 'amount', quote: '' }).valid).toBe(false);
+  });
+
+  it('cannot verify a path against a truncated result', () => {
+    const result = check({ tool_call_id: 'stp_cut', path: 'status' });
+    expect(result.valid).toBe(false);
+    expect(result.problems[0]).toContain('cut short');
+  });
+
+  it('requires a path when asked to', () => {
+    expect(check({}).valid).toBe(true);
+    const strict = check({}, { requirePath: true });
+    expect(strict.valid).toBe(false);
+    expect(strict.problems[0]).toContain('no field path');
+  });
+
+  it('does not check paths against failed results', () => {
+    const result = validateEvidence(
+      decisionWith([{ tool_call_id: 'stp_failed', claim: 'c', path: 'x' }]),
+      steps,
+    );
+    expect(result.problems).toHaveLength(1);
+    expect(result.problems[0]).toContain('did not return a successful result');
+  });
+});

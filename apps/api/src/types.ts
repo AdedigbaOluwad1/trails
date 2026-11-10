@@ -1,11 +1,13 @@
 import type { StaffRole } from '@trails/shared';
 import type { ConfigService } from './config/service';
 import type { Db } from './db/client';
+import type { Scope } from './db/scope';
 import type { AppEnv } from './env';
 
 export interface AuthUser {
   email: string;
   role: StaffRole;
+  workspaceId?: string;
   name?: string;
   staffId?: string;
   authMode?: 'dev' | 'access';
@@ -17,6 +19,7 @@ export type HonoEnv = {
   Variables: {
     requestId: string;
     user: AuthUser;
+    scope: Scope;
     db: Db;
     config: ConfigService;
     fetchFn: typeof fetch;

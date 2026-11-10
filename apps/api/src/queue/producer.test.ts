@@ -1,3 +1,4 @@
+import { DEMO_SCOPE } from '../db/scope';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../app';
 import type { AppEnv } from '../env';
@@ -15,7 +16,12 @@ beforeEach(() => {
   seedBase(db);
   addTransaction(db, 'txn_1');
   addDispute(db, 'dsp_1', 'txn_1');
-  config = new ConfigService({ db, kv: createFakeKv().kv, aiActiveProfileFallback: 'ghost' });
+  config = new ConfigService({
+    db,
+    scope: DEMO_SCOPE,
+    kv: createFakeKv().kv,
+    aiActiveProfileFallback: 'ghost',
+  });
   vi.spyOn(console, 'log').mockImplementation(() => undefined);
   vi.spyOn(console, 'error').mockImplementation(() => undefined);
 });
@@ -24,8 +30,8 @@ describe('enqueueInvestigation', () => {
   it('sends a message to the queue when inline mode is off', async () => {
     const send = vi.fn(async () => undefined);
     const env = { INVESTIGATE_INLINE: 'false', INVESTIGATIONS: { send } } as unknown as AppEnv;
-    await enqueueInvestigation(env, 'dsp_1', { db, config });
-    expect(send).toHaveBeenCalledWith({ disputeId: 'dsp_1' });
+    await enqueueInvestigation(env, DEMO_SCOPE, 'dsp_1', { db, config });
+    expect(send).toHaveBeenCalledWith({ workspaceId: 'ws_demo', disputeId: 'dsp_1' });
   });
 
   it('runs the investigation through waitUntil in inline mode instead of the queue', async () => {
@@ -37,7 +43,7 @@ describe('enqueueInvestigation', () => {
       EVIDENCE: createFakeR2().bucket,
       AI_PROFILES: '[]',
     } as unknown as AppEnv;
-    await enqueueInvestigation(env, 'dsp_1', { db, config, ctx: { waitUntil } });
+    await enqueueInvestigation(env, DEMO_SCOPE, 'dsp_1', { db, config, ctx: { waitUntil } });
     expect(send).not.toHaveBeenCalled();
     expect(waitUntil).toHaveBeenCalledOnce();
     await waitUntil.mock.calls[0]![0];
@@ -50,9 +56,9 @@ describe('enqueueInvestigation', () => {
       EVIDENCE: createFakeR2().bucket,
       AI_PROFILES: '[]',
     } as unknown as AppEnv;
-    await enqueueInvestigation(env, 'dsp_1', { db, config, ctx: { waitUntil } });
+    await enqueueInvestigation(env, DEMO_SCOPE, 'dsp_1', { db, config, ctx: { waitUntil } });
     await waitUntil.mock.calls[0]![0];
-    expect((await getDisputeById(db, 'dsp_1'))!.status).toBe('failed');
+    expect((await getDisputeById(db, DEMO_SCOPE, 'dsp_1'))!.status).toBe('failed');
   });
 
   it('lets a rejected queue send surface to the caller', async () => {
@@ -64,7 +70,9 @@ describe('enqueueInvestigation', () => {
         },
       },
     } as unknown as AppEnv;
-    await expect(enqueueInvestigation(env, 'dsp_1', { db, config })).rejects.toThrow('queue down');
+    await expect(enqueueInvestigation(env, DEMO_SCOPE, 'dsp_1', { db, config })).rejects.toThrow(
+      'queue down',
+    );
   });
 });
 
@@ -104,6 +112,6 @@ describe('POST /disputes enqueues', () => {
     expect(res.status).toBe(201);
     const body = (await res.json()) as { id: string; status: string };
     expect(body.status).toBe('failed');
-    expect((await getDisputeById(db, body.id))!.status).toBe('failed');
+    expect((await getDisputeById(db, DEMO_SCOPE, body.id))!.status).toBe('failed');
   });
 });

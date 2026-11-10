@@ -7,4 +7,5 @@ export const paths = {
   audit: '/dashboard/audit',
   team: '/dashboard/team',
   settings: '/dashboard/settings',
+  platform: '/platform',
 } as const;
