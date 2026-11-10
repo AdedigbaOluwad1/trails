@@ -1,0 +1,411 @@
+import { useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
+import {
+  getListTenantsQueryKey,
+  useCreateTenant,
+  useListTenants,
+  useRestoreTenant,
+  useSuspendTenant,
+} from '~/api/generated/platform/platform';
+import type { Tenant } from '~/api/generated/model';
+import { ApiError } from '~/api/errors';
+import { AppIcon } from '~/components/app-icon';
+import { ReasonDialog } from '~/components/ui/reason-dialog';
+import { Banner } from '~/components/ui/banner';
+import { Button } from '~/components/ui/button';
+import { Dialog } from '~/components/ui/dialog';
+import { EmptyState } from '~/components/ui/empty-state';
+import { ErrorCard } from '~/components/ui/error-card';
+import { Field, Input } from '~/components/ui/field';
+import { PageHeader } from '~/components/ui/page-header';
+import { Select } from '~/components/ui/select';
+import { SkeletonTableRows } from '~/components/ui/skeleton';
+import { cn } from '~/lib/cn';
+import {
+  EMPTY_TENANT_FORM,
+  bucketLabel,
+  slugFrom,
+  validateTenant,
+  type TenantForm,
+} from '~/lib/tenant-form';
+import { usePermissions } from '~/lib/use-permissions';
+
+export function meta() {
+  return [{ title: 'Tenants · trails' }];
+}
+
+function messageOf(error: unknown, fallback: string) {
+  return error instanceof ApiError ? error.message : fallback;
+}
+
+function OnboardDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const client = useQueryClient();
+  const create = useCreateTenant();
+  const [form, setForm] = useState<TenantForm>(EMPTY_TENANT_FORM);
+  const [slugEdited, setSlugEdited] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [serverError, setServerError] = useState<string | null>(null);
+
+  const close = () => {
+    setForm(EMPTY_TENANT_FORM);
+    setSlugEdited(false);
+    setErrors({});
+    setServerError(null);
+    onClose();
+  };
+
+  const submit = () => {
+    const found = validateTenant(form);
+    setErrors(found);
+    if (Object.keys(found).length > 0) return;
+    create.mutate(
+      {
+        data: {
+          name: form.name.trim(),
+          slug: form.slug,
+          plan: form.plan,
+          region: form.region,
+          first_admin_email: form.adminEmail,
+          first_admin_name: form.adminName.trim(),
+        },
+      },
+      {
+        onSuccess: () => {
+          void client.invalidateQueries({ queryKey: getListTenantsQueryKey() });
+          toast.success('Workspace created. The first admin has been invited.');
+          close();
+        },
+        onError: (c) => setServerError(messageOf(c, 'The workspace could not be created.')),
+      },
+    );
+  };
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) close();
+      }}
+      title="Onboard a workspace"
+      description="The first admin sets their own credentials. You never see them."
+      size="lg"
+      actions={
+        <>
+          <Button variant="ghost" onClick={close}>
+            Cancel
+          </Button>
+          <Button
+            variant="primary"
+            loading={create.isPending}
+            loadingLabel="Creating…"
+            onClick={submit}
+          >
+            Create workspace
+          </Button>
+        </>
+      }
+    >
+      <form
+        className="grid grid-cols-2 gap-4 max-md:grid-cols-1"
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          submit();
+        }}
+      >
+        {serverError ? (
+          <div className="col-span-2 max-md:col-span-1">
+            <Banner variant="danger">{serverError}</Banner>
+          </div>
+        ) : null}
+        <Field label="Workspace name" error={errors.name}>
+          {({ id, describedBy, invalid }) => (
+            <Input
+              id={id}
+              aria-describedby={describedBy}
+              invalid={invalid}
+              autoFocus
+              value={form.name}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  name: e.target.value,
+                  slug: slugEdited ? form.slug : slugFrom(e.target.value),
+                })
+              }
+            />
+          )}
+        </Field>
+        <Field label="Address" hint="Lowercase, with hyphens" error={errors.slug}>
+          {({ id, describedBy, invalid }) => (
+            <Input
+              id={id}
+              aria-describedby={describedBy}
+              invalid={invalid}
+              className="font-mono"
+              value={form.slug}
+              onChange={(e) => {
+                setSlugEdited(true);
+                setForm({ ...form, slug: e.target.value });
+              }}
+            />
+          )}
+        </Field>
+        <Field label="Plan">
+          {({ id }) => (
+            <Select
+              id={id}
+              className="w-full"
+              value={form.plan}
+              onChange={(e) => setForm({ ...form, plan: e.target.value as TenantForm['plan'] })}
+            >
+              <option value="pilot">Pilot</option>
+              <option value="standard">Standard</option>
+              <option value="enterprise">Enterprise</option>
+            </Select>
+          )}
+        </Field>
+        <Field label="Region">
+          {({ id }) => (
+            <Select
+              id={id}
+              className="w-full"
+              value={form.region}
+              onChange={(e) => setForm({ ...form, region: e.target.value as TenantForm['region'] })}
+            >
+              <option value="ng">Nigeria</option>
+              <option value="gh">Ghana</option>
+              <option value="ke">Kenya</option>
+              <option value="za">South Africa</option>
+            </Select>
+          )}
+        </Field>
+        <Field label="First admin's name" error={errors.adminName}>
+          {({ id, describedBy, invalid }) => (
+            <Input
+              id={id}
+              aria-describedby={describedBy}
+              invalid={invalid}
+              value={form.adminName}
+              onChange={(e) => setForm({ ...form, adminName: e.target.value })}
+            />
+          )}
+        </Field>
+        <Field label="First admin's email" error={errors.adminEmail}>
+          {({ id, describedBy, invalid }) => (
+            <Input
+              id={id}
+              aria-describedby={describedBy}
+              invalid={invalid}
+              type="email"
+              value={form.adminEmail}
+              onChange={(e) => setForm({ ...form, adminEmail: e.target.value })}
+            />
+          )}
+        </Field>
+        <button type="submit" className="sr-only" tabIndex={-1}>
+          Create workspace
+        </button>
+      </form>
+    </Dialog>
+  );
+}
+
+export default function PlatformTenants() {
+  const client = useQueryClient();
+  const permissions = usePermissions();
+  const manage = permissions.has('platform.tenants.manage');
+  const tenants = useListTenants({ page_size: 100 });
+  const suspend = useSuspendTenant();
+  const restore = useRestoreTenant();
+  const [onboarding, setOnboarding] = useState(false);
+  const [suspending, setSuspending] = useState<Tenant | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const refresh = () => void client.invalidateQueries({ queryKey: getListTenantsQueryKey() });
+
+  return (
+    <>
+      <PageHeader
+        title="Tenants"
+        subtitle="Plan, status and usage counts. Small numbers are hidden. There is no way to open a tenant's cases from here."
+        actions={
+          manage ? (
+            <Button variant="primary" onClick={() => setOnboarding(true)}>
+              <AppIcon name="common.plus" size={16} />
+              Onboard workspace
+            </Button>
+          ) : undefined
+        }
+      />
+      {tenants.isError ? (
+        <ErrorCard
+          message={messageOf(tenants.error, 'Tenants could not be loaded.')}
+          onRetry={() => void tenants.refetch()}
+          retrying={tenants.isFetching}
+        />
+      ) : (
+        <div className="overflow-x-auto rounded-lg border border-border bg-surface shadow-card">
+          <table className="w-full text-left text-small">
+            <caption className="sr-only">Tenants</caption>
+            <thead className="border-b border-border bg-surface-2 text-caption text-text-3">
+              <tr>
+                <th scope="col" className="px-4 py-3 font-medium">
+                  Workspace
+                </th>
+                <th scope="col" className="px-4 py-3 font-medium">
+                  Plan
+                </th>
+                <th scope="col" className="px-4 py-3 font-medium">
+                  Status
+                </th>
+                <th scope="col" className="px-4 py-3 text-right font-medium">
+                  Cases
+                </th>
+                <th scope="col" className="px-4 py-3 text-right font-medium">
+                  Investigations
+                </th>
+                <th scope="col" className="px-4 py-3 text-right font-medium">
+                  Tokens
+                </th>
+                <th scope="col" className="px-4 py-3 text-right font-medium">
+                  Members
+                </th>
+                <th scope="col" className="px-4 py-3 font-medium">
+                  Tools
+                </th>
+                <th scope="col" className="px-4 py-3 font-medium">
+                  <span className="sr-only">Actions</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {tenants.isPending ? (
+                <tr>
+                  <td colSpan={9} className="p-0">
+                    <SkeletonTableRows rows={3} columns={8} />
+                  </td>
+                </tr>
+              ) : tenants.data.items.length === 0 ? (
+                <tr>
+                  <td colSpan={9}>
+                    <EmptyState
+                      icon="nav.tenants"
+                      title="No workspaces yet"
+                      description="Onboard the first one to get started."
+                    />
+                  </td>
+                </tr>
+              ) : (
+                tenants.data.items.map((tenant) => (
+                  <tr key={tenant.id} className="border-b border-border last:border-0">
+                    <th scope="row" className="px-4 py-3 text-left font-medium">
+                      {tenant.name}
+                      <span className="block font-mono text-code font-normal text-text-3">
+                        {tenant.slug} · {tenant.region}
+                      </span>
+                    </th>
+                    <td className="px-4 py-3 capitalize">{tenant.plan}</td>
+                    <td className="px-4 py-3">
+                      <span
+                        className={cn(
+                          'rounded-full px-2.5 py-0.5 text-caption',
+                          tenant.status === 'active'
+                            ? 'bg-success-soft text-success'
+                            : 'bg-warning-soft text-warning',
+                        )}
+                      >
+                        {tenant.status === 'active' ? 'Active' : 'Suspended'}
+                      </span>
+                    </td>
+                    <td className="tabular px-4 py-3 text-right">
+                      {bucketLabel(tenant.usage.cases_opened)}
+                    </td>
+                    <td className="tabular px-4 py-3 text-right">
+                      {bucketLabel(tenant.usage.investigations)}
+                    </td>
+                    <td className="tabular px-4 py-3 text-right">
+                      {bucketLabel(tenant.usage.tokens)}
+                    </td>
+                    <td className="tabular px-4 py-3 text-right">{tenant.member_count}</td>
+                    <td className="tabular px-4 py-3 text-text-2">
+                      {tenant.tool_health.green} ok · {tenant.tool_health.amber} drifted ·{' '}
+                      {tenant.tool_health.red} failing
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      {manage ? (
+                        tenant.status === 'active' ? (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => {
+                              setError(null);
+                              setSuspending(tenant);
+                            }}
+                          >
+                            Suspend
+                          </Button>
+                        ) : (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            loading={restore.isPending && restore.variables?.id === tenant.id}
+                            onClick={() =>
+                              restore.mutate(
+                                { id: tenant.id },
+                                {
+                                  onSuccess: () => {
+                                    toast.success(`${tenant.name} restored.`);
+                                    refresh();
+                                  },
+                                  onError: (c) =>
+                                    toast.error(messageOf(c, 'It could not be restored.')),
+                                },
+                              )
+                            }
+                          >
+                            Restore
+                          </Button>
+                        )
+                      ) : null}
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <OnboardDialog open={onboarding} onClose={() => setOnboarding(false)} />
+      <ReasonDialog
+        open={suspending !== null}
+        title={`Suspend ${suspending?.name ?? ''}?`}
+        description="New investigations and outgoing actions stop and sign-in is blocked. Nothing is deleted. The suspension is written to their ledger."
+        confirmLabel="Suspend"
+        tone="danger"
+        pending={suspend.isPending}
+        error={error}
+        onCancel={() => {
+          setSuspending(null);
+          setError(null);
+        }}
+        onConfirm={(reason) => {
+          if (!suspending) return;
+          suspend.mutate(
+            { id: suspending.id, data: { reason } },
+            {
+              onSuccess: () => {
+                toast.success(`${suspending.name} suspended.`);
+                setSuspending(null);
+                setError(null);
+                refresh();
+              },
+              onError: (c) => setError(messageOf(c, 'It could not be suspended.')),
+            },
+          );
+        }}
+      />
+    </>
+  );
+}

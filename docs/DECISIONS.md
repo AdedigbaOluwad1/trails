@@ -752,3 +752,21 @@ An intake endpoint maps a provider payload to a case type's intake fields by dot
 ## D-089 More packs (I04)
 
 `payment-not-credited` and `chargeback-response` reuse the demo bank tool definitions from `failed-withdrawal` (same names, so importing several packs is idempotent) and differ in instructions, outcomes and rules. Tests import each and run a seeded case (failed transfer, non-delivery) through the gateway against the demo bank. Only the failed-withdrawal pack is wired to the dispute executor; the others run through the generic loop until cases replace disputes (D-087).
+
+## D-090 Mock API for the web track (C05)
+
+- `VITE_MOCK=1 pnpm dev` swaps `apiFetch` for an in-memory handler set in `apps/web/app/mocks`. No new dependency: MSW would add a service worker and a package for something one function can do. The swap to the real API (W10) is deleting the branch in `fetcher.ts` and the `mocks` folder.
+- Handlers enforce the same permission and plane checks as the contract, so a role that should get a 403 gets one. A test reads the generated client and fails if any new endpoint has no mock route. Four sign-ins are offered on the login page: admin, a second admin, analyst, support, and a platform operator.
+- The mock ledger can be broken from the ledger page (mock mode only) to show the break state.
+
+## D-091 Enabling auto-resolve and auto-execution shows a replay first
+
+- The enable dialog replays recent decided cases against today's published rules through the simulator and reports how many would resolve without a person, then lists the shadow log. The agreement figure is the share of replayed cases that auto-resolve, because the contract has no analyst-agreement number yet.
+- The shadow log is read through the approvals endpoint, which needs `actions.decide`. An admin does not have it by default, so the dialog says so instead of showing an empty log. Raised with Dara: either a read-only shadow log for admins or an agreement rate in the safety settings response.
+
+## D-092 Contract gaps found while building the screens
+
+- `CaseTypeVersion`, `LedgerBlock` and `LedgerBreak` generate as `X | null` because the schema is registered nullable and reused. The screens narrow with `NonNullable`. The schemas should be registered without `.nullable()` and made nullable at the use site.
+- `CaseListItem` carries `confidence`, `disposition` and `pending_action` for every role. Support should receive a list item without them, as it does for case detail. The mock returns nulls for support until the contract changes.
+- Analysts cannot list a case type's outcomes (`case_types.manage` only), so the override dialog takes the outcome key as text.
+- Members and roles still use the old `/team` endpoints with `viewer`. They move to `support` when the member endpoints are in the contract.
