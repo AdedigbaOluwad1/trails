@@ -156,7 +156,7 @@ Task IDs match the overview in `docs/TASKS.md`. Dependencies named below may be 
 **Do:** Inbound endpoint that maps a provider payload to the intake schema by paths. CSV import for backlogs.
 **Done when:** a sample provider payload and a CSV both create cases with no code.
 
-### - [ ] I04 · Packs · S
+### - [x] I04 · Packs · S
 
 **Owner:** Dara · **Deps:** K09
 **Do:** Add `payment-not-credited` and `chargeback-response` packs beside `failed-withdrawal`. Import validated by the same schema as hand-made case types.

@@ -748,3 +748,7 @@ Impact: components/ui/{spinner,badge,avatar,status-pill,risk-pill,role-pill,type
 ## D-088 Intake mapping and CSV import (I02)
 
 An intake endpoint maps a provider payload to a case type's intake fields by dotted paths, with optional defaults, an event filter and an idempotency path. Strings are coerced to numbers and booleans where the field type needs it. Each endpoint has a `whsec_` signing secret, shown once and stored sealed with the workspace key. The public `POST /api/v1/intake/{id}` skips staff auth and checks `x-trails-signature: sha256=<hmac of the raw body>`. A new delivery returns 201, a repeat 200, a filtered event 202. Without an idempotency path the key is the body hash. CSV import takes up to 1000 rows, supports a column map, keys rows as `csv:<hash>` so reruns are safe, and returns per-row rejections. Cases still land in `queued`; see D-087 for the bridge to investigations.
+
+## D-089 More packs (I04)
+
+`payment-not-credited` and `chargeback-response` reuse the demo bank tool definitions from `failed-withdrawal` (same names, so importing several packs is idempotent) and differ in instructions, outcomes and rules. Tests import each and run a seeded case (failed transfer, non-delivery) through the gateway against the demo bank. Only the failed-withdrawal pack is wired to the dispute executor; the others run through the generic loop until cases replace disputes (D-087).
