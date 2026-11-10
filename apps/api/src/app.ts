@@ -9,6 +9,7 @@ import { ConfigService } from './config/service';
 import { createAuth } from './middleware/auth';
 import { logger } from './middleware/logger';
 import { requestId } from './middleware/requestId';
+import { registerContracts } from './contracts';
 import { health } from './routes/health';
 import { analystActions } from './routes/actions';
 import { audit } from './routes/audit';
@@ -88,6 +89,8 @@ export function createApp(deps: AppDeps = {}) {
   app.route('/api/v1', insights);
   app.route('/api/v1', team);
   app.route('/api/v1', config);
+
+  registerContracts(app);
 
   app.doc31('/api/v1/openapi.json', OPENAPI_CONFIG);
 

@@ -613,3 +613,16 @@ Impact: components/ui/{spinner,badge,avatar,status-pill,risk-pill,role-pill,type
 - `ledger_entries.case_id` and `seq` are nullable, because configuration, access and anchor entries belong to the workspace chain only. Case chain order is enforced by a unique `(case_id, seq)`. Workspace order by a unique `(workspace_id, ws_seq)`. Block membership is the `ws_seq` range on `ledger_blocks`, so entries are never updated to record it.
 - `webhook_deliveries`, `tool_health`, `tool_checks` and `members` are not in C02. They come with the tasks that use them.
 - New enums and id prefixes are in `@trails/shared`. `DEMO_WORKSPACE_ID` is used where code builds rows by hand until K01 passes a scope.
+
+## D-073 Kernel contracts (C03)
+
+- The contracts are Zod schemas in `apps/api/src/schemas` (tools, connections, rules, action definitions, case types, cases, ledger, settings, intake, simulator, platform, access) and route definitions in `apps/api/src/contracts`. The routes are registered in the OpenAPI document only. They have no handlers, so a call returns 401 or 404 until the named task adds one. Each operation carries `x-task` (the task that delivers it) and `x-permission` in the document. When a task lands a real route, it removes the matching entry from `contracts/` in the same commit.
+- Tools are `GET` only, to match "read-only HTTP call". Widening to `POST` for search-style lookups is a compatible change later.
+- A free-text tool input the model supplies must carry an `enum` or a `pattern`. Bound inputs (`from case.*` or a constant) are exempt.
+- Action params bind only from `case.*`, `tool.<name>.<path>`, constants and `action.id`. `decision.*` and `evidence.*` do not match the binding pattern, so a definition that tries it fails validation. X01 still adds the grep test.
+- Rule facts are limited to `case.*`, `decision.*`, `evidence.*` and `tool.<name>.<path>`. Comparison nodes allow exactly one operator.
+- Case detail answers with a `view` discriminator: `full` for `cases.view_content`, `support` for the reduced shape. The support shape is strict, so any extra field fails the contract test.
+- Role and permission names live in `schemas/access.ts` for now. C04 replaces `STAFF_ROLES` in `@trails/shared`. When it lands, `access.ts` should import its lists from there and the existing `/team` schemas move to the new roles.
+- The contract assumes columns that C02 did not add: `kill_switch` on `workspaces`, a store for pending safety proposals (R07), intake endpoints (I02), tool health and checks (K11) and webhook deliveries (I03). Each owning task adds its migration. Dara owns the migrations file, so they come through review.
+- Platform sign-in and MFA endpoints (R02) are not in the contract yet. They depend on how the operator session is issued.
+- Usage counts on the platform plane are `{ value, below_threshold }`. The server hides the number when it is under the bucketing threshold.
