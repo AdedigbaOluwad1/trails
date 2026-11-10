@@ -7,6 +7,14 @@ export const ICONS = {
   'nav.team': 'user-multiple',
   'nav.demo': 'play-circle',
   'nav.collapse': 'sidebar-left',
+  'nav.tools': 'wrench-01',
+  'nav.connections': 'plug-01',
+  'nav.case_types': 'flow-connection',
+  'nav.approvals': 'checkmark-badge-01',
+  'nav.ledger': 'blockchain-01',
+  'nav.safety': 'shield-key',
+  'nav.platform': 'server-stack-02',
+  'nav.tenants': 'building-02',
 
   'type.failed_transfer': 'money-send-circle',
   'type.duplicate': 'copy-01',
@@ -51,6 +59,18 @@ export const ICONS = {
   'common.last': 'arrow-right-double',
   'common.logout': 'logout-01',
   'common.system': 'computer',
+  'common.plus': 'plus-sign',
+  'common.refresh': 'refresh',
+  'common.eye': 'eye',
+  'common.eye_off': 'eye-off',
+  'common.lock': 'lock-keyhole',
+  'common.key': 'key-01',
+  'common.edit': 'edit-02',
+  'common.delete': 'delete-02',
+  'common.play': 'play',
+  'common.test': 'test-tube',
+  'common.pulse': 'pulse-01',
+  'common.webhook': 'webhook',
 } as const;
 
 export type IconKey = keyof typeof ICONS;

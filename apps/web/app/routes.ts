@@ -22,5 +22,9 @@ export default [
     route('settings', 'routes/settings.tsx'),
     route('*', 'routes/not-found.tsx'),
   ]),
+  route('platform', 'routes/platform-shell.tsx', [
+    index('routes/platform-health.tsx'),
+    route('*', 'routes/not-found.tsx', { id: 'platform-not-found' }),
+  ]),
   ...devRoutes,
 ] satisfies RouteConfig;

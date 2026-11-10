@@ -1,3 +1,4 @@
+import type { Role } from '~/api/generated/model';
 import type {
   AgentOutcome,
   AnalystAction,
@@ -46,16 +47,22 @@ export const ANALYST_ACTION_LABELS: Record<AnalystAction, string> = {
   retry: 'Retried the investigation',
 };
 
-export const ROLE_LABELS: Record<StaffRole, string> = {
+export type AnyRole = StaffRole | Role;
+
+export const ROLE_LABELS: Record<AnyRole, string> = {
   admin: 'Admin',
   analyst: 'Analyst',
   viewer: 'Viewer',
+  support: 'Support',
+  platform_operator: 'Platform operator',
 };
 
-export const ROLE_SUMMARIES: Record<StaffRole, string> = {
+export const ROLE_SUMMARIES: Record<AnyRole, string> = {
   admin: 'Act on cases, change settings, use demo tools and manage the team.',
   analyst: 'Act on cases: approve, override, escalate and edit customer messages.',
   viewer: 'See cases, traces and the audit trail. Cannot act or change anything.',
+  support: 'See case status and outcomes to answer customers. No evidence or decisions.',
+  platform_operator: 'Run the service. Sees health and usage counts, never tenant content.',
 };
 
 export const RISK_LABELS: Record<RiskLevel, string> = {

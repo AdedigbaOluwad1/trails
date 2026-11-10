@@ -58,7 +58,7 @@ Task IDs match the overview in `docs/TASKS.md`. Dependencies named below may be 
 **Do:** MSW handlers or a Vite dev mock returning realistic data for every new endpoint, so screens can be built before the API exists.
 **Done when:** `pnpm dev` with a mock flag renders the shell with fake data for each new route.
 
-### - [ ] W01 · Role-aware shell · M
+### - [x] W01 · Role-aware shell · M
 
 **Deps:** C04, C05
 **Do:** Navigation and routes switch on the user's permissions. A separate platform shell. `support` sees only the pages they can use.
