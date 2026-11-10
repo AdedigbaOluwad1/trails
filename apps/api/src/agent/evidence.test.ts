@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Decision } from './decision';
+import type { EvidenceEntry } from './decision';
 import { validateEvidence, type EvidenceStep } from './evidence';
 
 const steps: EvidenceStep[] = [
@@ -22,7 +22,7 @@ const steps: EvidenceStep[] = [
   },
 ];
 
-function decisionWith(evidence: Decision['evidence']) {
+function decisionWith(evidence: EvidenceEntry[]) {
   return { evidence };
 }
 
@@ -205,7 +205,7 @@ describe('field paths and quotes', () => {
   const all = [gatewayStep, legacyStep, truncatedStep];
   const check = (entry: Record<string, unknown>, options = {}) =>
     validateEvidence(
-      decisionWith([{ tool_call_id: 'stp_gw', claim: 'c', ...entry }] as Decision['evidence']),
+      decisionWith([{ tool_call_id: 'stp_gw', claim: 'c', ...entry }] as EvidenceEntry[]),
       all,
       options,
     );

@@ -3,9 +3,8 @@ import { caseFileKey, writeCaseFile } from '../agent/caseFile';
 import { appendStep } from '../agent/audit';
 import { ExecutionError, executeResolution } from '../agent/executor';
 import { validateEvidence } from '../agent/evidence';
-import { legacyAgentSpec } from '../agent/legacy';
+import { dispositionFor, meaningOf, prepareDisputeInvestigation } from '../agent/disputeFlow';
 import { runAgent } from '../agent/loop';
-import { applyPolicy, policyConfigFrom } from '../agent/policy';
 import { getActiveProvider } from '../ai/profiles';
 import type { LLMProvider } from '../ai/provider';
 import type { ConfigService } from '../config/service';
@@ -59,48 +58,58 @@ export async function processDispute(
     const values = await config.getAll();
     const handle = await (deps.getProvider ?? defaultProvider(deps))(values['ai.active_profile']);
 
+    const prepared = await prepareDisputeInvestigation({
+      db,
+      scope,
+      disputeId,
+      dispute: {
+        transactionId: dispute.transactionId,
+        customerId: dispute.customerId,
+        reasonCode: dispute.reasonCode,
+        amountMinor: dispute.amountMinor,
+        customerNotes: dispute.customerNotes,
+      },
+      maxSteps: values['agent.max_steps'],
+      masterKey: env.SECRETS_MASTER_KEY,
+      fetch: deps.fetch,
+      now,
+    });
     const run = await runAgent({
       db,
       scope,
       provider: handle.provider,
-      ...legacyAgentSpec({
-        db,
-        scope,
-        dispute: {
-          id: dispute.id,
-          transactionId: dispute.transactionId,
-          customerId: dispute.customerId,
-          reasonCode: dispute.reasonCode,
-          amountMinor: dispute.amountMinor,
-          customerNotes: dispute.customerNotes,
-        },
-        config: {
-          maxSteps: values['agent.max_steps'],
-          duplicateWindowMinutes: values['agent.duplicate_window_minutes'],
-        },
-        now,
-      }),
+      caseId: disputeId,
+      systemPrompt: prepared.systemPrompt,
+      userMessage: prepared.userMessage,
+      tools: prepared.tools,
+      decision: prepared.decision,
+      config: { maxSteps: values['agent.max_steps'] },
       profile: handle.profile,
+      caseTypeVersionId: prepared.caseTypeVersionId,
+      pinnedToolVersions: prepared.pinnedToolVersions,
       now,
     });
 
     const { decision } = run;
+    const meaning = meaningOf(decision.outcome);
     const steps = await listSteps(db, scope, run.investigationId);
-    const evidence = validateEvidence(decision, steps);
-    const policy = applyPolicy({
+    const evidence = validateEvidence(decision, steps, { requirePath: true });
+    const policy = dispositionFor({
+      definition: prepared.definition,
       decision,
-      evidenceValid: evidence.valid,
-      dispute: { amountMinor: dispute.amountMinor },
-      config: policyConfigFrom(values),
+      evidence,
+      steps,
+      facts: prepared.facts,
+      values,
     });
 
     await updateInvestigation(db, scope, run.investigationId, {
       status: 'completed',
-      outcome: decision.outcome,
+      outcome: meaning.agent,
       confidence: decision.confidence,
       riskLevel: decision.risk_level,
       fraudSuspected: decision.fraud_suspected,
-      recommendedAction: decision.recommended_action,
+      recommendedAction: meaning.action,
       reasoning: decision.reasoning,
       evidenceJson: JSON.stringify(evidence.evidence),
       customerMessage: decision.customer_message,
@@ -109,10 +118,10 @@ export async function processDispute(
       evidenceValid: evidence.valid,
       finishedAt: now(),
     });
-    await updateDispute(db, scope, disputeId, { classifiedType: decision.classified_type }, now());
+    await updateDispute(db, scope, disputeId, { classifiedType: meaning.classified }, now());
 
     let finalStatus: 'resolved' | 'awaiting_review' = 'awaiting_review';
-    const action = decision.recommended_action;
+    const action = meaning.action;
 
     if (
       policy.disposition === 'auto_resolve' &&

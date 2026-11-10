@@ -1,4 +1,5 @@
 import { DEMO_SCOPE } from '../db/scope';
+import { toPackDecision } from '../test/packDecision';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AppEnv } from '../env';
 import { ConfigService } from '../config/service';
@@ -59,33 +60,36 @@ async function queueDispute(id: string, type = 'failed_transfer_debit') {
   return txn;
 }
 
-function goodScript(txnId: string): ScriptEntry[] {
+function goodScript(): ScriptEntry[] {
   return [
     toolTurn([
-      { id: 'c1', name: 'get_ledger_entries', arguments: { transaction_id: txnId } },
-      { id: 'c2', name: 'get_settlement_status', arguments: { transaction_id: txnId } },
+      { id: 'c1', name: 'get_ledger_entries', arguments: {} },
+      { id: 'c2', name: 'get_settlement_status', arguments: {} },
     ]),
     (request) => {
       const ids = stepIdsFrom(request);
       return toolTurn([
         {
           name: 'submit_decision',
-          arguments: {
-            classified_type: 'failed_transfer_debit',
-            outcome: 'auto_resolve',
-            confidence: 0.96,
-            risk_level: 'low',
-            fraud_suspected: false,
-            recommended_action: 'reverse_debit',
-            reasoning:
-              'The transfer failed at settlement while the account was debited and nothing was returned.',
-            evidence: [
-              { tool_call_id: ids[0], claim: 'Debit without reversal.' },
-              { tool_call_id: ids[1], claim: 'Settlement failed.' },
-            ],
-            customer_message:
-              'Your transfer failed after your account was debited, so we are returning the money.',
-          },
+          arguments: toPackDecision(
+            {
+              classified_type: 'failed_transfer_debit',
+              outcome: 'auto_resolve',
+              confidence: 0.96,
+              risk_level: 'low',
+              fraud_suspected: false,
+              recommended_action: 'reverse_debit',
+              reasoning:
+                'The transfer failed at settlement while the account was debited and nothing was returned.',
+              evidence: [
+                { tool_call_id: ids[0], claim: 'Debit without reversal.' },
+                { tool_call_id: ids[1], claim: 'Settlement failed.' },
+              ],
+              customer_message:
+                'Your transfer failed after your account was debited, so we are returning the money.',
+            },
+            request,
+          ),
         },
       ]);
     },
@@ -118,20 +122,20 @@ function batch(queue: string, messages: ReturnType<typeof message>[]) {
 
 describe('investigation queue', () => {
   it('processes a message and acks it', async () => {
-    const txn = await queueDispute('dsp_1');
+    await queueDispute('dsp_1');
     const msg = message({ disputeId: 'dsp_1' });
-    await handleQueue(batch(INVESTIGATION_QUEUE, [msg]), env(), providerDeps(goodScript(txn.id)));
+    await handleQueue(batch(INVESTIGATION_QUEUE, [msg]), env(), providerDeps(goodScript()));
     expect(msg.ack).toHaveBeenCalledOnce();
     expect(msg.retry).not.toHaveBeenCalled();
     expect((await getDisputeById(db, DEMO_SCOPE, 'dsp_1'))!.status).toBe('resolved');
   });
 
   it('acks a repeat delivery of a finished dispute without doing any work', async () => {
-    const txn = await queueDispute('dsp_1');
+    await queueDispute('dsp_1');
     await handleQueue(
       batch(INVESTIGATION_QUEUE, [message({ disputeId: 'dsp_1' })]),
       env(),
-      providerDeps(goodScript(txn.id)),
+      providerDeps(goodScript()),
     );
     const again = message({ disputeId: 'dsp_1' });
     await handleQueue(
@@ -164,12 +168,12 @@ describe('investigation queue', () => {
   });
 
   it('handles each message on its own: one failure does not block the others', async () => {
-    const txn = await queueDispute('dsp_ok');
+    await queueDispute('dsp_ok');
     await queueDispute('dsp_bad', 'duplicate_charge');
     const good = message({ disputeId: 'dsp_ok' });
     const bad = message({ disputeId: 'dsp_bad' });
     const scripts = new Map<string, ScriptEntry[]>([
-      ['dsp_ok', goodScript(txn.id)],
+      ['dsp_ok', goodScript()],
       ['dsp_bad', [new Error('nope')]],
     ]);
     let current = '';
@@ -250,11 +254,11 @@ describe('dead-letter queue', () => {
   });
 
   it('leaves finished disputes alone and acks unknown ones', async () => {
-    const txn = await queueDispute('dsp_1');
+    await queueDispute('dsp_1');
     await handleQueue(
       batch(INVESTIGATION_QUEUE, [message({ disputeId: 'dsp_1' })]),
       env(),
-      providerDeps(goodScript(txn.id)),
+      providerDeps(goodScript()),
     );
     const a = message({ disputeId: 'dsp_1' });
     const b = message({ disputeId: 'dsp_missing' });

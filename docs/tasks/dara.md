@@ -113,7 +113,7 @@ Task IDs match the overview in `docs/TASKS.md`. Dependencies named below may be 
 **Do:** Case type with intake schema, tool picker, outcomes, instructions, rules, SLA hours. Publishing creates an immutable version. Every investigation records the case type version and each tool version used.
 **Done when:** a published version cannot be edited; an investigation row shows exact versions.
 
-### - [ ] K09 · Demo bank API and demo pack · L
+### - [x] K09 · Demo bank API and demo pack · L
 
 **Deps:** K03, K08
 **Do:** Move the customer, merchant, device, transaction, ledger and settlement tables behind a demo API served by the Worker. Re-express the eight in-process tools as eight tool definitions in the `failed-withdrawal` pack. Add the pack format (a JSON bundle) and an importer.

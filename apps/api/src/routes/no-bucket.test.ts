@@ -1,4 +1,5 @@
 import { DEMO_SCOPE } from '../db/scope';
+import { toPackDecision } from '../test/packDecision';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../app';
 import type { AppEnv } from '../env';
@@ -76,30 +77,33 @@ describe('running without an R2 bucket', () => {
     await db.update(disputes).set({ status: 'queued' });
     const { provider } = createScriptedProvider([
       toolTurn([
-        { id: 'a', name: 'get_ledger_entries', arguments: { transaction_id: txnId } },
-        { id: 'b', name: 'get_settlement_status', arguments: { transaction_id: txnId } },
+        { id: 'a', name: 'get_ledger_entries', arguments: {} },
+        { id: 'b', name: 'get_settlement_status', arguments: {} },
       ]),
       (request) => {
         const ids = stepIdsFrom(request);
         return toolTurn([
           {
             name: 'submit_decision',
-            arguments: {
-              classified_type: 'failed_transfer_debit',
-              outcome: 'auto_resolve',
-              confidence: 0.96,
-              risk_level: 'low',
-              fraud_suspected: false,
-              recommended_action: 'reverse_debit',
-              reasoning:
-                'The transfer failed at settlement while the account stayed debited and nothing was returned.',
-              evidence: [
-                { tool_call_id: ids[0], claim: 'Debit without a reversal.' },
-                { tool_call_id: ids[1], claim: 'Settlement failed.' },
-              ],
-              customer_message:
-                'Your transfer failed after your account was debited, so we are returning the money.',
-            },
+            arguments: toPackDecision(
+              {
+                classified_type: 'failed_transfer_debit',
+                outcome: 'auto_resolve',
+                confidence: 0.96,
+                risk_level: 'low',
+                fraud_suspected: false,
+                recommended_action: 'reverse_debit',
+                reasoning:
+                  'The transfer failed at settlement while the account stayed debited and nothing was returned.',
+                evidence: [
+                  { tool_call_id: ids[0], claim: 'Debit without a reversal.' },
+                  { tool_call_id: ids[1], claim: 'Settlement failed.' },
+                ],
+                customer_message:
+                  'Your transfer failed after your account was debited, so we are returning the money.',
+              },
+              request,
+            ),
           },
         ]);
       },

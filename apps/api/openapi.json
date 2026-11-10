@@ -2789,6 +2789,10 @@
             "minItems": 2,
             "maxItems": 12
           },
+          "fallback_outcome": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,63}$"
+          },
           "actions": {
             "type": "array",
             "items": {

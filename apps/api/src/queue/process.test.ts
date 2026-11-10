@@ -17,6 +17,7 @@ import {
   toolTurn,
   type ScriptEntry,
 } from '../test/fakeProvider';
+import { toPackDecision } from '../test/packDecision';
 import { processDispute, type ProcessDeps } from './process';
 
 const NOW = Date.UTC(2026, 9, 10, 12);
@@ -94,14 +95,20 @@ function investigateAndDecide(
 ): ScriptEntry[] {
   return [
     toolTurn([
-      { id: 'c1', name: 'get_ledger_entries', arguments: { transaction_id: txnId } },
-      { id: 'c2', name: 'get_settlement_status', arguments: { transaction_id: txnId } },
+      { id: 'c1', name: 'get_ledger_entries', arguments: {} },
+      { id: 'c2', name: 'get_settlement_status', arguments: {} },
     ]),
     ...extraTurns,
     (request) => {
       const ids = stepIdsFrom(request);
       const extra = typeof overrides === 'function' ? overrides(ids) : overrides;
-      return toolTurn([{ id: 'c3', name: 'submit_decision', arguments: decision(ids, extra) }]);
+      return toolTurn([
+        {
+          id: 'c3',
+          name: 'submit_decision',
+          arguments: toPackDecision(decision(ids, extra), request),
+        },
+      ]);
     },
   ];
 }
@@ -231,14 +238,10 @@ describe('cases that need a person', () => {
       policyDisposition: 'needs_review',
       fraudSuspected: true,
     });
-    expect(JSON.parse(investigation.policyReasonsJson!)).toEqual(
-      expect.arrayContaining([
-        'fraud_suspected',
-        'review_type',
-        'agent_escalated',
-        'low_confidence',
-      ]),
-    );
+    expect(JSON.parse(investigation.policyReasonsJson!)).toEqual([
+      'fraud_suspected',
+      'type_not_auto_eligible',
+    ]);
     expect((await getDisputeById(db, DEMO_SCOPE, 'dsp_1'))!.classifiedType).toBe(
       'unauthorised_payment',
     );
@@ -285,18 +288,20 @@ describe('cases that need a person', () => {
   });
 
   it('routes a fallback decision to review', async () => {
-    const txn = await queueDispute('dsp_1', 'failed_transfer_debit');
+    await queueDispute('dsp_1', 'failed_transfer_debit');
     await config.update({ 'agent.max_steps': 1 }, 'test');
     const { processDeps } = deps([
-      toolTurn([{ name: 'get_transaction', arguments: { transaction_id: txn.id } }]),
+      toolTurn([{ name: 'get_transaction', arguments: {} }]),
       textTurn('I cannot decide.'),
     ]);
     expect((await processDispute(processDeps, 'dsp_1')).outcome).toBe('awaiting_review');
     const investigation = (await getLatestInvestigation(db, DEMO_SCOPE, 'dsp_1'))!;
     expect(investigation).toMatchObject({ outcome: 'escalate', confidence: 0 });
-    expect(JSON.parse(investigation.policyReasonsJson!)).toEqual(
-      expect.arrayContaining(['evidence_validation_failed', 'agent_escalated']),
-    );
+    expect(JSON.parse(investigation.policyReasonsJson!)).toEqual([
+      'low_confidence',
+      'evidence_validation_failed',
+      'type_not_auto_eligible',
+    ]);
   });
 
   it('falls back to review when the fix cannot be applied, and says why', async () => {
@@ -390,10 +395,7 @@ describe('failures', () => {
   it('throws on provider errors, leaves the dispute investigating and the investigation failed', async () => {
     const txn = await queueDispute('dsp_1', 'failed_transfer_debit');
     const failure = new Error('provider down');
-    const { processDeps } = deps([
-      toolTurn([{ name: 'get_transaction', arguments: { transaction_id: txn.id } }]),
-      failure,
-    ]);
+    const { processDeps } = deps([toolTurn([{ name: 'get_transaction', arguments: {} }]), failure]);
     await expect(processDispute(processDeps, 'dsp_1')).rejects.toBe(failure);
     expect(statusOf('dsp_1')).toBe('investigating');
     const investigation = (await getLatestInvestigation(db, DEMO_SCOPE, 'dsp_1'))!;

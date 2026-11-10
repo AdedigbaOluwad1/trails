@@ -45,7 +45,10 @@ export function buildDecisionSpec(def: CaseTypeDefinitionData): DecisionSpec<Gen
     parameters: jsonSchema,
   };
 
-  const fallbackOutcome = def.outcomes.find((o) => !o.auto_eligible) ?? def.outcomes[0];
+  const fallbackOutcome =
+    def.outcomes.find((o) => o.key === def.fallback_outcome) ??
+    def.outcomes.find((o) => !o.auto_eligible) ??
+    def.outcomes[0];
   const fallback: GeneratedDecision = {
     outcome: (fallbackOutcome ?? def.outcomes[0]!).key,
     confidence: 0,

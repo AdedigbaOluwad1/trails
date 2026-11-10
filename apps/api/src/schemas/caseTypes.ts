@@ -78,12 +78,20 @@ export const caseTypeDefinitionSchema = z
     intake: intakeSchemaSchema,
     tools: z.array(caseTypeToolRefSchema).min(1).max(30),
     outcomes: z.array(outcomeDefinitionSchema).min(2).max(12),
+    fallback_outcome: snakeKey.optional(),
     actions: z.array(actionDefinitionSchema).max(30).default([]),
     rules: z.array(ruleSchema).max(50).default([]),
     default: ruleOutcomeSchema.default({ disposition: 'needs_review', reason: 'no_rule_matched' }),
   })
   .superRefine((def, ctx) => {
     const outcomeKeys = new Set(def.outcomes.map((o) => o.key));
+    if (def.fallback_outcome && !outcomeKeys.has(def.fallback_outcome)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['fallback_outcome'],
+        message: 'Name one of the outcomes.',
+      });
+    }
     if (outcomeKeys.size !== def.outcomes.length) {
       ctx.addIssue({ code: 'custom', path: ['outcomes'], message: 'Outcome keys must be unique.' });
     }

@@ -1,4 +1,4 @@
-import { maskAccount, maskName } from '../agent/tools/mask';
+import { maskAccount, maskName } from './mask';
 import type { ToolDefinitionData } from './inputs';
 
 export type ResponseField = ToolDefinitionData['response']['fields'][number];

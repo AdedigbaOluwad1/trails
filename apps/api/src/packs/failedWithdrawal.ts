@@ -273,6 +273,7 @@ export const failedWithdrawalCaseType = {
     { key: 'reject_legitimate', label: 'Reject: legitimate transaction', auto_eligible: false },
     { key: 'manual_review', label: 'Manual review', auto_eligible: false },
   ],
+  fallback_outcome: 'manual_review',
   actions: [],
   rules: [
     {
@@ -296,12 +297,25 @@ export const failedWithdrawalCaseType = {
       then: { disposition: 'needs_review', reason: 'insufficient_evidence' },
     },
     {
+      id: 'rejection',
+      when: { fact: 'decision.outcome', eq: 'reject_legitimate' },
+      then: { disposition: 'needs_review', reason: 'rejection_needs_confirmation' },
+    },
+    {
+      id: 'escalated',
+      when: {
+        fact: 'decision.outcome',
+        in: ['escalate_unauthorised', 'escalate_non_delivery', 'manual_review'],
+      },
+      then: { disposition: 'needs_review', reason: 'agent_escalated' },
+    },
+    {
       id: 'confident_fix',
       when: { fact: 'decision.outcome', in: AUTO },
       then: { disposition: 'auto_resolve', reason: 'all_conditions_met' },
     },
   ],
-  default: { disposition: 'needs_review', reason: 'no_rule_matched' },
+  default: { disposition: 'needs_review', reason: 'type_not_auto_eligible' },
 };
 
 export const failedWithdrawalPack = {

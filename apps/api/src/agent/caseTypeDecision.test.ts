@@ -1,27 +1,25 @@
 import { describe, expect, it } from 'vitest';
-import {
-  SUBMIT_DECISION,
-  decisionJsonSchema,
-  decisionSchema,
-  normalizeDecisionArgs,
-  parseDecision,
-  submitDecisionTool,
-  type Decision,
-} from './decision';
+import { caseTypeDefinitionSchema } from '../schemas/caseTypes';
+import { failedWithdrawalCaseType } from '../packs/failedWithdrawal';
+import { buildDecisionSpec, type GeneratedDecision } from './caseTypeDecision';
+import { SUBMIT_DECISION, normalizeDecisionArgs } from './decision';
 
-const valid: Decision = {
-  classified_type: 'duplicate_charge',
-  outcome: 'auto_resolve',
+const spec = buildDecisionSpec(caseTypeDefinitionSchema.parse(failedWithdrawalCaseType));
+const parseDecision = spec.parse;
+const submitDecisionTool = spec.tool;
+
+const valid: GeneratedDecision = {
+  outcome: 'refund_duplicate',
   confidence: 0.95,
   risk_level: 'low',
   fraud_suspected: false,
-  recommended_action: 'refund_duplicate',
   reasoning:
     'Two identical card payments to the same merchant two minutes apart, both debited and settled.',
   evidence: [
     {
       tool_call_id: 'stp_01',
       claim: 'A second payment of the same amount exists 120 seconds earlier.',
+      path: 'related[0].same_amount',
     },
   ],
   customer_message: 'We found that you were charged twice and we are refunding the second charge.',
@@ -31,9 +29,16 @@ function with_(overrides: Record<string, unknown>) {
   return { ...valid, ...overrides };
 }
 
-describe('decisionSchema', () => {
+describe('generated decision schema', () => {
   it('accepts a complete decision', () => {
-    expect(decisionSchema.safeParse(valid).success).toBe(true);
+    expect(parseDecision(valid).ok).toBe(true);
+  });
+
+  it('defaults fraud_suspected to false', () => {
+    const { fraud_suspected: _f, ...rest } = valid;
+    void _f;
+    const parsed = parseDecision(rest);
+    expect(parsed.ok && parsed.data.fraud_suspected).toBe(false);
   });
 
   it.each([-0.01, 1.01, 90, Number.NaN])('rejects confidence %s', (confidence) => {
@@ -59,13 +64,15 @@ describe('decisionSchema', () => {
       false,
     );
     expect(parseDecision(with_({ evidence: [{ claim: 'x' }] })).ok).toBe(false);
+    expect(parseDecision(with_({ evidence: [{ tool_call_id: 'stp_1', claim: 'x' }] })).ok).toBe(
+      false,
+    );
   });
 
   it.each([
-    ['classified_type', 'refund_everything'],
     ['outcome', 'approve'],
+    ['outcome', 'auto_resolve'],
     ['risk_level', 'critical'],
-    ['recommended_action', 'call_customer'],
   ])('rejects an unknown %s', (field, value) => {
     expect(parseDecision(with_({ [field]: value })).ok).toBe(false);
   });
@@ -126,7 +133,7 @@ describe('decisionSchema', () => {
   });
 });
 
-describe('parseDecision error messages', () => {
+describe('decision error messages', () => {
   it('names the failing fields without echoing their values', () => {
     const parsed = parseDecision(with_({ confidence: 7, outcome: 'SECRET-VALUE' }));
     expect(parsed.ok).toBe(false);
@@ -162,12 +169,16 @@ describe('submit_decision tool definition', () => {
     };
     expect(schema.type).toBe('object');
     expect(schema).not.toHaveProperty('$schema');
-    expect([...schema.required].sort()).toEqual(Object.keys(valid).sort());
+    expect([...schema.required].sort()).toEqual(
+      Object.keys(valid)
+        .filter((key) => key !== 'fraud_suspected')
+        .sort(),
+    );
     expect(schema.properties.confidence).toMatchObject({ minimum: 0, maximum: 1 });
-    expect(schema.properties.classified_type!.enum).toHaveLength(6);
-    expect(schema.properties.outcome!.enum).toEqual(['auto_resolve', 'escalate', 'reject']);
+    expect(schema.properties.outcome!.enum).toEqual(
+      failedWithdrawalCaseType.outcomes.map((o) => o.key),
+    );
     expect(schema.properties.evidence).toMatchObject({ minItems: 1, maxItems: 10 });
     expect(schema.properties.reasoning).toMatchObject({ minLength: 50, maxLength: 1500 });
-    expect(decisionJsonSchema()).toEqual(submitDecisionTool.parameters);
   });
 });

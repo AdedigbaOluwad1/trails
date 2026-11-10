@@ -1,7 +1,7 @@
 import { formatNaira } from '@trails/shared';
 import type { z } from '@hono/zod-openapi';
 import type { caseTypeDefinitionSchema } from '../schemas/caseTypes';
-import { untrusted } from './tools/mask';
+import { untrusted } from '../gateway/mask';
 
 export type CaseTypeDefinitionData = z.infer<typeof caseTypeDefinitionSchema>;
 type IntakeField = CaseTypeDefinitionData['intake']['fields'][number];

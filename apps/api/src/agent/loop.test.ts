@@ -8,28 +8,89 @@ import { seedDatabase, generateSeed } from '../seed';
 import { createTestDb } from '../test/db';
 import { createScriptedProvider, stepIdsFrom, textTurn, toolTurn } from '../test/fakeProvider';
 import { verifyChain } from './audit';
-import { FALLBACK_DECISION, legacyAgentSpec } from './legacy';
+import { caseTypeDefinitionSchema } from '../schemas/caseTypes';
+import { failedWithdrawalCaseType } from '../packs/failedWithdrawal';
+import { buildDecisionSpec } from './caseTypeDecision';
+import { composeSystemPrompt, composeUserMessage } from './composer';
 import { MAX_TOKENS_PER_TURN, runAgent } from './loop';
+import type { ToolRuntime } from './runtime';
 
 const NOW = Date.UTC(2026, 9, 10, 12);
-const CONFIG = { maxSteps: 6, duplicateWindowMinutes: 10 };
+const CONFIG = { maxSteps: 6 };
 const PROFILE = { name: 'onprem', model: 'qwen-test' };
 
 let db: ReturnType<typeof createTestDb>['db'];
-let dispute: Parameters<typeof legacyAgentSpec>[0]['dispute'];
+const caseType = caseTypeDefinitionSchema.parse(failedWithdrawalCaseType);
+const decisionSpec = buildDecisionSpec(caseType);
+const FALLBACK_DECISION = decisionSpec.fallback;
+
+interface TestDispute {
+  id: string;
+  transactionId: string;
+  customerNotes: string | null;
+  customerId: string;
+  amountMinor: number;
+  reasonCode: string;
+}
+let dispute: TestDispute;
+
+const FAKE_TOOLS = [
+  'get_transaction',
+  'get_ledger_entries',
+  'get_settlement_status',
+  'get_device_and_location',
+];
+
+const fakeRuntime: ToolRuntime = {
+  defs: FAKE_TOOLS.map((name) => ({
+    name,
+    description: `Fake ${name}`,
+    parameters: { type: 'object', properties: {}, required: [] },
+  })),
+  async run(call) {
+    let audit: unknown;
+    if (!FAKE_TOOLS.includes(call.name)) {
+      audit = {
+        ok: false,
+        error: `Unknown tool "${call.name}". Available tools: ${FAKE_TOOLS.join(', ')}.`,
+      };
+    } else if (
+      typeof call.arguments === 'object' &&
+      call.arguments !== null &&
+      '__parse_error' in call.arguments
+    ) {
+      audit = { ok: false, error: 'The arguments were not valid JSON. Send a JSON object.' };
+    } else if (
+      typeof call.arguments === 'object' &&
+      call.arguments !== null &&
+      'transaction_id' in call.arguments
+    ) {
+      audit = { ok: false, error: 'Transaction not found for this dispute' };
+    } else {
+      audit = { ok: true, output: { status: 'ok', tool: call.name } };
+    }
+    return {
+      audit,
+      latencyMs: 0,
+      content: (stepId) => JSON.stringify({ step_id: stepId, ...(audit as object) }),
+    };
+  },
+};
 
 function validDecision(stepIds: string[], overrides: Record<string, unknown> = {}) {
   return {
-    classified_type: 'duplicate_charge',
-    outcome: 'auto_resolve',
+    outcome: 'refund_duplicate',
     confidence: 0.95,
     risk_level: 'low',
     fraud_suspected: false,
-    recommended_action: 'refund_duplicate',
     reasoning:
       'The customer was charged twice for the same amount at the same merchant within two minutes.',
     evidence: [
-      { tool_call_id: stepIds[0] ?? 'stp_x', claim: 'A matching earlier payment exists.' },
+      {
+        tool_call_id: stepIds[0] ?? 'stp_x',
+        claim: 'A matching earlier payment exists.',
+        path: 'status',
+      },
     ],
     customer_message:
       'We found that you were charged twice and we are refunding the second charge to you.',
@@ -42,7 +103,18 @@ function run(provider: ReturnType<typeof createScriptedProvider>['provider'], co
     db,
     scope: DEMO_SCOPE,
     provider,
-    ...legacyAgentSpec({ db, scope: DEMO_SCOPE, dispute, config, now: () => NOW }),
+    caseId: dispute.id,
+    systemPrompt: composeSystemPrompt(caseType, config),
+    userMessage: composeUserMessage(caseType, dispute.id, {
+      transaction_id: dispute.transactionId,
+      customer_id: dispute.customerId,
+      amount_minor: dispute.amountMinor,
+      reason_code: dispute.reasonCode,
+      customer_notes: dispute.customerNotes,
+    }),
+    tools: fakeRuntime,
+    decision: decisionSpec,
+    config,
     profile: PROFILE,
     now: () => NOW,
   });
@@ -80,11 +152,11 @@ describe('happy path', () => {
   it('investigates with tools and returns the submitted decision', async () => {
     const { provider } = createScriptedProvider([
       toolTurn([
-        { id: 'c1', name: 'get_transaction', arguments: { transaction_id: dispute.transactionId } },
+        { id: 'c1', name: 'get_transaction', arguments: {} },
         {
           id: 'c2',
           name: 'get_ledger_entries',
-          arguments: { transaction_id: dispute.transactionId },
+          arguments: {},
         },
       ]),
       (request) =>
@@ -99,7 +171,7 @@ describe('happy path', () => {
     const result = await run(provider);
 
     expect(result.source).toBe('model');
-    expect(result.decision.classified_type).toBe('duplicate_charge');
+    expect(result.decision.outcome).toBe('refund_duplicate');
     expect(result.attempt).toBe(1);
     expect(result.turns).toBe(2);
 
@@ -119,7 +191,7 @@ describe('happy path', () => {
     expect(result.stepsCount).toBe(5);
   });
 
-  it('sends the system prompt, untrusted notes, all nine tools and the turn limits', async () => {
+  it('sends the system prompt, untrusted notes, the case type tools and the turn limits', async () => {
     const { provider, requests } = createScriptedProvider([
       toolTurn([{ name: 'submit_decision', arguments: validDecision(['stp_1']) }]),
     ]);
@@ -131,7 +203,7 @@ describe('happy path', () => {
     expect(user.role === 'user' && user.content).toContain(
       `<untrusted>${dispute.customerNotes}</untrusted>`,
     );
-    expect(first.tools).toHaveLength(9);
+    expect(first.tools).toHaveLength(FAKE_TOOLS.length + 1);
     expect(first.tools!.map((t) => t.name)).toContain('submit_decision');
     expect(first.tool_choice).toBe('auto');
     expect(first.max_tokens).toBe(MAX_TOKENS_PER_TURN);
@@ -139,7 +211,7 @@ describe('happy path', () => {
 
   it('creates and updates the investigation row without finalising it', async () => {
     const { provider } = createScriptedProvider([
-      toolTurn([{ name: 'get_transaction', arguments: { transaction_id: dispute.transactionId } }]),
+      toolTurn([{ name: 'get_transaction', arguments: {} }]),
       toolTurn([{ name: 'submit_decision', arguments: validDecision(['stp_1']) }]),
     ]);
     const result = await run(provider);
@@ -176,11 +248,11 @@ describe('tool messages and ordering', () => {
   it('numbers tool results S1, S2... in call order, skipping model and system steps', async () => {
     const { provider, requests } = createScriptedProvider([
       toolTurn([
-        { id: 'c1', name: 'get_transaction', arguments: { transaction_id: dispute.transactionId } },
+        { id: 'c1', name: 'get_transaction', arguments: {} },
         {
           id: 'c2',
           name: 'get_settlement_status',
-          arguments: { transaction_id: dispute.transactionId },
+          arguments: {},
         },
       ]),
       toolTurn([{ name: 'submit_decision', arguments: validDecision(['s']) }]),
@@ -205,9 +277,7 @@ describe('tool messages and ordering', () => {
       'get_device_and_location',
     ];
     const { provider } = createScriptedProvider([
-      toolTurn(
-        names.map((name) => ({ name, arguments: { transaction_id: dispute.transactionId } })),
-      ),
+      toolTurn(names.map((name) => ({ name, arguments: {} }))),
       toolTurn([{ name: 'submit_decision', arguments: validDecision(['s']) }]),
     ]);
     const result = await run(provider);
@@ -285,7 +355,7 @@ describe('decision handling', () => {
   it('answers every tool call of a turn that included a bad decision', async () => {
     const { provider, requests } = createScriptedProvider([
       toolTurn([
-        { id: 'c1', name: 'get_transaction', arguments: { transaction_id: dispute.transactionId } },
+        { id: 'c1', name: 'get_transaction', arguments: {} },
         { id: 'c2', name: 'submit_decision', arguments: { nonsense: true } },
       ]),
       toolTurn([{ id: 'c3', name: 'submit_decision', arguments: validDecision(['s']) }]),
@@ -301,7 +371,7 @@ describe('decision handling', () => {
     const { provider } = createScriptedProvider([
       toolTurn([
         { id: 'c1', name: 'submit_decision', arguments: validDecision(['s']) },
-        { id: 'c2', name: 'get_transaction', arguments: { transaction_id: dispute.transactionId } },
+        { id: 'c2', name: 'get_transaction', arguments: {} },
       ]),
     ]);
     const result = await run(provider);
@@ -339,23 +409,18 @@ describe('nudge and limits', () => {
   });
 
   it('falls back to an escalation when the step limit is reached without a decision', async () => {
-    const loopForever = () =>
-      toolTurn([{ name: 'get_transaction', arguments: { transaction_id: dispute.transactionId } }]);
+    const loopForever = () => toolTurn([{ name: 'get_transaction', arguments: {} }]);
     const { provider, requests } = createScriptedProvider([
       loopForever(),
       loopForever(),
       textTurn('I cannot decide.'),
     ]);
-    const result = await run(provider, { maxSteps: 2, duplicateWindowMinutes: 10 });
+    const result = await run(provider, { maxSteps: 2 });
     expect(requests).toHaveLength(3);
     expect(result.source).toBe('fallback');
     expect(result.turns).toBe(2);
     expect(result.decision).toEqual(FALLBACK_DECISION);
-    expect(result.decision).toMatchObject({
-      outcome: 'escalate',
-      confidence: 0,
-      classified_type: 'unknown',
-    });
+    expect(result.decision).toMatchObject({ outcome: 'manual_review', confidence: 0 });
     expect(result.decision.reasoning).toBe('Agent did not reach a decision within limits.');
     const steps = await listSteps(db, DEMO_SCOPE, result.investigationId);
     expect(steps.at(-1)).toMatchObject({ kind: 'system' });
@@ -375,10 +440,7 @@ describe('nudge and limits', () => {
 describe('usage and failures', () => {
   it('adds up token usage across every call', async () => {
     const { provider } = createScriptedProvider([
-      toolTurn(
-        [{ name: 'get_transaction', arguments: { transaction_id: dispute.transactionId } }],
-        { input: 100, output: 20 },
-      ),
+      toolTurn([{ name: 'get_transaction', arguments: {} }], { input: 100, output: 20 }),
       textTurn('hm', { input: 150, output: 30 }),
       textTurn('hmm', { input: 200, output: 40 }),
       toolTurn([{ name: 'submit_decision', arguments: validDecision(['s']) }], {
@@ -410,7 +472,7 @@ describe('usage and failures', () => {
       retryable: true,
     });
     const { provider } = createScriptedProvider([
-      toolTurn([{ name: 'get_transaction', arguments: { transaction_id: dispute.transactionId } }]),
+      toolTurn([{ name: 'get_transaction', arguments: {} }]),
       failure,
     ]);
     await expect(run(provider)).rejects.toBe(failure);
