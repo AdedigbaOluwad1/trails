@@ -1,22 +1,50 @@
 # trails
 
-trails is an AI agent that investigates disputed bank transactions. When a customer disputes a payment, the agent pulls the transaction, ledger, settlement, device, merchant and history records, works out what happened, and decides whether to resolve, escalate or reject the case. Every decision comes with a confidence score, cited evidence and a draft message to the customer.
+trails investigates disputed and failed transactions for a business, using the read APIs the business already has. It works out what happened, cites the evidence it found, lets deterministic rules decide what happens next, and records every step in a ledger that anyone can verify.
+
+A business connects its read APIs once and describes what each one returns. It defines a case type: what a case looks like, which tools an investigator may use, what outcomes are possible, and the rules that decide when a person must look. trails then runs an AI investigator on every case. The model proposes a decision. The rules, not the model, decide the disposition.
 
 The AI layer is not tied to one model. It talks to any OpenAI-compatible endpoint, so you can use a hosted model or run a model on your own hardware.
 
 ## How it works
 
-1. A dispute is submitted and queued.
-2. The agent calls read-only tools against the bank's data and records every step.
-3. A policy engine, not the model, decides whether the case can be resolved automatically or needs a person.
-4. Analysts review, approve, override or escalate from the dashboard.
+1. A case arrives through the API, a mapped provider webhook, a form or a CSV.
+2. The investigator calls the business's read tools through a gateway that only reads, masks personal data and wraps everything the model sees as untrusted.
+3. The model submits a decision with an outcome, a confidence and cited evidence. Evidence that cannot be checked sends the case to a person.
+4. Rules decide whether the case can be resolved automatically or needs a person.
+5. Where an outcome needs something done, such as a reversal, trails produces an action. A person approves it (or, if the business allows, it runs automatically inside strict limits) and it is delivered to the business's own system by signed webhook. A read tool then confirms the change.
+6. Every step is written to a hash-linked, signed ledger whose heads are sent outside the system, so tampering is detectable and an auditor can check a case offline.
 
 Rules that always apply:
 
-- Only failed-transfer and duplicate-charge cases can be resolved automatically, and only above the confidence threshold and below the value limit.
-- Rejections always need an analyst to confirm.
-- Suspected fraud always goes to a person.
-- Agent steps are written to an append-only, hash-chained log, so tampering is detectable. The chain catches edits and removals in the middle of a case. It cannot catch steps removed from the end, or a whole chain rewritten from some step onward, because the final hash is not stored anywhere outside the database.
+- Tools can only read. The model cannot trigger an action.
+- Free text from customers, merchants and tool output is untrusted and never treated as an instruction.
+- Money is integer minor units, never floats.
+- Personal data is masked before it reaches a model or a log.
+- The ledger is append-only. It is tamper-evident with external anchors. It is not a blockchain and does not claim to be unbreakable.
+- Auto-resolve and auto-execution are off until a business turns them on, and shadow mode comes first.
+
+## Roles
+
+| Role              | Where    | What they do                                                                         |
+| ----------------- | -------- | ------------------------------------------------------------------------------------ |
+| Platform operator | Platform | Runs the service, onboards tenants, watches health and usage. Cannot see tenant data |
+| Admin             | Tenant   | Configures tools, case types, rules, members, keys and safety switches               |
+| Analyst           | Tenant   | Works cases, approves or rejects actions, overrides decisions                        |
+| Support           | Tenant   | Sees case status and outcomes to answer customers. No evidence, no decisions         |
+
+## Status
+
+trails started as a dispute investigator for one bank and is being rebuilt as a platform that any business can connect to.
+
+What the code does today:
+
+- Investigates the 40 seeded demo disputes with eight built-in tools and a fixed policy.
+- Records each step in a per-investigation hash chain.
+- Runs on Cloudflare Workers with a React dashboard, and works with hosted or on-premise models.
+- Has staff roles admin, analyst and viewer, with an access log.
+
+What is being built now: tools and case types as data, a rule evaluator, workspaces, the resolution action lifecycle with shadow mode, the signed and anchored ledger with an offline verifier, the four roles and the platform console. The plan, the owners and the full description of the product are in the documentation below.
 
 ## Stack
 
@@ -33,6 +61,21 @@ apps/api/         Worker: API, queue consumer, static asset host
 apps/web/         Dashboard (React Router SPA)
 packages/shared/  Enums, constants and money helpers shared by both apps
 ```
+
+## Documentation
+
+| Document                                           | What it covers                                        |
+| -------------------------------------------------- | ----------------------------------------------------- |
+| [`docs/TRAILS.md`](docs/TRAILS.md)                 | What trails is and does, in full. The source of truth |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)     | Components, schemas, diagrams, milestones             |
+| [`docs/USE-CASES.md`](docs/USE-CASES.md)           | The six businesses the design is tested against       |
+| [`docs/BUSINESS-MODEL.md`](docs/BUSINESS-MODEL.md) | Customers, pricing, economics, risks                  |
+| [`docs/TASKS.md`](docs/TASKS.md)                   | Task map. Each person's tasks are in `docs/tasks/`    |
+| [`docs/DECISIONS.md`](docs/DECISIONS.md)           | Deliberate choices and deviations, with reasons       |
+
+## Contributing
+
+Branches, commit messages, pull requests and formatting are in [`CONTRIBUTING.md`](CONTRIBUTING.md). Read it before your first commit.
 
 ## Design system
 
