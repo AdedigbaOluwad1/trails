@@ -55,6 +55,11 @@ async function main() {
 
   await api('GET', '/session', ADMIN_EMAIL);
 
+  must(
+    'turn shadow mode off',
+    await api('PATCH', '/settings/safety', ADMIN_EMAIL, { shadow_mode: false }),
+  );
+
   const host = new URL(PAYSTACK);
   const connection = await api('POST', '/connections', ADMIN_EMAIL, {
     name: CONNECTION,
