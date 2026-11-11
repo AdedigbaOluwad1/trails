@@ -313,6 +313,7 @@ export const workspaces = sqliteTable(
       .notNull()
       .default(false),
     shadowMode: integer('shadow_mode', { mode: 'boolean' }).notNull().default(true),
+    killSwitch: integer('kill_switch', { mode: 'boolean' }).notNull().default(false),
     dailyAmountCapMinor: integer('daily_amount_cap_minor'),
     dailyActionLimit: integer('daily_action_limit'),
     createdAt: integer('created_at').notNull(),
@@ -701,4 +702,54 @@ export const platformCounters = sqliteTable(
     updatedAt: integer('updated_at').notNull(),
   },
   (t) => [primaryKey({ columns: [t.workspaceId, t.metric, t.period] })],
+);
+
+export const safetyProposals = sqliteTable(
+  'safety_proposals',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => workspaces.id),
+    switchName: text('switch_name').notNull(),
+    value: integer('value', { mode: 'boolean' }).notNull(),
+    reason: text('reason').notNull(),
+    status: text('status', { enum: ['pending', 'confirmed', 'cancelled'] })
+      .notNull()
+      .default('pending'),
+    proposedBy: text('proposed_by').notNull(),
+    proposedAt: integer('proposed_at').notNull(),
+    resolvedBy: text('resolved_by'),
+    resolvedAt: integer('resolved_at'),
+  },
+  (t) => [index('safety_proposals_workspace_status_idx').on(t.workspaceId, t.status)],
+);
+
+export const webhookDeliveries = sqliteTable(
+  'webhook_deliveries',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => workspaces.id),
+    endpointId: text('endpoint_id')
+      .notNull()
+      .references(() => webhookEndpoints.id),
+    eventId: text('event_id').notNull(),
+    eventType: text('event_type').notNull(),
+    payloadJson: text('payload_json').notNull(),
+    status: text('status', { enum: ['pending', 'delivered', 'failed'] })
+      .notNull()
+      .default('pending'),
+    attempts: integer('attempts').notNull().default(0),
+    lastStatusCode: integer('last_status_code'),
+    lastError: text('last_error'),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+    deliveredAt: integer('delivered_at'),
+  },
+  (t) => [
+    index('webhook_deliveries_endpoint_created_idx').on(t.endpointId, t.createdAt),
+    index('webhook_deliveries_workspace_status_idx').on(t.workspaceId, t.status),
+  ],
 );

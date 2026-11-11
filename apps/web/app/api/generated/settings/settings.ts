@@ -336,7 +336,7 @@ export const useRevokeApiKey = <TError = ErrorType<Error>,
 }
 
 /**
- * Contract only until X03 lands. Requires safety.manage.
+ * Requires safety.manage.
  * @summary Shadow mode, auto-resolve, auto-execution, caps and the kill switch
  */
 export const getSafetySettings = async ( options?: Parameters<typeof apiFetch>[1]): Promise<SafetySettings> => {
@@ -384,7 +384,7 @@ export type GetSafetySettingsQueryError = ErrorType<Error>
 
 
 /**
- * Contract only until X03 lands. Requires safety.manage.
+ * Requires safety.manage.
  * @summary Shadow mode, auto-resolve, auto-execution, caps and the kill switch
  */
 export function useGetSafetySettings<TData = Awaited<ReturnType<typeof getSafetySettings>>, TError = ErrorType<Error>>(
@@ -398,7 +398,7 @@ export function useGetSafetySettings<TData = Awaited<ReturnType<typeof getSafety
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Contract only until X03 lands. Requires safety.manage.
+ * Requires safety.manage.
  * @summary Shadow mode, auto-resolve, auto-execution, caps and the kill switch
  */
 export function useGetSafetySettings<TData = Awaited<ReturnType<typeof getSafetySettings>>, TError = ErrorType<Error>>(
@@ -412,7 +412,7 @@ export function useGetSafetySettings<TData = Awaited<ReturnType<typeof getSafety
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Contract only until X03 lands. Requires safety.manage.
+ * Requires safety.manage.
  * @summary Shadow mode, auto-resolve, auto-execution, caps and the kill switch
  */
 export function useGetSafetySettings<TData = Awaited<ReturnType<typeof getSafetySettings>>, TError = ErrorType<Error>>(
@@ -420,7 +420,7 @@ export function useGetSafetySettings<TData = Awaited<ReturnType<typeof getSafety
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Contract only until X03 lands. Requires safety.manage.
+ * Requires safety.manage.
  * @summary Shadow mode, auto-resolve, auto-execution, caps and the kill switch
  */
 export function useGetSafetySettings<TData = Awaited<ReturnType<typeof getSafetySettings>>, TError = ErrorType<Error>>(
@@ -449,7 +449,7 @@ export const getUpdateSafetySettingsUrl = () => {
 }
 
 /**
- * Contract only until X03 lands. Requires safety.manage.
+ * Requires safety.manage.
  * @summary Change settings that apply at once: shadow mode, kill switch and caps
  */
 export const updateSafetySettings = async (updateSafetyBody: UpdateSafetyBody, options?: Parameters<typeof apiFetch>[1]): Promise<SafetySettings> => {
@@ -516,7 +516,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateSafetySettingsMutationVariables = {data: BodyType<UpdateSafetyBody>}
 
     /**
- * Contract only until X03 lands. Requires safety.manage.
+ * Requires safety.manage.
  * @summary Change settings that apply at once: shadow mode, kill switch and caps
  */
 export const useUpdateSafetySettings = <TError = ErrorType<Error>,
@@ -538,7 +538,7 @@ export const useUpdateSafetySettings = <TError = ErrorType<Error>,
 }
 
 /**
- * Contract only until R07 lands. Requires safety.manage.
+ * Requires safety.manage.
  * @summary Propose enabling auto-resolve or auto-execution
  */
 export const proposeSafetyChange = async (proposeSafetyChangeBody: ProposeSafetyChangeBody, options?: Parameters<typeof apiFetch>[1]): Promise<PendingSafetyChange> => {
@@ -605,7 +605,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ProposeSafetyChangeMutationVariables = {data: BodyType<ProposeSafetyChangeBody>}
 
     /**
- * Contract only until R07 lands. Requires safety.manage.
+ * Requires safety.manage.
  * @summary Propose enabling auto-resolve or auto-execution
  */
 export const useProposeSafetyChange = <TError = ErrorType<Error>,
@@ -627,7 +627,7 @@ export const useProposeSafetyChange = <TError = ErrorType<Error>,
 }
 
 /**
- * Contract only until R07 lands. Requires safety.manage.
+ * Requires safety.manage.
  * @summary Confirm a proposal. It must be a different admin from the proposer
  */
 export const confirmSafetyChange = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<SafetySettings> => {
@@ -680,7 +680,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ConfirmSafetyChangeMutationVariables = {id: string}
 
     /**
- * Contract only until R07 lands. Requires safety.manage.
+ * Requires safety.manage.
  * @summary Confirm a proposal. It must be a different admin from the proposer
  */
 export const useConfirmSafetyChange = <TError = ErrorType<Error>,
@@ -702,7 +702,7 @@ export const useConfirmSafetyChange = <TError = ErrorType<Error>,
 }
 
 /**
- * Contract only until R07 lands. Requires safety.manage.
+ * Requires safety.manage.
  * @summary Withdraw a pending proposal
  */
 export const cancelSafetyChange = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
@@ -755,7 +755,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CancelSafetyChangeMutationVariables = {id: string}
 
     /**
- * Contract only until R07 lands. Requires safety.manage.
+ * Requires safety.manage.
  * @summary Withdraw a pending proposal
  */
 export const useCancelSafetyChange = <TError = ErrorType<Error>,
@@ -777,7 +777,7 @@ export const useCancelSafetyChange = <TError = ErrorType<Error>,
 }
 
 /**
- * Contract only until I03 lands. Requires webhooks.manage.
+ * Requires webhooks.manage.
  * @summary Outbound webhook endpoints
  */
 export const listWebhooks = async ( options?: Parameters<typeof apiFetch>[1]): Promise<WebhookList> => {
@@ -825,7 +825,7 @@ export type ListWebhooksQueryError = ErrorType<Error>
 
 
 /**
- * Contract only until I03 lands. Requires webhooks.manage.
+ * Requires webhooks.manage.
  * @summary Outbound webhook endpoints
  */
 export function useListWebhooks<TData = Awaited<ReturnType<typeof listWebhooks>>, TError = ErrorType<Error>>(
@@ -839,7 +839,7 @@ export function useListWebhooks<TData = Awaited<ReturnType<typeof listWebhooks>>
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Contract only until I03 lands. Requires webhooks.manage.
+ * Requires webhooks.manage.
  * @summary Outbound webhook endpoints
  */
 export function useListWebhooks<TData = Awaited<ReturnType<typeof listWebhooks>>, TError = ErrorType<Error>>(
@@ -853,7 +853,7 @@ export function useListWebhooks<TData = Awaited<ReturnType<typeof listWebhooks>>
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Contract only until I03 lands. Requires webhooks.manage.
+ * Requires webhooks.manage.
  * @summary Outbound webhook endpoints
  */
 export function useListWebhooks<TData = Awaited<ReturnType<typeof listWebhooks>>, TError = ErrorType<Error>>(
@@ -861,7 +861,7 @@ export function useListWebhooks<TData = Awaited<ReturnType<typeof listWebhooks>>
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Contract only until I03 lands. Requires webhooks.manage.
+ * Requires webhooks.manage.
  * @summary Outbound webhook endpoints
  */
 export function useListWebhooks<TData = Awaited<ReturnType<typeof listWebhooks>>, TError = ErrorType<Error>>(
@@ -890,7 +890,7 @@ export const getCreateWebhookUrl = () => {
 }
 
 /**
- * Contract only until I03 lands. Requires webhooks.manage.
+ * Requires webhooks.manage.
  * @summary Register an outbound endpoint. The signing secret is shown once
  */
 export const createWebhook = async (createWebhookBody: CreateWebhookBody, options?: Parameters<typeof apiFetch>[1]): Promise<CreatedWebhook> => {
@@ -957,7 +957,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreateWebhookMutationVariables = {data: BodyType<CreateWebhookBody>}
 
     /**
- * Contract only until I03 lands. Requires webhooks.manage.
+ * Requires webhooks.manage.
  * @summary Register an outbound endpoint. The signing secret is shown once
  */
 export const useCreateWebhook = <TError = ErrorType<Error>,
@@ -979,7 +979,7 @@ export const useCreateWebhook = <TError = ErrorType<Error>,
 }
 
 /**
- * Contract only until I03 lands. Requires webhooks.manage.
+ * Requires webhooks.manage.
  * @summary Change the events or disable an endpoint
  */
 export const updateWebhook = async (id: string,
@@ -1047,7 +1047,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateWebhookMutationVariables = {id: string;data: BodyType<UpdateWebhookBody>}
 
     /**
- * Contract only until I03 lands. Requires webhooks.manage.
+ * Requires webhooks.manage.
  * @summary Change the events or disable an endpoint
  */
 export const useUpdateWebhook = <TError = ErrorType<Error>,
@@ -1069,7 +1069,7 @@ export const useUpdateWebhook = <TError = ErrorType<Error>,
 }
 
 /**
- * Contract only until I03 lands. Requires webhooks.manage.
+ * Requires webhooks.manage.
  * @summary Remove an endpoint
  */
 export const deleteWebhook = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
@@ -1122,7 +1122,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type DeleteWebhookMutationVariables = {id: string}
 
     /**
- * Contract only until I03 lands. Requires webhooks.manage.
+ * Requires webhooks.manage.
  * @summary Remove an endpoint
  */
 export const useDeleteWebhook = <TError = ErrorType<Error>,
@@ -1144,7 +1144,7 @@ export const useDeleteWebhook = <TError = ErrorType<Error>,
 }
 
 /**
- * Contract only until I03 lands. Requires webhooks.manage.
+ * Requires webhooks.manage.
  * @summary Recent deliveries for an endpoint
  */
 export const listWebhookDeliveries = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<WebhookDeliveryList> => {
@@ -1192,7 +1192,7 @@ export type ListWebhookDeliveriesQueryError = ErrorType<Error>
 
 
 /**
- * Contract only until I03 lands. Requires webhooks.manage.
+ * Requires webhooks.manage.
  * @summary Recent deliveries for an endpoint
  */
 export function useListWebhookDeliveries<TData = Awaited<ReturnType<typeof listWebhookDeliveries>>, TError = ErrorType<Error>>(
@@ -1206,7 +1206,7 @@ export function useListWebhookDeliveries<TData = Awaited<ReturnType<typeof listW
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Contract only until I03 lands. Requires webhooks.manage.
+ * Requires webhooks.manage.
  * @summary Recent deliveries for an endpoint
  */
 export function useListWebhookDeliveries<TData = Awaited<ReturnType<typeof listWebhookDeliveries>>, TError = ErrorType<Error>>(
@@ -1220,7 +1220,7 @@ export function useListWebhookDeliveries<TData = Awaited<ReturnType<typeof listW
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Contract only until I03 lands. Requires webhooks.manage.
+ * Requires webhooks.manage.
  * @summary Recent deliveries for an endpoint
  */
 export function useListWebhookDeliveries<TData = Awaited<ReturnType<typeof listWebhookDeliveries>>, TError = ErrorType<Error>>(
@@ -1228,7 +1228,7 @@ export function useListWebhookDeliveries<TData = Awaited<ReturnType<typeof listW
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Contract only until I03 lands. Requires webhooks.manage.
+ * Requires webhooks.manage.
  * @summary Recent deliveries for an endpoint
  */
 export function useListWebhookDeliveries<TData = Awaited<ReturnType<typeof listWebhookDeliveries>>, TError = ErrorType<Error>>(
@@ -1257,7 +1257,7 @@ export const getGetModelProfileUrl = () => {
 }
 
 /**
- * Contract only until K05 lands. Requires model_profile.manage.
+ * Requires model_profile.manage.
  * @summary The active model profile for the workspace
  */
 export const getModelProfile = async ( options?: Parameters<typeof apiFetch>[1]): Promise<ModelProfileSelection> => {
@@ -1305,7 +1305,7 @@ export type GetModelProfileQueryError = ErrorType<Error>
 
 
 /**
- * Contract only until K05 lands. Requires model_profile.manage.
+ * Requires model_profile.manage.
  * @summary The active model profile for the workspace
  */
 export function useGetModelProfile<TData = Awaited<ReturnType<typeof getModelProfile>>, TError = ErrorType<Error>>(
@@ -1319,7 +1319,7 @@ export function useGetModelProfile<TData = Awaited<ReturnType<typeof getModelPro
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Contract only until K05 lands. Requires model_profile.manage.
+ * Requires model_profile.manage.
  * @summary The active model profile for the workspace
  */
 export function useGetModelProfile<TData = Awaited<ReturnType<typeof getModelProfile>>, TError = ErrorType<Error>>(
@@ -1333,7 +1333,7 @@ export function useGetModelProfile<TData = Awaited<ReturnType<typeof getModelPro
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Contract only until K05 lands. Requires model_profile.manage.
+ * Requires model_profile.manage.
  * @summary The active model profile for the workspace
  */
 export function useGetModelProfile<TData = Awaited<ReturnType<typeof getModelProfile>>, TError = ErrorType<Error>>(
@@ -1341,7 +1341,7 @@ export function useGetModelProfile<TData = Awaited<ReturnType<typeof getModelPro
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Contract only until K05 lands. Requires model_profile.manage.
+ * Requires model_profile.manage.
  * @summary The active model profile for the workspace
  */
 export function useGetModelProfile<TData = Awaited<ReturnType<typeof getModelProfile>>, TError = ErrorType<Error>>(
@@ -1370,7 +1370,7 @@ export const getSetModelProfileUrl = () => {
 }
 
 /**
- * Contract only until K05 lands. Requires model_profile.manage.
+ * Requires model_profile.manage.
  * @summary Switch the active model profile
  */
 export const setModelProfile = async (modelProfileSelection: ModelProfileSelection, options?: Parameters<typeof apiFetch>[1]): Promise<ModelProfileSelection> => {
@@ -1437,7 +1437,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type SetModelProfileMutationVariables = {data: BodyType<ModelProfileSelection>}
 
     /**
- * Contract only until K05 lands. Requires model_profile.manage.
+ * Requires model_profile.manage.
  * @summary Switch the active model profile
  */
 export const useSetModelProfile = <TError = ErrorType<Error>,
@@ -1459,7 +1459,7 @@ export const useSetModelProfile = <TError = ErrorType<Error>,
 }
 
 /**
- * Contract only until R06 lands. Requires break_glass.grant.
+ * Requires break_glass.grant.
  * @summary Grants given to platform operators, with how often each was used
  */
 export const listBreakGlassGrants = async ( options?: Parameters<typeof apiFetch>[1]): Promise<BreakGlassList> => {
@@ -1507,7 +1507,7 @@ export type ListBreakGlassGrantsQueryError = ErrorType<Error>
 
 
 /**
- * Contract only until R06 lands. Requires break_glass.grant.
+ * Requires break_glass.grant.
  * @summary Grants given to platform operators, with how often each was used
  */
 export function useListBreakGlassGrants<TData = Awaited<ReturnType<typeof listBreakGlassGrants>>, TError = ErrorType<Error>>(
@@ -1521,7 +1521,7 @@ export function useListBreakGlassGrants<TData = Awaited<ReturnType<typeof listBr
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Contract only until R06 lands. Requires break_glass.grant.
+ * Requires break_glass.grant.
  * @summary Grants given to platform operators, with how often each was used
  */
 export function useListBreakGlassGrants<TData = Awaited<ReturnType<typeof listBreakGlassGrants>>, TError = ErrorType<Error>>(
@@ -1535,7 +1535,7 @@ export function useListBreakGlassGrants<TData = Awaited<ReturnType<typeof listBr
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Contract only until R06 lands. Requires break_glass.grant.
+ * Requires break_glass.grant.
  * @summary Grants given to platform operators, with how often each was used
  */
 export function useListBreakGlassGrants<TData = Awaited<ReturnType<typeof listBreakGlassGrants>>, TError = ErrorType<Error>>(
@@ -1543,7 +1543,7 @@ export function useListBreakGlassGrants<TData = Awaited<ReturnType<typeof listBr
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Contract only until R06 lands. Requires break_glass.grant.
+ * Requires break_glass.grant.
  * @summary Grants given to platform operators, with how often each was used
  */
 export function useListBreakGlassGrants<TData = Awaited<ReturnType<typeof listBreakGlassGrants>>, TError = ErrorType<Error>>(
@@ -1572,7 +1572,7 @@ export const getCreateBreakGlassGrantUrl = () => {
 }
 
 /**
- * Contract only until R06 lands. Requires break_glass.grant.
+ * Requires break_glass.grant.
  * @summary Give a named operator time-boxed, read-only access to named cases
  */
 export const createBreakGlassGrant = async (createBreakGlassBody: CreateBreakGlassBody, options?: Parameters<typeof apiFetch>[1]): Promise<BreakGlassGrant> => {
@@ -1639,7 +1639,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreateBreakGlassGrantMutationVariables = {data: BodyType<CreateBreakGlassBody>}
 
     /**
- * Contract only until R06 lands. Requires break_glass.grant.
+ * Requires break_glass.grant.
  * @summary Give a named operator time-boxed, read-only access to named cases
  */
 export const useCreateBreakGlassGrant = <TError = ErrorType<Error>,
@@ -1661,7 +1661,7 @@ export const useCreateBreakGlassGrant = <TError = ErrorType<Error>,
 }
 
 /**
- * Contract only until R06 lands. Requires break_glass.grant.
+ * Requires break_glass.grant.
  * @summary End a grant now
  */
 export const revokeBreakGlassGrant = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<BreakGlassGrant> => {
@@ -1714,7 +1714,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type RevokeBreakGlassGrantMutationVariables = {id: string}
 
     /**
- * Contract only until R06 lands. Requires break_glass.grant.
+ * Requires break_glass.grant.
  * @summary End a grant now
  */
 export const useRevokeBreakGlassGrant = <TError = ErrorType<Error>,
