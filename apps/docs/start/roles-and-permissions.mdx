@@ -1,0 +1,85 @@
+---
+title: Roles and permissions
+description: What each role can see and do in trails.
+---
+
+trails has four roles. A person has one. The sidebar shows only what the role can use, and the server checks the same permissions on every request.
+
+## Who sees which pages
+
+| Page        | Admin | Analyst | Support | Operator |
+| ----------- | :---: | :-----: | :-----: | :------: |
+| Overview    |  Yes  |   Yes   |         |          |
+| Cases       |  Yes  |   Yes   |   Yes   |          |
+| Approvals   |  Yes  |   Yes   |         |          |
+| Insights    |  Yes  |   Yes   |         |          |
+| Tools       |  Yes  |         |         |          |
+| Connections |  Yes  |         |         |          |
+| Intake      |  Yes  |         |         |          |
+| Case types  |  Yes  |         |         |          |
+| Ledger      |  Yes  |   Yes   |         |          |
+| Audit       |  Yes  |   Yes   |         |          |
+| Team        |  Yes  |         |         |          |
+| Safety      |  Yes  |         |         |          |
+| Settings    |  Yes  |         |         |          |
+| Health      |       |         |         |   Yes    |
+| Tenants     |       |         |         |   Yes    |
+
+<Frame>
+  <img
+    className="block dark:hidden"
+    src="/images/start-and-connect/sidebar-analyst-light.png"
+    alt="The analyst sidebar: Overview, Cases, Approvals, Insights, Ledger and Audit"
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/start-and-connect/sidebar-analyst-dark.png"
+    alt="The analyst sidebar in the dark theme"
+  />
+</Frame>
+
+<Frame>
+  <img
+    className="block dark:hidden"
+    src="/images/start-and-connect/sidebar-support-light.png"
+    alt="The support sidebar, which shows only Cases"
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/start-and-connect/sidebar-support-dark.png"
+    alt="The support sidebar in the dark theme"
+  />
+</Frame>
+
+## What each role can do with a case
+
+| Permission                                             | Analyst | Support | Admin |
+| ------------------------------------------------------ | :-----: | :-----: | :---: |
+| See status and deadlines                               |   Yes   |   Yes   |  Yes  |
+| See evidence, decisions and confidence                 |   Yes   |         |  Yes  |
+| Create a case                                          |   Yes   |   Yes   |  Yes  |
+| Add a note                                             |   Yes   |   Yes   |  Yes  |
+| Escalate                                               |   Yes   |         |  Yes  |
+| Ask for an escalation                                  |         |   Yes   |  Yes  |
+| Override a decision                                    |   Yes   |         |  Yes  |
+| Approve or reject an action                            |   Yes   |         |  Yes  |
+| Reveal a masked value                                  |   Yes   |         |  Yes  |
+| View and verify the ledger                             |   Yes   |         |  Yes  |
+| Download a proof bundle                                |   Yes   |         |       |
+| Manage people, connections, case types, keys, settings |         |         |  Yes  |
+
+<Warning>
+  In the current build an admin can also approve actions, override decisions and reveal masked
+  values. The design intends analysts to hold these and admins to configure. A later change removes
+  them from admins. Do not rely on admins holding them.
+</Warning>
+
+## Platform operators
+
+An operator can see platform health and usage and manage workspaces. An operator has no access to cases. The only way in is a break-glass grant from a workspace admin, limited to named cases and a time window, which returns the intake only and is logged. See [What operators can see](/platform/what-operators-can-see).
+
+## Sessions and MFA
+
+Staff sign in with a password and an authenticator code. A person who has used a one-time password must choose a new password first. Operator sessions last 15 minutes.
+
+<Note>An older role called viewer is treated as support.</Note>

@@ -1,0 +1,85 @@
+---
+title: 'Intake'
+description: 'Every part of the Intake page: webhook endpoints and CSV import.'
+---
+
+Intake is where cases come in from outside. Your own systems can open a case with `POST /api/v1/cases` and an API key. This page covers the two other routes: endpoints that a provider posts its own payload to, and CSV import.
+
+**Who sees it.** Admins. The Tools, Connections, Intake and Case types entries appear in the sidebar only for roles with `tools.manage`, `connections.manage`, `api_keys.manage` and `case_types.manage`. Creating endpoints and importing needs `settings.edit`. Analysts and viewers do not see these pages. See [roles and permissions](/start/roles-and-permissions).
+
+## Webhook endpoints
+
+<Frame>
+  <img
+    className="block dark:hidden"
+    src="/images/admin-build/intake-list-light.png"
+    alt="The Intake page with two webhook endpoints"
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/admin-build/intake-list-dark.png"
+    alt="The Intake page with two webhook endpoints"
+  />
+</Frame>
+
+Each row has the endpoint name, when it was created, its URL with a copy button, and a summary such as "Opens `failed-withdrawal` cases from 5 mapped fields, de-duplicated on `data.id`, only when `event` is `dispute.opened`."
+
+The URL looks like `https://<your host>/api/v1/intake/ine_...`. The provider signs each request with HMAC-SHA256 in the `x-trails-signature` header. The signing secret is shown once, in a dialog titled "Your endpoint signing secret", right after you create the endpoint. Copy it then.
+
+### New endpoint
+
+<Frame>
+  <img
+    className="block dark:hidden"
+    src="/images/admin-build/intake-endpoint-dialog-light.png"
+    alt="The New webhook endpoint dialog with name, case type, idempotency path and event filter"
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/admin-build/intake-endpoint-dialog-dark.png"
+    alt="The New webhook endpoint dialog with name, case type, idempotency path and event filter"
+  />
+</Frame>
+
+| Field                              | What it does                                                                                                           |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| **Name**                           | A label for you, such as "Paystack chargebacks".                                                                       |
+| **Case type**                      | Every payload opens a case of this type.                                                                               |
+| **Idempotency path**               | Optional. A path in the payload such as `data.id`. A repeated value returns the first case instead of opening another. |
+| **Only accept when path / Equals** | Optional. Skips events that do not match, for example `event` equals `chargeback.created`.                             |
+
+After you choose a case type the dialog lists its intake fields so you can map each one to a path in the provider's payload, and a preview shows the case a sample payload would open. The full setup is in [provider webhooks](/connect/provider-webhooks).
+
+## CSV import
+
+<Frame>
+  <img
+    className="block dark:hidden"
+    src="/images/admin-build/intake-csv-light.png"
+    alt="The CSV import tab with a case type, a file picker and a pasted rows area"
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/admin-build/intake-csv-dark.png"
+    alt="The CSV import tab with a case type, a file picker and a pasted rows area"
+  />
+</Frame>
+
+Choose a **Case type**, then pick a file or paste rows. The first row must be a header whose names match the intake fields. A file can hold up to 1,000 rows and 2 MB. **Import cases** is disabled until a case type and rows are present. See [CSV import](/connect/csv-import).
+
+## States
+
+- **Loading.** Skeleton rows.
+- **Empty.** "No endpoints yet".
+- **Error.** A card with the message and **Retry**.
+- **Import result.** A banner with how many cases were created and how many rows were rejected, and a table of rejected rows with "Why it was rejected". Columns with no matching intake field are flagged before you import.
+
+## Keyboard access
+
+The two tabs use arrow keys to switch. The copy button is a normal button with an accessible name. The file picker also accepts pasted text, so imports do not need a mouse.
+
+## Next
+
+- [How cases arrive](/connect/how-cases-arrive)
+- [Provider webhooks](/connect/provider-webhooks)
+- [CSV import](/connect/csv-import)

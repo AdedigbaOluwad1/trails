@@ -1,0 +1,114 @@
+---
+title: Override, add a note or escalate
+description: Change the agent's outcome, leave a note for colleagues, or hand a case to a senior reviewer.
+---
+
+Three things you do to a whole case rather than to one action.
+
+## Override a decision
+
+### Who can do this
+
+`decisions.override`: analysts and admins.
+
+### Before you start
+
+The case must be **Needs review** or **Investigating** and must have a decision. In any other state the **Override decision** button is greyed out or the request is refused with "A resolved case cannot be overridden."
+
+### Steps
+
+<Steps>
+  <Step title="Open the dialog">
+    On the case, select **Override decision**, or press `O` when you are not typing in a field.
+
+    <Frame caption="The override dialog.">
+
+  <img className="block dark:hidden" src="/images/analysts/override-dialog-light.png" alt="The override decision dialog with an outcome and a reason" />
+  <img className="hidden dark:block" src="/images/analysts/override-dialog-dark.png" alt="The override decision dialog with an outcome and a reason" />
+</Frame>
+  </Step>
+  <Step title="Enter the outcome">
+    Type the outcome key you want, for example `refund_customer`. It must be an outcome defined for the case type, written in lowercase letters, numbers and underscores, starting with a letter. The dialog does not list the outcomes. Check them on the case type, see [edit a case type](/admins/edit-case-type).
+  </Step>
+  <Step title="Give a reason">
+    Write 10 to 500 characters saying why you disagree. It goes into the signed record and into the Recent overrides table on [Insights](/tour/insights).
+  </Step>
+  <Step title="Confirm">
+    Submit. Any open action from the old outcome is rejected with "Overridden: your reason". New actions for the outcome you chose are proposed for approval.
+  </Step>
+</Steps>
+
+### What you should see
+
+The decision shows your outcome, the old actions show **Rejected**, and new actions wait in [Approvals](/tour/approvals).
+
+### If it fails
+
+| Message                                           | Cause                                   |
+| ------------------------------------------------- | --------------------------------------- |
+| "That outcome is not defined for this case type." | The key is not one the case type knows. |
+| "A resolved case cannot be overridden."           | The case is already closed.             |
+| The reason is too short                           | Write at least 10 characters.           |
+
+## Add a note
+
+### Who can do this
+
+`cases.note`: analysts, admins and support staff.
+
+### Steps
+
+<Steps>
+  <Step title="Open the Notes tab">
+    On the case, select **Notes**.
+  </Step>
+  <Step title="Write and save">
+    Type up to 1,000 characters and select **Add note**.
+
+    <Frame caption="A note added.">
+
+  <img src="/images/analysts/case-note-added-light.png" alt="The notes tab after a note was added" />
+</Frame>
+  </Step>
+</Steps>
+
+A note is stored in the case record and in the signed ledger. It is for people, the agent does not act on it.
+
+<Note>
+  The Notes tab does not list notes after you reload. Use the ledger or [audit page](/tour/audit) to
+  find them.
+</Note>
+
+## Escalate a case
+
+### Who can do this
+
+`cases.escalate`: analysts and admins. Support staff can only request an escalation through the API, and the request is logged.
+
+### Before you start
+
+The case must not already be resolved, rejected or escalated.
+
+### Steps
+
+<Steps>
+  <Step title="Open the dialog">
+    Select **Escalate**, or press `E`.
+
+    <Frame caption="The escalate dialog.">
+
+  <img className="block dark:hidden" src="/images/analysts/escalate-dialog-light.png" alt="The escalate dialog asking for a reason" />
+  <img className="hidden dark:block" src="/images/analysts/escalate-dialog-dark.png" alt="The escalate dialog asking for a reason" />
+</Frame>
+  </Step>
+  <Step title="Give a reason">
+    Write why this needs someone more senior.
+  </Step>
+  <Step title="Confirm">
+    Submit. The case moves to **Escalated**, open actions are rejected with "Escalated: your reason", and a `case.escalated` event goes to your outbound webhooks.
+  </Step>
+</Steps>
+
+### If it fails
+
+A resolved, rejected or already escalated case cannot be escalated. The dialog shows the message.

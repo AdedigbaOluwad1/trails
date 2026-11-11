@@ -1,56 +1,91 @@
 ---
 title: Quickstart
-description: Go from a new workspace to a case with a proof you can check offline.
+description: Send your first case with an API key, then open it in the dashboard.
 ---
 
-This is the shortest path through the product. It assumes trails is running (see [Self-hosting](/guides/self-hosting)).
+**Goal:** create one case through the API and see it in the dashboard.
+
+**Who can do it:** an admin creates the key. Anyone with the key can send the case.
+
+**Before you start:**
+
+- A workspace exists and you can sign in as its admin. If not, see [Create and manage workspaces](/platform/manage-tenants).
+- At least one case type exists under **Case types**. The examples use the built-in `failed-withdrawal` pack.
+- You know the base URL of your trails host. This page writes it as `https://YOUR-HOST`.
 
 <Steps>
-  <Step title="Create a workspace">
-    A platform operator opens the platform console, creates a workspace and names its first admin. The console shows that admin's one-time password once.
-  </Step>
-  <Step title="Sign in and choose a password">
-    The admin signs in with their email and the one-time password, chooses their own password and sets up an authenticator app. See [Roles, sign-in and MFA](/guides/roles-and-sign-in).
-  </Step>
-  <Step title="Import a pack">
-    Under **Case types**, import a pack. A pack creates the tools and the case type together. The built-in packs are `failed-withdrawal`, `payment-not-credited` and `chargeback-response`.
-  </Step>
-  <Step title="Point trails at your systems">
-    Under **Connections**, add the host your read APIs live on, with its credential. See [Tools and connections](/guides/tools-and-connections).
-  </Step>
-  <Step title="Add your webhooks">
-    Under **Settings**, add an endpoint that receives approved actions, and optionally one for `ledger.sealed` events. See [Settings](/guides/settings).
-  </Step>
-  <Step title="Send a case">
-    Create an API key under **Settings** and post a case.
+  <Step title="Create an API key">
+    Sign in as an admin, open **Settings**, choose the **API keys** tab, name the key and create it. Copy the secret now. It starts with `trk_live_` and is shown once.
+
+    Keep it out of source control:
 
     ```bash
-    curl -X POST https://YOUR-HOST/api/v1/cases \
-      -H "Authorization: Bearer trk_your_key" \
+    export TRAILS_KEY="trk_live_paste_your_key_here"
+    export TRAILS_HOST="https://YOUR-HOST"
+    ```
+
+  </Step>
+  <Step title="Send a case">
+    Fields under `intake` belong to the case type. These are the fields of `failed-withdrawal`. Money is an integer in kobo, so `4000000` is ₦40,000.00.
+
+    ```bash
+    curl -i -X POST "$TRAILS_HOST/api/v1/cases" \
+      -H "Authorization: Bearer $TRAILS_KEY" \
       -H "Content-Type: application/json" \
-      -H "Idempotency-Key: dispute-1001" \
+      -H "Idempotency-Key: docs-example-0001" \
       -d '{
         "case_type": "failed-withdrawal",
-        "external_ref": "dispute-1001",
+        "external_ref": "Docs example 1",
         "intake": {
-          "transaction_id": "txn_123",
-          "customer_id": "cus_456",
-          "amount_minor": 2500000,
+          "transaction_id": "txn_1001",
+          "customer_id": "cus_001",
+          "amount_minor": 4000000,
           "reason_code": "failed_transfer"
         }
       }'
     ```
 
   </Step>
-  <Step title="Review and approve">
-    The investigator runs. If an action is needed, it waits under **Approvals** until an analyst approves it.
+  <Step title="Check the response">
+    A new case returns `201`:
+
+    ```json
+    {
+      "id": "cas_...",
+      "state": "queued",
+      "due_at": 1783000000000,
+      "created": true
+    }
+    ```
+
+    Send the same request again. You get `200` and `"created": false`, and no second case. That is the idempotency key doing its job.
+
   </Step>
-  <Step title="Download the proof">
-    Open the case and download its proof bundle, then check it offline. See [The ledger](/guides/ledger).
+  <Step title="Open it in the dashboard">
+    An API key can only create cases. It cannot read them. Sign in as an analyst or admin, open **Cases**, and look for the reference you sent. The state moves from **Queued** to **Investigating**, then to **Needs review** or **Resolved**.
   </Step>
 </Steps>
 
-<Note>
-  The intake fields above belong to the pack's case type. Yours are whatever your case type defines.
-  See [Case types](/guides/case-types).
-</Note>
+## What you should see
+
+The case appears in **Cases** within moments, with your `external_ref` as its name, the amount in naira and a due time set by the case type's deadline.
+
+## If it fails
+
+| You see                                                 | Cause                                                                    | Fix                                 |
+| ------------------------------------------------------- | ------------------------------------------------------------------------ | ----------------------------------- |
+| `401 unauthorized` "Send an API key as a bearer token." | No `Authorization` header                                                | Add `Authorization: Bearer ...`     |
+| `401` "Authentication required"                         | Key wrong, revoked or from another host                                  | Create a new key under **Settings** |
+| `400 validation_error`                                  | `Idempotency-Key` missing or not 8 to 120 characters                     | Send a key of 8 to 120 characters   |
+| `400 unknown_case_type`                                 | The `case_type` key does not exist in this workspace                     | Check the key under **Case types**  |
+| `400 invalid_intake`                                    | A field is missing or the wrong shape. `details.problems` lists each one | Fix the listed fields               |
+| `409 idempotency_conflict`                              | The key was used before with different content                           | Use a new key for a new case        |
+| `403 workspace_suspended`                               | The workspace was suspended by an operator                               | Ask your platform operator          |
+
+The full list is in [Idempotency, errors and limits](/connect/idempotency-errors-and-limits).
+
+## Next
+
+- [How cases arrive](/connect/how-cases-arrive) compares the three ways in.
+- [Provider webhooks](/connect/provider-webhooks) if a payment provider already sends dispute events.
+- [Your first 15 minutes](/start/first-15-minutes) for a path by role.

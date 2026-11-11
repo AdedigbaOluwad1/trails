@@ -1,0 +1,57 @@
+---
+title: What operators can see
+description: The boundary between the platform and a workspace's case content, and how break glass works.
+---
+
+Platform operators run trails. They do not read your cases.
+
+## What an operator can see
+
+- Workspace names, slugs, plans, regions and status
+- Bucketed counts: cases, investigations, tokens, members and tools
+- Platform health: queue depth, error rate, latency, tool health counts
+
+Small counts are bucketed so a small workspace cannot be picked out.
+
+## What an operator cannot see
+
+Case content, evidence, customer details, decisions, ledger entries and workspace settings. An operator account has three permissions: view health, view metrics and manage tenants. It has none for cases.
+
+## Break glass
+
+When you need an operator to look at a specific case, for example to help with a fault, a workspace admin grants it.
+
+**Who can do it:** a workspace admin, through the API.
+
+<Steps>
+  <Step title="Create a grant">
+    Call `POST /api/v1/settings/break-glass` as an admin with the operator's email as
+    `operator_email`, `case_ids` (1 to 20), a `reason` and a duration of 5 to 240 minutes. There is
+    no dashboard screen for this yet.
+  </Step>
+  <Step title="The operator reads">
+    Until the grant ends, the named operator can read those cases only.
+  </Step>
+  <Step title="The read is recorded">
+    Each read adds a `break_glass_read` entry to your ledger.
+  </Step>
+</Steps>
+
+An operator read returns only the grant id, case id, state, intake and the time the read was logged. It does not return evidence or decisions.
+
+An admin can end a grant early with `POST /api/v1/settings/break-glass/{id}/revoke`. A grant that has ended or was revoked returns `409` to the operator.
+
+<Note>
+  There is no operator screen for break-glass reads yet. The route is `GET
+  /api/v1/platform/break-glass/{grant_id}/cases/{case_id}`.
+</Note>
+
+## What you should see
+
+After a read, the ledger for that workspace shows who read which case and when.
+
+## If it fails
+
+- `404 not_found`: the grant does not exist, names a different operator, or does not include that case.
+- `409`: the time window passed or the grant was revoked. Create a new grant.
+- `403`: a workspace account called the platform route.

@@ -31,33 +31,104 @@
         "groups": [
           {
             "group": "Start here",
-            "pages": ["index", "quickstart"]
-          },
-          {
-            "group": "Sending cases",
             "pages": [
-              "guides/sending-cases",
-              "guides/api-and-keys",
-              "guides/provider-webhooks",
-              "guides/csv-import"
+              "index",
+              "quickstart",
+              "start/what-is-trails",
+              "start/first-15-minutes",
+              "start/roles-and-permissions",
+              "start/glossary"
             ]
           },
           {
-            "group": "Configuring trails",
+            "group": "Tour the dashboard",
             "pages": [
-              "guides/case-types",
-              "guides/tools-and-connections",
-              "guides/rules",
-              "guides/approvals"
+              "tour/navigation",
+              "tour/overview",
+              "tour/cases",
+              "tour/case-detail",
+              "tour/approvals",
+              "tour/insights",
+              "tour/tools",
+              "tour/connections",
+              "tour/intake",
+              "tour/case-types",
+              "tour/ledger",
+              "tour/audit",
+              "tour/team",
+              "tour/safety",
+              "tour/settings"
             ]
           },
           {
-            "group": "Trust and access",
-            "pages": ["guides/ledger", "guides/roles-and-sign-in", "guides/settings"]
+            "group": "Work cases (analysts)",
+            "pages": [
+              "analysts/work-a-case",
+              "analysts/review-the-decision",
+              "analysts/override-note-escalate",
+              "analysts/approve-or-reject-an-action",
+              "analysts/reveal-a-masked-value",
+              "analysts/read-the-trace-and-audit"
+            ]
           },
           {
-            "group": "Running trails",
-            "pages": ["guides/self-hosting"]
+            "group": "Build (admins)",
+            "pages": [
+              "admins/connect-a-system",
+              "admins/create-a-tool",
+              "admins/test-and-monitor-tools",
+              "admins/create-a-case-type",
+              "admins/edit-case-type",
+              "admins/write-and-publish-rules"
+            ]
+          },
+          {
+            "group": "Run the workspace (admins)",
+            "pages": [
+              "admins/safety-limits-and-shadow-mode",
+              "admins/manage-your-team",
+              "admins/choose-the-model",
+              "admins/set-up-mfa",
+              "admins/api-keys-and-webhooks",
+              "admins/break-glass-access"
+            ]
+          },
+          {
+            "group": "Send and receive (integrators)",
+            "pages": [
+              "connect/how-cases-arrive",
+              "connect/api-keys-and-direct-api",
+              "connect/provider-webhooks",
+              "connect/csv-import",
+              "connect/outbound-webhooks",
+              "connect/idempotency-errors-and-limits"
+            ]
+          },
+          {
+            "group": "Trust and security",
+            "pages": [
+              "security/signed-ledger-and-proofs",
+              "security/verify-a-proof-offline",
+              "security/audit-and-access-logs",
+              "security/sign-in-sessions-and-mfa",
+              "security/data-handling"
+            ]
+          },
+          {
+            "group": "Platform operators",
+            "pages": [
+              "platform/health-and-usage",
+              "platform/manage-tenants",
+              "platform/what-operators-can-see"
+            ]
+          },
+          {
+            "group": "Run trails",
+            "pages": [
+              "run/self-hosting",
+              "run/environment-reference",
+              "run/troubleshooting-and-faq"
+            ]
           }
         ]
       },

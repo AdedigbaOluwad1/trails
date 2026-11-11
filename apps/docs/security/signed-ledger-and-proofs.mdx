@@ -1,0 +1,44 @@
+---
+title: 'Signed ledger and proofs'
+description: 'How the ledger links, seals, signs and anchors records, and what a proof bundle proves.'
+---
+
+trails writes every step it takes and every decision a person makes to a ledger. The ledger is designed so that a change made later can be found.
+
+## Entries
+
+Each entry records a kind (system, model, tool_call, tool_result, decision, disposition, action_transition, analyst_action, config_change, access, break_glass_grant, break_glass_read, suspension or anchor_attempt) and hashes of its input and output. The values themselves are not in the ledger. Each entry includes the hash of the one before it in two chains: the case chain and the workspace chain. Hashes are SHA-256 over canonical JSON.
+
+Change or remove an entry and the next one no longer matches.
+
+## Blocks
+
+Entries are grouped into blocks. A block is sealed when it holds 500 entries or 300 seconds have passed, whichever comes first. The host can change both limits. Sealing builds a Merkle tree over the entries and links the block to the one before it.
+
+## Signatures
+
+Each block is signed with Ed25519 using the host's `LEDGER_SIGNING_KEY`. When the key is rotated, a `config_change` entry announces the new key, and the host keeps the old key as `LEDGER_SIGNING_KEY_PREVIOUS` until the next block is sealed. Without a key nothing is sealed. Entries are still hash-linked, but not signed.
+
+## Anchors
+
+An anchor is a copy of a block hash sent somewhere trails cannot rewrite: a webhook to your system (event `ledger.sealed`), write-once storage or a public timestamp. Without an anchor, someone with full access to the database could rewrite the whole chain.
+
+## What a proof bundle contains
+
+Download one for a case from [Ledger](/tour/ledger). It is version 1 JSON with `entries`, `proofs`, `blocks`, `anchors`, `keys` and `unsealed_entries`. It holds hashes and metadata, no customer values and no private key. If the case's history has a gap the download fails with `ledger_incomplete`.
+
+## What a proof does and does not show
+
+- It shows the entries for that case are unchanged, in order, and sit inside signed blocks.
+- It does not show the case was handled well, only that the record was not altered.
+- A bundle on its own cannot show that the newest entries were removed. Compare the block hashes with anchors you received yourself.
+- Entries not yet sealed are linked but unsigned.
+
+## Check it
+
+- In the app, **Verify now** on the Ledger page. It checks up to 10,000 entries per run.
+- Outside trails, with [Verify a proof offline](/security/verify-a-proof-offline).
+
+## Failure reasons
+
+`entry_hash_mismatch`, `case_chain_broken`, `workspace_chain_broken`, `timestamp_backwards`, `missing_entry`, `merkle_root_mismatch`, `block_link_broken`, `signature_invalid`, `anchor_mismatch`.

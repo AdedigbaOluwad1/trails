@@ -1,0 +1,73 @@
+---
+title: 'Choose the model'
+description: 'Switch between a hosted and an on-premise model and test the connection.'
+---
+
+**Goal.** Decide where investigations run.
+
+**Who can do it.** Roles with `model_profile.manage`: admins.
+
+**Before you start.** Your trails host lists the profiles. A hosted profile sends masked case data to the provider. An on-premise profile stays on your infrastructure. See [Data handling](/security/data-handling).
+
+## Switch the model
+
+<Steps>
+  <Step title="Open Settings">Choose **Settings**, then **Model**.</Step>
+  <Step title="Pick a profile">
+    <Frame>
+      <img
+        className="block dark:hidden"
+        src="/images/admin-run/settings-model-light.png"
+        alt="The Model tab with two profiles."
+      />
+      <img
+        className="hidden dark:block"
+        src="/images/admin-run/settings-model-dark.png"
+        alt="The Model tab with two profiles."
+      />
+    </Frame>
+    Select the radio button on the profile you want.
+  </Step>
+  <Step title="Confirm if hosted">
+    For a hosted profile a dialog called **Switch to a hosted model?** warns that masked case data
+    will be sent to the provider. Confirm to continue.
+  </Step>
+</Steps>
+
+**What you should see.** The model pill at the top changes to the new profile and a change is written to the ledger. New investigations use it. Ones already running finish on the old model.
+
+## Test the connection
+
+<Steps>
+  <Step title="Open the model pill">
+    <Frame>
+      <img
+        className="block dark:hidden"
+        src="/images/admin-run/model-pill-popover-light.png"
+        alt="The model pill popover with Test connection."
+      />
+      <img
+        className="hidden dark:block"
+        src="/images/admin-run/model-pill-popover-dark.png"
+        alt="The model pill popover with Test connection."
+      />
+    </Frame>
+    Select the pill at the top of any page.
+  </Step>
+  <Step title="Test">Choose **Test connection**.</Step>
+</Steps>
+
+**What you should see.** **Connected · N ms** in green, or the error in red.
+
+## If it fails
+
+| You see                                 | Meaning                                                                                                                             |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| A red error after Test connection       | The provider could not be reached or rejected the request. Check the address and key on the host.                                   |
+| Cases fail with a quota or rate message | The hosted provider's allowance is used up. Wait for it to reset or switch profile. Failed cases can be retried from the case page. |
+| There is no profile you expect          | Profiles come from the host's configuration. Ask whoever runs trails. See [Self-hosting](/run/self-hosting).                        |
+
+<Note>
+  The command palette also offers **Switch to ... model**. An on-premise switch happens straight
+  away. A hosted one opens Settings so you see the confirm dialog.
+</Note>

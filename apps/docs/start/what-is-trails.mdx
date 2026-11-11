@@ -1,0 +1,53 @@
+---
+title: What is trails
+description: What trails does with a case, who does what, and what it will never do on its own.
+---
+
+trails is a case investigator for banks and fintechs. It started with card and transfer disputes and works for any review case you can describe: failed withdrawals, payments not credited, chargeback responses.
+
+## What happens to a case
+
+<Steps>
+  <Step title="A case arrives">
+    Your system sends it through the API, a payment provider sends it through a signed webhook, or
+    an admin imports a CSV. See [How cases arrive](/connect/how-cases-arrive).
+  </Step>
+  <Step title="The investigator reads the evidence">
+    It calls read-only **tools** that an admin approved, such as "get transaction" or "get
+    customer". Values like account numbers come back masked.
+  </Step>
+  <Step title="A rule engine decides what happens next">
+    The model proposes an outcome and a confidence. A fixed rule engine, not the model, decides
+    whether the case can close by itself or needs a person.
+  </Step>
+  <Step title="People review">
+    An analyst reads the cited evidence and accepts, overrides or escalates. If a change in your
+    systems is proposed, such as a reversal, it waits under **Approvals**.
+  </Step>
+  <Step title="Everything is recorded">
+    Each step is added to a hash-chained ledger that is sealed and signed, so a proof bundle can be
+    checked offline.
+  </Step>
+</Steps>
+
+## Who does what
+
+| Person            | Does                                                                                          |
+| ----------------- | --------------------------------------------------------------------------------------------- |
+| Support           | Opens the case list, adds notes, asks for escalation. Sees status and deadlines, not evidence |
+| Analyst           | Reads evidence, approves or rejects actions, overrides decisions, downloads proofs            |
+| Admin             | Sets up the workspace: people, connections, case types, safety switches                       |
+| Platform operator | Runs the platform: workspaces and health. Never sees case content                             |
+
+The exact permissions are in [Roles and permissions](/start/roles-and-permissions).
+
+## What trails will not do
+
+- It will not change anything in your systems without a person approving the action, unless an admin has switched on automatic execution, which itself needs a second admin to approve.
+- It will not let the model decide the outcome. The model's output is checked and a deterministic policy decides.
+- It will not treat text from customers or merchants as instructions.
+- It will not let a platform operator read case content, except through a time-limited grant that a workspace admin gives and that is logged.
+
+## Models
+
+trails works with a hosted model through an AI gateway or an on-premise model. The model in use shows in the top bar of the dashboard. An admin can change it under **Settings**.

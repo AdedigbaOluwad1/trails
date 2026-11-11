@@ -1,0 +1,98 @@
+---
+title: 'Case types'
+description: 'Every part of the Case types list, the pack gallery and the editor.'
+---
+
+A case type defines one kind of case: what it carries, which tools the agent may use, the outcomes it can reach and the rules that decide what happens next.
+
+**Who sees it.** Admins. The Tools, Connections, Intake and Case types entries appear in the sidebar only for roles with `tools.manage`, `connections.manage`, `api_keys.manage` and `case_types.manage`. Saving changes needs `settings.edit`. Analysts and viewers do not see these pages. See [roles and permissions](/start/roles-and-permissions).
+
+## The list
+
+<Frame>
+  <img
+    className="block dark:hidden"
+    src="/images/admin-build/case-types-list-light.png"
+    alt="The Case types list with version, open cases and updated columns"
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/admin-build/case-types-list-dark.png"
+    alt="The Case types list with version, open cases and updated columns"
+  />
+</Frame>
+
+| Column         | What it shows                                                |
+| -------------- | ------------------------------------------------------------ |
+| **Case type**  | The name and its permanent key, such as `failed-withdrawal`. |
+| **Version**    | The live version.                                            |
+| **Open cases** | Cases of this type that are not resolved.                    |
+| **Updated**    | When the live version was published.                         |
+
+**New case type** opens the [blank dialog](/admins/create-a-case-type). Select a row to open the editor.
+
+## Start from a pack
+
+Below the table, admins see **Start from a pack**.
+
+<Frame>
+  <img
+    className="block dark:hidden"
+    src="/images/admin-build/case-types-pack-gallery-light.png"
+    alt="The pack gallery with three packs, each showing its tool count and an Added badge"
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/admin-build/case-types-pack-gallery-dark.png"
+    alt="The pack gallery with three packs, each showing its tool count and an Added badge"
+  />
+</Frame>
+
+Each card shows the pack name, what it does, its tool count and a button: **Use this pack**, or **Add again** with an **Added** badge when it is already in the workspace. The dialog asks which connection the pack's tools should call. See [create a case type](/admins/create-a-case-type).
+
+## The editor
+
+Select a case type. The header says "Version N is live. Changes below are a draft until you publish." and has **Discard changes** and **Review and publish**.
+
+<Frame>
+  <img
+    className="block dark:hidden"
+    src="/images/admin-build/editor-basics-light.png"
+    alt="The case type editor on the Basics tab"
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/admin-build/editor-basics-dark.png"
+    alt="The case type editor on the Basics tab"
+  />
+</Frame>
+
+| Tab          | What you set                                                         |
+| ------------ | -------------------------------------------------------------------- |
+| **Basics**   | Name, instructions for the agent, resolution window.                 |
+| **Intake**   | The fields a case must carry.                                        |
+| **Tools**    | Which tools the agent may use, and which are required.               |
+| **Outcomes** | The results a case can reach and whether each may resolve itself.    |
+| **Rules**    | Ordered rules that decide between a person and automatic resolution. |
+| **Versions** | The published history.                                               |
+
+Steps for each tab are in [edit a case type](/admins/edit-case-type). Rules are in [write and publish rules](/admins/write-and-publish-rules).
+
+## States
+
+- **Loading.** Skeleton rows or a skeleton editor.
+- **Empty list.** "Create one from scratch, or start from one of the packs below."
+- **Error.** A card with the message and **Retry**.
+- **Draft.** **Review and publish** is disabled until something has changed. If the draft has a problem, a red banner says "This draft can't be published yet" and lists what to fix.
+
+The draft lives only in your browser tab. Reloading the page, or opening the case type in another tab, loses it.
+
+## Keyboard access
+
+Tabs switch with the arrow keys. Rules have **Move up** and **Move down** buttons so ordering never needs dragging. Dialogs close with **Esc**.
+
+## Next
+
+- [Create a case type](/admins/create-a-case-type)
+- [Edit a case type](/admins/edit-case-type)
+- [Write and publish rules](/admins/write-and-publish-rules)

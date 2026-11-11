@@ -1,0 +1,79 @@
+---
+title: Approve or reject an action
+description: Say yes or no to an action before trails sends it to your systems.
+---
+
+## Goal
+
+Decide an action that is waiting for approval.
+
+## Who can do this
+
+`actions.decide`: analysts and admins.
+
+## Before you start
+
+An action must be in **Waiting for approval**. Shadow actions cannot be approved.
+
+## Approve
+
+<Steps>
+  <Step title="Open Approvals">
+    Select **Approvals** in the sidebar. The count beside it is the number waiting.
+  </Step>
+  <Step title="Read the payload">
+    Under **Exactly what will be sent** you see the payload as it will leave trails. Check the account, the amount (in kobo) and the reference. What you see is what is sent, and it cannot change after approval.
+
+    <Frame caption="An action waiting for you.">
+
+  <img className="block dark:hidden" src="/images/analysts/approvals-waiting-light.png" alt="An action waiting with its exact payload" />
+  <img className="hidden dark:block" src="/images/analysts/approvals-waiting-dark.png" alt="An action waiting with its exact payload" />
+</Frame>
+  </Step>
+  <Step title="Approve">
+    Select **Approve**, or focus the card and press `A`. Confirm with **Approve and send**.
+
+    <Frame caption="The approve dialog.">
+
+  <img className="block dark:hidden" src="/images/analysts/approve-dialog-light.png" alt="The approve dialog" />
+  <img className="hidden dark:block" src="/images/analysts/approve-dialog-dark.png" alt="The approve dialog" />
+</Frame>
+  </Step>
+</Steps>
+
+### What you should see
+
+A confirmation, and the action moves to **Approved**, then **Sent**. Once your system confirms the change it shows **Confirmed by the bank**.
+
+## Reject
+
+<Steps>
+  <Step title="Choose Reject">
+    Select **Reject**, or focus the card and press `R`.
+
+    <Frame caption="The reject dialog.">
+
+  <img className="block dark:hidden" src="/images/analysts/reject-dialog-light.png" alt="The reject dialog asking for a reason" />
+  <img className="hidden dark:block" src="/images/analysts/reject-dialog-dark.png" alt="The reject dialog asking for a reason" />
+</Frame>
+  </Step>
+  <Step title="Give a reason">
+    Write at least 10 characters. It goes into the signed record.
+  </Step>
+  <Step title="Confirm">
+    Submit. The action becomes **Rejected** and nothing is sent.
+  </Step>
+</Steps>
+
+## If it fails
+
+| What you see                                        | What to do                                                                                                                                                 |
+| --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| "Only actions waiting for approval can be approved" | Someone else decided first. The list refreshes.                                                                                                            |
+| The action turns **Failed** or **Retrying**         | trails is retrying delivery. If it ends in **Failed for good**, contact whoever runs the integration. See [outbound webhooks](/connect/outbound-webhooks). |
+| The reject reason is rejected as too short          | Use 10 characters or more.                                                                                                                                 |
+
+<Note>
+  Internal actions such as escalate, close, assign and note run inside trails. External actions are
+  delivered to your system as a signed webhook, and trails confirms the result by reading it back.
+</Note>

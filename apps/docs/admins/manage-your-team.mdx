@@ -1,0 +1,85 @@
+---
+title: 'Manage your team'
+description: 'Invite staff, change roles, reset passwords and suspend people.'
+---
+
+**Goal.** Give the right people the right access to your workspace.
+
+**Who can do it.** Roles with `members.manage`: admins.
+
+**Before you start.** Have the person's full name, work email and staff ID (4 to 8 digits).
+
+## Invite someone
+
+<Steps>
+  <Step title="Open Team">Choose **Team** in the sidebar, then **Invite staff**.</Step>
+  <Step title="Fill in the form">
+    <Frame>
+      <img
+        className="block dark:hidden"
+        src="/images/admin-run/team-invite-dialog-light.png"
+        alt="The Invite staff dialog."
+      />
+      <img
+        className="hidden dark:block"
+        src="/images/admin-run/team-invite-dialog-dark.png"
+        alt="The Invite staff dialog."
+      />
+    </Frame>
+    Enter **Full name**, **Work email** and **Staff ID**, and pick **Admin**, **Analyst** or
+    **Viewer**.
+  </Step>
+  <Step title="Invite">Choose **Invite**. trails shows a one-time password.</Step>
+  <Step title="Pass it on securely">
+    Copy it and send it to the person over a private channel. It is shown once and trails keeps only
+    a hash.
+  </Step>
+</Steps>
+
+**What you should see.** The person appears in the table as **Invited**. When they sign in with the one-time password they must choose their own before doing anything else, and their status becomes **Active**.
+
+<Note>
+  Passwords are at least 10 characters. Viewer in this page is the read-only role the rest of trails
+  calls support.
+</Note>
+
+## Change a role
+
+Use the **Role** menu on the person's row. It applies at once. You cannot change your own role or suspend yourself, and there must always be one active admin.
+
+## Reset a password
+
+<Steps>
+  <Step title="Choose Reset password">On the person's row, choose **Reset password**.</Step>
+  <Step title="Confirm">
+    <Frame>
+      <img
+        className="block dark:hidden"
+        src="/images/admin-run/team-reset-dialog-light.png"
+        alt="The reset password confirmation."
+      />
+      <img
+        className="hidden dark:block"
+        src="/images/admin-run/team-reset-dialog-dark.png"
+        alt="The reset password confirmation."
+      />
+    </Frame>
+  </Step>
+  <Step title="Pass on the new password">Copy the one-time password shown once.</Step>
+</Steps>
+
+**What you should see.** The person is signed out of every device and must choose a new password at next sign-in.
+
+## Suspend and reinstate
+
+**Suspend** signs the person out and stops them signing in. Their past actions stay in the audit trail. **Reinstate** lets them back in. You cannot suspend yourself, and the last active admin cannot be suspended or demoted.
+
+## If it fails
+
+| You see                                                                               | What to do                                             |
+| ------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| "Someone with that email is already on the team" or "That staff ID is already in use" | Use a different one, or find the existing row.         |
+| The person says they were signed out                                                  | Expected after a reset, password change or suspension. |
+| They locked themselves out of MFA                                                     | See [Set up MFA](/admins/set-up-mfa).                  |
+
+Every invite, role change, suspension, reinstatement, first sign-in and password change is listed in **Audit** under **Access changes**.

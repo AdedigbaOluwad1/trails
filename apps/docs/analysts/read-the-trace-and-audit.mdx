@@ -1,0 +1,57 @@
+---
+title: Read the trace and audit
+description: Follow each step the agent took on a case, and find the record of who did what.
+---
+
+## Goal
+
+See exactly what happened on a case, step by step, and who touched it.
+
+## Who can do this
+
+`cases.view_content` for the trace and `ledger.view` for the ledger: analysts and admins.
+
+## Steps
+
+<Steps>
+  <Step title="Open the Trace tab">
+    On the case, select **Trace**.
+
+    <Frame caption="The trace.">
+
+  <img className="block dark:hidden" src="/images/analysts/case-trace-light.png" alt="The trace tab with numbered steps" />
+  <img className="hidden dark:block" src="/images/analysts/case-trace-dark.png" alt="The trace tab with numbered steps" />
+</Frame>
+  </Step>
+  <Step title="Read the steps">
+    Each row has a number, a kind, a tool name where one was used, how long it took in milliseconds, and a short fingerprint. The kinds are `system` for trails itself, `model` for the agent's reasoning and `tool_result` for what a connected system returned.
+  </Step>
+  <Step title="Expand a step">
+    Select a row to see its input and output as JSON. Values from your systems are masked.
+  </Step>
+  <Step title="See who acted on the case">
+    Open [Audit](/tour/audit). **Access changes** lists staff events such as invitations and role changes. For each analyst action on a case, see the ledger. See [audit and access logs](/security/audit-and-access-logs).
+  </Step>
+</Steps>
+
+## What you should see
+
+A numbered list from the first step to the last. The short fingerprint on each row links it to the one before, so a changed step breaks the chain. See [signed ledger and proofs](/security/signed-ledger-and-proofs).
+
+## If it fails
+
+- **A ledger banner appears on the case.** Open the ledger from the banner and read what broke.
+- **Audit shows empty tabs.** The Investigations and Analyst actions tabs read older dispute records and can be empty for cases opened through the case API. The case Trace and the ledger are the live record.
+
+<Frame caption="The access changes tab.">
+  <img
+    className="block dark:hidden"
+    src="/images/analysts/audit-access-light.png"
+    alt="The audit page with access changes"
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/analysts/audit-access-dark.png"
+    alt="The audit page with access changes"
+  />
+</Frame>

@@ -1,0 +1,98 @@
+---
+title: Cases
+description: The list of every case in your workspace, with filters, search and deadlines.
+---
+
+**Cases** is the list you work from. Every case opened through the API, a provider webhook, a CSV import or by staff appears here with its state, amount and deadline.
+
+Analysts, admins and support staff can open it. Support staff see a reduced version, described below.
+
+<Frame caption="The cases list.">
+  <img
+    className="block dark:hidden"
+    src="/images/analysts/cases-list-light.png"
+    alt="The cases list with state pills, amounts and due dates"
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/analysts/cases-list-dark.png"
+    alt="The cases list with state pills, amounts and due dates"
+  />
+</Frame>
+
+## States
+
+| State         | What it means                                                     |
+| ------------- | ----------------------------------------------------------------- |
+| Queued        | Waiting for the agent to start.                                   |
+| Investigating | The agent is working. The dot in the pill pulses.                 |
+| Needs review  | The agent has a decision and a person has to look at it.          |
+| Escalated     | A person escalated it to a senior reviewer.                       |
+| Resolved      | Finished. The pill says who resolved it, the agent or an analyst. |
+| Rejected      | Closed without action.                                            |
+| Failed        | The investigation could not finish. Open the case to see why.     |
+
+## Filter and search
+
+The tabs along the top filter by state: **All**, **Needs review**, **Escalated**, **Investigating**, **Resolved** and **Failed**. The search box finds a case by its reference or its id, and starts searching a moment after you stop typing.
+
+<Frame caption="Filtered to cases that need review.">
+  <img
+    className="block dark:hidden"
+    src="/images/analysts/cases-needs-review-light.png"
+    alt="The cases list filtered to Needs review"
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/analysts/cases-needs-review-dark.png"
+    alt="The cases list filtered to Needs review"
+  />
+</Frame>
+
+The filter, the search and the page are kept in the address bar as `state`, `q`, `page` and `page_size`. Copy the address to share a filtered view with a colleague.
+
+## The columns
+
+| Column     | What it shows                                                                                                                |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Case       | The reference your system sent, or the case id if there was none, with the case type underneath. Select it to open the case. |
+| State      | The state pill.                                                                                                              |
+| Amount     | The amount in naira. A dash means the case type has no amount field.                                                         |
+| Outcome    | The outcome the agent chose, for example `reverse debit`. A dash means none yet.                                             |
+| Confidence | How confident the agent is, as a percentage.                                                                                 |
+| Waiting on | "An action to approve" when an action is waiting in [Approvals](/tour/approvals).                                            |
+| Due        | When the case is due. It turns red once it is late.                                                                          |
+
+Confidence and **Waiting on** only show for people who can see case content. Support staff see five columns: Case, State, Amount, Outcome and Due.
+
+## Paging
+
+The footer shows how many cases match and lets you move between pages. Choose 25, 50 or 100 rows per page.
+
+## When something is off
+
+- While loading, grey placeholder rows appear.
+- With no matches you see "No cases match" and a hint to change the state or search. With no cases at all you see "No cases yet".
+- If the list cannot load you see an error card with a **Try again** button.
+
+<Note>
+  The list does not refresh by itself. Reload the page or change a filter to see new cases. The
+  count on the Approvals item in the sidebar does refresh by itself, every 15 seconds.
+</Note>
+
+## Failed cases
+
+A failed case shows a red **Failed** pill. Open it to read the reason. The dashboard has no retry button. An analyst or admin can start a new attempt with `POST /api/v1/cases/{id}/retry`. See [work a case](/analysts/work-a-case).
+
+<Frame caption="The Failed filter.">
+  <img
+    className="block dark:hidden"
+    src="/images/analysts/cases-failed-light.png"
+    alt="The cases list filtered to Failed"
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/analysts/cases-failed-dark.png"
+    alt="The cases list filtered to Failed"
+  />
+</Frame>

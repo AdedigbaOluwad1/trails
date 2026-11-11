@@ -1,0 +1,104 @@
+---
+title: Your first 15 minutes
+description: A short path for analysts, admins, integrators and platform operators.
+---
+
+Pick your role. Each path is a handful of steps.
+
+## If you are an analyst
+
+**Goal:** review one case and know where to find everything else.
+
+<Steps>
+  <Step title="Sign in">
+    Open your trails address. Enter your staff ID, or choose **Have a password? Sign in with your email**.
+
+    <Frame>
+      <img className="block dark:hidden" src="/images/start-and-connect/sign-in-light.png" alt="The trails sign-in page with a staff ID field and a Continue button" />
+      <img className="hidden dark:block" src="/images/start-and-connect/sign-in-dark.png" alt="The trails sign-in page with a staff ID field and a Continue button, dark theme" />
+    </Frame>
+
+  </Step>
+  <Step title="Open Cases and filter to Needs review">
+    Your sidebar shows Overview, Cases, Approvals, Insights, Ledger and Audit. Choose **Cases**, then the **Needs review** tab.
+  </Step>
+  <Step title="Open a case">
+    Read the decision, its confidence and the cited evidence. You can override the decision (`O`), escalate (`E`) or open approvals (`A`) from the keyboard.
+  </Step>
+  <Step title="Check Approvals">
+    If an action is waiting, approve or reject it. A focused card takes `A` to approve and `R` to reject.
+  </Step>
+</Steps>
+
+You should see the case move out of **Needs review** once you decide. See [Roles and permissions](/start/roles-and-permissions) for what you can do.
+
+## If you are an admin
+
+**Goal:** a workspace that can receive and investigate a case.
+
+<Steps>
+  <Step title="Sign in and set a password">
+    Use the email and one-time password your operator gave you. You choose your own password and set
+    up an authenticator app.
+  </Step>
+  <Step title="Create a case type">
+    Open **Case types** and choose a pack, or build one from scratch. Map each tool in the pack to a
+    connection.
+  </Step>
+  <Step title="Add a connection">
+    Open **Connections**, add the host your read APIs live on and its credential.
+  </Step>
+  <Step title="Invite your team">Open **Team** and add analysts and support staff.</Step>
+  <Step title="Review Safety">
+    Open **Safety** and check that automatic resolution and execution are off until you are ready.
+  </Step>
+  <Step title="Open the intake">
+    Open **Intake** for webhook endpoints and CSV import, or create an API key under **Settings**.
+  </Step>
+</Steps>
+
+<Frame>
+  <img
+    className="block dark:hidden"
+    src="/images/start-and-connect/sidebar-admin-light.png"
+    alt="The admin sidebar listing Overview, Cases, Approvals, Insights, Tools, Connections, Intake, Case types, Ledger, Audit, Team, Safety and Settings"
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/start-and-connect/sidebar-admin-dark.png"
+    alt="The admin sidebar in the dark theme"
+  />
+</Frame>
+
+## If you are an integrator
+
+**Goal:** a case created from your system.
+
+<Steps>
+  <Step title="Get an API key">
+    Ask an admin for one, or create it under **Settings**, then **API keys**.
+  </Step>
+  <Step title="Send a case">Follow the [Quickstart](/quickstart).</Step>
+  <Step title="Choose your ingress">
+    Read [How cases arrive](/connect/how-cases-arrive) to pick the API, a provider webhook or a CSV.
+  </Step>
+  <Step title="Receive results">
+    Add an outbound webhook and verify its signature. See [Outbound
+    webhooks](/connect/outbound-webhooks).
+  </Step>
+</Steps>
+
+## If you are a platform operator
+
+**Goal:** a new workspace and a way to watch the platform.
+
+<Steps>
+  <Step title="Sign in">Operators sign in with the same page. You land on **Health**.</Step>
+  <Step title="Create a workspace">
+    Open **Tenants**, create the workspace and note the first admin's one-time password. It is shown
+    once.
+  </Step>
+  <Step title="Watch health">
+    Check queue depth, error rate and latency. See [Health and usage](/platform/health-and-usage).
+  </Step>
+</Steps>

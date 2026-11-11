@@ -1,0 +1,81 @@
+---
+title: Glossary
+description: The words trails uses, in alphabetical order.
+---
+
+<AccordionGroup>
+  <Accordion title="Action">
+    A change in your systems that trails proposes after a case, such as a reversal. States:
+    `proposed`, `awaiting_approval`, `approved`, `rejected`, `shadow`, `sent`, `confirmed`,
+    `failed`, `retrying`, `failed_final`.
+  </Accordion>
+  <Accordion title="Approval">
+    A person agreeing to an action. Pending ones are listed under **Approvals**.
+  </Accordion>
+  <Accordion title="API key">
+    A secret that starts with `trk_live_`. It can create cases and nothing else.
+  </Accordion>
+  <Accordion title="Break glass">
+    A time-limited grant from a workspace admin that lets a named platform operator read specific
+    cases. Every read is logged.
+  </Accordion>
+  <Accordion title="Case">
+    One thing to investigate, for example one disputed transaction.
+  </Accordion>
+  <Accordion title="Case type">
+    The definition of a kind of case: its intake fields, tools, rules, outcomes and deadline.
+  </Accordion>
+  <Accordion title="Confidence">
+    How sure the investigator is of its proposed outcome, shown as a percentage. It informs the
+    rules but does not decide.
+  </Accordion>
+  <Accordion title="Connection">
+    A host and credential trails may call, such as your core banking read API.
+  </Accordion>
+  <Accordion title="Disposition">
+    What the rule engine decided to do with a case: `auto_resolve` or `needs_review`.
+  </Accordion>
+  <Accordion title="Idempotency key">
+    A value you send with a request so a retry does not create a second case.
+  </Accordion>
+  <Accordion title="Intake">The fields a case arrives with.</Accordion>
+  <Accordion title="Kobo">
+    One hundredth of a naira. The API uses integer kobo in fields called `amount_minor`. The
+    dashboard shows naira.
+  </Accordion>
+  <Accordion title="Ledger">
+    The append-only, hash-chained record of what happened. Blocks are sealed and signed.
+  </Accordion>
+  <Accordion title="Pack">
+    A ready-made case type with its tools, which an admin can import.
+  </Accordion>
+  <Accordion title="Platform operator">
+    Staff of the organisation that runs trails. They manage workspaces and health, not cases.
+  </Accordion>
+  <Accordion title="Proof bundle">
+    A download for one case that lets you verify the ledger offline.
+  </Accordion>
+  <Accordion title="Safety switches">
+    Workspace controls under **Safety**: automatic resolution, automatic execution, shadow mode and
+    a kill switch, plus daily limits.
+  </Accordion>
+  <Accordion title="Shadow mode">Actions are worked out and recorded but not sent.</Accordion>
+  <Accordion title="Tool">
+    A read-only call the investigator may make, bound to a connection.
+  </Accordion>
+  <Accordion title="Workspace">
+    One organisation's private space: its people, cases, case types and settings.
+  </Accordion>
+</AccordionGroup>
+
+## Case states
+
+| State             | Meaning                                    |
+| ----------------- | ------------------------------------------ |
+| `queued`          | Waiting for the investigator               |
+| `investigating`   | The investigator is working                |
+| `awaiting_review` | A person needs to decide                   |
+| `escalated`       | Passed up for a person with more authority |
+| `resolved`        | Closed with an outcome                     |
+| `rejected`        | Closed without action                      |
+| `failed`          | The investigation could not finish         |

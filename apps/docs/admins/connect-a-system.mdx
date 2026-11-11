@@ -1,0 +1,101 @@
+---
+title: 'Connect a system'
+description: 'Add a connection to a host, store its secret and check that trails can reach it.'
+---
+
+**Goal.** Let tools call one of your systems, such as a core banking API or a KYC provider.
+
+**Who can do it.** Roles with `connections.manage` and `settings.edit`: admins. See [roles and permissions](/start/roles-and-permissions).
+
+**Before you start.**
+
+- The base URL of the API, over `https`.
+- The hostname calls will go to.
+- The credential the API expects, and which of the four styles it uses.
+- `SECRETS_MASTER_KEY` set on the server. Without it, saving a secret fails with `secrets_not_configured`.
+
+## Add the connection
+
+<Steps>
+  <Step title="Open Connections">Choose **Connections** in the sidebar, then **Add connection**.</Step>
+  <Step title="Name it">
+    Enter a **Name**: lowercase letters, digits and hyphens, starting with a letter, 2 to 64 characters, for example `core-banking`. Tools refer to this name, and it cannot change later.
+  </Step>
+  <Step title="Enter the base URL">
+    Enter the **Base URL**, for example `https://api.bank.example/v1`. The dialog needs `https://`.
+  </Step>
+  <Step title="List the allowed hosts">
+    Enter **Allowed hosts** as a comma separated list of hostnames, for example `api.bank.example`. Calls to any other host are refused, even if a tool path points there.
+  </Step>
+  <Step title="Choose the authentication">
+    Pick one:
+    - **None** for an open API.
+    - **Bearer token**, sent as `Authorization: Bearer <secret>`.
+    - **API key in a header**, then give the **Header name**, for example `X-Api-Key`.
+    - **Basic**, with the secret entered as `user:password`.
+  </Step>
+  <Step title="Paste the secret">
+    Paste the **Secret**. It is shown once, stored encrypted and cannot be read back.
+    <Frame>
+      <img className="block dark:hidden" src="/images/admin-build/connection-add-light.png" alt="The Add a connection dialog with API key authentication, a header name and a secret field" />
+      <img className="hidden dark:block" src="/images/admin-build/connection-add-dark.png" alt="The Add a connection dialog with API key authentication, a header name and a secret field" />
+    </Frame>
+  </Step>
+  <Step title="Save">Select **Add connection**.</Step>
+</Steps>
+
+## What you should see
+
+A new card with your name and base URL, the authentication label, **Secret** set with "updated just now", your allowed hosts and "Used by 0 tools".
+
+<Frame>
+  <img
+    className="block dark:hidden"
+    src="/images/admin-build/connection-card-secret-light.png"
+    alt="A saved connection with the secret set and no tools yet"
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/admin-build/connection-card-secret-dark.png"
+    alt="A saved connection with the secret set and no tools yet"
+  />
+</Frame>
+
+## Test it
+
+<Steps>
+  <Step title="Select Test">On the card, select **Test**.</Step>
+  <Step title="Read the message">
+    "Reached the host in N ms." means trails can reach the base URL with the stored credential.
+  </Step>
+</Steps>
+
+Test sends a GET to the base URL itself. Some APIs answer 404 on their root. If the message says "The host answered with N" and N is 4xx other than 401 or 403, the host is reachable. It is still worth checking a real path with [Try it](/admins/test-and-monitor-tools).
+
+## Rotate a secret
+
+Select **Rotate secret** (or **Set secret** when none is stored), enter the new value and select **Save secret**. Tools use the new value on their next call.
+
+## Change allowed hosts
+
+Select **Edit** next to **Allowed hosts**, change the list and save. For header authentication the header name can also change. The name and base URL cannot, so to point at a different address create a second connection.
+
+## If it fails
+
+| What you see                                                | What to do                                                                                                        |
+| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| "The host rejected the stored credential."                  | The secret is wrong or expired. Rotate it.                                                                        |
+| "Could not reach the host."                                 | Check the base URL and that the hostname is in **Allowed hosts**. Private and local addresses are always refused. |
+| "Timed out."                                                | The host did not answer within 5 seconds. Check it from outside trails.                                           |
+| The dialog says the base URL must be `https://`.            | Use a secure address.                                                                                             |
+| A name error under **Name**.                                | Use lowercase letters, digits and hyphens only.                                                                   |
+| Saving returns `secrets_not_configured`.                    | Set `SECRETS_MASTER_KEY` on the server. See [environment reference](/run/environment-reference).                  |
+| Secret reads "Not set. Tools on this connection will fail." | Select **Set secret**.                                                                                            |
+
+A connection cannot be deleted from the page. If you created one by mistake, leave it unused.
+
+## Next
+
+- [Create a tool](/admins/create-a-tool)
+- [Connections tour](/tour/connections)
+- [Data handling](/security/data-handling)

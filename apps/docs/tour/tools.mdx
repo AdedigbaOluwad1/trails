@@ -1,0 +1,155 @@
+---
+title: 'Tools'
+description: 'Every part of the Tools list and the tool detail page.'
+---
+
+Tools are the calls the agent may make to your systems. Each tool belongs to one [connection](/tour/connections), reads one path and returns a small set of named fields. The Tools page lists them and shows whether each one is still working.
+
+**Who sees it.** Admins. The Tools, Connections, Intake and Case types entries appear in the sidebar only for roles with `tools.manage`, `connections.manage`, `api_keys.manage` and `case_types.manage`. Saving changes needs `settings.edit`. Analysts and viewers do not see these pages. See [roles and permissions](/start/roles-and-permissions).
+
+## The Tools list
+
+Open **Tools** in the sidebar.
+
+<Frame>
+  <img
+    className="block dark:hidden"
+    src="/images/admin-build/tools-list-light.png"
+    alt="The Tools list with health, latency, last checked and version columns"
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/admin-build/tools-list-dark.png"
+    alt="The Tools list with health, latency, last checked and version columns"
+  />
+</Frame>
+
+| Column           | What it shows                                                                    |
+| ---------------- | -------------------------------------------------------------------------------- |
+| **Tool**         | The tool name, for example `get_transaction`. Select it to open the detail page. |
+| **Connection**   | The connection the tool calls through.                                           |
+| **Health**       | `Healthy`, `Drifted`, `Failing` or `Not checked`.                                |
+| **Latency**      | The latest round trip in milliseconds.                                           |
+| **Last checked** | How long ago the last call or check ran.                                         |
+| **Version**      | The current version of the definition, such as `v1`.                             |
+
+The **New tool** button opens the [tool form](/admins/create-a-tool). The list refreshes by itself every 30 seconds.
+
+### Health labels
+
+| Label           | Meaning                                                                             |
+| --------------- | ----------------------------------------------------------------------------------- |
+| **Healthy**     | Recent calls worked and the response still matches the sample.                      |
+| **Drifted**     | The call works, but the live response no longer has the shape of the sample. Amber. |
+| **Failing**     | Three checks in a row failed. Red. The agent will not rely on the tool.             |
+| **Not checked** | No call has been recorded yet.                                                      |
+
+A tool also turns amber when calls are slow, meaning the latency is above 75% of its timeout. A red tool needs three clean checks in a row to turn green again.
+
+### States
+
+- **Loading.** Skeleton rows while the list loads.
+- **Empty.** "No tools yet" with a button to create the first one.
+- **Error.** A card with the message and a **Retry** button.
+
+## The tool detail page
+
+Select a tool in the list. The header shows the health label, latency, connection and version. Two banners can appear under it:
+
+<Frame>
+  <img
+    className="block dark:hidden"
+    src="/images/admin-build/tool-drift-light.png"
+    alt="A drift banner on a tool: the live response no longer matches the sample"
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/admin-build/tool-drift-dark.png"
+    alt="A drift banner on a tool: the live response no longer matches the sample"
+  />
+</Frame>
+
+- **Drift.** "The live response no longer matches the sample." Open **Probe history** to see which check drifted, then update the sample or the response fields.
+- **Failing.** "N checks in a row have failed. The agent will not rely on it." Cases that require this tool go to a person until it recovers.
+
+There are four tabs.
+
+### Definition
+
+<Frame>
+  <img
+    className="block dark:hidden"
+    src="/images/admin-build/tool-definition-light.png"
+    alt="The Definition tab with the request, inputs and what the model may see"
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/admin-build/tool-definition-dark.png"
+    alt="The Definition tab with the request, inputs and what the model may see"
+  />
+</Frame>
+
+- **Request.** The path, each input and where its value comes from: a case field, a fixed value, or the model.
+- **What the model may see.** The response fields the model receives, what each one means, a mask badge where a value is hidden, and the sample response. Nothing outside this list reaches the model.
+- **Publish new version.** Opens the form with the current values. Saving creates a new version. The tool name cannot change.
+
+### Try it
+
+<Frame>
+  <img
+    className="block dark:hidden"
+    src="/images/admin-build/tool-try-it-light.png"
+    alt="The Try it tab with one field per input and the masked response"
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/admin-build/tool-try-it-dark.png"
+    alt="The Try it tab with one field per input and the masked response"
+  />
+</Frame>
+
+Fill every input and select **Run**. The result shows the status, latency, size and the masked response, plus a drift note or an error. See [test and monitor tools](/admins/test-and-monitor-tools) for the limits of this tab.
+
+### Probe history
+
+<Frame>
+  <img
+    className="block dark:hidden"
+    src="/images/admin-build/tool-history-light.png"
+    alt="The Probe history tab listing recent checks"
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/admin-build/tool-history-dark.png"
+    alt="The Probe history tab listing recent checks"
+  />
+</Frame>
+
+**Recent checks** lists each call as `Passed`, `Drifted` or `Failed`, with its latency, its source (`probe` for a scheduled check, `investigation` for a real case) and the error code when it failed.
+
+### Versions
+
+<Frame>
+  <img
+    className="block dark:hidden"
+    src="/images/admin-build/tool-versions-light.png"
+    alt="The Versions tab listing past versions of a tool"
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/admin-build/tool-versions-dark.png"
+    alt="The Versions tab listing past versions of a tool"
+  />
+</Frame>
+
+Every saved change keeps the older version. Cases that were investigated on an older version can still be replayed against it.
+
+## Keyboard access
+
+Rows in the list are links, so **Tab** moves between them and **Enter** opens one. The detail tabs follow the standard tab pattern: arrow keys move between tabs and **Tab** moves into the panel. Every field in the form has a visible label and an orange focus ring.
+
+## Next
+
+- [Create a tool](/admins/create-a-tool)
+- [Test and monitor tools](/admins/test-and-monitor-tools)
+- [Connect a system](/admins/connect-a-system)

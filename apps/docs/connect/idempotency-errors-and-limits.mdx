@@ -1,0 +1,79 @@
+---
+title: Idempotency, errors and limits
+description: How retries stay safe, what each error means and the limits that apply.
+---
+
+## Idempotency
+
+Every case creation needs an idempotency key, so a retry after a timeout never makes a duplicate.
+
+| Ingress           | Key                                                                                  |
+| ----------------- | ------------------------------------------------------------------------------------ |
+| Direct API        | The `Idempotency-Key` header, 8 to 120 characters                                    |
+| Provider webhook  | `{endpoint id}:{value at idempotency_path}`, or a hash of the body if no path is set |
+| CSV import        | A hash of the case type and the row's mapped values                                  |
+| Outbound webhooks | The event id, in `idempotency-key`                                                   |
+
+| You send                     | You get                                    |
+| ---------------------------- | ------------------------------------------ |
+| A new key                    | `201`, `created: true`                     |
+| The same key and body        | `200`, `created: false`, the original case |
+| The same key, different body | `409 idempotency_conflict`                 |
+
+Use one key per real-world event, such as the dispute id. Do not reuse a key for a different case.
+
+## The error shape
+
+```json
+{
+  "error": {
+    "code": "invalid_intake",
+    "message": "That intake does not fit the case type.",
+    "details": { "problems": [{ "field": "amount_minor", "message": "..." }] },
+    "request_id": "req_..."
+  }
+}
+```
+
+The `x-request-id` header carries the same id. Quote it when you ask for help. You may send your own `x-request-id`.
+
+## Codes you will meet when sending cases
+
+| Status | Code                                | Meaning and fix                                                        |
+| ------ | ----------------------------------- | ---------------------------------------------------------------------- |
+| 400    | `validation_error`                  | The request shape is wrong. `details` gives `in`, `path` and `message` |
+| 400    | `invalid_intake`                    | Intake does not fit the case type. See `details.problems`              |
+| 400    | `unknown_case_type`                 | No such case type. `details.field` names the field                     |
+| 400    | `invalid_json`                      | The body is not valid JSON                                             |
+| 400    | `empty_csv`, `too_many_rows`        | CSV problems. See [CSV import](/connect/csv-import)                    |
+| 401    | `unauthorized`                      | No key sent. "Send an API key as a bearer token."                      |
+| 401    | `bad_signature`                     | Webhook signature missing or wrong                                     |
+| 403    | `workspace_suspended`               | The workspace is suspended                                             |
+| 404    | `not_found`                         | Unknown endpoint or id                                                 |
+| 409    | `idempotency_conflict`              | Key reused with a different body                                       |
+| 429    | `rate_limited`, `too_many_attempts` | Tool test calls, or too many sign-in code attempts                     |
+| 500    | `internal_error`                    | A fault on our side. Retry with the same key and quote the request id  |
+
+Codes used by the dashboard, such as `forbidden`, `invalid_state`, `proposal_pending` and `self_change`, appear when a person tries something their role or the case state does not allow.
+
+## Limits
+
+| Limit                             | Value                 |
+| --------------------------------- | --------------------- |
+| Idempotency key length            | 8 to 120 characters   |
+| `external_ref`                    | 120 characters        |
+| `customer_notes` (built-in packs) | 2000 characters       |
+| CSV rows                          | 1000                  |
+| CSV size                          | 2,000,000 characters  |
+| Webhook endpoint mapping entries  | 40                    |
+| Break-glass cases per grant       | 1 to 20               |
+| Outbound webhook timeout          | 8 seconds, 3 attempts |
+
+<Note>
+  trails does not apply a global request rate limit to case creation. Keep your sending rate
+  sensible and retry failures with the same idempotency key.
+</Note>
+
+## Retrying safely
+
+Retry on network errors, `429` and `5xx` with the same key and body. Do not retry other `4xx` codes until you change the request.

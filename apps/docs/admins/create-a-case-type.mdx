@@ -1,0 +1,128 @@
+---
+title: 'Create a case type'
+description: 'Start a case type from scratch or from a pack, and choose the connection for its tools.'
+---
+
+**Goal.** Define a new kind of case the agent can investigate.
+
+**Who can do it.** Roles with `case_types.manage` and `settings.edit`: admins.
+
+**Before you start.** At least one [tool](/admins/create-a-tool), and for a pack at least one [connection](/admins/connect-a-system).
+
+## From scratch
+
+<Steps>
+  <Step title="Open the dialog">
+    Choose **Case types**, then **New case type**.
+    <Frame>
+      <img
+        className="block dark:hidden"
+        src="/images/admin-build/case-type-new-blank-light.png"
+        alt="The New case type dialog before it is filled in"
+      />
+      <img
+        className="hidden dark:block"
+        src="/images/admin-build/case-type-new-blank-dark.png"
+        alt="The New case type dialog before it is filled in"
+      />
+    </Frame>
+  </Step>
+  <Step title="Name it">
+    Enter a **Name**. The **Key** fills itself from the name: lowercase letters, digits and hyphens,
+    starting with a letter. The key is permanent, so check it before you save. Set the **Resolution
+    window (hours)**, from 1 to 2160, default 48. It sets how long a case may stay open before it is
+    due.
+  </Step>
+  <Step title="Write the instructions">
+    **Instructions for the agent**: at least 10 characters. Say what to investigate and what counts
+    as evidence. Free text from customers is never treated as instructions, so write guidance here
+    and not in intake fields.
+  </Step>
+  <Step title="Add intake fields">
+    Select **Add field** for each value a case must carry. Give each a **Label**, a **Key**
+    (lowercase letters, digits and underscores) and a **Type**: `string`, `integer`, `money_minor`,
+    `boolean` or `date`. Money is whole kobo, so 25,000 naira is `2500000`.
+  </Step>
+  <Step title="Choose tools">Tick at least one tool from **Tools the agent may use**.</Step>
+  <Step title="Create">Select **Create case type**. The editor opens.</Step>
+</Steps>
+
+If a field is missing or invalid, the dialog marks it in red and says what to fix.
+
+<Frame>
+  <img
+    className="block dark:hidden"
+    src="/images/admin-build/case-type-new-errors-light.png"
+    alt="The dialog with validation messages under name, key, instructions, intake field and tools"
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/admin-build/case-type-new-errors-dark.png"
+    alt="The dialog with validation messages under name, key, instructions, intake field and tools"
+  />
+</Frame>
+
+### What you should see
+
+The editor for your case type at version 1. It starts with two outcomes, **Approve** and **Needs manual review**, neither able to resolve a case alone, no rules, and a default that sends every case to a person with the reason `no_rule_matched`. Nothing resolves itself until you add rules and mark an outcome as auto-eligible. Continue in [edit a case type](/admins/edit-case-type).
+
+## From a pack
+
+A pack is a ready case type with its tools, outcomes and rules.
+
+<Steps>
+  <Step title="Find the pack">
+    On **Case types**, scroll to **Start from a pack**.
+    <Frame>
+      <img
+        className="block dark:hidden"
+        src="/images/admin-build/case-types-pack-gallery-light.png"
+        alt="The pack gallery"
+      />
+      <img
+        className="hidden dark:block"
+        src="/images/admin-build/case-types-pack-gallery-dark.png"
+        alt="The pack gallery"
+      />
+    </Frame>
+  </Step>
+  <Step title="Choose it">
+    Select **Use this pack**. If it is already in the workspace the button reads **Add again**.
+  </Step>
+  <Step title="Pick the connection">
+    Choose the **Connection for the pack's tools**. The pack's tools will call that system, subject
+    to its allowed hosts and credential. If no connection exists the dialog links you to
+    **Connections**.
+    <Frame>
+      <img
+        className="block dark:hidden"
+        src="/images/admin-build/pack-import-dialog-light.png"
+        alt="The pack dialog with a connection picker and a warning that the pack is already imported"
+      />
+      <img
+        className="hidden dark:block"
+        src="/images/admin-build/pack-import-dialog-dark.png"
+        alt="The pack dialog with a connection picker and a warning that the pack is already imported"
+      />
+    </Frame>
+  </Step>
+  <Step title="Import">Select the button at the bottom. You land on the new case type.</Step>
+</Steps>
+
+Importing a pack that is already there publishes a new version of its case type and tools. It does not create a copy, and past decisions keep the version they used.
+
+## If it fails
+
+| What you see                                   | What to do                                                                                                        |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| The dialog is refused because the key is taken | Keys are unique in a workspace. Change the name or open the existing case type.                                   |
+| "Choose at least one tool for the agent."      | Create a tool first.                                                                                              |
+| The pack's import button is faded              | Choose a connection first.                                                                                        |
+| No connections listed                          | Add one in [Connections](/admins/connect-a-system).                                                               |
+| The pack's tools show **Failing**              | The connection's host may not serve the pack's paths. Use a connection for a system that does, or edit the tools. |
+
+## Next
+
+- [Edit a case type](/admins/edit-case-type)
+- [Write and publish rules](/admins/write-and-publish-rules)
+- [Route cases here](/connect/how-cases-arrive)

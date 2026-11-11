@@ -1,0 +1,81 @@
+---
+title: Navigating the dashboard
+description: The sidebar, the top bar, the command palette and keyboard shortcuts.
+---
+
+**Goal:** move around quickly and know what each control does.
+
+**Who can do it:** everyone who signs in to a workspace.
+
+## The sidebar
+
+The sidebar lists the pages your role can use. A badge on **Approvals** counts actions waiting for a decision. The **Collapse** button at the bottom shrinks it to icons, and the choice is remembered in your browser.
+
+<Frame>
+  <img
+    className="block dark:hidden"
+    src="/images/start-and-connect/sidebar-collapsed-light.png"
+    alt="The Cases page with the sidebar collapsed to icons"
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/start-and-connect/sidebar-collapsed-dark.png"
+    alt="The Cases page with the sidebar collapsed, dark theme"
+  />
+</Frame>
+
+Below 1280 pixels wide the sidebar collapses by itself and the toggle is disabled. Below 1024 pixels the dashboard shows a message asking for a larger screen.
+
+## The top bar
+
+- **Search or jump to** opens the command palette.
+- **The model pill** shows the AI model in use and whether it is hosted or on-premise. Open it to see the profiles, and, if you are an admin, to test the connection or open settings.
+- **The theme button** switches light and dark. The account menu also offers System.
+- **The account menu** has Change password and Sign out.
+
+## The command palette
+
+<Steps>
+  <Step title="Open it">
+    Press <kbd>Ctrl</kbd>+<kbd>K</kbd>, or <kbd>⌘</kbd>+<kbd>K</kbd> on a Mac.
+  </Step>
+  <Step title="Type or choose">
+    Pick "Go to" a page, toggle the theme, sign out, or, as an admin, switch the model.
+  </Step>
+</Steps>
+
+<Frame>
+  <img
+    className="block dark:hidden"
+    src="/images/start-and-connect/command-palette-light.png"
+    alt="The command palette open with navigation and action entries"
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/start-and-connect/command-palette-dark.png"
+    alt="The command palette open, dark theme"
+  />
+</Frame>
+
+<Note>
+  The palette has a Cases group, but it searches an older data set and does not find current cases.
+  Use the search box on the **Cases** page instead.
+</Note>
+
+## Keyboard shortcuts
+
+| Where     | Key                                       | Does                                      | Needs                              |
+| --------- | ----------------------------------------- | ----------------------------------------- | ---------------------------------- |
+| Anywhere  | <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>K</kbd> | Open the command palette                  |                                    |
+| Case page | <kbd>A</kbd>                              | Open approvals, when an action is waiting | Approve permission                 |
+| Case page | <kbd>O</kbd>                              | Override the decision                     | Override permission and a decision |
+| Case page | <kbd>E</kbd>                              | Escalate                                  | Escalate permission                |
+| Approvals | <kbd>A</kbd>                              | Approve the focused card                  | Approve permission                 |
+| Approvals | <kbd>R</kbd>                              | Reject the focused card                   | Approve permission                 |
+
+Shortcuts are ignored while you are typing in a field or a dialog is open. A **Skip to content** link appears when you press <kbd>Tab</kbd> on a fresh page.
+
+## If it does not work
+
+- A page missing from the sidebar means your role does not include it. Ask an admin.
+- If a shortcut does nothing, check that you are not typing in a field and that your role has the permission.

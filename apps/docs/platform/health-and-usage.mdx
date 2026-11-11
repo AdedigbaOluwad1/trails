@@ -1,0 +1,49 @@
+---
+title: Health and usage
+description: Watch queue depth, errors, latency and usage across workspaces.
+---
+
+**Goal:** see whether the platform is healthy and how it is used.
+
+**Who can do it:** a platform operator.
+
+**Before you start:** an operator account. Sessions last 15 minutes.
+
+<Steps>
+  <Step title="Sign in">Use the normal sign-in page. Operators land on **Health**.</Step>
+  <Step title="Read the cards">
+    Queue depth, error rate, median latency and active workspaces sit at the top.
+  </Step>
+  <Step title="Check tool health">
+    Counts of tools that are Healthy, Drifted, Failing or Not checked across workspaces.
+  </Step>
+  <Step title="Choose a period">The usage chart shows 7, 30 or 90 days.</Step>
+</Steps>
+
+<Frame>
+  <img
+    className="block dark:hidden"
+    src="/images/start-and-connect/platform-health-light.png"
+    alt="The platform health page with queue depth, error rate, median latency, active workspaces and a usage chart"
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/start-and-connect/platform-health-dark.png"
+    alt="The platform health page in the dark theme"
+  />
+</Frame>
+
+## Small numbers are hidden
+
+Counts under a threshold are shown as "below threshold" instead of a number, so small workspaces cannot be identified from usage. The tenants table shows "Under 10" for small counts, and health metrics hide values under 5.
+
+## What you should see
+
+Numbers refresh when you reload. An empty platform shows zeros.
+
+## If it fails
+
+- A sign-out after a few minutes is the 15 minute session. Sign in again.
+- `403 wrong_plane` means a workspace account tried an operator page, or the reverse.
+
+The API routes are `GET /api/v1/platform/health`, `GET /api/v1/platform/metrics` and `GET /api/v1/platform/session`.

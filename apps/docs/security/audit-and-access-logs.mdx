@@ -1,0 +1,51 @@
+---
+title: 'Audit and access logs'
+description: 'Where to see who did what, and which records cannot be changed.'
+---
+
+trails keeps three records. Each answers a different question.
+
+| Record         | Question it answers                                                  | Where                                        |
+| -------------- | -------------------------------------------------------------------- | -------------------------------------------- |
+| Ledger         | What did trails and people do on each case, and was it altered?      | [Ledger](/tour/ledger)                       |
+| Access changes | Who was invited, who changed role, who signed in for the first time? | [Audit](/tour/audit), **Access changes** tab |
+| Request logs   | Did a request succeed?                                               | Host logs                                    |
+
+## Ledger kinds that matter for access
+
+| Kind                | Written when                                                          |
+| ------------------- | --------------------------------------------------------------------- |
+| `config_change`     | A safety, model, webhook or key setting changes, with who changed it. |
+| `access`            | Someone reveals a masked intake value. The reason is stored.          |
+| `break_glass_grant` | An admin grants an operator access.                                   |
+| `break_glass_read`  | An operator reads a granted case.                                     |
+| `suspension`        | A workspace is suspended or restored.                                 |
+
+## Access changes
+
+<Frame>
+  <img
+    className="block dark:hidden"
+    src="/images/admin-run/audit-access-light.png"
+    alt="The Access changes tab listing who did what to whom."
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/admin-run/audit-access-dark.png"
+    alt="The Access changes tab listing who did what to whom."
+  />
+</Frame>
+
+Actions listed: invited, role changed, suspended, reinstated, first sign-in, password reset and password changed. Each row shows who did it, whom it affected and when.
+
+## What cannot be changed
+
+Application code never updates or deletes rows of agent steps or analyst actions, and steps are hash-chained. A test in the code base checks for it.
+
+## What request logs hold
+
+Method, path, status, duration and request id. Not bodies, prompts or tool outputs.
+
+## Who can see what
+
+Admins see everything. Analysts see the ledger and case audit. Viewers see no audit pages. Platform operators see none of it.

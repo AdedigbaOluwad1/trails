@@ -1,0 +1,32 @@
+---
+title: How cases arrive
+description: Compare the three ways to get a case into trails and pick one.
+---
+
+Cases enter trails in three ways. All three end in the same place: a queued case in **Cases**.
+
+| Way              | Use it when                                                       | Credential                    | Guide                                                           |
+| ---------------- | ----------------------------------------------------------------- | ----------------------------- | --------------------------------------------------------------- |
+| Direct API       | Your own system can call an API                                   | An API key                    | [API keys and the direct API](/connect/api-keys-and-direct-api) |
+| Provider webhook | A payment provider already sends dispute events in its own format | A per-endpoint signing secret | [Provider webhooks](/connect/provider-webhooks)                 |
+| CSV import       | You have a batch from a spreadsheet or an export                  | An admin signed in            | [CSV import](/connect/csv-import)                               |
+
+<Note>
+  There is no form in the dashboard for opening a single case by hand. Use the API, a webhook or a
+  one-row CSV.
+</Note>
+
+## What they share
+
+- Every case has a **case type** that defines its intake fields.
+- Money is integer kobo in `amount_minor`.
+- Repeating the same request never creates a second case. See [Idempotency, errors and limits](/connect/idempotency-errors-and-limits).
+- A new case starts `queued`, gets a deadline from the case type and is picked up by the investigator.
+
+## Where to set things up
+
+An admin manages the webhook endpoints and CSV import on the **Intake** page, and API keys under **Settings**, then **API keys**.
+
+## Getting results out
+
+trails can post events to your systems when a case is decided, escalated or resolved, when an action moves, and when the ledger is sealed. See [Outbound webhooks](/connect/outbound-webhooks).
