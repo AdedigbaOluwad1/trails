@@ -110,7 +110,7 @@ function ProofDownload() {
       description="Everything needed to check one case offline: its entries, inclusion proofs, blocks and anchors."
     >
       <form
-        className="flex flex-wrap items-end gap-3"
+        className="flex flex-wrap items-start gap-3"
         onSubmit={(event) => {
           event.preventDefault();
           if (caseId.trim()) void download();
@@ -132,6 +132,7 @@ function ProofDownload() {
         <Button
           type="submit"
           variant="secondary"
+          className="mt-5.5 max-md:mt-0"
           loading={busy}
           loadingLabel="Preparing…"
           disabled={caseId.trim() === ''}

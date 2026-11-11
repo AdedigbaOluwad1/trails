@@ -306,7 +306,7 @@ export default function Safety() {
         className="mt-6"
       >
         <form
-          className="flex flex-wrap items-end gap-4"
+          className="flex flex-wrap items-start gap-4"
           onSubmit={(e) => {
             e.preventDefault();
             submitCaps();
@@ -352,6 +352,7 @@ export default function Safety() {
           <Button
             type="submit"
             variant="secondary"
+            className="mt-5.5 max-md:mt-0"
             loading={update.isPending}
             disabled={amount === null && limit === null}
           >

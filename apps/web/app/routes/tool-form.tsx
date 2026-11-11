@@ -329,10 +329,11 @@ export default function ToolFormRoute() {
                     />
                   )}
                 </Field>
-                <div className="flex items-end">
+                <div className="flex items-start">
                   <Button
                     type="button"
                     variant="ghost"
+                    className="mt-5.5 max-md:mt-0"
                     onClick={() =>
                       set(
                         'inputs',
@@ -376,7 +377,7 @@ export default function ToolFormRoute() {
             {form.fields.map((row, index) => (
               <li
                 key={index}
-                className="grid grid-cols-[1fr_2fr_10rem_auto] items-end gap-3 max-md:grid-cols-1"
+                className="grid grid-cols-[1fr_2fr_10rem_auto] items-start gap-3 max-md:grid-cols-1"
               >
                 <Field label="Path" error={errors[`fields.${index}.path`]}>
                   {({ id: fid, describedBy, invalid }) => (
@@ -420,6 +421,7 @@ export default function ToolFormRoute() {
                 <Button
                   type="button"
                   variant="ghost"
+                  className="mt-5.5 max-md:mt-0"
                   onClick={() =>
                     set(
                       'fields',

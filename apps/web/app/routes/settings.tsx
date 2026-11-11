@@ -166,7 +166,7 @@ function ApiKeysTab() {
       description="Used by your systems to open cases. The secret is shown once, when you create the key."
     >
       <form
-        className="mb-4 flex flex-wrap items-end gap-3"
+        className="mb-4 flex flex-wrap items-start gap-3"
         onSubmit={(e) => {
           e.preventDefault();
           setError(null);
@@ -204,6 +204,7 @@ function ApiKeysTab() {
         <Button
           type="submit"
           variant="primary"
+          className="mt-5.5 max-md:mt-0"
           loading={create.isPending}
           disabled={name.trim().length < 2}
         >
