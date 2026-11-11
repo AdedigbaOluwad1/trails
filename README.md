@@ -181,8 +181,8 @@ pnpm dev
 `pnpm dev` also starts a small Paystack simulator on http://localhost:8790. It stands in for a client: it has its own customers, transactions and failed payments, and Trails reaches it only over HTTP, the same way it reaches any client.
 
 1. Run `pnpm onboard:paystack`. It signs in as the platform operator, creates the Paystack workspace and its admin, adds the connection, the investigation tools, the case type, the action webhook and the intake endpoint, then makes Paystack send its 12 disputes.
-2. Sign in at http://localhost:5173/login?as=super@trails.local and open `/platform` to oversee tenants.
-3. Sign in at http://localhost:5173/login?as=admin@paystack.test to work the cases as Paystack's admin.
+2. Sign in at http://localhost:5173/?as=super@trails.local and open `/platform` to oversee tenants.
+3. Sign in at http://localhost:5173/?as=admin@paystack.test to work the cases as Paystack's admin.
 4. Watch the cases move from Queued to Investigating to Resolved or Needs review, and approve the refunds. The approved action is delivered to the simulator, which shows the money returned on http://localhost:8790.
 
 ### Walkthrough: from a new tenant to a proof
