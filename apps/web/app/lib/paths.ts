@@ -2,6 +2,7 @@ export const paths = {
   login: '/',
   dashboard: '/dashboard',
   cases: '/dashboard/cases',
+  intake: '/dashboard/intake',
   caseTypes: '/dashboard/case-types',
   case: (id: string) => `/dashboard/cases/${id}`,
   insights: '/dashboard/insights',

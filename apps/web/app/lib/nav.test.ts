@@ -13,6 +13,11 @@ describe('navigation by role', () => {
     expect(admin).not.toContain('platform');
   });
 
+  it('shows an admin the intake page and an analyst not', () => {
+    expect(ids('admin', 'workspace')).toContain('intake');
+    expect(ids('analyst', 'workspace')).not.toContain('intake');
+  });
+
   it('shows an analyst approvals and no configuration', () => {
     const analyst = ids('analyst', 'workspace');
     expect(analyst).toContain('approvals');

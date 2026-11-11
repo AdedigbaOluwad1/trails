@@ -9,6 +9,7 @@ export const ICONS = {
   'nav.collapse': 'sidebar-left',
   'nav.tools': 'wrench-01',
   'nav.connections': 'plug-01',
+  'nav.intake': 'inbox-download',
   'nav.case_types': 'flow-connection',
   'nav.approvals': 'checkmark-badge-01',
   'nav.ledger': 'blockchain-01',

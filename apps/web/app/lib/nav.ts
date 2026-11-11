@@ -67,6 +67,15 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
     group: 'configure',
   },
   {
+    id: 'intake',
+    label: 'Intake',
+    icon: 'nav.intake',
+    to: '/dashboard/intake',
+    permission: 'api_keys.manage',
+    plane: 'workspace',
+    group: 'configure',
+  },
+  {
     id: 'case-types',
     label: 'Case types',
     icon: 'nav.case_types',
