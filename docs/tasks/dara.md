@@ -162,7 +162,7 @@ Task IDs match the overview in `docs/TASKS.md`. Dependencies named below may be 
 **Do:** Add `payment-not-credited` and `chargeback-response` packs beside `failed-withdrawal`. Import validated by the same schema as hand-made case types.
 **Done when:** each pack imports and runs a seeded case against the demo API.
 
-### - [ ] Z01 · End-to-end run · M
+### - [x] Z01 · End-to-end run · M
 
 **Do:** Create a workspace as operator, onboard an admin, publish a case type from the pack, ingest a case through intake mapping, investigate, decide, create an action, approve it as an analyst, deliver to a test webhook, confirm, seal a block, anchor it, download the proof and verify offline.
 **Done when:** the whole run works from a clean database and is recorded in the README as a short walkthrough.

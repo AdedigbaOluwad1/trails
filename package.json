@@ -22,6 +22,7 @@
     "db:reset:local": "pnpm --filter api db:reset:local",
     "openapi:export": "pnpm --filter api openapi:export",
     "eval": "pnpm --filter api eval",
+    "tamper-demo": "pnpm --filter api exec tsx ../../scripts/tamper-demo.ts",
     "deploy": "pnpm --filter web build:prod && pnpm --filter api deploy:prepare && pnpm --filter api deploy:release"
   },
   "devDependencies": {

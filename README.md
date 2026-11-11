@@ -239,23 +239,24 @@ To start over, stop the app and run `pnpm db:reset:local`. It clears the local d
 
 ## Commands
 
-| Command                          | What it does                                                        |
-| -------------------------------- | ------------------------------------------------------------------- |
-| `pnpm dev`                       | Runs the API and the dashboard together                             |
-| `pnpm typecheck`                 | Type-checks every package                                           |
-| `pnpm lint`                      | Runs ESLint                                                         |
-| `pnpm test`                      | Runs the unit and route tests                                       |
-| `pnpm db:migrate:local`          | Applies database migrations to the local database                   |
-| `pnpm --filter api db:generate`  | Generates a new migration after you change `schema.ts`              |
-| `pnpm db:seed`                   | Seeds synthetic data and demo disputes                              |
-| `pnpm db:reset:local`            | Clears the local database, migrates it and seeds it again           |
-| `pnpm --filter api db:seed:sql`  | Writes the seed as SQL for a remote database, without the demo team |
-| `pnpm openapi:export`            | Writes `apps/api/openapi.json`                                      |
-| `pnpm --filter web api:generate` | Regenerates the typed API client from `openapi.json`                |
-| `pnpm --filter web icons:check`  | Confirms every icon name used in the app exists                     |
-| `pnpm --filter web icons:build`  | Builds the offline icon bundle                                      |
-| `pnpm eval`                      | Runs the seeded demo disputes through the agent and prints accuracy |
-| `pnpm run deploy`                | Builds the dashboard and deploys everything (see Deploying)         |
+| Command                          | What it does                                                              |
+| -------------------------------- | ------------------------------------------------------------------------- |
+| `pnpm dev`                       | Runs the API and the dashboard together                                   |
+| `pnpm typecheck`                 | Type-checks every package                                                 |
+| `pnpm lint`                      | Runs ESLint                                                               |
+| `pnpm test`                      | Runs the unit and route tests                                             |
+| `pnpm db:migrate:local`          | Applies database migrations to the local database                         |
+| `pnpm --filter api db:generate`  | Generates a new migration after you change `schema.ts`                    |
+| `pnpm db:seed`                   | Seeds synthetic data and demo disputes                                    |
+| `pnpm db:reset:local`            | Clears the local database, migrates it and seeds it again                 |
+| `pnpm --filter api db:seed:sql`  | Writes the seed as SQL for a remote database, without the demo team       |
+| `pnpm openapi:export`            | Writes `apps/api/openapi.json`                                            |
+| `pnpm --filter web api:generate` | Regenerates the typed API client from `openapi.json`                      |
+| `pnpm --filter web icons:check`  | Confirms every icon name used in the app exists                           |
+| `pnpm --filter web icons:build`  | Builds the offline icon bundle                                            |
+| `pnpm eval`                      | Runs the seeded demo disputes through the agent and prints accuracy       |
+| `pnpm tamper-demo`               | Changes a stored value and shows the ledger check and the anchor catch it |
+| `pnpm run deploy`                | Builds the dashboard and deploys everything (see Deploying)               |
 
 After changing an API route or schema, run `pnpm openapi:export` and then `pnpm --filter web api:generate`.
 
