@@ -31,7 +31,8 @@ export async function deliverSigned(request: DeliveryRequest): Promise<DeliveryR
   });
   const signature = await signBody(request.secret, raw);
   try {
-    const response = await request.fetch(request.url, {
+    const send = request.fetch;
+    const response = await send(request.url, {
       method: 'POST',
       redirect: 'manual',
       headers: {
