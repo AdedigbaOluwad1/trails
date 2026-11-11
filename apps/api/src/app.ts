@@ -2,6 +2,7 @@ import { OpenAPIHono } from '@hono/zod-openapi';
 import { APP_NAME } from '@trails/shared';
 import type { Context } from 'hono';
 import { createMiddleware } from 'hono/factory';
+import { configureLocalEgress } from './security/egress';
 import { enqueueCaseInvestigation, enqueueInvestigation } from './queue/producer';
 import { createDb, type Db } from './db/client';
 import { notFound, onError, validationHook } from './errors';
@@ -25,7 +26,6 @@ import { caseDecisionRoutes } from './routes/caseDecisions';
 import { intake, intakeWebhook } from './routes/intake';
 import { packs } from './routes/packs';
 import { tools } from './routes/tools';
-import { demo } from './routes/demo';
 import { disputes } from './routes/disputes';
 import { insights } from './routes/insights';
 import { metrics } from './routes/metrics';
@@ -65,6 +65,7 @@ export function createApp(deps: AppDeps = {}) {
   app.use(
     '/api/*',
     createMiddleware<HonoEnv>(async (c, next) => {
+      configureLocalEgress(c.env);
       const db = deps.db ?? createDb(c.env.DB);
       c.set('db', db);
       c.set('fetchFn', deps.fetch ?? fetch);
@@ -129,7 +130,6 @@ export function createApp(deps: AppDeps = {}) {
   app.route('/api/v1', session);
   app.route('/api/v1', disputes);
   app.route('/api/v1', analystActions);
-  app.route('/api/v1', demo);
   app.route('/api/v1', audit);
   app.route('/api/v1', metrics);
   app.route('/api/v1', insights);

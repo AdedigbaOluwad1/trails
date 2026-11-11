@@ -1,3 +1,4 @@
+import { checkEgress, EgressError } from '../security/egress';
 import { signBody } from '../services/intakeEndpoints';
 
 export interface DeliveryRequest {
@@ -17,6 +18,12 @@ export interface DeliveryResult {
 }
 
 export async function deliverSigned(request: DeliveryRequest): Promise<DeliveryResult> {
+  try {
+    checkEgress(request.url, [new URL(request.url).hostname]);
+  } catch (error) {
+    if (error instanceof EgressError) return { ok: false, status: null, error: error.reason };
+    return { ok: false, status: null, error: 'invalid_url' };
+  }
   const raw = JSON.stringify({
     id: request.eventId,
     type: request.eventType,

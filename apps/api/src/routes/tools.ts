@@ -2,7 +2,6 @@ import { createRoute, z } from '@hono/zod-openapi';
 import type { Context } from 'hono';
 import { COMMON_ERRORS, errorResponse } from '../errors';
 import { requirePermission } from '../middleware/auth';
-import { createDemoBank, createDemoFetch } from '../demoBank/app';
 import { idPathParam } from '../schemas/primitives';
 import {
   createToolBodySchema,
@@ -154,7 +153,7 @@ function gateway(c: Context<HonoEnv>) {
     db,
     scope,
     masterKey: c.env.SECRETS_MASTER_KEY,
-    fetch: createDemoFetch(createDemoBank({ db, scope }), c.get('fetchFn')),
+    fetch: c.get('fetchFn'),
   };
 }
 

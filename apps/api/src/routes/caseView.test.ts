@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../app';
 import { ConfigService } from '../config/service';
 import { DEMO_SCOPE } from '../db/scope';
+import { fixtureFetch } from '../test/demoFetch';
 import type { AppEnv } from '../env';
 import { generateSeed, seedDatabase } from '../seed';
 import { createCase } from '../services/cases';
@@ -120,6 +121,7 @@ function deps(entries: ScriptEntry[]): ConsumerDeps {
     db,
     config,
     now: () => NOW,
+    fetch: fixtureFetch(db, DEMO_SCOPE, () => NOW),
     getProvider: async (name) => ({ profile: { name, model: 'scripted' }, provider }),
   };
 }
@@ -142,7 +144,7 @@ const batch = (queue: string, m: ReturnType<typeof message>) =>
   }) as unknown as MessageBatch<unknown>;
 
 function call(path: string, as: string) {
-  const app = createApp({ db });
+  const app = createApp({ db, fetch: fixtureFetch(db, DEMO_SCOPE, () => NOW) });
   return app.request(`/api/v1${path}`, { headers: { 'x-dev-user': as } }, {
     ...env(),
     AUTH_MODE: 'dev',

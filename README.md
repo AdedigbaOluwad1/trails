@@ -254,28 +254,10 @@ To start over, stop the app and run `pnpm db:reset:local`. It clears the local d
 | `pnpm --filter web api:generate` | Regenerates the typed API client from `openapi.json`                      |
 | `pnpm --filter web icons:check`  | Confirms every icon name used in the app exists                           |
 | `pnpm --filter web icons:build`  | Builds the offline icon bundle                                            |
-| `pnpm eval`                      | Runs the seeded demo disputes through the agent and prints accuracy       |
 | `pnpm tamper-demo`               | Changes a stored value and shows the ledger check and the anchor catch it |
 | `pnpm run deploy`                | Builds the dashboard and deploys everything (see Deploying)               |
 
 After changing an API route or schema, run `pnpm openapi:export` and then `pnpm --filter web api:generate`.
-
-## Evaluating a model
-
-With the app running:
-
-```bash
-pnpm eval
-pnpm eval --profile onprem
-```
-
-The eval submits all 40 demo cases, waits for them to finish, and prints a report: classification accuracy, how often the policy engine reached the expected outcome, how long investigations took, how often the cited evidence checked out, a table per scenario, and every case that missed.
-
-- `--profile <name>` switches the active AI profile for the run and puts the previous one back afterwards.
-- It talks to `http://localhost:8787` by default. Set `API_URL` to point somewhere else, and pass `--header "Name: value"` (repeatable) if the API needs extra headers.
-- It uses up the demo cases. A second run reports on the same cases instead of creating new ones; run `pnpm db:reset:local` to start from a clean set.
-- Exit code 0 means the targets were met (classification and disposition at least 90%, evidence validity 100%), 1 means they were not, and 2 means the run itself failed.
-- A full run sends 40 investigations to the model. With inline processing (`INVESTIGATE_INLINE=true`) at most three run at a time, which keeps hosted models from rate limiting you. Expect it to take a while on a large hosted model.
 
 ## Deploying to Cloudflare
 

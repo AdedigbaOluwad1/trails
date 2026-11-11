@@ -5,7 +5,6 @@ import { buildDecisionSpec } from '../agent/caseTypeDecision';
 import { dispositionFor } from '../agent/disputeFlow';
 import { createGatewayRuntime, resolveCaseTools } from '../agent/gatewayRuntime';
 import { runAgent } from '../agent/loop';
-import { createDemoBank, createDemoFetch } from '../demoBank/app';
 import { recordToolCall } from '../health/record';
 import { toolHealthStates } from '../health/probe';
 import type { ConfigService } from '../config/service';
@@ -65,8 +64,7 @@ export async function investigateCase(
     const pinned = await pinCaseTypeForInvestigation({ db, scope }, row.caseTypeVersionId);
     const { resolved } = await resolveCaseTools(db, scope, Object.keys(pinned.toolVersions));
     const facts = JSON.parse(row.intakeJson) as Record<string, unknown>;
-    const bank = createDemoBank({ db, scope, now });
-    const gatewayFetch = createDemoFetch(bank, deps.fetch ?? fetch);
+    const gatewayFetch = deps.fetch ?? fetch;
 
     const run = await runAgent({
       db,

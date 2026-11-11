@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../app';
+import { DEMO_SCOPE } from '../db/scope';
+import { fixtureFetch } from '../test/demoFetch';
 import { staff } from '../db/schema';
 import type { AppEnv } from '../env';
 import { generateSeed, seedDatabase } from '../seed';
@@ -37,7 +39,7 @@ beforeEach(async () => {
 });
 
 function call(method: string, path: string, body?: unknown) {
-  return createApp({ db }).request(
+  return createApp({ db, fetch: fixtureFetch(db, DEMO_SCOPE, () => NOW) }).request(
     `/api/v1${path}`,
     {
       method,

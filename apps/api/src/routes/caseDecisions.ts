@@ -1,7 +1,6 @@
 import { createRoute, z } from '@hono/zod-openapi';
 import type { Context } from 'hono';
 import { approveAction, rejectAction } from '../actions/executor';
-import { createDemoBank, createDemoFetch } from '../demoBank/app';
 import { COMMON_ERRORS, errorResponse, HttpError } from '../errors';
 import { requireWorkspacePermission } from '../middleware/auth';
 import {
@@ -53,7 +52,7 @@ function deps(c: Context<HonoEnv>) {
     db,
     scope,
     masterKey: c.env.SECRETS_MASTER_KEY,
-    fetch: createDemoFetch(createDemoBank({ db, scope }), c.get('fetchFn')),
+    fetch: c.get('fetchFn'),
     actor: c.get('user').email,
   };
 }

@@ -9,6 +9,7 @@ import { generateSeed, seedDatabase } from '../seed';
 import { createCase } from '../services/cases';
 import { getCaseTrace } from '../services/caseTrace';
 import { importPack } from '../services/packs';
+import { fixtureFetch } from '../test/demoFetch';
 import { createFakeKv, createFakeR2, createTestDb } from '../test/db';
 import {
   createScriptedProvider,
@@ -99,6 +100,7 @@ function deps(entries: ScriptEntry[]): ConsumerDeps {
     db,
     config,
     now: () => NOW,
+    fetch: fixtureFetch(db, DEMO_SCOPE, () => NOW),
     getProvider: async (name) => ({ profile: { name, model: 'scripted' }, provider }),
   };
 }

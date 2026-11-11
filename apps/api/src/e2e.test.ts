@@ -9,6 +9,7 @@ import { compareWithAnchors } from './ledger/anchors';
 import { runSealer } from './ledger/scheduled';
 import { generateSigningKey } from './ledger/signing';
 import { scopeFor } from './db/scope';
+import { fixtureFetch } from './test/demoFetch';
 import { staff } from './db/schema';
 import type { AppEnv } from './env';
 import { handleQueue, type ConsumerDeps } from './queue/consumer';
@@ -90,6 +91,13 @@ describe('end to end', () => {
       }
       return new Response('{}', { status: 200 });
     }) as unknown as typeof fetch;
+    const gateway = ((url: string | URL | Request, init?: RequestInit) =>
+      fixtureFetch(
+        db,
+        scopeFor(workspaceId),
+        () => Date.now(),
+        outbound,
+      )(url, init)) as typeof fetch;
 
     const env = {
       AUTH_MODE: 'dev',
@@ -114,6 +122,7 @@ describe('end to end', () => {
           now: () => Date.now(),
         }),
         now: () => Date.now(),
+        fetch: gateway,
         getProvider: async (name) => ({ profile: { name, model: 'scripted' }, provider }),
       };
     };
@@ -121,7 +130,7 @@ describe('end to end', () => {
     let workspaceId = '';
     const app = createApp({
       db,
-      fetch: outbound,
+      fetch: gateway,
       enqueueCase: async (caseId) => {
         await handleQueue(
           {
