@@ -85,6 +85,15 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
     group: 'trust',
   },
   {
+    id: 'audit',
+    label: 'Audit',
+    icon: 'nav.audit',
+    to: '/dashboard/audit',
+    permission: 'cases.view_content',
+    plane: 'workspace',
+    group: 'trust',
+  },
+  {
     id: 'team',
     label: 'Team',
     icon: 'nav.team',

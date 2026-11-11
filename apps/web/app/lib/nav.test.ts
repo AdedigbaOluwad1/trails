@@ -20,6 +20,12 @@ describe('navigation by role', () => {
     expect(analyst).not.toContain('safety');
   });
 
+  it('shows the audit trail to admins and analysts but not support', () => {
+    expect(ids('admin', 'workspace')).toContain('audit');
+    expect(ids('analyst', 'workspace')).toContain('audit');
+    expect(ids('support', 'workspace')).not.toContain('audit');
+  });
+
   it('shows support only cases', () => {
     expect(ids('support', 'workspace')).toEqual(['cases']);
   });
