@@ -91,6 +91,10 @@ export const resetTenantAdminBodySchema = z
   .object({ email: z.email() })
   .openapi('ResetTenantAdminBody');
 
+export const resetTenantAdminMfaBodySchema = z
+  .object({ email: z.email(), reason: z.string().trim().min(3).max(300) })
+  .openapi('ResetTenantAdminMfaBody');
+
 export const createTenantBodySchema = z
   .object({
     name: z.string().trim().min(2).max(100),
@@ -153,7 +157,7 @@ export const operatorCaseViewSchema = z
     case_id: z.string(),
     state: z.string(),
     intake: z.record(z.string(), z.unknown()),
+    masked_fields: z.array(z.string()),
     read_logged_at: epochMs,
   })
   .openapi('OperatorCaseView');
-    masked_fields: z.array(z.string()),

@@ -2,7 +2,7 @@ import { eq } from 'drizzle-orm';
 import type { Db } from '../db/client';
 import { platformOperators } from '../db/schema';
 import { hashPassword, verifyPassword } from '../auth/password';
-import { SESSION_TTL_MS, issueSession } from '../auth/adminSession';
+import { SESSION_TTL_MS, issueSession, sessionCredential } from '../auth/adminSession';
 import { PLATFORM_SESSION_MS } from '../auth/platform';
 import { mfaRequired } from '../auth/mfa';
 import { mfaEnrolled } from './mfa';
@@ -83,7 +83,8 @@ export async function adminLogin(
     : (await mfaEnrolled(db, email))
       ? 'verify'
       : 'enroll';
-  const session = await issueSession(env.SESSION_SECRET, email, account.passwordHash, now, {
+  const credential = sessionCredential(account.passwordHash, member?.mfaResetAt);
+  const session = await issueSession(env.SESSION_SECRET, email, credential, now, {
     mfa: !needsMfa,
     ttlMs: operator ? PLATFORM_SESSION_MS : SESSION_TTL_MS,
   });

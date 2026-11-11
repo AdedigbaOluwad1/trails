@@ -279,6 +279,7 @@ export default function Shell() {
           }}
           onSignOut={handleSignOut}
           onChangePassword={hasAdminSession() ? () => navigate(paths.changePassword) : undefined}
+          onRecoveryCodes={hasAdminSession() ? () => navigate(paths.recoveryCodes) : undefined}
           onSearch={() => setPaletteOpen(true)}
         />
         <main id="main" tabIndex={-1} className="min-h-0 flex-1 overflow-y-auto focus:outline-none">

@@ -4,11 +4,14 @@ import { requirePermission } from '../middleware/auth';
 import {
   inviteStaffBodySchema,
   invitedStaffSchema,
+  mfaResetBodySchema,
+  mfaResetResultSchema,
   passwordResetSchema,
   staffIdParam,
   staffMemberSchema,
   updateStaffBodySchema,
 } from '../schemas/team';
+import { resetStaffMfa } from '../services/mfa';
 import { resetStaffPassword } from '../services/passwords';
 import { changeRole, changeStatus, inviteStaff, listTeam } from '../services/team';
 import { createRouter } from './router';
@@ -94,6 +97,29 @@ const resetRoute = createRoute({
   },
 });
 
+const mfaResetRoute = createRoute({
+  method: 'post',
+  path: '/team/{id}/mfa-reset',
+  operationId: 'resetStaffMfa',
+  tags: ['Team'],
+  summary: 'Reset someone’s second factor so they set up a new authenticator',
+  middleware: [requirePermission('team.manage')],
+  request: {
+    params: staffIdParam,
+    body: { required: true, content: { 'application/json': { schema: mfaResetBodySchema } } },
+  },
+  responses: {
+    200: {
+      description: 'The second factor was removed and their sessions ended',
+      content: { 'application/json': { schema: mfaResetResultSchema } },
+    },
+    400: COMMON_ERRORS[400],
+    404: errorResponse('Not on the team'),
+    409: errorResponse('Not allowed: your own account, or the person has no second factor'),
+    ...failures,
+  },
+});
+
 export const team = createRouter()
   .openapi(listRoute, async (c) => c.json(await listTeam(c.get('db'), c.get('scope')), 200))
   .openapi(inviteRoute, async (c) =>
@@ -109,6 +135,18 @@ export const team = createRouter()
         c.get('scope'),
         c.get('user').email,
         c.req.valid('param').id,
+      ),
+      200,
+    ),
+  )
+  .openapi(mfaResetRoute, async (c) =>
+    c.json(
+      await resetStaffMfa(
+        c.get('db'),
+        c.get('scope'),
+        c.get('user').email,
+        c.req.valid('param').id,
+        c.req.valid('json').reason,
       ),
       200,
     ),

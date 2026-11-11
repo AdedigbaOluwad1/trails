@@ -135,3 +135,10 @@ export function staffSignInUpdate(
     })
     .where(and(eq(staff.workspaceId, scope.workspaceId), eq(staff.id, id)));
 }
+
+export function staffMfaResetUpdate(db: Db, scope: Scope, id: string, now: number) {
+  return db
+    .update(staff)
+    .set({ mfaResetAt: now })
+    .where(and(eq(staff.workspaceId, scope.workspaceId), eq(staff.id, id)));
+}

@@ -24,6 +24,8 @@ const SESSION_PATH = '/api/v1/session';
 
 const PASSWORD_PATH = '/api/v1/auth/password';
 
+const RECOVERY_PATH = '/api/v1/auth/mfa/recovery-codes';
+
 const PUBLIC_PATHS = new Set([
   '/api/v1/health',
   '/api/v1/openapi.json',
@@ -140,6 +142,7 @@ export const createAuth = (options: AuthOptions = {}) =>
     if (
       c.req.path === SESSION_PATH ||
       c.req.path === PASSWORD_PATH ||
+      c.req.path === RECOVERY_PATH ||
       MFA_ALLOWED_PATHS.has(c.req.path)
     ) {
       const operator = await resolveOperator(operatorInput).catch(() => null);

@@ -278,6 +278,7 @@ export const staff = sqliteTable(
     mustChangePassword: integer('must_change_password', { mode: 'boolean' })
       .notNull()
       .default(false),
+    mfaResetAt: integer('mfa_reset_at'),
     createdAt: integer('created_at').notNull(),
     lastSignInAt: integer('last_sign_in_at'),
   },
@@ -795,5 +796,6 @@ export const mfaFactors = sqliteTable('mfa_factors', {
   sealed: text('sealed').notNull(),
   enabledAt: integer('enabled_at'),
   lastStep: integer('last_step').notNull().default(0),
+  recoveryHashes: text('recovery_hashes').notNull().default('[]'),
   createdAt: integer('created_at').notNull(),
 });

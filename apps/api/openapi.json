@@ -320,16 +320,52 @@
           "otpauth_url"
         ]
       },
+      "MfaVerifyResult": {
+        "type": "object",
+        "properties": {
+          "recovery_codes": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "recovery_remaining": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "recovery_codes",
+          "recovery_remaining"
+        ]
+      },
       "MfaCode": {
         "type": "object",
         "properties": {
           "code": {
             "type": "string",
-            "pattern": "^\\d{6}$"
+            "pattern": "^(?:\\d{6}|[A-Za-z0-9]{5}-?[A-Za-z0-9]{5})$"
           }
         },
         "required": [
           "code"
+        ]
+      },
+      "RecoveryCodes": {
+        "type": "object",
+        "properties": {
+          "recovery_codes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "recovery_codes"
         ]
       },
       "DisputePage": {
@@ -1366,7 +1402,7 @@
           "id": {
             "type": "string"
           },
-          "dispute_id": {
+          "case_id": {
             "type": "string"
           },
           "model": {
@@ -1409,7 +1445,7 @@
         },
         "required": [
           "id",
-          "dispute_id",
+          "case_id",
           "model",
           "profile",
           "provider_kind",
@@ -1446,21 +1482,51 @@
         ]
       },
       "AnalystActionAuditRow": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/AnalystAction"
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
           },
-          {
-            "type": "object",
-            "properties": {
-              "dispute_id": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "dispute_id"
+          "case_id": {
+            "type": "string"
+          },
+          "case_type": {
+            "type": [
+              "string",
+              "null"
             ]
+          },
+          "actor_email": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "outcome": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_at": {
+            "type": "integer"
           }
+        },
+        "required": [
+          "id",
+          "case_id",
+          "case_type",
+          "actor_email",
+          "action",
+          "outcome",
+          "reason",
+          "created_at"
         ]
       },
       "AccessEventPage": {
@@ -1507,7 +1573,10 @@
               "reinstated",
               "first_sign_in",
               "password_reset",
-              "password_changed"
+              "password_changed",
+              "mfa_recovery_used",
+              "mfa_recovery_regenerated",
+              "mfa_reset"
             ]
           },
           "target_email": {
@@ -1621,15 +1690,7 @@
               "type": "object",
               "properties": {
                 "type": {
-                  "type": "string",
-                  "enum": [
-                    "failed_transfer_debit",
-                    "duplicate_charge",
-                    "unauthorised_payment",
-                    "merchant_non_delivery",
-                    "legitimate_transaction",
-                    "unknown"
-                  ]
+                  "type": "string"
                 },
                 "count": {
                   "type": "integer"
@@ -1647,15 +1708,7 @@
               "type": "object",
               "properties": {
                 "type": {
-                  "type": "string",
-                  "enum": [
-                    "failed_transfer_debit",
-                    "duplicate_charge",
-                    "unauthorised_payment",
-                    "merchant_non_delivery",
-                    "legitimate_transaction",
-                    "unknown"
-                  ]
+                  "type": "string"
                 },
                 "values": {
                   "type": "object",
@@ -1796,71 +1849,57 @@
           "id": {
             "type": "string"
           },
-          "customer_name": {
+          "reference": {
             "type": "string"
           },
-          "classified_type": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "enum": [
-              "failed_transfer_debit",
-              "duplicate_charge",
-              "unauthorised_payment",
-              "merchant_non_delivery",
-              "legitimate_transaction",
-              "unknown",
-              null
-            ]
+          "case_type": {
+            "type": "string"
           },
           "amount_minor": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "state": {
+            "type": "string"
           },
           "sla_due_at": {
             "type": "integer"
           },
-          "recommendation": {
-            "type": "string",
-            "enum": [
-              "approve",
-              "escalate",
-              "reject"
+          "created_at": {
+            "type": "integer"
+          },
+          "outcome_key": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "outcome_label": {
+            "type": [
+              "string",
+              "null"
             ]
           },
           "confidence": {
-            "type": "number"
-          },
-          "reasons": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "enum": [
-                "evidence_validation_failed",
-                "fraud_suspected",
-                "review_type",
-                "above_value_cap",
-                "rejection_needs_confirmation",
-                "agent_escalated",
-                "low_confidence",
-                "type_not_auto_eligible",
-                "action_type_mismatch",
-                "insufficient_evidence",
-                "recommend_only_mode",
-                "execution_blocked"
-              ]
-            }
+            "type": [
+              "number",
+              "null"
+            ]
           }
         },
         "required": [
           "id",
-          "customer_name",
-          "classified_type",
+          "reference",
+          "case_type",
           "amount_minor",
+          "state",
           "sla_due_at",
-          "recommendation",
-          "confidence",
-          "reasons"
+          "created_at",
+          "outcome_key",
+          "outcome_label",
+          "confidence"
         ]
       },
       "Insights": {
@@ -1953,15 +1992,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "type": "string",
-            "enum": [
-              "failed_transfer_debit",
-              "duplicate_charge",
-              "unauthorised_payment",
-              "merchant_non_delivery",
-              "legitimate_transaction",
-              "unknown"
-            ]
+            "type": "string"
           },
           "cases": {
             "type": "integer"
@@ -1990,47 +2021,25 @@
       "OverrideRow": {
         "type": "object",
         "properties": {
-          "dispute_id": {
+          "case_id": {
             "type": "string"
           },
-          "classified_type": {
+          "case_type": {
             "type": [
               "string",
               "null"
-            ],
-            "enum": [
-              "failed_transfer_debit",
-              "duplicate_charge",
-              "unauthorised_payment",
-              "merchant_non_delivery",
-              "legitimate_transaction",
-              "unknown",
-              null
             ]
           },
           "agent_recommended": {
             "type": [
               "string",
               "null"
-            ],
-            "enum": [
-              "reverse_debit",
-              "refund_duplicate",
-              "none",
-              "manual_review",
-              null
             ]
           },
           "analyst_chose": {
             "type": [
               "string",
               "null"
-            ],
-            "enum": [
-              "reverse_debit",
-              "refund_duplicate",
-              "none",
-              null
             ]
           },
           "reason": {
@@ -2044,8 +2053,8 @@
           }
         },
         "required": [
-          "dispute_id",
-          "classified_type",
+          "case_id",
+          "case_type",
           "agent_recommended",
           "analyst_chose",
           "reason",
@@ -2221,6 +2230,34 @@
           "email",
           "name",
           "one_time_password"
+        ]
+      },
+      "MfaResetResult": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "name"
+        ]
+      },
+      "MfaResetBody": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "reason"
         ]
       },
       "UpdateStaff": {
@@ -3109,6 +3146,32 @@
         "required": [
           "curl",
           "connection"
+        ]
+      },
+      "ToolCheckResult": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "latency_ms": {
+            "type": "integer"
+          },
+          "drift": {
+            "type": "boolean"
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "ok",
+          "latency_ms",
+          "drift",
+          "error"
         ]
       },
       "ToolTestResult": {
@@ -4593,6 +4656,23 @@
               "type": "string"
             },
             "default": {}
+          },
+          "probe_sample": {
+            "type": "object",
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
+            },
+            "default": {}
           }
         }
       },
@@ -4850,6 +4930,12 @@
           "case_type_version_id": {
             "type": "string"
           },
+          "case_type_version": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
           "external_ref": {
             "type": [
               "string",
@@ -4862,6 +4948,37 @@
           "intake": {
             "type": "object",
             "additionalProperties": {}
+          },
+          "masked_fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "outcomes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]{1,63}$"
+                },
+                "label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "key",
+                "label"
+              ]
+            }
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CaseNote"
+            }
           },
           "amount_minor": {
             "type": [
@@ -4931,9 +5048,13 @@
           "case_type",
           "case_type_name",
           "case_type_version_id",
+          "case_type_version",
           "external_ref",
           "state",
           "intake",
+          "masked_fields",
+          "outcomes",
+          "notes",
           "amount_minor",
           "resolved_by",
           "resolved_at",
@@ -4944,6 +5065,31 @@
           "actions",
           "message_to_requester",
           "ledger_entry_count"
+        ]
+      },
+      "CaseNote": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "author": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 1767225600000
+          }
+        },
+        "required": [
+          "id",
+          "author",
+          "note",
+          "created_at"
         ]
       },
       "InvestigationSummary": {
@@ -5183,6 +5329,12 @@
           "case_id": {
             "type": "string"
           },
+          "case_ref": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "investigation_id": {
             "type": [
               "string",
@@ -5253,6 +5405,7 @@
         "required": [
           "id",
           "case_id",
+          "case_ref",
           "investigation_id",
           "action_key",
           "kind",
@@ -5625,31 +5778,6 @@
         },
         "required": [
           "reason"
-        ]
-      },
-      "CaseNote": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "author": {
-            "type": "string"
-          },
-          "note": {
-            "type": "string"
-          },
-          "created_at": {
-            "type": "integer",
-            "minimum": 0,
-            "example": 1767225600000
-          }
-        },
-        "required": [
-          "id",
-          "author",
-          "note",
-          "created_at"
         ]
       },
       "CaseNoteBody": {
@@ -6921,6 +7049,12 @@
             "type": "object",
             "additionalProperties": {}
           },
+          "masked_fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "read_logged_at": {
             "type": "integer",
             "minimum": 0,
@@ -6932,6 +7066,7 @@
           "case_id",
           "state",
           "intake",
+          "masked_fields",
           "read_logged_at"
         ]
       },
@@ -7336,6 +7471,24 @@
         },
         "required": [
           "email"
+        ]
+      },
+      "ResetTenantAdminMfaBody": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "email",
+          "reason"
         ]
       },
       "IntakeEndpointList": {
@@ -7912,8 +8065,15 @@
           }
         },
         "responses": {
-          "204": {
-            "description": "Second factor confirmed. The session cookie is replaced."
+          "200": {
+            "description": "Second factor confirmed. The session cookie is replaced. Recovery codes are included the first time only.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MfaVerifyResult"
+                }
+              }
+            }
           },
           "400": {
             "description": "Validation error",
@@ -7947,6 +8107,47 @@
           },
           "429": {
             "description": "Too many wrong codes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/mfa/recovery-codes": {
+      "post": {
+        "operationId": "regenerateRecoveryCodes",
+        "tags": [
+          "Session"
+        ],
+        "summary": "Make a new set of recovery codes. The old ones stop working",
+        "responses": {
+          "200": {
+            "description": "Ten new single-use codes. Shown once.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecoveryCodes"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Confirm your second factor first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "No second factor has been set up",
             "content": {
               "application/json": {
                 "schema": {
@@ -9697,6 +9898,109 @@
         }
       }
     },
+    "/api/v1/team/{id}/mfa-reset": {
+      "post": {
+        "operationId": "resetStaffMfa",
+        "tags": [
+          "Team"
+        ],
+        "summary": "Reset someone’s second factor so they set up a new authenticator",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "example": "usr_01J9Z"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MfaResetBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The second factor was removed and their sessions ended",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MfaResetResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only admins manage the team",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not on the team",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Not allowed: your own account, or the person has no second factor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/team/{id}": {
       "patch": {
         "tags": [
@@ -10505,6 +10809,79 @@
           },
           "404": {
             "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tools/{id}/check": {
+      "post": {
+        "operationId": "checkTool",
+        "tags": [
+          "Tools"
+        ],
+        "summary": "Run the health check for one tool now",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "example": "tol_01J9Z"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The check result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolCheckResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only admins manage tools",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The tool has no check values",
             "content": {
               "application/json": {
                 "schema": {
@@ -14487,6 +14864,102 @@
           },
           "404": {
             "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/platform/tenants/{id}/admin-mfa-reset": {
+      "post": {
+        "operationId": "resetTenantAdminMfa",
+        "tags": [
+          "Platform"
+        ],
+        "summary": "Reset a workspace admin’s second factor so they set up a new authenticator",
+        "description": "Requires platform.tenants.manage.",
+        "x-task": "R05",
+        "x-permission": "platform.tenants.manage",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "example": "ws_01J9Z"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetTenantAdminMfaBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Reset a workspace admin’s second factor so they set up a new authenticator",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MfaResetResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict with the current state",
             "content": {
               "application/json": {
                 "schema": {

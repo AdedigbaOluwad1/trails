@@ -31,6 +31,9 @@ async function sign(secret: string, payload: string) {
   return new Uint8Array(await crypto.subtle.sign('HMAC', key, encoder.encode(payload)));
 }
 
+export const sessionCredential = (passwordHash: string, mfaResetAt: number | null | undefined) =>
+  mfaResetAt ? `${passwordHash}|${mfaResetAt}` : passwordHash;
+
 export const credentialFingerprint = async (passwordHash: string) =>
   (await sha256Hex(passwordHash)).slice(0, 16);
 

@@ -5,6 +5,7 @@ import {
   getListTenantsQueryKey,
   useCreateTenant,
   useListTenants,
+  useResetTenantAdminMfa,
   useResetTenantAdminPassword,
   useRestoreTenant,
   useSuspendTenant,
@@ -16,6 +17,7 @@ import { ReasonDialog } from '~/components/ui/reason-dialog';
 import { Banner } from '~/components/ui/banner';
 import { Button } from '~/components/ui/button';
 import { Dialog } from '~/components/ui/dialog';
+import { ResetMfaDialog } from '~/components/mfa/reset-mfa-dialog';
 import { OneTimePasswordDialog, type IssuedPassword } from '~/components/one-time-password-dialog';
 import { EmptyState } from '~/components/ui/empty-state';
 import { ErrorCard } from '~/components/ui/error-card';
@@ -320,6 +322,48 @@ function ResetAdminDialog({
   );
 }
 
+function ResetAdminMfaDialog({
+  tenant,
+  onClose,
+  onDone,
+}: {
+  tenant: Tenant | null;
+  onClose: () => void;
+  onDone: (message: string) => void;
+}) {
+  const reset = useResetTenantAdminMfa();
+  const [error, setError] = useState<string | null>(null);
+
+  return (
+    <ResetMfaDialog
+      open={tenant !== null}
+      title={`Reset an admin's second factor at ${tenant?.name ?? ''}`}
+      description="Their authenticator app and recovery codes stop working and they are signed out. They set up a new one on their next sign-in."
+      askEmail
+      pending={reset.isPending}
+      error={error}
+      onClose={() => {
+        setError(null);
+        onClose();
+      }}
+      onSubmit={({ reason, email }) => {
+        if (!tenant) return;
+        setError(null);
+        reset.mutate(
+          { id: tenant.id, data: { email, reason } },
+          {
+            onSuccess: (result) => {
+              onDone(`Second factor reset for ${result.email}.`);
+              onClose();
+            },
+            onError: (c) => setError(messageOf(c, 'The second factor could not be reset.')),
+          },
+        );
+      }}
+    />
+  );
+}
+
 export default function PlatformTenants() {
   const client = useQueryClient();
   const permissions = usePermissions();
@@ -331,6 +375,7 @@ export default function PlatformTenants() {
   const [issued, setIssued] = useState<IssuedPassword | null>(null);
   const [suspending, setSuspending] = useState<Tenant | null>(null);
   const [resettingFor, setResettingFor] = useState<Tenant | null>(null);
+  const [resettingMfaFor, setResettingMfaFor] = useState<Tenant | null>(null);
   const [error, setError] = useState<string | null>(null);
   const refresh = () => void client.invalidateQueries({ queryKey: getListTenantsQueryKey() });
 
@@ -449,6 +494,15 @@ export default function PlatformTenants() {
                         </Button>
                       ) : null}
                       {manage ? (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setResettingMfaFor(tenant)}
+                        >
+                          Reset admin MFA
+                        </Button>
+                      ) : null}
+                      {manage ? (
                         tenant.status === 'active' ? (
                           <Button
                             variant="ghost"
@@ -494,6 +548,11 @@ export default function PlatformTenants() {
 
       <OnboardDialog open={onboarding} onClose={() => setOnboarding(false)} onCreated={setIssued} />
       <OneTimePasswordDialog issued={issued} onClose={() => setIssued(null)} />
+      <ResetAdminMfaDialog
+        tenant={resettingMfaFor}
+        onClose={() => setResettingMfaFor(null)}
+        onDone={(message) => toast.success(message)}
+      />
       <ResetAdminDialog
         tenant={resettingFor}
         onClose={() => setResettingFor(null)}

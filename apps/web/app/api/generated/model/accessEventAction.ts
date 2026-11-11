@@ -16,4 +16,7 @@ export const AccessEventAction = {
   first_sign_in: 'first_sign_in',
   password_reset: 'password_reset',
   password_changed: 'password_changed',
+  mfa_recovery_used: 'mfa_recovery_used',
+  mfa_recovery_regenerated: 'mfa_recovery_regenerated',
+  mfa_reset: 'mfa_reset',
 } as const;

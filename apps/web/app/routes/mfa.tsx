@@ -5,6 +5,7 @@ import { getSession, setupMfa, verifyMfa } from '~/api/generated/session/session
 import { ApiError } from '~/api/errors';
 import { keys } from '~/api/hooks';
 import { BrandTile } from '~/components/brand-mark';
+import { RecoveryCodes } from '~/components/mfa/recovery-codes';
 import { Banner } from '~/components/ui/banner';
 import { Button } from '~/components/ui/button';
 import { CopyableId } from '~/components/ui/copyable-id';
@@ -41,6 +42,8 @@ export default function Mfa() {
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [useRecovery, setUseRecovery] = useState(false);
+  const [issued, setIssued] = useState<string[] | null>(null);
 
   useEffect(() => {
     if (enrolled || setup) return;
@@ -58,15 +61,27 @@ export default function Mfa() {
   }, [enrolled, setup]);
 
   const submit = async () => {
-    if (!/^\d{6}$/.test(code)) {
-      setError('Enter the 6 digits from your authenticator app.');
+    const valid = useRecovery
+      ? /^[A-Za-z0-9]{5}-?[A-Za-z0-9]{5}$/.test(code.trim())
+      : /^\d{6}$/.test(code);
+    if (!valid) {
+      setError(
+        useRecovery
+          ? 'Enter a recovery code, like ABCDE-FGHJK.'
+          : 'Enter the 6 digits from your authenticator app.',
+      );
       return;
     }
     setBusy(true);
     setError(null);
     try {
-      await verifyMfa({ code });
+      const result = await verifyMfa({ code: code.trim() });
       queryClient.removeQueries({ queryKey: keys.session });
+      if (result.recovery_codes && result.recovery_codes.length > 0) {
+        setIssued(result.recovery_codes);
+        setBusy(false);
+        return;
+      }
       navigate(home);
     } catch (caught) {
       setError(
@@ -88,16 +103,22 @@ export default function Mfa() {
         <div className="flex flex-col gap-6">
           <div className="flex flex-col gap-1">
             <h1 className="text-h1">
-              {enrolled ? 'Enter your code' : 'Set up your second factor'}
+              {issued
+                ? 'Save your recovery codes'
+                : enrolled
+                  ? 'Enter your code'
+                  : 'Set up your second factor'}
             </h1>
             <p className="text-body text-text-2">
-              {enrolled
-                ? 'Open your authenticator app and enter the 6-digit code for trails.'
-                : 'Admins sign in with a code from an authenticator app as well as a password.'}
+              {issued
+                ? 'Your authenticator app is set up. Keep these codes in case you lose it.'
+                : enrolled
+                  ? 'Open your authenticator app and enter the 6-digit code for trails.'
+                  : 'Admins sign in with a code from an authenticator app as well as a password.'}
             </p>
           </div>
           {error ? <Banner variant="danger">{error}</Banner> : null}
-          {!enrolled && setup ? (
+          {!enrolled && setup && !issued ? (
             <div className="flex flex-col gap-2 rounded-md border border-border bg-surface p-4">
               <p className="text-small text-text-2">
                 In your authenticator app, add an account by entering this key, then type the code
@@ -106,39 +127,62 @@ export default function Mfa() {
               <CopyableId id={setup.secret} plain className="text-body text-text break-all" />
             </div>
           ) : null}
-          <form
-            className="flex flex-col gap-5"
-            onSubmit={(event) => {
-              event.preventDefault();
-              void submit();
-            }}
-          >
-            <Field label="6-digit code">
-              {({ id, describedBy }) => (
-                <Input
-                  id={id}
-                  aria-describedby={describedBy}
-                  value={code}
-                  onChange={(event) => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))}
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  autoFocus
-                  placeholder="123456"
-                  className="tabular h-11"
-                />
-              )}
-            </Field>
-            <Button
-              type="submit"
-              variant="primary"
-              loading={busy}
-              loadingLabel="Checking…"
-              disabled={!enrolled && !setup}
-              className="h-11"
+          {issued ? (
+            <RecoveryCodes codes={issued} doneLabel="Continue" onDone={() => navigate(home)} />
+          ) : (
+            <form
+              className="flex flex-col gap-5"
+              onSubmit={(event) => {
+                event.preventDefault();
+                void submit();
+              }}
             >
-              Continue
-            </Button>
-          </form>
+              <Field label={useRecovery ? 'Recovery code' : '6-digit code'}>
+                {({ id, describedBy }) => (
+                  <Input
+                    id={id}
+                    aria-describedby={describedBy}
+                    value={code}
+                    onChange={(event) =>
+                      setCode(
+                        useRecovery
+                          ? event.target.value.replace(/[^A-Za-z0-9-]/g, '').slice(0, 11)
+                          : event.target.value.replace(/\D/g, '').slice(0, 6),
+                      )
+                    }
+                    inputMode={useRecovery ? 'text' : 'numeric'}
+                    autoComplete="one-time-code"
+                    autoFocus
+                    placeholder={useRecovery ? 'ABCDE-FGHJK' : '123456'}
+                    className="tabular h-11"
+                  />
+                )}
+              </Field>
+              <Button
+                type="submit"
+                variant="primary"
+                loading={busy}
+                loadingLabel="Checking…"
+                disabled={!enrolled && !setup}
+                className="h-11"
+              >
+                Continue
+              </Button>
+              {enrolled ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => {
+                    setUseRecovery((current) => !current);
+                    setCode('');
+                    setError(null);
+                  }}
+                >
+                  {useRecovery ? 'Use my authenticator app' : 'Use a recovery code instead'}
+                </Button>
+              ) : null}
+            </form>
+          )}
         </div>
       </div>
     </main>

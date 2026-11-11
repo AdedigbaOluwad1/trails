@@ -14,4 +14,5 @@ export const paths = {
   platform: '/platform',
   changePassword: '/change-password',
   mfa: '/mfa',
+  recoveryCodes: '/recovery-codes',
 } as const;

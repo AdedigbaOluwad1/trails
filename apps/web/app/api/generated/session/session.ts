@@ -30,6 +30,8 @@ import type {
   Error,
   MfaCode,
   MfaSetup,
+  MfaVerifyResult,
+  RecoveryCodes,
   Session,
   WorkspaceMetrics
 } from '../model';
@@ -413,7 +415,7 @@ export const useSetupMfa = <TError = ErrorType<Error>,
 /**
  * @summary Confirm an authenticator code and finish signing in
  */
-export const verifyMfa = async (mfaCode: MfaCode, options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
+export const verifyMfa = async (mfaCode: MfaCode, options?: Parameters<typeof apiFetch>[1]): Promise<MfaVerifyResult> => {
 
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
@@ -429,7 +431,7 @@ export const verifyMfa = async (mfaCode: MfaCode, options?: Parameters<typeof ap
     }
     return headers;
   };
-return apiFetch<void>(getVerifyMfaUrl(),
+return apiFetch<MfaVerifyResult>(getVerifyMfaUrl(),
   {
     ...options,
     method: 'POST',
@@ -486,6 +488,77 @@ export const useVerifyMfa = <TError = ErrorType<Error>,
         TContext
       > => {
       return useMutation(getVerifyMfaMutationOptions(options), queryClient);
+    }
+    export const getRegenerateRecoveryCodesUrl = () => {
+
+
+
+
+  return `/api/v1/auth/mfa/recovery-codes`
+}
+
+/**
+ * @summary Make a new set of recovery codes. The old ones stop working
+ */
+export const regenerateRecoveryCodes = async ( options?: Parameters<typeof apiFetch>[1]): Promise<RecoveryCodes> => {
+
+  return apiFetch<RecoveryCodes>(getRegenerateRecoveryCodesUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getRegenerateRecoveryCodesMutationKey = () => ['regenerateRecoveryCodes'] as const;
+
+export const getRegenerateRecoveryCodesMutationOptions = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof regenerateRecoveryCodes>>, TError,void, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof regenerateRecoveryCodes>>, TError,void, TContext> => {
+
+const mutationKey = getRegenerateRecoveryCodesMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof regenerateRecoveryCodes>>, void> = () => {
+
+
+          return  regenerateRecoveryCodes(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RegenerateRecoveryCodesMutationResult = NonNullable<Awaited<ReturnType<typeof regenerateRecoveryCodes>>>
+
+    export type RegenerateRecoveryCodesMutationError = ErrorType<Error>
+
+
+    /** @summary Make a new set of recovery codes. The old ones stop working */
+export const useRegenerateRecoveryCodes = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof regenerateRecoveryCodes>>, TError,void, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof regenerateRecoveryCodes>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getRegenerateRecoveryCodesMutationOptions(options), queryClient);
     }
     export const getAdminLogoutUrl = () => {
 

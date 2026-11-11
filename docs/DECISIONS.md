@@ -987,7 +987,7 @@ Pure functions in `apps/api/src/ledger`. No new dependency: SHA-256 and Ed25519 
 - The session cookie carries an `m` flag. Until the code is confirmed, every route except `GET /session` and the two MFA routes answers 401 `mfa_required`, and `/platform` answers the same through the platform guard.
 - A code can be used once: the last accepted step is stored and a code from that step or earlier is refused. Five wrong codes lock the check for 15 minutes (a KV counter).
 - A platform operator's password session lasts 15 minutes, the platform session length. Workspace sessions stay at 12 hours.
-- Not built: recovery codes and a way to reset someone's second factor. A lost authenticator today means deleting that person's row in `mfa_factors`.
+- Recovery codes and resets were added afterwards, see D-115.
 
 ## D-113 No sample-data mode in the dashboard (W10)
 
@@ -998,3 +998,12 @@ Pure functions in `apps/api/src/ledger`. No new dependency: SHA-256 and Ed25519 
 - The customer-facing documentation lives in `apps/docs` as Mintlify MDX and a `docs.json`. It is a hosted service, so it adds no package to the repo; `pnpm docs:dev` runs the `mint` CLI through `pnpm dlx`.
 - The API reference is generated from `apps/api/openapi.json`, copied in by `pnpm docs:sync`. The in-app playground is off, since a workspace is not at a fixed public URL.
 - The internal documents in `docs/` stay as they are and are not published.
+
+## D-115 MFA recovery codes and second-factor reset
+
+- Ten single-use recovery codes (`XXXXX-XXXXX`, an alphabet without look-alike characters) are made when the first authenticator code is confirmed and shown once. `POST /auth/mfa/verify` now answers 200 with `{recovery_codes, recovery_remaining}` instead of 204; `recovery_codes` is set only on first enrolment. A code in that format is accepted in place of the six digits, ignoring case and the dash.
+- Codes are stored as SHA-256 hashes with the account email in the input, in `mfa_factors.recovery_hashes`. A slow hash is not needed because each code carries about 50 bits of entropy and the same five-failure lockout covers recovery attempts. Use is a conditional update, so a code works once even under concurrent requests. Staff recovery use writes an `mfa_recovery_used` access event; platform operators have no workspace, so no audit row exists for them.
+- `POST /auth/mfa/recovery-codes` replaces all codes. It needs a session that has passed MFA, and the old codes stop working.
+- A workspace admin with `team.manage` can reset another member's second factor (`POST /team/{id}/mfa-reset`, reason required, never their own). A platform operator can reset a tenant admin's (`POST /platform/tenants/{id}/admin-mfa-reset`). A reset deletes the factor and records `mfa_reset` with the reason.
+- A reset sets `staff.mfa_reset_at`, which is added to the session fingerprint, so every session the person holds ends as `session_ended` and they must enrol again on the next sign-in.
+- An operator resetting their own second factor stays a host-level step (delete their `mfa_factors` row), so no one inside the product can lift the platform plane's second factor.
