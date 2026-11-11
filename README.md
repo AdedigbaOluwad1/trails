@@ -305,6 +305,11 @@ It never loads demo data. That is a separate, manual step (see below).
 | `CLOUDFLARE_ACCOUNT_ID` | Your account ID. It is on the right of the Workers overview page.                                           |
 | `AI_KEY_HOSTED`         | A token that can run Workers AI models. It can be the same token as above if you gave it Workers AI access. |
 | `AI_GATEWAY_AUTH_TOKEN` | Optional. Only if you send AI traffic through an authenticated AI Gateway.                                  |
+| `SECRETS_MASTER_KEY`    | At least 32 random characters. Encrypts saved credentials and second-factor keys. Do not change it later.   |
+| `LEDGER_SIGNING_KEY`    | Signs ledger blocks. Create one with `node scripts/ledger-keygen.mjs`.                                      |
+| `SESSION_SECRET`        | At least 32 random characters. Signs the sign-in cookie.                                                    |
+| `ADMIN_EMAIL`           | The platform admin's email. Created on the first sign-in.                                                   |
+| `ADMIN_PASSWORD`        | The platform admin's first password. The admin is asked for an authenticator code after it.                 |
 
 **3. Add repository variables** (same page, Variables tab):
 

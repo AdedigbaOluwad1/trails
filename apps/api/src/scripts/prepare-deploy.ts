@@ -61,13 +61,36 @@ export async function prepareDeploy(options: PrepareOptions): Promise<PrepareRes
   }
 
   const secrets: Record<string, string> = {};
-  for (const name of ['AI_KEY_HOSTED', 'AI_GATEWAY_AUTH_TOKEN']) {
+  const secretNames = [
+    'AI_KEY_HOSTED',
+    'AI_GATEWAY_AUTH_TOKEN',
+    'SECRETS_MASTER_KEY',
+    'LEDGER_SIGNING_KEY',
+    'SESSION_SECRET',
+    'ADMIN_EMAIL',
+    'ADMIN_PASSWORD',
+  ];
+  for (const name of secretNames) {
     const value = env[name]?.trim();
     if (value) secrets[name] = value;
   }
   if (!secrets.AI_KEY_HOSTED) {
     warnings.push(
       'AI_KEY_HOSTED is not set. Investigations will fail until the Workers AI key is added.',
+    );
+  }
+
+  if (!secrets.SECRETS_MASTER_KEY) {
+    warnings.push(
+      'SECRETS_MASTER_KEY is not set. Connection credentials cannot be saved and nobody can set up a second factor until it is.',
+    );
+  }
+  if (!secrets.LEDGER_SIGNING_KEY) {
+    warnings.push('LEDGER_SIGNING_KEY is not set. Ledger blocks will not be sealed until it is.');
+  }
+  if (!secrets.SESSION_SECRET || !secrets.ADMIN_EMAIL || !secrets.ADMIN_PASSWORD) {
+    warnings.push(
+      'SESSION_SECRET, ADMIN_EMAIL or ADMIN_PASSWORD is not set. Password sign-in, and so the platform admin, will not work until all three are.',
     );
   }
 
