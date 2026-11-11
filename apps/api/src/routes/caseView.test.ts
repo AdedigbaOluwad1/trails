@@ -1,0 +1,267 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { createApp } from '../app';
+import { ConfigService } from '../config/service';
+import { DEMO_SCOPE } from '../db/scope';
+import type { AppEnv } from '../env';
+import { generateSeed, seedDatabase } from '../seed';
+import { createCase } from '../services/cases';
+import { importPack } from '../services/packs';
+import { createFakeKv, createFakeR2, createTestDb } from '../test/db';
+import {
+  createScriptedProvider,
+  stepIdsFrom,
+  toolTurn,
+  type ScriptEntry,
+} from '../test/fakeProvider';
+import { handleQueue, type ConsumerDeps } from '../queue/consumer';
+import { INVESTIGATION_QUEUE } from '../queue/names';
+import { staff } from '../db/schema';
+
+const NOW = Date.UTC(2026, 9, 10, 12);
+let db: ReturnType<typeof createTestDb>['db'];
+let sqlite: ReturnType<typeof createTestDb>['sqlite'];
+let config: ConfigService;
+let intake: Record<string, unknown>;
+const env = () =>
+  ({
+    EVIDENCE: createFakeR2().bucket,
+    AI_PROFILES: '[]',
+    CACHE: createFakeKv().kv,
+  }) as unknown as AppEnv;
+
+beforeEach(async () => {
+  ({ db, sqlite } = createTestDb());
+  await seedDatabase(db, { seed: 1, now: NOW });
+  config = new ConfigService({
+    db,
+    scope: DEMO_SCOPE,
+    kv: createFakeKv().kv,
+    aiActiveProfileFallback: 'onprem',
+    now: () => NOW,
+  });
+  const data = generateSeed({ seed: 1, now: NOW });
+  const demo = data.demoCases.find((c) => c.expectedClassifiedType === 'failed_transfer_debit')!;
+  const txn = data.transactions.find((t) => t.id === demo.transactionId)!;
+  intake = {
+    transaction_id: txn.id,
+    customer_id: txn.customerId,
+    amount_minor: txn.amountMinor,
+    reason_code: 'failed_transfer',
+  };
+  await importPack(
+    { db, scope: DEMO_SCOPE, actor: 'ada@bank.example', now: () => NOW },
+    'payment-not-credited',
+    {},
+  );
+  await db.insert(staff).values(
+    (
+      [
+        ['ada', '810001', 'admin'],
+        ['tunde', '810002', 'analyst'],
+        ['sade', '810003', 'viewer'],
+      ] as const
+    ).map(([id, staffId, role]) => ({
+      id,
+      workspaceId: 'ws_demo',
+      staffId,
+      name: id,
+      email: `${id}@bank.example`,
+      role,
+      status: 'active' as const,
+      createdAt: NOW,
+      lastSignInAt: NOW,
+    })),
+  );
+  vi.spyOn(console, 'log').mockImplementation(() => undefined);
+  vi.spyOn(console, 'error').mockImplementation(() => undefined);
+});
+
+function script(confidence: number): ScriptEntry[] {
+  return [
+    toolTurn([
+      { id: 'a', name: 'get_ledger_entries', arguments: {} },
+      { id: 'b', name: 'get_settlement_status', arguments: {} },
+    ]),
+    (request) => {
+      const ids = stepIdsFrom(request);
+      return toolTurn([
+        {
+          name: 'submit_decision',
+          arguments: {
+            outcome: 'reverse_debit',
+            confidence,
+            risk_level: 'low',
+            reasoning:
+              'The debit has no matching credit and the settlement failed for the transfer.',
+            evidence: [
+              {
+                tool_call_id: ids[0],
+                claim: 'A debit exists.',
+                path: 'summary.has_debit',
+                quote: 'true',
+              },
+              { tool_call_id: ids[1], claim: 'Settlement did not complete.', path: 'status' },
+            ],
+            customer_message: 'Your transfer failed and we are returning the money to you now.',
+          },
+        },
+      ]);
+    },
+  ];
+}
+
+function deps(entries: ScriptEntry[]): ConsumerDeps {
+  const { provider } = createScriptedProvider(entries);
+  return {
+    db,
+    config,
+    now: () => NOW,
+    getProvider: async (name) => ({ profile: { name, model: 'scripted' }, provider }),
+  };
+}
+
+const message = (body: unknown, attempts = 1) => ({
+  id: 'm',
+  timestamp: new Date(),
+  body,
+  attempts,
+  ack: vi.fn(),
+  retry: vi.fn(),
+});
+
+const batch = (queue: string, m: ReturnType<typeof message>) =>
+  ({
+    queue,
+    messages: [m],
+    ackAll: vi.fn(),
+    retryAll: vi.fn(),
+  }) as unknown as MessageBatch<unknown>;
+
+function call(path: string, as: string) {
+  const app = createApp({ db });
+  return app.request(`/api/v1${path}`, { headers: { 'x-dev-user': as } }, {
+    ...env(),
+    AUTH_MODE: 'dev',
+  } as AppEnv);
+}
+
+const json = async (res: Response) => JSON.parse(await res.text());
+
+async function investigate(id: string, confidence: number) {
+  await handleQueue(
+    batch(INVESTIGATION_QUEUE, message({ workspaceId: DEMO_SCOPE.workspaceId, caseId: id })),
+    env(),
+    deps(script(confidence)),
+  );
+}
+
+async function create(key: string, extra: Record<string, unknown> = {}) {
+  return createCase(
+    { db, scope: DEMO_SCOPE, now: () => NOW },
+    { caseType: 'payment-not-credited', intake, idempotencyKey: key, ...extra },
+  );
+}
+
+describe('GET /cases', () => {
+  it('lists cases with their outcome, newest first, and filters by state', async () => {
+    const done = await create('case-key-0001');
+    const open = await create('case-key-0002', { externalRef: 'REF-OPEN' });
+    await investigate(done.id, 0.96);
+
+    const all = await json(await call('/cases', '810002'));
+    expect(all.total).toBe(2);
+    const resolved = all.items.find((item: { id: string }) => item.id === done.id);
+    expect(resolved).toMatchObject({
+      case_type: 'payment-not-credited',
+      state: 'resolved',
+      outcome: 'reverse_debit',
+      disposition: 'auto_resolve',
+      pending_action: false,
+    });
+    expect(resolved.confidence).toBeCloseTo(0.96);
+
+    const queued = await json(await call('/cases?state=queued', '810002'));
+    expect(queued.items.map((item: { id: string }) => item.id)).toEqual([open.id]);
+
+    const found = await json(await call('/cases?q=REF-OPEN', '810002'));
+    expect(found.total).toBe(1);
+    const none = await json(await call('/cases?q=%25', '810002'));
+    expect(none.total).toBe(0);
+  });
+
+  it('pages the results', async () => {
+    for (const n of [1, 2, 3]) await create(`case-key-000${n}`);
+    const page = await json(await call('/cases?page=2&page_size=2', '810002'));
+    expect(page).toMatchObject({ total: 3, page: 2, pageSize: 2 });
+    expect(page.items).toHaveLength(1);
+  });
+
+  it('is open to support and does not cross workspaces', async () => {
+    await create('case-key-0001');
+    expect((await call('/cases', '810003')).status).toBe(200);
+    sqlite
+      .prepare(
+        `insert into workspaces (id, name, slug, created_at, updated_at) values ('ws_other', 'Other', 'other', 1, 1)`,
+      )
+      .run();
+    await db.insert(staff).values({
+      id: 'oth',
+      workspaceId: 'ws_other',
+      staffId: '820001',
+      name: 'oth',
+      email: 'oth@bank.example',
+      role: 'admin',
+      status: 'active',
+      createdAt: NOW,
+      lastSignInAt: NOW,
+    });
+    expect((await json(await call('/cases', '820001'))).total).toBe(0);
+  });
+});
+
+describe('GET /cases/{id}', () => {
+  it('gives analysts the full view with checked evidence', async () => {
+    const made = await create('case-key-0001');
+    await investigate(made.id, 0.96);
+    const body = await json(await call(`/cases/${made.id}`, '810002'));
+    expect(body).toMatchObject({
+      view: 'full',
+      id: made.id,
+      state: 'resolved',
+      resolved_by: 'agent',
+      amount_minor: intake.amount_minor,
+      actions: [],
+    });
+    expect(body.investigation).toMatchObject({
+      status: 'completed',
+      disposition: 'auto_resolve',
+      evidence_valid: true,
+      decision: { outcome: 'reverse_debit' },
+    });
+    expect(body.investigation.evidence).toHaveLength(2);
+    expect(body.investigation.evidence[0]).toMatchObject({ verified: true, value: 'true' });
+    expect(body.message_to_requester).toContain('returning the money');
+    expect(body.ledger_entry_count).toBeGreaterThan(0);
+  });
+
+  it('gives support the reduced view without the intake or the reasoning', async () => {
+    const made = await create('case-key-0001');
+    await investigate(made.id, 0.96);
+    const body = await json(await call(`/cases/${made.id}`, '810003'));
+    expect(body.view).toBe('support');
+    expect(body).toMatchObject({ outcome: 'reverse_debit', state: 'resolved' });
+    expect(body).not.toHaveProperty('intake');
+    expect(body).not.toHaveProperty('investigation');
+    expect(body).not.toHaveProperty('amount_minor');
+  });
+
+  it('shows a case that has not been investigated yet', async () => {
+    const made = await create('case-key-0001');
+    const body = await json(await call(`/cases/${made.id}`, '810001'));
+    expect(body).toMatchObject({ view: 'full', state: 'queued', investigation: null });
+  });
+
+  it('returns 404 for an unknown case', async () => {
+    expect((await call('/cases/cas_missing', '810002')).status).toBe(404);
+  });
+});

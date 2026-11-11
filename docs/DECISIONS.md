@@ -851,3 +851,11 @@ Pure functions in `apps/api/src/ledger`. No new dependency: SHA-256 and Ed25519 
 - **Contract change.** `SigningKey` gains `previous_key_id`, `rotation_signature` and `encoding_version`, as D-097 said it would. `openapi.json` and the web client are regenerated. The web mock holds no `SigningKey` objects, so nothing there changes.
 - **Agreement.** A test takes the bundle from the endpoint and runs `scripts/verify-ledger.mjs` on it: it passes a clean case, and when a hash is rewritten both the server check and the offline check fail.
 - **Permissions.** Routes use a new `requireWorkspacePermission`, which reads the same role table as `GET /session`. R03 will replace both with the shared `checkAccess`. Support staff hold only `ledger.view_own_status`, so they get 403 on all five routes; their own-case status comes with the case views (X-track).
+
+## D-102 Case list and case detail (K08)
+
+- **Both endpoints are live** in `routes/cases.ts` and removed from the contract-only list. `GET /cases` filters by state, case type, due date and a search on the case id or external reference (`%` and `_` are matched literally). It returns the newest first, 25 to a page by default.
+- **List rows** take outcome, confidence and disposition from the latest investigation of each case. `pending_action` is true when any action on the case has its last event in `awaiting_approval`.
+- **Two views.** `GET /cases/{id}` returns the full view to anyone holding `cases.view_content` and the reduced support view otherwise. The support view has no intake, amount, reasoning or evidence, and the schema is strict so a new field cannot slip into it. Both routes need `cases.view_status`, through `requireWorkspacePermission` until R03 replaces it.
+- **Evidence is checked again on every read.** Each cited step is looked up in the ledger and the quoted value is re-read from the stored result, so the screen shows `verified`, the problem if any, and the value found.
+- **Gaps until X01 to X04.** No action rows are written yet, so `actions` is empty. When they exist, `kind` comes from the action key in the case's pinned definition and `shadow` is always false, because nothing records it per action. The investigation does not store its flags, so `flags` holds `fraud_suspected` when the agent raised it and nothing else.

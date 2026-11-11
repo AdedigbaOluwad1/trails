@@ -1,8 +1,16 @@
 import { createRoute, z } from '@hono/zod-openapi';
 import { COMMON_ERRORS, errorResponse } from '../errors';
-import { requireApiKey } from '../middleware/auth';
-import { requirePermission } from '../middleware/auth';
-import { caseTraceSchema, createCaseBodySchema, createCaseResultSchema } from '../schemas/cases';
+import { requireApiKey, requirePermission, requireWorkspacePermission } from '../middleware/auth';
+import {
+  caseListQuerySchema,
+  casePageSchema,
+  caseTraceSchema,
+  caseViewSchema,
+  createCaseBodySchema,
+  createCaseResultSchema,
+} from '../schemas/cases';
+import { getCaseView, listCaseItems } from '../services/caseView';
+import { sessionPermissions } from '../services/session';
 import { getCaseTrace } from '../services/caseTrace';
 import { createCase } from '../services/cases';
 import { createRouter } from './router';
@@ -44,6 +52,38 @@ const createCaseRoute = createRoute({
   },
 });
 
+const listRoute = createRoute({
+  method: 'get',
+  path: '/cases',
+  operationId: 'listCases',
+  tags: ['Cases'],
+  summary: 'Case queue with filters',
+  middleware: [requireWorkspacePermission('cases.view_status')],
+  request: { query: caseListQuerySchema },
+  responses: {
+    200: json('One page of cases, newest first', casePageSchema),
+    400: COMMON_ERRORS[400],
+    401: COMMON_ERRORS[401],
+    403: errorResponse('Not permitted'),
+  },
+});
+
+const detailRoute = createRoute({
+  method: 'get',
+  path: '/cases/{id}',
+  operationId: 'getCase',
+  tags: ['Cases'],
+  summary: 'Case detail. Support receives the reduced view',
+  middleware: [requireWorkspacePermission('cases.view_status')],
+  request: { params: z.object({ id: z.string().min(1).max(64) }) },
+  responses: {
+    200: json('The case', caseViewSchema),
+    401: COMMON_ERRORS[401],
+    403: errorResponse('Not permitted'),
+    404: errorResponse('That case does not exist'),
+  },
+});
+
 const traceRoute = createRoute({
   method: 'get',
   path: '/cases/{id}/trace',
@@ -61,6 +101,20 @@ const traceRoute = createRoute({
 });
 
 export const caseRoutes = createRouter()
+  .openapi(listRoute, async (c) =>
+    c.json(await listCaseItems(c.get('db'), c.get('scope'), c.req.valid('query')), 200),
+  )
+  .openapi(detailRoute, async (c) =>
+    c.json(
+      await getCaseView(
+        c.get('db'),
+        c.get('scope'),
+        c.req.valid('param').id,
+        sessionPermissions(c.get('user').role),
+      ),
+      200,
+    ),
+  )
   .openapi(traceRoute, async (c) =>
     c.json(await getCaseTrace(c.get('db'), c.get('scope'), c.req.valid('param').id), 200),
   )

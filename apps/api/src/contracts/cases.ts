@@ -6,10 +6,8 @@ import {
 import {
   approvalPageSchema,
   approvalQueueQuerySchema,
-  caseListQuerySchema,
   caseNoteBodySchema,
   caseNoteSchema,
-  casePageSchema,
   caseViewSchema,
   escalateCaseBodySchema,
   overrideCaseBodySchema,
@@ -23,29 +21,6 @@ const caseId = idPathParam('cas_01J9Z');
 const actionId = idPathParam('axn_01J9Z');
 
 export const caseContracts = [
-  define({
-    id: 'listCases',
-    method: 'get',
-    path: '/cases',
-    tag: 'Cases',
-    summary: 'Case queue with filters',
-    task: 'K08',
-    permission: 'cases.view_status',
-    query: caseListQuerySchema,
-    ok: casePageSchema,
-  }),
-  define({
-    id: 'getCase',
-    method: 'get',
-    path: '/cases/{id}',
-    tag: 'Cases',
-    summary: 'Case detail. Support receives the reduced view',
-    task: 'R03',
-    permission: 'cases.view_status',
-    params: caseId,
-    ok: caseViewSchema,
-    errors: [404],
-  }),
   define({
     id: 'overrideCaseDecision',
     method: 'post',

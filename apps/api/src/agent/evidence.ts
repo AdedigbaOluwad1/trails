@@ -110,3 +110,20 @@ export function validateEvidence(
 
   return { valid: problems.length === 0, problems, evidence };
 }
+
+export interface EvidenceInspection {
+  verified: boolean;
+  problem: string | null;
+  value: string | null;
+}
+
+export function inspectEvidence(entry: EvidenceEntry, steps: EvidenceStep[]): EvidenceInspection {
+  const check = validateEvidence({ evidence: [entry] }, steps, { requirePath: true });
+  const step = steps.find((candidate) => candidate.id === entry.tool_call_id);
+  const stored = step ? parseOutput(step.outputJson) : null;
+  const found = stored && entry.path !== undefined ? lookupPath(stored, entry.path) : null;
+  const raw = found?.found ? found.value : undefined;
+  let value: string | null = null;
+  if (raw !== undefined) value = typeof raw === 'string' ? raw : JSON.stringify(raw);
+  return { verified: check.valid, problem: check.problems[0] ?? null, value };
+}
