@@ -2,6 +2,11 @@ export type AppEnv = Env & {
   AI_GATEWAY_AUTH_TOKEN?: string;
   SECRETS_MASTER_KEY?: string;
   PLATFORM_OPERATORS?: string;
+  /** Seeded as a platform admin the first time anyone signs in with a password. */
+  ADMIN_EMAIL?: string;
+  ADMIN_PASSWORD?: string;
+  /** Signs the admin session cookie. At least 32 random characters. A Worker secret. */
+  SESSION_SECRET?: string;
   /** Dev only: lets the gateway and webhooks reach http://localhost. Ignored outside AUTH_MODE=dev. */
   ALLOW_LOCAL_EGRESS?: string;
   PLATFORM_MFA_ENFORCED_BY_ACCESS?: string;

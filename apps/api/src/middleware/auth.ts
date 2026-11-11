@@ -1,5 +1,6 @@
 import { DEMO_WORKSPACE_ID, can, type Permission, type PermissionName } from '@trails/shared';
 import { createMiddleware } from 'hono/factory';
+import { SESSION_COOKIE, cookieValue, readSession } from '../auth/adminSession';
 import { AccessAuthError, verifyAccessJwt } from '../auth/access';
 import { PLATFORM_MFA_HEADER, resolveOperator, type OperatorInput } from '../auth/platform';
 import { DEV_EMAIL, resolveStaff } from '../auth/staff';
@@ -15,7 +16,12 @@ const API_KEY_ROUTES = new Set(['POST /api/v1/cases']);
 
 const SESSION_PATH = '/api/v1/session';
 
-const PUBLIC_PATHS = new Set(['/api/v1/health', '/api/v1/openapi.json']);
+const PUBLIC_PATHS = new Set([
+  '/api/v1/health',
+  '/api/v1/openapi.json',
+  '/api/v1/auth/login',
+  '/api/v1/auth/logout',
+]);
 
 export const DEV_USER: AuthUser = { email: DEV_EMAIL, role: 'admin' };
 
@@ -59,12 +65,21 @@ export const createAuth = (options: AuthOptions = {}) =>
       return next();
     }
 
-    const mode = c.env.AUTH_MODE;
+    const mode: 'dev' | 'access' = c.env.AUTH_MODE === 'dev' ? 'dev' : 'access';
+    const cookie = c.env.SESSION_SECRET
+      ? await readSession(
+          c.env.SESSION_SECRET,
+          cookieValue(c.req.header('cookie'), SESSION_COOKIE),
+          now,
+        )
+      : null;
     let identity: string;
 
-    if (mode === 'dev') {
+    if (cookie) {
+      identity = cookie.email;
+    } else if (mode === 'dev') {
       identity = (c.req.header('x-dev-user') ?? DEV_EMAIL).trim().toLowerCase();
-    } else if (mode === 'access') {
+    } else {
       try {
         const verified = await verifyAccessJwt(c.req.header('cf-access-jwt-assertion'), {
           teamDomain: c.env.ACCESS_TEAM_DOMAIN,
@@ -86,8 +101,6 @@ export const createAuth = (options: AuthOptions = {}) =>
         }
         throw new HttpError(401, 'unauthorized', 'Authentication required');
       }
-    } else {
-      throw new HttpError(401, 'unauthorized', 'Authentication required');
     }
 
     const operatorInput: OperatorInput = {
@@ -98,6 +111,7 @@ export const createAuth = (options: AuthOptions = {}) =>
       mfaHeader: c.req.header(PLATFORM_MFA_HEADER),
       accessEnforcesMfa: c.env.PLATFORM_MFA_ENFORCED_BY_ACCESS,
       now,
+      verifiedSession: cookie ? { expiresAt: cookie.expiresAt } : undefined,
     };
     if (isPlatformPath(c.req.path)) {
       c.set('user', await resolveOperator(operatorInput));

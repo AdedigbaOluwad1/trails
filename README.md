@@ -164,7 +164,7 @@ Any other OpenAI-compatible endpoint also works. Add it as a profile with its ow
 pnpm db:reset:local
 ```
 
-This clears the local database and applies the migrations. It adds no data. The platform operator is whoever `PLATFORM_OPERATORS` names in `apps/api/.dev.vars`; sign in as that person to create tenants.
+This clears the local database and applies the migrations. It adds no data. The first admin is created on the first sign-in from `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `apps/api/.dev.vars`.
 
 ### 5. Start the app
 
@@ -173,17 +173,9 @@ pnpm dev
 ```
 
 - Dashboard: http://localhost:5173
-- Paystack simulator: http://localhost:8790
 - API: http://localhost:8787/api/v1 (health check at `/api/v1/health`)
 
-### 6. Try it with a simulated client
-
-`pnpm dev` also starts a small Paystack simulator on http://localhost:8790. It stands in for a client: it has its own customers, transactions and failed payments, and Trails reaches it only over HTTP, the same way it reaches any client.
-
-1. Run `pnpm onboard:paystack`. It signs in as the platform operator, creates the Paystack workspace and its admin, adds the connection, the investigation tools, the case type, the action webhook and the intake endpoint, then makes Paystack send its 12 disputes.
-2. Sign in at http://localhost:5173/?as=super@trails.local and open `/platform` to oversee tenants.
-3. Sign in at http://localhost:5173/?as=admin@paystack.test to work the cases as Paystack's admin.
-4. Watch the cases move from Queued to Investigating to Resolved or Needs review, and approve the refunds. The approved action is delivered to the simulator, which shows the money returned on http://localhost:8790.
+Open the dashboard, choose **Platform admin? Sign in with a password**, and use `ADMIN_EMAIL` and `ADMIN_PASSWORD`. That opens the platform console at `/platform`, where you create tenants and name their first admins.
 
 ### Walkthrough: from a new tenant to a proof
 
@@ -220,6 +212,9 @@ To start over, stop the app and run `pnpm db:reset:local`. It clears the local d
 | `AUTH_MODE`                                               | Yes                      | `dev` skips Cloudflare Access: the dashboard signs in by staff ID, and API calls without one run as `dev@local` (an admin). `wrangler.jsonc` defaults to `access`, so local use needs `dev` in `.dev.vars`. `access` verifies Cloudflare Access tokens.                                                                                                             |
 | `ADMIN_EMAILS`                                            | With `access`            | Comma-separated emails. The first person in this list to sign in becomes the first admin, but only while the team is empty. After that the team is managed in the app. Ignored in `dev` mode.                                                                                                                                                                       |
 | `PLATFORM_OPERATORS`                                      | No                       | Comma-separated emails allowed to use the `/platform` routes. In `dev` mode send `x-dev-user` and `x-platform-mfa: 000000` with each platform request.                                                                                                                                                                                                              |
+| `ADMIN_EMAIL`                                             | No                       | The platform admin for password sign-in. Created the first time anyone signs in, with `ADMIN_PASSWORD` stored as a salted hash. Changing `ADMIN_PASSWORD` later does not change an existing password.                                                                                                                                                               |
+| `ADMIN_PASSWORD`                                          | No                       | The first password for `ADMIN_EMAIL`. Set it as a Worker secret in production.                                                                                                                                                                                                                                                                                      |
+| `SESSION_SECRET`                                          | With password sign-in    | Signs the session cookie. At least 32 random characters. Set it as a Worker secret in production.                                                                                                                                                                                                                                                                   |
 | `PLATFORM_MFA_ENFORCED_BY_ACCESS`                         | With `access`            | Set to `true` once your Access policy requires MFA. Platform routes refuse sign-in until it is.                                                                                                                                                                                                                                                                     |
 | `ACCESS_TEAM_DOMAIN`                                      | When `access`            | Your Cloudflare Access team domain, for example `your-team.cloudflareaccess.com`.                                                                                                                                                                                                                                                                                   |
 | `ACCESS_AUD`                                              | When `access`            | The application audience tag from your Access application.                                                                                                                                                                                                                                                                                                          |
@@ -250,7 +245,6 @@ To start over, stop the app and run `pnpm db:reset:local`. It clears the local d
 | `pnpm db:migrate:local`          | Applies database migrations to the local database                         |
 | `pnpm --filter api db:generate`  | Generates a new migration after you change `schema.ts`                    |
 | `pnpm db:reset:local`            | Clears the local database and migrates it                                 |
-| `pnpm onboard:paystack`          | Onboards the simulated Paystack client and sends it disputes              |
 | `pnpm openapi:export`            | Writes `apps/api/openapi.json`                                            |
 | `pnpm --filter web api:generate` | Regenerates the typed API client from `openapi.json`                      |
 | `pnpm --filter web icons:check`  | Confirms every icon name used in the app exists                           |

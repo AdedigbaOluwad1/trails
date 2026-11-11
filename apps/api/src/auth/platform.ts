@@ -15,6 +15,7 @@ export interface OperatorInput {
   mfaHeader: string | undefined;
   accessEnforcesMfa: string | undefined;
   now: number;
+  verifiedSession?: { expiresAt: number };
 }
 
 function allowed(allowList: string | undefined) {
@@ -25,6 +26,7 @@ function allowed(allowList: string | undefined) {
 }
 
 function mfaSatisfied(input: OperatorInput) {
+  if (input.verifiedSession) return true;
   if (input.mode === 'dev') return input.mfaHeader === DEV_PLATFORM_MFA_CODE;
   return input.accessEnforcesMfa === 'true';
 }
@@ -47,6 +49,6 @@ export async function resolveOperator(input: OperatorInput): Promise<AuthUser> {
     signedInAt: input.now,
     plane: 'platform',
     mfaVerified: true,
-    sessionExpiresAt: input.now + PLATFORM_SESSION_MS,
+    sessionExpiresAt: input.verifiedSession?.expiresAt ?? input.now + PLATFORM_SESSION_MS,
   };
 }

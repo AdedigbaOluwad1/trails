@@ -299,12 +299,12 @@ describe('POST /cases/{id}/retry', () => {
     expect((await json(res)).state).toBe('queued');
   });
 
-  it('does nothing for a case already in the queue', async () => {
+  it('sends a case that is still queued to the queue again', async () => {
     const made = await create('case-key-0001');
     const enqueue = vi.fn(async () => undefined);
     const res = await retry(made.id, '810002', enqueue);
     expect(res.status).toBe(202);
-    expect(enqueue).not.toHaveBeenCalled();
+    expect(enqueue).toHaveBeenCalledTimes(1);
   });
 
   it('refuses a case that is not failed', async () => {

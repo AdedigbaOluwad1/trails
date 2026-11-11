@@ -15,6 +15,8 @@ export * from './actionEvent';
 export * from './actionKind';
 export * from './actionPayload';
 export * from './actionState';
+export * from './adminLogin';
+export * from './adminLoginResult';
 export * from './aiProfile';
 export * from './aiProfileKind';
 export * from './aiProfileTestResult';

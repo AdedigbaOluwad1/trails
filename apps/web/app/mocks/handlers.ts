@@ -311,6 +311,18 @@ type SafetyKey = 'auto_resolve_enabled' | 'auto_execute_enabled';
 
 const routes: Route[] = [
   {
+    method: 'POST',
+    pattern: /^\/auth\/login$/,
+    permission: 'any',
+    run: ({ email }) => ({ email, name: 'Platform admin', expires_at: Date.now() + 43_200_000 }),
+  },
+  {
+    method: 'POST',
+    pattern: /^\/auth\/logout$/,
+    permission: 'any',
+    run: () => undefined,
+  },
+  {
     method: 'GET',
     pattern: /^\/session$/,
     permission: 'any',

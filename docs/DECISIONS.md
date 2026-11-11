@@ -956,12 +956,16 @@ Pure functions in `apps/api/src/ledger`. No new dependency: SHA-256 and Ed25519 
 - `POST /tools/{id}/test` runs a published tool once with the given input and returns the masked result, the latency and any shape drift. It uses the tool's own rate limit and answers 429 when that is reached.
 - Both need `settings.edit` until the role table is replaced by R03.
 
-## D-109 Trails has no demo, clients are external (Paystack simulator)
+## D-109 Trails has no demo, clients are external
 
 - The in-app demo is gone: the `/demo` routes, the demo drawer, the evaluation CLI (`pnpm eval`) and the seed scripts (`db:seed`, `db:seed:sql`). `db:reset:local` now clears the local database and migrates it, and adds no data. The platform operator comes from `PLATFORM_OPERATORS`.
-- `apps/paystack` is a separate process that simulates a client. It has its own customers, transactions, ledger, settlements and refunds, and a read API behind a bearer key. It sends disputes to a Trails intake endpoint with the signed payload any client would send, and receives approved actions on `POST /trails/actions`, checking the signature and the idempotency key. Trails reaches it only over HTTP.
-- `pnpm onboard:paystack` onboards it through the public API only: tenant, admin, connection, eight read tools, the `payment-dispute` case type with actions and rules, the action webhook and the intake endpoint. It then makes the simulator send its twelve disputes.
 - Local development needs plain http to localhost. `ALLOW_LOCAL_EGRESS=true` with `AUTH_MODE=dev` lets the egress check pass `localhost` and `127.0.0.1` on any port over http. Without both, every rule stays as it was. The connection and webhook URL schemas accept `http://localhost` and `http://127.0.0.1` so that they can be created; the egress check is what decides at call time. Webhook delivery now runs the egress check too.
 - `POST /tools/{id}/test` takes an optional `sample_case`, so a tool whose inputs come from the case can be tested without a case.
-- The simulator's `/` is a small dashboard in the trails look (same tokens, Figtree and Nunito, light and dark with a toggle): summary tiles, disputes with status, and refunds received from Trails. It refreshes every eight seconds.
 - The legacy dispute pipeline (`agent/disputeFlow.ts`, `demoBank/`, `seed/`) remains only as a test fixture for its own tests and for the pack tests. Nothing in a running Worker reaches it.
+
+## D-110 Password sign-in for the platform admin
+
+- `POST /auth/login` takes an email and password. The platform admin named by `ADMIN_EMAIL` and `ADMIN_PASSWORD` is seeded into `platform_operators` on the first sign-in, with a PBKDF2-SHA256 hash (100000 iterations, the most Workers allows). Later changes to `ADMIN_PASSWORD` do not overwrite it.
+- A successful login sets an HttpOnly, SameSite=Lax cookie signed with `SESSION_SECRET` (HMAC-SHA256, 12 hours). The cookie wins over the dev header and Access, and counts as the second factor, since the password is the factor.
+- Wrong email and wrong password give the same 401, and a dummy hash is checked for unknown emails so the timing matches.
+- The cookie only ever names a platform operator, so it opens `/platform` and the session, never a tenant's cases.

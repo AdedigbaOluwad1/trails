@@ -34,6 +34,7 @@ import { me } from './routes/me';
 import { platformRoutes } from './routes/platform';
 import { workspaceMetrics } from './routes/workspaceMetrics';
 import { session } from './routes/session';
+import { adminAuth } from './routes/adminAuth';
 import type { AuthUser, HonoEnv } from './types';
 import { APP_VERSION } from './version';
 
@@ -128,6 +129,7 @@ export function createApp(deps: AppDeps = {}) {
   app.route('/api/v1', health);
   app.route('/api/v1', me);
   app.route('/api/v1', session);
+  app.route('/api/v1', adminAuth);
   app.route('/api/v1', disputes);
   app.route('/api/v1', analystActions);
   app.route('/api/v1', audit);

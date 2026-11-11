@@ -263,7 +263,13 @@ export async function retryCase(
   const now = deps.now ?? Date.now;
   const row = await getCaseById(db, scope, id);
   if (!row) throw new HttpError(404, 'not_found', 'That case does not exist.');
-  if (row.state === 'queued' || row.state === 'investigating') {
+  if (row.state === 'investigating') return getCaseView(db, scope, id, permissions);
+  if (row.state === 'queued') {
+    try {
+      await deps.enqueue(id);
+    } catch {
+      console.error(JSON.stringify({ level: 'error', msg: 'enqueue_case_failed', case_id: id }));
+    }
     return getCaseView(db, scope, id, permissions);
   }
   if (row.state !== 'failed') {

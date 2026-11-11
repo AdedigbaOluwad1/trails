@@ -763,6 +763,7 @@ export const platformOperators = sqliteTable(
     status: text('status', { enum: ['active', 'disabled'] })
       .notNull()
       .default('active'),
+    passwordHash: text('password_hash'),
     createdAt: integer('created_at').notNull(),
   },
   (t) => [uniqueIndex('platform_operators_email_uniq').on(t.email)],
