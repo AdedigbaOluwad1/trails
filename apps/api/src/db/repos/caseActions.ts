@@ -44,7 +44,9 @@ export async function listActionEvents(db: Db, scope: Scope, actionId: string) {
   return db
     .select()
     .from(actionEvents)
-    .where(and(eq(actionEvents.workspaceId, scope.workspaceId), eq(actionEvents.actionId, actionId)))
+    .where(
+      and(eq(actionEvents.workspaceId, scope.workspaceId), eq(actionEvents.actionId, actionId)),
+    )
     .orderBy(actionEvents.seq);
 }
 
@@ -92,7 +94,9 @@ export async function getWebhookEndpointByName(db: Db, scope: Scope, name: strin
   const rows = await db
     .select()
     .from(webhookEndpoints)
-    .where(and(eq(webhookEndpoints.workspaceId, scope.workspaceId), eq(webhookEndpoints.name, name)))
+    .where(
+      and(eq(webhookEndpoints.workspaceId, scope.workspaceId), eq(webhookEndpoints.name, name)),
+    )
     .limit(1);
   return rows[0];
 }

@@ -22,7 +22,8 @@ export interface BindingContext {
   toolOutputs: ReadonlyMap<string, unknown>;
 }
 
-const ALLOWED_SOURCE = /^(?:case\.[a-z][a-z0-9_.]*|tool\.[a-z][a-z0-9_]*\.[A-Za-z0-9_.]+|action\.id)$/;
+const ALLOWED_SOURCE =
+  /^(?:case\.[a-z][a-z0-9_.]*|tool\.[a-z][a-z0-9_]*\.[A-Za-z0-9_.]+|action\.id)$/;
 
 function scalar(value: unknown): BoundValue | undefined {
   return typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean'

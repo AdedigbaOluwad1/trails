@@ -53,12 +53,8 @@ describe('binding action params', () => {
   });
 
   it('fails when a bound value is missing or not a scalar', () => {
-    expect(() => bindActionParams({ x: { from: 'case.nothing' } }, context)).toThrow(
-      /no value/,
-    );
-    expect(() => bindActionParams({ x: { from: 'case.customer' } }, context)).toThrow(
-      BindingError,
-    );
+    expect(() => bindActionParams({ x: { from: 'case.nothing' } }, context)).toThrow(/no value/);
+    expect(() => bindActionParams({ x: { from: 'case.customer' } }, context)).toThrow(BindingError);
     expect(() => bindActionParams({ x: { from: 'tool.other.status' } }, context)).toThrow(
       BindingError,
     );

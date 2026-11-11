@@ -63,7 +63,11 @@ function toolOutputs(steps: ProposeInput['steps']) {
   for (const step of steps) {
     if (step.kind !== 'tool' || !step.toolName) continue;
     try {
-      const stored = JSON.parse(step.outputJson) as { ok?: unknown; output?: unknown; data?: unknown };
+      const stored = JSON.parse(step.outputJson) as {
+        ok?: unknown;
+        output?: unknown;
+        data?: unknown;
+      };
       if (stored.ok === true) outputs.set(step.toolName, stored.output ?? stored.data);
     } catch {
       continue;
@@ -111,7 +115,12 @@ export async function proposeActions(deps: ExecutorDeps, input: ProposeInput) {
       }
     }
     const payloadHash = await sha256Hex(
-      canonicalJson({ action_key: definition.key, kind: definition.kind, outcome: input.outcome, params }),
+      canonicalJson({
+        action_key: definition.key,
+        kind: definition.kind,
+        outcome: input.outcome,
+        params,
+      }),
     );
     const requiresApproval = definition.requires_approval;
     const row: CaseActionRow = {
@@ -165,7 +174,9 @@ export async function proposeActions(deps: ExecutorDeps, input: ProposeInput) {
 async function definitionOf(deps: ExecutorDeps, action: CaseActionRow) {
   const row = await getCaseById(deps.db, deps.scope, action.caseId);
   if (!row) throw new HttpError(404, 'not_found', 'That case does not exist.');
-  const definition = (await loadDefinition(deps, row)).actions.find((a) => a.key === action.actionKey);
+  const definition = (await loadDefinition(deps, row)).actions.find(
+    (a) => a.key === action.actionKey,
+  );
   if (!definition) throw new HttpError(409, 'invalid_state', 'The action is no longer defined.');
   return { row, definition };
 }
@@ -240,7 +251,10 @@ async function runInternal(
   await transitionAction(deps, action, 'confirmed', approver, { reason: definition.operation });
 }
 
-async function endpointSecret(deps: ExecutorDeps, endpoint: { id: string; secretCiphertext: string; secretIv: string }) {
+async function endpointSecret(
+  deps: ExecutorDeps,
+  endpoint: { id: string; secretCiphertext: string; secretIv: string },
+) {
   const key = await deriveWorkspaceKey(deps.masterKey, deps.scope.workspaceId);
   return openSecret(
     key,
@@ -257,7 +271,11 @@ async function deliver(
 ) {
   const events = await listActionEvents(deps.db, deps.scope, action.id);
   const approver = events.find((e) => e.state === 'approved')?.actor ?? AGENT;
-  const endpoint = await getWebhookEndpointByName(deps.db, deps.scope, definition.delivery.endpoint);
+  const endpoint = await getWebhookEndpointByName(
+    deps.db,
+    deps.scope,
+    definition.delivery.endpoint,
+  );
   let secret: string | null = null;
   if (endpoint && endpoint.status === 'active') {
     try {
@@ -268,7 +286,9 @@ async function deliver(
   }
   if (!endpoint || secret === null) {
     await transitionAction(deps, action, 'failed', approver, { reason: 'endpoint_unavailable' });
-    await transitionAction(deps, action, 'failed_final', approver, { reason: 'endpoint_unavailable' });
+    await transitionAction(deps, action, 'failed_final', approver, {
+      reason: 'endpoint_unavailable',
+    });
     return;
   }
 
@@ -301,10 +321,14 @@ async function deliver(
       detail: { attempt, status: result.status },
     });
     if (attempt === attempts) {
-      await transitionAction(deps, action, 'failed_final', approver, { reason: 'retries_exhausted' });
+      await transitionAction(deps, action, 'failed_final', approver, {
+        reason: 'retries_exhausted',
+      });
       return;
     }
-    await transitionAction(deps, action, 'retrying', approver, { detail: { attempt: attempt + 1 } });
+    await transitionAction(deps, action, 'retrying', approver, {
+      detail: { attempt: attempt + 1 },
+    });
   }
 }
 
@@ -324,11 +348,17 @@ async function confirmedByRead(
       version: target.version,
       connection: target.connection,
       modelArguments: {},
-      facts: { ...(JSON.parse(row.intakeJson) as Record<string, unknown>), amount_minor: row.amountMinor },
+      facts: {
+        ...(JSON.parse(row.intakeJson) as Record<string, unknown>),
+        amount_minor: row.amountMinor,
+      },
     },
   );
   if (!record.ok || record.output === null) return false;
-  return readPath(record.output, definition.confirm_with.expect.path) === definition.confirm_with.expect.eq;
+  return (
+    readPath(record.output, definition.confirm_with.expect.path) ===
+    definition.confirm_with.expect.eq
+  );
 }
 
 async function confirm(
@@ -370,7 +400,8 @@ export async function settleCase(deps: ExecutorDeps, caseId: string) {
   const done = states.every((s) => s === 'confirmed' || s === 'shadow');
   if (done && states.includes('confirmed')) {
     const approvers = events.filter((e) => e.state === 'approved').map((e) => e.actor);
-    const resolver = approvers.length > 0 && approvers.every((a) => a === AGENT) ? 'agent' : 'analyst';
+    const resolver =
+      approvers.length > 0 && approvers.every((a) => a === AGENT) ? 'agent' : 'analyst';
     await updateCase(
       deps.db,
       deps.scope,

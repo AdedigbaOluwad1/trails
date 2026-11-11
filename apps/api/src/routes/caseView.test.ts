@@ -73,6 +73,9 @@ beforeEach(async () => {
       lastSignInAt: NOW,
     })),
   );
+  sqlite
+    .prepare(`update workspaces set shadow_mode = 0, auto_execute_enabled = 1 where id = 'ws_demo'`)
+    .run();
   vi.spyOn(console, 'log').mockImplementation(() => undefined);
   vi.spyOn(console, 'error').mockImplementation(() => undefined);
 });
@@ -174,10 +177,10 @@ describe('GET /cases', () => {
     const resolved = all.items.find((item: { id: string }) => item.id === done.id);
     expect(resolved).toMatchObject({
       case_type: 'payment-not-credited',
-      state: 'resolved',
+      state: 'awaiting_review',
       outcome: 'reverse_debit',
       disposition: 'auto_resolve',
-      pending_action: false,
+      pending_action: true,
     });
     expect(resolved.confidence).toBeCloseTo(0.96);
 
@@ -228,10 +231,16 @@ describe('GET /cases/{id}', () => {
     expect(body).toMatchObject({
       view: 'full',
       id: made.id,
-      state: 'resolved',
-      resolved_by: 'agent',
+      state: 'awaiting_review',
+      resolved_by: null,
       amount_minor: intake.amount_minor,
-      actions: [],
+    });
+    expect(body.actions).toHaveLength(1);
+    expect(body.actions[0]).toMatchObject({
+      action_key: 'post_reversal',
+      kind: 'external',
+      state: 'awaiting_approval',
+      requires_approval: true,
     });
     expect(body.investigation).toMatchObject({
       status: 'completed',
@@ -250,7 +259,7 @@ describe('GET /cases/{id}', () => {
     await investigate(made.id, 0.96);
     const body = await json(await call(`/cases/${made.id}`, '810003'));
     expect(body.view).toBe('support');
-    expect(body).toMatchObject({ outcome: 'reverse_debit', state: 'resolved' });
+    expect(body).toMatchObject({ outcome: 'reverse_debit', state: 'awaiting_review' });
     expect(body).not.toHaveProperty('intake');
     expect(body).not.toHaveProperty('investigation');
     expect(body).not.toHaveProperty('amount_minor');
