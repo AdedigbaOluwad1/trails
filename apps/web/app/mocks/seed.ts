@@ -333,8 +333,15 @@ export function fullCase(item: CaseListItem): CaseDetail {
     case_type: item.case_type,
     case_type_name: item.case_type_name,
     case_type_version_id: 'ctv_1',
+    case_type_version: 1,
     external_ref: item.external_ref,
     state: item.state,
+    masked_fields: [],
+    outcomes: [
+      { key: 'reverse_debit', label: 'Reverse the debit' },
+      { key: 'manual_review', label: 'Manual review' },
+    ],
+    notes: [],
     intake: {
       reference: item.external_ref,
       amount_minor: item.amount_minor,
@@ -456,6 +463,7 @@ function action(
   return {
     id,
     case_id: caseId,
+    case_ref: null,
     investigation_id: `inv_${caseId}`,
     action_key: 'reverse_debit',
     kind: 'external',

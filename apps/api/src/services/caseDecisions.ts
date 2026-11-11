@@ -128,7 +128,12 @@ export async function addNote(deps: DecisionDeps, id: string, note: string) {
   const entry = await appendEntry(
     deps.db,
     deps.scope,
-    { kind: 'analyst_action', caseId: id, payload: { action: 'note', actor: deps.actor, note } },
+    {
+      kind: 'analyst_action',
+      caseId: id,
+      input: { action: 'note', actor: deps.actor, note },
+      payload: { action: 'note', actor: deps.actor, note },
+    },
     { now: deps.now },
   );
   return { id: entry.id, author: deps.actor, note, created_at: entry.createdAt };

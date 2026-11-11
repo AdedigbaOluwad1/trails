@@ -8,18 +8,21 @@ import {
   useGetCase,
   useGetCaseTrace,
   useOverrideCaseDecision,
+  useRetryCaseInvestigation,
 } from '~/api/generated/cases/cases';
 import { useGetLedgerStatus } from '~/api/generated/ledger/ledger';
 import type { CaseDetail, VerifiedEvidence } from '~/api/generated/model';
 import { ApiError } from '~/api/errors';
 import { ActionStatePill, ShadowBadge } from '~/components/actions/action-state';
-import { NoteForm } from '~/components/case/notes';
+import { NoteForm, NotesList } from '~/components/case/notes';
+import { RevealValue } from '~/components/case/reveal-value';
 import { ReasonDialog } from '~/components/ui/reason-dialog';
 import { SupportCaseView } from '~/components/case/support-view';
 import { Banner } from '~/components/ui/banner';
 import { Button, buttonStyles } from '~/components/ui/button';
 import { ErrorCard } from '~/components/ui/error-card';
-import { Field, Input } from '~/components/ui/field';
+import { Field } from '~/components/ui/field';
+import { Select } from '~/components/ui/select';
 import { Money } from '~/components/ui/money';
 import { PageHeader } from '~/components/ui/page-header';
 import { RelativeTime } from '~/components/ui/relative-time';
@@ -116,6 +119,7 @@ function FullCase({ view }: { view: CaseDetail }) {
   const permissions = usePermissions();
   const override = useOverrideCaseDecision();
   const escalate = useEscalateCase();
+  const retry = useRetryCaseInvestigation();
   const ledger = useGetLedgerStatus({ query: { enabled: permissions.has('ledger.view') } });
   const [dialog, setDialog] = useState<'override' | 'escalate' | null>(null);
   const [outcome, setOutcome] = useState('');
@@ -129,7 +133,7 @@ function FullCase({ view }: { view: CaseDetail }) {
     setOutcome('');
     setError(null);
   };
-  const outcomeValid = /^[a-z][a-z0-9_]{1,63}$/.test(outcome);
+  const outcomeValid = view.outcomes.some((option) => option.key === outcome);
   const navigate = useNavigate();
   const canOverride = permissions.has('decisions.override') && decision !== null;
   const canEscalate = permissions.has('cases.escalate');
@@ -153,9 +157,34 @@ function FullCase({ view }: { view: CaseDetail }) {
     <>
       <PageHeader
         title={view.external_ref ?? view.id}
-        subtitle={`${view.case_type_name} · version ${shortId(view.case_type_version_id)}`}
+        subtitle={
+          view.case_type_version === null
+            ? view.case_type_name
+            : `${view.case_type_name} · v${view.case_type_version}`
+        }
         actions={
           <>
+            {permissions.has('cases.escalate') && view.state === 'failed' ? (
+              <Button
+                variant="secondary"
+                loading={retry.isPending}
+                loadingLabel="Retrying…"
+                onClick={() =>
+                  retry.mutate(
+                    { id: view.id },
+                    {
+                      onSuccess: () => {
+                        void client.invalidateQueries({ queryKey: getGetCaseQueryKey(view.id) });
+                        toast.success('The case is queued for another attempt.');
+                      },
+                      onError: (c) => toast.error(messageOf(c, 'The case could not be retried.')),
+                    },
+                  )
+                }
+              >
+                Retry investigation
+              </Button>
+            ) : null}
             {permissions.has('cases.escalate') ? (
               <Button
                 variant="secondary"
@@ -206,7 +235,7 @@ function FullCase({ view }: { view: CaseDetail }) {
           This case's record cannot be treated as clean until the break is explained.
         </Banner>
       ) : null}
-      {investigation && !investigation.evidence_valid ? (
+      {decision && investigation && !investigation.evidence_valid ? (
         <Banner variant="warning" title="Some evidence could not be verified" className="mb-6">
           This decision cannot resolve the case on its own. A person has to look at it.
         </Banner>
@@ -334,7 +363,20 @@ function FullCase({ view }: { view: CaseDetail }) {
               {Object.entries(view.intake).map(([key, value]) => (
                 <div key={key} className="contents">
                   <dt className="text-text-3">{key.replaceAll('_', ' ')}</dt>
-                  <dd>{typeof value === 'object' ? JSON.stringify(value) : String(value)}</dd>
+                  <dd>
+                    {view.masked_fields.includes(key) && permissions.has('values.reveal') ? (
+                      <RevealValue
+                        caseId={view.id}
+                        field={key}
+                        masked={String(value)}
+                        label={key.replaceAll('_', ' ')}
+                      />
+                    ) : typeof value === 'object' ? (
+                      JSON.stringify(value)
+                    ) : (
+                      String(value)
+                    )}
+                  </dd>
                 </div>
               ))}
             </dl>
@@ -348,9 +390,14 @@ function FullCase({ view }: { view: CaseDetail }) {
         </TabsContent>
 
         <TabsContent value="notes" className="mt-6">
-          <SectionCard title="Add a note">
-            <NoteForm caseId={view.id} />
-          </SectionCard>
+          <div className="flex flex-col gap-6">
+            <SectionCard title="Notes" description="Newest first.">
+              <NotesList notes={view.notes} />
+            </SectionCard>
+            <SectionCard title="Add a note">
+              <NoteForm caseId={view.id} />
+            </SectionCard>
+          </div>
         </TabsContent>
       </Tabs>
 
@@ -363,15 +410,22 @@ function FullCase({ view }: { view: CaseDetail }) {
         error={error}
         extraValid={outcomeValid}
         extra={
-          <Field label="New outcome" hint="The outcome key, for example manual_review.">
+          <Field label="New outcome">
             {({ id, describedBy }) => (
-              <Input
+              <Select
                 id={id}
                 aria-describedby={describedBy}
-                className="font-mono"
+                className="w-full"
                 value={outcome}
                 onChange={(e) => setOutcome(e.target.value)}
-              />
+              >
+                <option value="">Choose an outcome</option>
+                {view.outcomes.map((option) => (
+                  <option key={option.key} value={option.key}>
+                    {option.label}
+                  </option>
+                ))}
+              </Select>
             )}
           </Field>
         }

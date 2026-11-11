@@ -20,7 +20,7 @@ import {
   useUpdateWebhook,
 } from '~/api/generated/settings/settings';
 import { WebhookEndpointEventsItem, type WebhookEndpoint } from '~/api/generated/model';
-import { useProfiles } from '~/api/hooks';
+import { useProfiles, useTestProfile } from '~/api/hooks';
 import { ApiError } from '~/api/errors';
 import { AppIcon } from '~/components/app-icon';
 import { SecretOnce } from '~/components/settings/secret-once';
@@ -54,6 +54,12 @@ function ModelTab() {
   const selected = useGetModelProfile();
   const set = useSetModelProfile();
   const [confirm, setConfirm] = useState<string | null>(null);
+  const test = useTestProfile();
+  const [testResult, setTestResult] = useState<{
+    ok: boolean;
+    latency?: number;
+    error?: string;
+  } | null>(null);
 
   if (profiles.isError || selected.isError) {
     return (
@@ -83,6 +89,16 @@ function ModelTab() {
     );
 
   const target = profiles.data.find((p) => p.name === confirm);
+
+  const runTest = () => {
+    setTestResult(null);
+    test.mutate(selected.data.active_profile, {
+      onSuccess: (result) =>
+        setTestResult({ ok: result.ok, latency: result.latency_ms, error: result.error }),
+      onError: (c) =>
+        setTestResult({ ok: false, error: messageOf(c, 'The test could not be run.') }),
+    });
+  };
 
   return (
     <SectionCard
@@ -122,6 +138,25 @@ function ModelTab() {
           );
         })}
       </fieldset>
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <Button
+          variant="secondary"
+          size="sm"
+          loading={test.isPending}
+          loadingLabel="Testing…"
+          onClick={runTest}
+        >
+          Test connection
+        </Button>
+        {testResult ? (
+          <p
+            role="status"
+            className={testResult.ok ? 'text-small text-success' : 'text-small text-danger'}
+          >
+            {testResult.ok ? `Connected · ${testResult.latency} ms` : testResult.error}
+          </p>
+        ) : null}
+      </div>
       <Dialog
         open={target !== undefined}
         onOpenChange={(open) => {

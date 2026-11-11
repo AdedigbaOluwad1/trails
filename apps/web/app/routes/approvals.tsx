@@ -132,7 +132,7 @@ export default function Approvals() {
             <li
               key={action.id}
               tabIndex={0}
-              aria-label={`${action.action_key.replaceAll('_', ' ')} for case ${action.case_id}`}
+              aria-label={`${action.action_key.replaceAll('_', ' ')} for case ${action.case_ref ?? action.case_id}`}
               onKeyDown={(event) => {
                 if (event.target !== event.currentTarget || !actionable(action)) return;
                 if (event.key.toLowerCase() === 'a') setApproving(action);
@@ -151,7 +151,7 @@ export default function Approvals() {
                   to={`/dashboard/cases/${action.case_id}`}
                   className="text-small text-text-2 hover:underline"
                 >
-                  Case {action.case_id}
+                  Case {action.case_ref ?? action.case_id}
                 </Link>
                 <RelativeTime at={action.created_at} className="ml-auto text-small text-text-3" />
               </div>

@@ -52,15 +52,18 @@ export type AnyRole = StaffRole | Role;
 export const ROLE_LABELS: Record<AnyRole, string> = {
   admin: 'Admin',
   analyst: 'Analyst',
-  viewer: 'Viewer',
+  viewer: 'Support',
   support: 'Support',
   platform_operator: 'Platform operator',
 };
 
 export const ROLE_SUMMARIES: Record<AnyRole, string> = {
-  admin: 'Act on cases, change settings, use demo tools and manage the team.',
-  analyst: 'Act on cases: approve, override, escalate and edit customer messages.',
-  viewer: 'See cases, traces and the audit trail. Cannot act or change anything.',
+  admin:
+    'Set up tools, connections and case types, manage the team and settings, and see everything.',
+  analyst:
+    'Work cases: review decisions, approve actions, override, escalate and reveal masked values.',
+  viewer:
+    'Open cases and answer customers from status and outcomes. No evidence, decisions or settings.',
   support: 'See case status and outcomes to answer customers. No evidence or decisions.',
   platform_operator: 'Run the service. Sees health and usage counts, never tenant content.',
 };

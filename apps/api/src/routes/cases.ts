@@ -1,6 +1,9 @@
 import { createRoute, z } from '@hono/zod-openapi';
 import { COMMON_ERRORS, errorResponse } from '../errors';
-import { requireApiKey, requirePermission, requireWorkspacePermission } from '../middleware/auth';
+import { createMiddleware } from 'hono/factory';
+import { HttpError } from '../errors';
+import { requirePermission, requireWorkspacePermission } from '../middleware/auth';
+import type { HonoEnv } from '../types';
 import {
   caseListQuerySchema,
   casePageSchema,
@@ -20,13 +23,22 @@ const json = <T extends z.ZodType>(description: string, schema: T) => ({
   content: { 'application/json': { schema } },
 });
 
+const apiKeyOrStaff = createMiddleware<HonoEnv>(async (c, next) => {
+  if (c.get('apiKeyId')) return next();
+  const role = c.get('user')?.role;
+  if (!role || !sessionPermissions(role).includes('cases.create')) {
+    throw new HttpError(401, 'unauthorized', 'Send an API key as a bearer token.');
+  }
+  return next();
+});
+
 const createCaseRoute = createRoute({
   method: 'post',
   path: '/cases',
   operationId: 'createCase',
   tags: ['Cases'],
   summary: 'Create a case. Repeating the idempotency key returns the first case',
-  middleware: [requireApiKey],
+  middleware: [apiKeyOrStaff],
   request: {
     headers: z.object({
       'idempotency-key': z

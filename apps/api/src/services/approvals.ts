@@ -30,10 +30,12 @@ async function view(
   kinds: Map<string, 'external' | 'internal'>,
 ) {
   const investigation = await getLatestInvestigationForCase(db, scope, action.caseId);
+  const row = await getCaseById(db, scope, action.caseId);
   return presentAction(
     { action, events },
     kinds.get(action.actionKey) ?? 'internal',
     investigation?.reasoning ?? '',
+    row?.externalRef ?? null,
   );
 }
 

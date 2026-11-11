@@ -17,6 +17,7 @@ import { listSteps } from '../db/repos/steps';
 import { HttpError } from '../errors';
 import type { PERMISSION_NAMES } from '../schemas/access';
 import { caseTypeDefinitionSchema } from '../schemas/caseTypes';
+import { maskText } from '../gateway/mask';
 
 type InvestigationRow =
   Awaited<ReturnType<typeof latestInvestigationsForCases>> extends Map<string, infer Row>
@@ -153,10 +154,16 @@ async function investigationSummary(db: Db, scope: Scope, investigation: Investi
   };
 }
 
-export function presentAction(item: CaseAction, kind: 'external' | 'internal', summary: string) {
+export function presentAction(
+  item: CaseAction,
+  kind: 'external' | 'internal',
+  summary: string,
+  caseRef: string | null = null,
+) {
   return {
     id: item.action.id,
     case_id: item.action.caseId,
+    case_ref: caseRef,
     investigation_id: item.action.investigationId,
     action_key: item.action.actionKey,
     kind,
@@ -218,6 +225,11 @@ export async function getCaseView(
   const kinds = new Map(
     (definition?.success ? definition.data.actions : []).map((action) => [action.key, action.kind]),
   );
+  const sensitive = new Set(
+    (definition?.success ? definition.data.intake.fields : [])
+      .filter((field) => field.sensitive)
+      .map((field) => field.key),
+  );
   const [investigation, actions, entries] = await Promise.all([
     latest ? investigationSummary(db, scope, latest) : Promise.resolve(null),
     actionsWithEvents(db, scope, [row.id]),
@@ -229,9 +241,41 @@ export async function getCaseView(
     case_type: caseTypeKey,
     case_type_name: caseTypeName,
     case_type_version_id: row.caseTypeVersionId,
+    case_type_version: version?.version ?? null,
     external_ref: row.externalRef,
     state: row.state,
-    intake: parseJson<Record<string, unknown>>(row.intakeJson, {}),
+    intake: Object.fromEntries(
+      Object.entries(parseJson<Record<string, unknown>>(row.intakeJson, {})).map(([key, value]) => [
+        key,
+        sensitive.has(key) && (typeof value === 'string' || typeof value === 'number')
+          ? maskText(String(value))
+          : value,
+      ]),
+    ),
+    masked_fields: [...sensitive],
+    outcomes: (definition?.success ? definition.data.outcomes : []).map((o) => ({
+      key: o.key,
+      label: o.label,
+    })),
+    notes: entries
+      .filter((entry) => entry.kind === 'analyst_action')
+      .flatMap((entry) => {
+        const input = parseJson<{ action?: string; actor?: string; note?: string }>(
+          entry.inputJson,
+          {},
+        );
+        return input.action === 'note' && typeof input.note === 'string'
+          ? [
+              {
+                id: entry.id,
+                author: input.actor ?? 'unknown',
+                note: input.note,
+                created_at: entry.createdAt,
+              },
+            ]
+          : [];
+      })
+      .reverse(),
     amount_minor: row.amountMinor,
     resolved_by: row.resolvedBy,
     resolved_at: row.resolvedAt,
@@ -240,7 +284,12 @@ export async function getCaseView(
     updated_at: row.updatedAt,
     investigation,
     actions: actions.map((item) =>
-      presentAction(item, kinds.get(item.action.actionKey) ?? 'internal', latest?.reasoning ?? ''),
+      presentAction(
+        item,
+        kinds.get(item.action.actionKey) ?? 'internal',
+        latest?.reasoning ?? '',
+        row.externalRef,
+      ),
     ),
     message_to_requester: latest?.customerMessage ?? null,
     ledger_entry_count: entries.length,

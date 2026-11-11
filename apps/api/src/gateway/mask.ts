@@ -3,6 +3,10 @@ export function maskAccount(value: string): string {
   return digits.length >= 4 ? `****${digits.slice(-4)}` : '****';
 }
 
+export function maskText(value: string): string {
+  return value.length > 4 ? `****${value.slice(-4)}` : '****';
+}
+
 export function maskName(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return '';

@@ -90,6 +90,10 @@ export const investigationSummarySchema = z
   })
   .openapi('InvestigationSummary');
 
+export const caseNoteSchema = z
+  .object({ id: z.string(), author: z.string(), note: z.string(), created_at: epochMs })
+  .openapi('CaseNote');
+
 export const caseDetailSchema = z
   .object({
     view: z.literal('full'),
@@ -97,9 +101,13 @@ export const caseDetailSchema = z
     case_type: kebabKey,
     case_type_name: z.string(),
     case_type_version_id: z.string(),
+    case_type_version: z.number().int().nullable(),
     external_ref: z.string().nullable(),
     state: caseStateSchema,
     intake: jsonRecord,
+    masked_fields: z.array(z.string()),
+    outcomes: z.array(z.object({ key: snakeKey, label: z.string() })),
+    notes: z.array(caseNoteSchema),
     amount_minor: minorUnits.nullable(),
     resolved_by: z.enum(RESOLVERS).nullable(),
     resolved_at: epochMs.nullable(),
@@ -180,10 +188,6 @@ export const revealBodySchema = z
 export const revealResultSchema = z
   .object({ field: z.string(), value: z.string(), logged_at: epochMs })
   .openapi('RevealResult');
-
-export const caseNoteSchema = z
-  .object({ id: z.string(), author: z.string(), note: z.string(), created_at: epochMs })
-  .openapi('CaseNote');
 
 export const approvalQueueQuerySchema = z.object({
   state: z.enum(['awaiting_approval', 'shadow', 'all']).default('awaiting_approval'),
