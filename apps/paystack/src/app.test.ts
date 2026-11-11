@@ -157,4 +157,15 @@ describe('paystack simulator', () => {
     expect(results[0]).toMatchObject({ status: 201, case_id: 'cas_1' });
     expect(calls[0]!.signature).toBe(`sha256=${await hmac('whsec_in', calls[0]!.body)}`);
   });
+
+  it('serves a dashboard with the disputes', async () => {
+    const { app } = setup();
+    const res = await app.fetch(new Request('http://ps.test/'));
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-type')).toContain('text/html');
+    const page = await res.text();
+    expect(page).toContain('Disputes raised by customers');
+    expect(page).toContain('Adaeze Okonkwo');
+    expect(page).toContain('Not linked');
+  });
 });

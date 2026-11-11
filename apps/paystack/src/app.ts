@@ -1,3 +1,4 @@
+import { renderDashboard } from './dashboard';
 import { buildWorld, type Dispute, type Transaction, type World } from './data';
 
 export interface PaystackOptions {
@@ -39,11 +40,6 @@ async function hmacHex(secret: string, body: string) {
 function fail(status: number, code: string, message: string) {
   return Response.json({ status: false, error: { code, message } }, { status });
 }
-
-const html = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-
-const naira = (minor: number) =>
-  `₦${(minor / 100).toLocaleString('en-NG', { minimumFractionDigits: 2 })}`;
 
 export function createPaystack(options: PaystackOptions) {
   const clock = () => (options.now ?? Date.now)();
@@ -195,26 +191,29 @@ export function createPaystack(options: PaystackOptions) {
   }
 
   function dashboard() {
-    const rows = world.disputes
-      .map((d: Dispute) => {
-        const t = transactionOf(d.transaction)!;
-        const c = customerOf(d.customer)!;
+    return renderDashboard({
+      linked: link !== null,
+      transactions: world.transactions.length,
+      disputes: world.disputes.map((d: Dispute) => {
         const push = sent.get(d.id);
-        const refunded = world.ledger.some(
-          (l) =>
-            l.reference === d.transaction &&
-            (l.entry_type === 'refund' || l.entry_type === 'reversal'),
-        );
-        return `<tr><td>${html(d.id)}</td><td>${html(c.name)}</td><td>${html(t.reference)}</td><td>${naira(d.amount_minor)}</td><td>${html(d.reason)}</td><td>${push ? `sent (${push.status ?? 'error'})` : 'not sent'}</td><td>${refunded ? 'money returned' : '—'}</td></tr>`;
-      })
-      .join('');
-    const actions = [...received.values()]
-      .map(
-        (a) =>
-          `<tr><td>${html(a.id)}</td><td>${html(a.action_key)}</td><td>${html(a.transaction)}</td><td>${naira(a.amount_minor)}</td><td>${html(a.refund_reference)}</td></tr>`,
-      )
-      .join('');
-    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Paystack (simulated client)</title><style>body{font:14px system-ui;margin:32px;color:#0b1f3a}h1{font-size:20px}table{border-collapse:collapse;width:100%;margin:12px 0 28px}th,td{border-bottom:1px solid #e3e8ef;padding:8px;text-align:left}th{font-size:12px;color:#5b6b82}.pill{display:inline-block;padding:2px 8px;border-radius:99px;background:#eef2f7}</style></head><body><h1>Paystack <span class="pill">simulated client</span></h1><p>Linked to Trails: ${link ? 'yes' : 'no'}. ${world.transactions.length} transactions, ${world.disputes.length} disputes.</p><h2>Disputes raised by customers</h2><table><tr><th>Dispute</th><th>Customer</th><th>Transaction</th><th>Amount</th><th>Reason</th><th>Sent to Trails</th><th>Outcome</th></tr>${rows}</table><h2>Actions received from Trails</h2><table><tr><th>Action</th><th>Key</th><th>Transaction</th><th>Amount</th><th>Refund</th></tr>${actions || '<tr><td colspan="5">None yet.</td></tr>'}</table></body></html>`;
+        return {
+          id: d.id,
+          customer: customerOf(d.customer)?.name ?? d.customer,
+          reference: d.transaction,
+          amount_minor: d.amount_minor,
+          reason: d.reason,
+          scenario: d.scenario,
+          transaction_status: transactionOf(d.transaction)?.status ?? 'unknown',
+          sent: push ? `sent (${push.status ?? 'error'})` : 'not sent',
+          returned: world.ledger.some(
+            (l) =>
+              l.reference === d.transaction &&
+              (l.entry_type === 'refund' || l.entry_type === 'reversal'),
+          ),
+        };
+      }),
+      actions: [...received.values()],
+    });
   }
 
   async function handle(request: Request): Promise<Response> {
