@@ -1,40 +1,66 @@
-import { and, asc, desc, eq, gt } from 'drizzle-orm';
+import type { AgentStepKind, LedgerKind } from '@trails/shared';
 import type { Db } from '../client';
 import type { Scope } from '../scope';
-import { agentSteps } from '../schema';
+import { listInvestigationEntries, type LedgerEntryRow } from './ledger';
 
-export type NewAgentStep = Omit<typeof agentSteps.$inferInsert, 'workspaceId'>;
-export type AgentStepRow = typeof agentSteps.$inferSelect;
-
-export async function insertStep(db: Db, scope: Scope, row: NewAgentStep) {
-  await db.insert(agentSteps).values({ ...row, workspaceId: scope.workspaceId });
+export interface AgentStepRow {
+  id: string;
+  workspaceId: string;
+  investigationId: string;
+  seq: number;
+  wsSeq: number;
+  kind: AgentStepKind;
+  toolName: string | null;
+  toolVersionId: string | null;
+  inputJson: string;
+  outputJson: string;
+  latencyMs: number;
+  prevHash: string;
+  hash: string;
+  createdAt: number;
 }
 
-export async function listSteps(db: Db, scope: Scope, investigationId: string, afterSeq = 0) {
-  return db
-    .select()
-    .from(agentSteps)
-    .where(
-      and(
-        eq(agentSteps.workspaceId, scope.workspaceId),
-        eq(agentSteps.investigationId, investigationId),
-        gt(agentSteps.seq, afterSeq),
-      ),
-    )
-    .orderBy(asc(agentSteps.seq));
+const STEP_KINDS: Partial<Record<LedgerKind, AgentStepKind>> = {
+  system: 'system',
+  model: 'model',
+  tool_result: 'tool',
+};
+
+function toStep(entry: LedgerEntryRow, kind: AgentStepKind, seq: number): AgentStepRow {
+  return {
+    id: entry.id,
+    workspaceId: entry.workspaceId,
+    investigationId: entry.investigationId ?? '',
+    seq,
+    wsSeq: entry.wsSeq,
+    kind,
+    toolName: entry.tool,
+    toolVersionId: entry.toolVersionId,
+    inputJson: entry.inputJson,
+    outputJson: entry.outputJson,
+    latencyMs: entry.latencyMs,
+    prevHash: entry.wsPrevHash,
+    hash: entry.hash,
+    createdAt: entry.createdAt,
+  };
+}
+
+export async function listSteps(
+  db: Db,
+  scope: Scope,
+  investigationId: string,
+  afterSeq = 0,
+): Promise<AgentStepRow[]> {
+  const entries = await listInvestigationEntries(db, scope, investigationId);
+  const steps: AgentStepRow[] = [];
+  for (const entry of entries) {
+    const kind = STEP_KINDS[entry.kind];
+    if (kind) steps.push(toStep(entry, kind, steps.length + 1));
+  }
+  return steps.filter((step) => step.seq > afterSeq);
 }
 
 export async function getLastStep(db: Db, scope: Scope, investigationId: string) {
-  const rows = await db
-    .select()
-    .from(agentSteps)
-    .where(
-      and(
-        eq(agentSteps.workspaceId, scope.workspaceId),
-        eq(agentSteps.investigationId, investigationId),
-      ),
-    )
-    .orderBy(desc(agentSteps.seq))
-    .limit(1);
-  return rows[0];
+  const steps = await listSteps(db, scope, investigationId);
+  return steps[steps.length - 1];
 }

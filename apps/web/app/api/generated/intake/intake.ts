@@ -29,9 +29,10 @@ import type {
   CreatedIntakeEndpoint,
   Error,
   IntakeEndpointList,
+  IntakeIgnored,
   IntakeMappingPreview,
   IntakeMappingPreviewBody,
-  ProviderPayload
+  ReceiveIntakeWebhookBody
 } from '../model';
 
 import { apiFetch } from '../../fetcher';
@@ -70,7 +71,6 @@ export const getListIntakeEndpointsUrl = () => {
 }
 
 /**
- * Contract only until I02 lands. Requires case_types.manage.
  * @summary Inbound endpoints that map a provider payload to a case
  */
 export const listIntakeEndpoints = async ( options?: Parameters<typeof apiFetch>[1]): Promise<IntakeEndpointList> => {
@@ -117,10 +117,7 @@ export type ListIntakeEndpointsQueryResult = NonNullable<Awaited<ReturnType<type
 export type ListIntakeEndpointsQueryError = ErrorType<Error>
 
 
-/**
- * Contract only until I02 lands. Requires case_types.manage.
- * @summary Inbound endpoints that map a provider payload to a case
- */
+/** @summary Inbound endpoints that map a provider payload to a case */
 export function useListIntakeEndpoints<TData = Awaited<ReturnType<typeof listIntakeEndpoints>>, TError = ErrorType<Error>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listIntakeEndpoints>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -131,10 +128,7 @@ export function useListIntakeEndpoints<TData = Awaited<ReturnType<typeof listInt
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * Contract only until I02 lands. Requires case_types.manage.
- * @summary Inbound endpoints that map a provider payload to a case
- */
+/** @summary Inbound endpoints that map a provider payload to a case */
 export function useListIntakeEndpoints<TData = Awaited<ReturnType<typeof listIntakeEndpoints>>, TError = ErrorType<Error>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listIntakeEndpoints>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -145,18 +139,12 @@ export function useListIntakeEndpoints<TData = Awaited<ReturnType<typeof listInt
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * Contract only until I02 lands. Requires case_types.manage.
- * @summary Inbound endpoints that map a provider payload to a case
- */
+/** @summary Inbound endpoints that map a provider payload to a case */
 export function useListIntakeEndpoints<TData = Awaited<ReturnType<typeof listIntakeEndpoints>>, TError = ErrorType<Error>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listIntakeEndpoints>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * Contract only until I02 lands. Requires case_types.manage.
- * @summary Inbound endpoints that map a provider payload to a case
- */
+/** @summary Inbound endpoints that map a provider payload to a case */
 export function useListIntakeEndpoints<TData = Awaited<ReturnType<typeof listIntakeEndpoints>>, TError = ErrorType<Error>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listIntakeEndpoints>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
@@ -183,8 +171,7 @@ export const getCreateIntakeEndpointUrl = () => {
 }
 
 /**
- * Contract only until I02 lands. Requires case_types.manage.
- * @summary Create an inbound endpoint with a field mapping
+ * @summary Create an inbound endpoint with a field mapping. The signing secret is shown once
  */
 export const createIntakeEndpoint = async (createIntakeEndpointBody: CreateIntakeEndpointBody, options?: Parameters<typeof apiFetch>[1]): Promise<CreatedIntakeEndpoint> => {
 
@@ -249,10 +236,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreateIntakeEndpointMutationError = ErrorType<Error>
     export type CreateIntakeEndpointMutationVariables = {data: BodyType<CreateIntakeEndpointBody>}
 
-    /**
- * Contract only until I02 lands. Requires case_types.manage.
- * @summary Create an inbound endpoint with a field mapping
- */
+    /** @summary Create an inbound endpoint with a field mapping. The signing secret is shown once */
 export const useCreateIntakeEndpoint = <TError = ErrorType<Error>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createIntakeEndpoint>>, TError,CreateIntakeEndpointMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -272,7 +256,6 @@ export const useCreateIntakeEndpoint = <TError = ErrorType<Error>,
 }
 
 /**
- * Contract only until I02 lands. Requires case_types.manage.
  * @summary Show what a sample payload would map to, without creating a case
  */
 export const previewIntakeMapping = async (intakeMappingPreviewBody: IntakeMappingPreviewBody, options?: Parameters<typeof apiFetch>[1]): Promise<IntakeMappingPreview> => {
@@ -338,10 +321,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type PreviewIntakeMappingMutationError = ErrorType<Error>
     export type PreviewIntakeMappingMutationVariables = {data: BodyType<IntakeMappingPreviewBody>}
 
-    /**
- * Contract only until I02 lands. Requires case_types.manage.
- * @summary Show what a sample payload would map to, without creating a case
- */
+    /** @summary Show what a sample payload would map to, without creating a case */
 export const usePreviewIntakeMapping = <TError = ErrorType<Error>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof previewIntakeMapping>>, TError,PreviewIntakeMappingMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -361,11 +341,10 @@ export const usePreviewIntakeMapping = <TError = ErrorType<Error>,
 }
 
 /**
- * Contract only until I02 lands. Requires signed_webhook.
  * @summary Receive a provider webhook and map it to a case
  */
 export const receiveIntakeWebhook = async (endpointId: string,
-    providerPayload: ProviderPayload, options?: Parameters<typeof apiFetch>[1]): Promise<CreateCaseResult> => {
+    receiveIntakeWebhookBody?: ReceiveIntakeWebhookBody, options?: Parameters<typeof apiFetch>[1]): Promise<CreateCaseResult | IntakeIgnored> => {
 
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
@@ -381,12 +360,12 @@ export const receiveIntakeWebhook = async (endpointId: string,
     }
     return headers;
   };
-return apiFetch<CreateCaseResult>(getReceiveIntakeWebhookUrl(endpointId),
+return apiFetch<CreateCaseResult | IntakeIgnored>(getReceiveIntakeWebhookUrl(endpointId),
   {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(providerPayload)
+    body: JSON.stringify(receiveIntakeWebhookBody)
   }
 );}
 
@@ -424,14 +403,11 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type ReceiveIntakeWebhookMutationResult = NonNullable<Awaited<ReturnType<typeof receiveIntakeWebhook>>>
-    export type ReceiveIntakeWebhookMutationBody = BodyType<ProviderPayload>
+    export type ReceiveIntakeWebhookMutationBody = BodyType<ReceiveIntakeWebhookBody> | undefined
     export type ReceiveIntakeWebhookMutationError = ErrorType<Error>
-    export type ReceiveIntakeWebhookMutationVariables = {endpointId: string;data: BodyType<ProviderPayload>}
+    export type ReceiveIntakeWebhookMutationVariables = {endpointId: string;data?: BodyType<ReceiveIntakeWebhookBody>}
 
-    /**
- * Contract only until I02 lands. Requires signed_webhook.
- * @summary Receive a provider webhook and map it to a case
- */
+    /** @summary Receive a provider webhook and map it to a case */
 export const useReceiveIntakeWebhook = <TError = ErrorType<Error>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof receiveIntakeWebhook>>, TError,ReceiveIntakeWebhookMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<

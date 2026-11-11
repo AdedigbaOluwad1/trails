@@ -66,7 +66,7 @@ export const getGetLedgerStatusUrl = () => {
 }
 
 /**
- * Contract only until L07 lands. Requires ledger.view.
+ * Requires ledger.view.
  * @summary Last verification, last block and last anchor of each kind
  */
 export const getLedgerStatus = async ( options?: Parameters<typeof apiFetch>[1]): Promise<LedgerStatus> => {
@@ -114,7 +114,7 @@ export type GetLedgerStatusQueryError = ErrorType<Error>
 
 
 /**
- * Contract only until L07 lands. Requires ledger.view.
+ * Requires ledger.view.
  * @summary Last verification, last block and last anchor of each kind
  */
 export function useGetLedgerStatus<TData = Awaited<ReturnType<typeof getLedgerStatus>>, TError = ErrorType<Error>>(
@@ -128,7 +128,7 @@ export function useGetLedgerStatus<TData = Awaited<ReturnType<typeof getLedgerSt
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Contract only until L07 lands. Requires ledger.view.
+ * Requires ledger.view.
  * @summary Last verification, last block and last anchor of each kind
  */
 export function useGetLedgerStatus<TData = Awaited<ReturnType<typeof getLedgerStatus>>, TError = ErrorType<Error>>(
@@ -142,7 +142,7 @@ export function useGetLedgerStatus<TData = Awaited<ReturnType<typeof getLedgerSt
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Contract only until L07 lands. Requires ledger.view.
+ * Requires ledger.view.
  * @summary Last verification, last block and last anchor of each kind
  */
 export function useGetLedgerStatus<TData = Awaited<ReturnType<typeof getLedgerStatus>>, TError = ErrorType<Error>>(
@@ -150,7 +150,7 @@ export function useGetLedgerStatus<TData = Awaited<ReturnType<typeof getLedgerSt
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Contract only until L07 lands. Requires ledger.view.
+ * Requires ledger.view.
  * @summary Last verification, last block and last anchor of each kind
  */
 export function useGetLedgerStatus<TData = Awaited<ReturnType<typeof getLedgerStatus>>, TError = ErrorType<Error>>(
@@ -186,7 +186,7 @@ export const getVerifyLedgerUrl = (params?: VerifyLedgerParams,) => {
 }
 
 /**
- * Contract only until L07 lands. Requires ledger.verify.
+ * Requires ledger.verify.
  * @summary Verify both chains, blocks, signatures and anchors over a range
  */
 export const verifyLedger = async (params?: VerifyLedgerParams, options?: Parameters<typeof apiFetch>[1]): Promise<VerifyResult> => {
@@ -234,7 +234,7 @@ export type VerifyLedgerQueryError = ErrorType<Error>
 
 
 /**
- * Contract only until L07 lands. Requires ledger.verify.
+ * Requires ledger.verify.
  * @summary Verify both chains, blocks, signatures and anchors over a range
  */
 export function useVerifyLedger<TData = Awaited<ReturnType<typeof verifyLedger>>, TError = ErrorType<Error>>(
@@ -248,7 +248,7 @@ export function useVerifyLedger<TData = Awaited<ReturnType<typeof verifyLedger>>
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Contract only until L07 lands. Requires ledger.verify.
+ * Requires ledger.verify.
  * @summary Verify both chains, blocks, signatures and anchors over a range
  */
 export function useVerifyLedger<TData = Awaited<ReturnType<typeof verifyLedger>>, TError = ErrorType<Error>>(
@@ -262,7 +262,7 @@ export function useVerifyLedger<TData = Awaited<ReturnType<typeof verifyLedger>>
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Contract only until L07 lands. Requires ledger.verify.
+ * Requires ledger.verify.
  * @summary Verify both chains, blocks, signatures and anchors over a range
  */
 export function useVerifyLedger<TData = Awaited<ReturnType<typeof verifyLedger>>, TError = ErrorType<Error>>(
@@ -270,7 +270,7 @@ export function useVerifyLedger<TData = Awaited<ReturnType<typeof verifyLedger>>
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Contract only until L07 lands. Requires ledger.verify.
+ * Requires ledger.verify.
  * @summary Verify both chains, blocks, signatures and anchors over a range
  */
 export function useVerifyLedger<TData = Awaited<ReturnType<typeof verifyLedger>>, TError = ErrorType<Error>>(
@@ -306,7 +306,7 @@ export const getListLedgerEntriesUrl = (params?: ListLedgerEntriesParams,) => {
 }
 
 /**
- * Contract only until L07 lands. Requires ledger.view.
+ * Requires ledger.view.
  * @summary Ledger entries (hashes and metadata only)
  */
 export const listLedgerEntries = async (params?: ListLedgerEntriesParams, options?: Parameters<typeof apiFetch>[1]): Promise<LedgerEntryPage> => {
@@ -354,7 +354,7 @@ export type ListLedgerEntriesQueryError = ErrorType<Error>
 
 
 /**
- * Contract only until L07 lands. Requires ledger.view.
+ * Requires ledger.view.
  * @summary Ledger entries (hashes and metadata only)
  */
 export function useListLedgerEntries<TData = Awaited<ReturnType<typeof listLedgerEntries>>, TError = ErrorType<Error>>(
@@ -368,7 +368,7 @@ export function useListLedgerEntries<TData = Awaited<ReturnType<typeof listLedge
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Contract only until L07 lands. Requires ledger.view.
+ * Requires ledger.view.
  * @summary Ledger entries (hashes and metadata only)
  */
 export function useListLedgerEntries<TData = Awaited<ReturnType<typeof listLedgerEntries>>, TError = ErrorType<Error>>(
@@ -382,7 +382,7 @@ export function useListLedgerEntries<TData = Awaited<ReturnType<typeof listLedge
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Contract only until L07 lands. Requires ledger.view.
+ * Requires ledger.view.
  * @summary Ledger entries (hashes and metadata only)
  */
 export function useListLedgerEntries<TData = Awaited<ReturnType<typeof listLedgerEntries>>, TError = ErrorType<Error>>(
@@ -390,7 +390,7 @@ export function useListLedgerEntries<TData = Awaited<ReturnType<typeof listLedge
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Contract only until L07 lands. Requires ledger.view.
+ * Requires ledger.view.
  * @summary Ledger entries (hashes and metadata only)
  */
 export function useListLedgerEntries<TData = Awaited<ReturnType<typeof listLedgerEntries>>, TError = ErrorType<Error>>(
@@ -419,7 +419,7 @@ export const getListLedgerBlocksUrl = () => {
 }
 
 /**
- * Contract only until L07 lands. Requires ledger.view.
+ * Requires ledger.view.
  * @summary Sealed blocks, newest first
  */
 export const listLedgerBlocks = async ( options?: Parameters<typeof apiFetch>[1]): Promise<LedgerBlockList> => {
@@ -467,7 +467,7 @@ export type ListLedgerBlocksQueryError = ErrorType<Error>
 
 
 /**
- * Contract only until L07 lands. Requires ledger.view.
+ * Requires ledger.view.
  * @summary Sealed blocks, newest first
  */
 export function useListLedgerBlocks<TData = Awaited<ReturnType<typeof listLedgerBlocks>>, TError = ErrorType<Error>>(
@@ -481,7 +481,7 @@ export function useListLedgerBlocks<TData = Awaited<ReturnType<typeof listLedger
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Contract only until L07 lands. Requires ledger.view.
+ * Requires ledger.view.
  * @summary Sealed blocks, newest first
  */
 export function useListLedgerBlocks<TData = Awaited<ReturnType<typeof listLedgerBlocks>>, TError = ErrorType<Error>>(
@@ -495,7 +495,7 @@ export function useListLedgerBlocks<TData = Awaited<ReturnType<typeof listLedger
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Contract only until L07 lands. Requires ledger.view.
+ * Requires ledger.view.
  * @summary Sealed blocks, newest first
  */
 export function useListLedgerBlocks<TData = Awaited<ReturnType<typeof listLedgerBlocks>>, TError = ErrorType<Error>>(
@@ -503,7 +503,7 @@ export function useListLedgerBlocks<TData = Awaited<ReturnType<typeof listLedger
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Contract only until L07 lands. Requires ledger.view.
+ * Requires ledger.view.
  * @summary Sealed blocks, newest first
  */
 export function useListLedgerBlocks<TData = Awaited<ReturnType<typeof listLedgerBlocks>>, TError = ErrorType<Error>>(
@@ -532,7 +532,7 @@ export const getGetCaseProofUrl = (id: string,) => {
 }
 
 /**
- * Contract only until L07 lands. Requires proof.download.
+ * Requires proof.download.
  * @summary Proof bundle for one case, verifiable offline
  */
 export const getCaseProof = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<ProofBundle> => {
@@ -580,7 +580,7 @@ export type GetCaseProofQueryError = ErrorType<Error>
 
 
 /**
- * Contract only until L07 lands. Requires proof.download.
+ * Requires proof.download.
  * @summary Proof bundle for one case, verifiable offline
  */
 export function useGetCaseProof<TData = Awaited<ReturnType<typeof getCaseProof>>, TError = ErrorType<Error>>(
@@ -594,7 +594,7 @@ export function useGetCaseProof<TData = Awaited<ReturnType<typeof getCaseProof>>
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Contract only until L07 lands. Requires proof.download.
+ * Requires proof.download.
  * @summary Proof bundle for one case, verifiable offline
  */
 export function useGetCaseProof<TData = Awaited<ReturnType<typeof getCaseProof>>, TError = ErrorType<Error>>(
@@ -608,7 +608,7 @@ export function useGetCaseProof<TData = Awaited<ReturnType<typeof getCaseProof>>
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Contract only until L07 lands. Requires proof.download.
+ * Requires proof.download.
  * @summary Proof bundle for one case, verifiable offline
  */
 export function useGetCaseProof<TData = Awaited<ReturnType<typeof getCaseProof>>, TError = ErrorType<Error>>(
@@ -616,7 +616,7 @@ export function useGetCaseProof<TData = Awaited<ReturnType<typeof getCaseProof>>
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Contract only until L07 lands. Requires proof.download.
+ * Requires proof.download.
  * @summary Proof bundle for one case, verifiable offline
  */
 export function useGetCaseProof<TData = Awaited<ReturnType<typeof getCaseProof>>, TError = ErrorType<Error>>(

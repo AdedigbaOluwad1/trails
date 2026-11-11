@@ -1,7 +1,7 @@
 import { DEMO_SCOPE } from '../db/scope';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { MS_PER_HOUR } from '@trails/shared';
-import { appendStep } from '../agent/audit';
+import { appendStep } from '../ledger/writer';
 import { analystActions } from '../db/schema';
 import { createTestDb } from '../test/db';
 import { addDispute, addInvestigation, addTransaction, seedBase } from '../test/fixtures';
@@ -153,7 +153,11 @@ describe('dashboard data', () => {
       broken: null,
     });
 
-    ctx.sqlite.prepare('update agent_steps set output_json = \'{"ok":false}\' where seq = 2').run();
+    ctx.sqlite
+      .prepare(
+        `update ledger_entries set output_json = '{"ok":false}' where ws_seq = (select min(ws_seq) + 1 from ledger_entries where investigation_id = 'inv_1')`,
+      )
+      .run();
     const tampered = await computeIntegrity(ctx.db, DEMO_SCOPE, NOW);
     expect(tampered.verified).toBe(false);
     expect(tampered.broken).toEqual({ investigation_id: 'inv_1', seq: 2 });

@@ -1,5 +1,5 @@
-import { canonicalJson, sha256Hex } from '../agent/audit';
-import { untrusted } from '../agent/tools/mask';
+import { canonicalJson, sha256Hex } from '../ledger/canonical';
+import { untrusted } from './mask';
 import type { Db } from '../db/client';
 import type { Scope } from '../db/scope';
 import type { ConnectionRow } from '../db/repos/connections';

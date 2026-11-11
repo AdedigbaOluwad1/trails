@@ -1,4 +1,4 @@
-import { verifyChain } from '../agent/audit';
+import { verifyInvestigationChain } from '../ledger/investigation';
 import { profileKind } from '../ai/profiles';
 import { listActionsForDispute } from '../db/repos/actions';
 import type { Db } from '../db/client';
@@ -87,7 +87,7 @@ export async function buildCaseFile(
     ...detail.body,
     steps: steps.map(toTraceStep),
     chain_verification: detail.investigationId
-      ? await verifyChain(db, scope, detail.investigationId)
+      ? await verifyInvestigationChain(db, scope, detail.investigationId)
       : null,
     generated_at: now,
   };
@@ -98,5 +98,5 @@ export async function loadVerification(db: Db, scope: Scope, id: string) {
   if (!dispute) return null;
   const investigation = await getLatestInvestigation(db, scope, id);
   if (!investigation) return { valid: true, checked: 0 };
-  return verifyChain(db, scope, investigation.id);
+  return verifyInvestigationChain(db, scope, investigation.id);
 }

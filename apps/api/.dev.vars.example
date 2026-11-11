@@ -34,3 +34,13 @@ AI_GATEWAY_AUTH_TOKEN=
 # Encrypts credentials saved on connections. At least 32 random characters, for example the output of `openssl rand -base64 36`.
 # Changing it makes saved credentials unreadable, so they have to be entered again.
 SECRETS_MASTER_KEY=
+
+# Signs ledger blocks. Create one with `node scripts/ledger-keygen.mjs`. Without it nothing is sealed.
+LEDGER_SIGNING_KEY=
+# Only while rotating: the key being replaced.
+LEDGER_SIGNING_KEY_PREVIOUS=
+# Seal a block after this many entries or this many seconds, whichever comes first.
+LEDGER_SEAL_MAX_ENTRIES=500
+LEDGER_SEAL_MAX_AGE_SECONDS=300
+# Comma-separated anchor kinds to record for each block (webhook, write_once_storage, public_timestamp). Empty records none.
+LEDGER_ANCHOR_KINDS=

@@ -61,7 +61,6 @@ export const getGetSessionUrl = () => {
 }
 
 /**
- * Contract only until R03 lands. Requires authenticated.
  * @summary Who is signed in, their plane, role and permissions
  */
 export const getSession = async ( options?: Parameters<typeof apiFetch>[1]): Promise<Session> => {
@@ -108,10 +107,7 @@ export type GetSessionQueryResult = NonNullable<Awaited<ReturnType<typeof getSes
 export type GetSessionQueryError = ErrorType<Error>
 
 
-/**
- * Contract only until R03 lands. Requires authenticated.
- * @summary Who is signed in, their plane, role and permissions
- */
+/** @summary Who is signed in, their plane, role and permissions */
 export function useGetSession<TData = Awaited<ReturnType<typeof getSession>>, TError = ErrorType<Error>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSession>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -122,10 +118,7 @@ export function useGetSession<TData = Awaited<ReturnType<typeof getSession>>, TE
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * Contract only until R03 lands. Requires authenticated.
- * @summary Who is signed in, their plane, role and permissions
- */
+/** @summary Who is signed in, their plane, role and permissions */
 export function useGetSession<TData = Awaited<ReturnType<typeof getSession>>, TError = ErrorType<Error>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSession>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -136,18 +129,12 @@ export function useGetSession<TData = Awaited<ReturnType<typeof getSession>>, TE
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * Contract only until R03 lands. Requires authenticated.
- * @summary Who is signed in, their plane, role and permissions
- */
+/** @summary Who is signed in, their plane, role and permissions */
 export function useGetSession<TData = Awaited<ReturnType<typeof getSession>>, TError = ErrorType<Error>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSession>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * Contract only until R03 lands. Requires authenticated.
- * @summary Who is signed in, their plane, role and permissions
- */
+/** @summary Who is signed in, their plane, role and permissions */
 export function useGetSession<TData = Awaited<ReturnType<typeof getSession>>, TError = ErrorType<Error>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSession>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient

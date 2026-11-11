@@ -129,6 +129,8 @@ export const ID_PREFIXES = {
   connection: 'con_',
   tool: 'tol_',
   toolVersion: 'tv_',
+  toolCheck: 'chk_',
+  intakeEndpoint: 'ine_',
   caseType: 'ct_',
   caseTypeVersion: 'ctv_',
   case: 'cas_',

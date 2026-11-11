@@ -113,7 +113,7 @@ Task IDs match the overview in `docs/TASKS.md`. Dependencies named below may be 
 **Do:** Case type with intake schema, tool picker, outcomes, instructions, rules, SLA hours. Publishing creates an immutable version. Every investigation records the case type version and each tool version used.
 **Done when:** a published version cannot be edited; an investigation row shows exact versions.
 
-### - [ ] K09 · Demo bank API and demo pack · L
+### - [x] K09 · Demo bank API and demo pack · L
 
 **Deps:** K03, K08
 **Do:** Move the customer, merchant, device, transaction, ledger and settlement tables behind a demo API served by the Worker. Re-express the eight in-process tools as eight tool definitions in the `failed-withdrawal` pack. Add the pack format (a JSON bundle) and an importer.
@@ -124,14 +124,15 @@ Task IDs match the overview in `docs/TASKS.md`. Dependencies named below may be 
 **Deps:** K09
 **Do:** `pnpm eval` runs the 40 seeded cases through the new kernel and prints accuracy and evidence validity.
 **Done when:** accuracy and evidence validity match the numbers from before this phase, or the difference is explained in `docs/DECISIONS.md`.
+**Status:** scripted 40-case parity is 100/100/100 (D-084). The live-model run is still to do: `pnpm eval --profile onprem`, then record the numbers in D-084 and tick.
 
-### - [ ] K11 · Tool health prober · M
+### - [x] K11 · Tool health prober · M
 
 **Deps:** K04
 **Do:** Scheduled probe jobs per tool using the declared sample, producing green, amber or red from status, latency and shape drift. Drift detection compares the response shape to the captured sample.
 **Done when:** tests cover each colour transition; a red required tool blocks a decision.
 
-### - [ ] K12 · Simulator and replay · M
+### - [x] K12 · Simulator and replay · M
 
 **Deps:** K07, K08
 **Do:** Replay a draft rule set or case type version over stored masked investigations and report which dispositions would flip. No customer API calls.
@@ -143,19 +144,19 @@ Task IDs match the overview in `docs/TASKS.md`. Dependencies named below may be 
 **Do:** Create a tool from a cURL command, capture a sample response, infer fields and suggest masking. A Try it endpoint runs the tool once with sample input.
 **Done when:** a cURL against the demo API produces a working green tool without hand-written JSON. Cut first if time is short, the manual form is enough.
 
-### - [ ] I01 · API keys and idempotent case creation · M
+### - [x] I01 · API keys and idempotent case creation · M
 
 **Owner:** Dara · **Deps:** K08
 **Do:** Workspace API keys (hashed at rest, shown once), `POST /v1/cases` with an idempotency key and intake schema validation.
 **Done when:** repeating a call with the same key creates one case.
 
-### - [ ] I02 · Intake mapping · M
+### - [x] I02 · Intake mapping · M
 
 **Owner:** Dara · **Deps:** I01
 **Do:** Inbound endpoint that maps a provider payload to the intake schema by paths. CSV import for backlogs.
 **Done when:** a sample provider payload and a CSV both create cases with no code.
 
-### - [ ] I04 · Packs · S
+### - [x] I04 · Packs · S
 
 **Owner:** Dara · **Deps:** K09
 **Do:** Add `payment-not-credited` and `chargeback-response` packs beside `failed-withdrawal`. Import validated by the same schema as hand-made case types.

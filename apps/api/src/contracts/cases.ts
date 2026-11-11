@@ -1,4 +1,3 @@
-import { z } from '@hono/zod-openapi';
 import {
   actionSchema,
   approveActionBodySchema,
@@ -11,38 +10,17 @@ import {
   caseNoteBodySchema,
   caseNoteSchema,
   casePageSchema,
-  caseTraceSchema,
   caseViewSchema,
-  createCaseBodySchema,
-  createCaseResultSchema,
   escalateCaseBodySchema,
   overrideCaseBodySchema,
   revealBodySchema,
   revealResultSchema,
 } from '../schemas/cases';
-import { csvImportBodySchema, csvImportResultSchema } from '../schemas/intake';
-import {
-  ledgerBlockSchema,
-  ledgerEntryPageQuerySchema,
-  ledgerEntryPageSchema,
-  ledgerStatusSchema,
-  proofBundleSchema,
-  verifyQuerySchema,
-  verifyResultSchema,
-} from '../schemas/ledger';
 import { idPathParam } from '../schemas/primitives';
-import { define, itemsOf } from './define';
+import { define } from './define';
 
 const caseId = idPathParam('cas_01J9Z');
 const actionId = idPathParam('axn_01J9Z');
-
-const idempotencyHeader = z.object({
-  'idempotency-key': z
-    .string()
-    .min(8)
-    .max(120)
-    .openapi({ param: { name: 'idempotency-key', in: 'header' }, example: 'dispute-evt-8841' }),
-});
 
 export const caseContracts = [
   define({
@@ -57,31 +35,6 @@ export const caseContracts = [
     ok: casePageSchema,
   }),
   define({
-    id: 'createCase',
-    method: 'post',
-    path: '/cases',
-    tag: 'Cases',
-    summary: 'Create a case. Repeating the idempotency key returns the first case',
-    task: 'I01',
-    permission: 'api_key',
-    headers: idempotencyHeader,
-    body: createCaseBodySchema,
-    ok: createCaseResultSchema,
-    status: 201,
-    errors: [409, 429],
-  }),
-  define({
-    id: 'importCasesCsv',
-    method: 'post',
-    path: '/cases/import-csv',
-    tag: 'Cases',
-    summary: 'Create cases from a CSV backlog',
-    task: 'I02',
-    permission: 'cases.create',
-    body: csvImportBodySchema,
-    ok: csvImportResultSchema,
-  }),
-  define({
     id: 'getCase',
     method: 'get',
     path: '/cases/{id}',
@@ -91,18 +44,6 @@ export const caseContracts = [
     permission: 'cases.view_status',
     params: caseId,
     ok: caseViewSchema,
-    errors: [404],
-  }),
-  define({
-    id: 'getCaseTrace',
-    method: 'get',
-    path: '/cases/{id}/trace',
-    tag: 'Cases',
-    summary: 'The masked investigation trace for a case',
-    task: 'K05',
-    permission: 'cases.view_content',
-    params: caseId,
-    ok: caseTraceSchema,
     errors: [404],
   }),
   define({
@@ -219,59 +160,5 @@ export const caseContracts = [
     body: rejectActionBodySchema,
     ok: actionSchema,
     errors: [404, 409],
-  }),
-  define({
-    id: 'getLedgerStatus',
-    method: 'get',
-    path: '/ledger/status',
-    tag: 'Ledger',
-    summary: 'Last verification, last block and last anchor of each kind',
-    task: 'L07',
-    permission: 'ledger.view',
-    ok: ledgerStatusSchema,
-  }),
-  define({
-    id: 'verifyLedger',
-    method: 'get',
-    path: '/ledger/verify',
-    tag: 'Ledger',
-    summary: 'Verify both chains, blocks, signatures and anchors over a range',
-    task: 'L07',
-    permission: 'ledger.verify',
-    query: verifyQuerySchema,
-    ok: verifyResultSchema,
-  }),
-  define({
-    id: 'listLedgerEntries',
-    method: 'get',
-    path: '/ledger/entries',
-    tag: 'Ledger',
-    summary: 'Ledger entries (hashes and metadata only)',
-    task: 'L07',
-    permission: 'ledger.view',
-    query: ledgerEntryPageQuerySchema,
-    ok: ledgerEntryPageSchema,
-  }),
-  define({
-    id: 'listLedgerBlocks',
-    method: 'get',
-    path: '/ledger/blocks',
-    tag: 'Ledger',
-    summary: 'Sealed blocks, newest first',
-    task: 'L07',
-    permission: 'ledger.view',
-    ok: itemsOf(ledgerBlockSchema, 'LedgerBlockList'),
-  }),
-  define({
-    id: 'getCaseProof',
-    method: 'get',
-    path: '/cases/{id}/proof',
-    tag: 'Ledger',
-    summary: 'Proof bundle for one case, verifiable offline',
-    task: 'L07',
-    permission: 'proof.download',
-    params: caseId,
-    ok: proofBundleSchema,
-    errors: [404],
   }),
 ];

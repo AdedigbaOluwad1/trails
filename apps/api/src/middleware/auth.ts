@@ -1,10 +1,14 @@
-import { DEMO_WORKSPACE_ID, can, type Permission } from '@trails/shared';
+import { DEMO_WORKSPACE_ID, can, type Permission, type PermissionName } from '@trails/shared';
 import { createMiddleware } from 'hono/factory';
 import { AccessAuthError, verifyAccessJwt } from '../auth/access';
 import { DEV_EMAIL, resolveStaff } from '../auth/staff';
 import { scopeFor } from '../db/scope';
+import { authenticateApiKey } from '../services/apiKeys';
+import { sessionPermissions } from '../services/session';
 import { HttpError } from '../errors';
 import type { AuthUser, HonoEnv } from '../types';
+
+const API_KEY_ROUTES = new Set(['POST /api/v1/cases']);
 
 const PUBLIC_PATHS = new Set(['/api/v1/health', '/api/v1/openapi.json']);
 
@@ -24,14 +28,31 @@ export interface AuthOptions {
 export const createAuth = (options: AuthOptions = {}) =>
   createMiddleware<HonoEnv>(async (c, next) => {
     if (PUBLIC_PATHS.has(c.req.path)) return next();
+    if (c.req.method === 'POST' && /^\/api\/v1\/intake\/[^/]+$/.test(c.req.path)) return next();
 
     if (options.testUser) {
       c.set('user', { ...options.testUser });
       return next();
     }
 
-    const mode = c.env.AUTH_MODE;
     const now = (options.now ?? Date.now)();
+    const bearer = /^Bearer (\S+)$/.exec(c.req.header('authorization') ?? '')?.[1];
+    if (bearer?.startsWith('trk_') && !API_KEY_ROUTES.has(`${c.req.method} ${c.req.path}`)) {
+      throw new HttpError(401, 'unauthorized', 'Authentication required');
+    }
+    if (bearer && API_KEY_ROUTES.has(`${c.req.method} ${c.req.path}`)) {
+      const principal = await authenticateApiKey(c.get('db'), bearer, now);
+      if (!principal) throw new HttpError(401, 'unauthorized', 'Authentication required');
+      c.set('apiKeyId', principal.keyId);
+      c.set('user', {
+        email: `api-key:${principal.keyId}`,
+        role: 'viewer',
+        workspaceId: principal.workspaceId,
+      });
+      return next();
+    }
+
+    const mode = c.env.AUTH_MODE;
     let identity: string;
 
     if (mode === 'dev') {
@@ -74,3 +95,24 @@ export function requirePermission(permission: Permission) {
     await next();
   });
 }
+
+/**
+ * Guards a route with one of the 29 workspace permissions the session reports. Until R03 moves
+ * every handler onto them, the permission comes from the same role table the session uses.
+ */
+export function requireWorkspacePermission(permission: PermissionName) {
+  return createMiddleware<HonoEnv>(async (c, next) => {
+    const role = c.get('user')?.role;
+    if (!role || !sessionPermissions(role).includes(permission)) {
+      throw new HttpError(403, 'forbidden', 'You do not have permission to do that');
+    }
+    await next();
+  });
+}
+
+export const requireApiKey = createMiddleware<HonoEnv>(async (c, next) => {
+  if (!c.get('apiKeyId')) {
+    throw new HttpError(401, 'unauthorized', 'Send an API key as a bearer token.');
+  }
+  await next();
+});

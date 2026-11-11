@@ -18,11 +18,13 @@ export type HonoEnv = {
   Bindings: AppEnv;
   Variables: {
     requestId: string;
+    apiKeyId?: string;
     user: AuthUser;
     scope: Scope;
     db: Db;
     config: ConfigService;
     fetchFn: typeof fetch;
     enqueue: (disputeId: string) => Promise<void>;
+    enqueueCase: (scope: Scope, caseId: string) => Promise<void>;
   };
 };

@@ -10,6 +10,8 @@ import {
   publishCaseTypeBodySchema,
 } from '../schemas/caseTypes';
 import { idPathParam } from '../schemas/primitives';
+import { simulateBodySchema, simulationResultSchema } from '../schemas/simulator';
+import { simulateRules } from '../services/simulator';
 import {
   createCaseType,
   getCaseTypeDetail,
@@ -103,6 +105,23 @@ const publishRoute = createRoute({
   },
 });
 
+const simulateRoute = createRoute({
+  method: 'post',
+  path: '/case-types/{id}/simulate',
+  operationId: 'simulateCaseTypeRules',
+  tags: ['Case types'],
+  summary: 'Replay a draft rule set over past investigations',
+  middleware: write,
+  request: { params: caseTypeId, body: body(simulateBodySchema) },
+  responses: {
+    200: json('Which dispositions would change', simulationResultSchema),
+    400: COMMON_ERRORS[400],
+    401: COMMON_ERRORS[401],
+    403: forbidden,
+    404: notFound,
+  },
+});
+
 function deps(c: Context<HonoEnv>): CaseTypeServiceDeps {
   return { db: c.get('db'), scope: c.get('scope'), actor: c.get('user').email };
 }
@@ -124,4 +143,15 @@ export const caseTypes = createRouter()
       ),
       201,
     ),
-  );
+  )
+  .openapi(simulateRoute, async (c) => {
+    const input = c.req.valid('json');
+    return c.json(
+      await simulateRules({ db: c.get('db'), scope: c.get('scope') }, c.req.valid('param').id, {
+        draft: input.draft,
+        limit: input.limit,
+        since: input.since,
+      }),
+      200,
+    );
+  });

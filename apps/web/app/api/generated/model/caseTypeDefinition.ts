@@ -40,6 +40,8 @@ export interface CaseTypeDefinition {
      * @maxItems 12
      */
   outcomes: OutcomeDefinition[];
+  /** @pattern ^[a-z][a-z0-9_]{1,63}$ */
+  fallback_outcome?: string;
   /** @maxItems 30 */
   actions?: ActionDefinition[];
   /** @maxItems 50 */

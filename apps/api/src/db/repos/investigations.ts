@@ -1,11 +1,13 @@
-import { and, desc, eq } from 'drizzle-orm';
+import { and, desc, eq, gte, inArray, isNotNull } from 'drizzle-orm';
 import type { Db } from '../client';
 import type { Scope } from '../scope';
-import { investigations } from '../schema';
+import { caseTypeVersions, investigations } from '../schema';
 
 export type NewInvestigation = Omit<typeof investigations.$inferInsert, 'workspaceId'>;
 export type InvestigationRow = typeof investigations.$inferSelect;
-export type InvestigationPatch = Partial<Omit<NewInvestigation, 'id' | 'disputeId' | 'attempt'>>;
+export type InvestigationPatch = Partial<
+  Omit<NewInvestigation, 'id' | 'disputeId' | 'caseId' | 'attempt'>
+>;
 
 export async function insertInvestigation(db: Db, scope: Scope, row: NewInvestigation) {
   await db.insert(investigations).values({ ...row, workspaceId: scope.workspaceId });
@@ -33,6 +35,23 @@ export async function getLatestInvestigation(db: Db, scope: Scope, disputeId: st
     .orderBy(desc(investigations.attempt))
     .limit(1);
   return rows[0];
+}
+
+export async function getLatestInvestigationForCase(db: Db, scope: Scope, caseId: string) {
+  const rows = await db
+    .select()
+    .from(investigations)
+    .where(
+      and(eq(investigations.workspaceId, scope.workspaceId), eq(investigations.caseId, caseId)),
+    )
+    .orderBy(desc(investigations.attempt))
+    .limit(1);
+  return rows[0];
+}
+
+export async function nextCaseAttempt(db: Db, scope: Scope, caseId: string) {
+  const latest = await getLatestInvestigationForCase(db, scope, caseId);
+  return (latest?.attempt ?? 0) + 1;
 }
 
 export async function nextAttempt(db: Db, scope: Scope, disputeId: string) {
@@ -67,4 +86,36 @@ export function customerMessageUpdate(
         eq(investigations.id, investigationId),
       ),
     );
+}
+
+export async function listCompletedForCaseType(
+  db: Db,
+  scope: Scope,
+  caseTypeId: string,
+  since: number | undefined,
+  limit: number,
+) {
+  const versionIds = db
+    .select({ id: caseTypeVersions.id })
+    .from(caseTypeVersions)
+    .where(
+      and(
+        eq(caseTypeVersions.workspaceId, scope.workspaceId),
+        eq(caseTypeVersions.caseTypeId, caseTypeId),
+      ),
+    );
+  return db
+    .select()
+    .from(investigations)
+    .where(
+      and(
+        eq(investigations.workspaceId, scope.workspaceId),
+        eq(investigations.status, 'completed'),
+        isNotNull(investigations.caseTypeVersionId),
+        inArray(investigations.caseTypeVersionId, versionIds),
+        ...(since === undefined ? [] : [gte(investigations.startedAt, since)]),
+      ),
+    )
+    .orderBy(desc(investigations.startedAt), desc(investigations.id))
+    .limit(limit);
 }

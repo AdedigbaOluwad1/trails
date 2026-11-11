@@ -1,22 +1,9 @@
-import { z } from '@hono/zod-openapi';
-import { sessionSchema } from '../schemas/access';
-import {
-  createIntakeEndpointBodySchema,
-  createdIntakeEndpointSchema,
-  intakeEndpointSchema,
-  intakeMappingPreviewBodySchema,
-  intakeMappingPreviewSchema,
-} from '../schemas/intake';
-import { createCaseResultSchema } from '../schemas/cases';
-import { idPathParam, jsonRecord } from '../schemas/primitives';
+import { idPathParam } from '../schemas/primitives';
 import { workspaceMetricsSchema } from '../schemas/platform';
 import {
-  apiKeySchema,
   breakGlassGrantSchema,
-  createApiKeyBodySchema,
   createBreakGlassBodySchema,
   createWebhookBodySchema,
-  createdApiKeySchema,
   createdWebhookSchema,
   modelProfileSelectionSchema,
   pendingSafetyChangeSchema,
@@ -29,24 +16,7 @@ import {
 } from '../schemas/settings';
 import { define, itemsOf } from './define';
 
-const endpointParam = z.object({
-  endpoint_id: z
-    .string()
-    .min(1)
-    .openapi({ param: { name: 'endpoint_id', in: 'path' }, example: 'ine_01J9Z' }),
-});
-
 export const workspaceContracts = [
-  define({
-    id: 'getSession',
-    method: 'get',
-    path: '/session',
-    tag: 'Session',
-    summary: 'Who is signed in, their plane, role and permissions',
-    task: 'R03',
-    permission: 'authenticated',
-    ok: sessionSchema,
-  }),
   define({
     id: 'getWorkspaceMetrics',
     method: 'get',
@@ -112,40 +82,6 @@ export const workspaceContracts = [
     task: 'R07',
     permission: 'safety.manage',
     params: idPathParam('psc_01J9Z'),
-    status: 204,
-    errors: [404],
-  }),
-  define({
-    id: 'listApiKeys',
-    method: 'get',
-    path: '/settings/api-keys',
-    tag: 'Settings',
-    summary: 'API keys. The secret is never returned after creation',
-    task: 'I01',
-    permission: 'api_keys.manage',
-    ok: itemsOf(apiKeySchema, 'ApiKeyList'),
-  }),
-  define({
-    id: 'createApiKey',
-    method: 'post',
-    path: '/settings/api-keys',
-    tag: 'Settings',
-    summary: 'Create an API key. The secret is shown once',
-    task: 'I01',
-    permission: 'api_keys.manage',
-    body: createApiKeyBodySchema,
-    ok: createdApiKeySchema,
-    status: 201,
-  }),
-  define({
-    id: 'revokeApiKey',
-    method: 'delete',
-    path: '/settings/api-keys/{id}',
-    tag: 'Settings',
-    summary: 'Revoke an API key',
-    task: 'I01',
-    permission: 'api_keys.manage',
-    params: idPathParam('key_01J9Z'),
     status: 204,
     errors: [404],
   }),
@@ -264,54 +200,5 @@ export const workspaceContracts = [
     params: idPathParam('bgg_01J9Z'),
     ok: breakGlassGrantSchema,
     errors: [404, 409],
-  }),
-  define({
-    id: 'listIntakeEndpoints',
-    method: 'get',
-    path: '/intake-endpoints',
-    tag: 'Intake',
-    summary: 'Inbound endpoints that map a provider payload to a case',
-    task: 'I02',
-    permission: 'case_types.manage',
-    ok: itemsOf(intakeEndpointSchema, 'IntakeEndpointList'),
-  }),
-  define({
-    id: 'createIntakeEndpoint',
-    method: 'post',
-    path: '/intake-endpoints',
-    tag: 'Intake',
-    summary: 'Create an inbound endpoint with a field mapping',
-    task: 'I02',
-    permission: 'case_types.manage',
-    body: createIntakeEndpointBodySchema,
-    ok: createdIntakeEndpointSchema,
-    status: 201,
-    errors: [404, 409],
-  }),
-  define({
-    id: 'previewIntakeMapping',
-    method: 'post',
-    path: '/intake-endpoints/preview',
-    tag: 'Intake',
-    summary: 'Show what a sample payload would map to, without creating a case',
-    task: 'I02',
-    permission: 'case_types.manage',
-    body: intakeMappingPreviewBodySchema,
-    ok: intakeMappingPreviewSchema,
-    errors: [404],
-  }),
-  define({
-    id: 'receiveIntakeWebhook',
-    method: 'post',
-    path: '/intake/{endpoint_id}',
-    tag: 'Intake',
-    summary: 'Receive a provider webhook and map it to a case',
-    task: 'I02',
-    permission: 'signed_webhook',
-    params: endpointParam,
-    body: jsonRecord.openapi('ProviderPayload'),
-    ok: createCaseResultSchema,
-    status: 201,
-    errors: [404, 429],
   }),
 ];

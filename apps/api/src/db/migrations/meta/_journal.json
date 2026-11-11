@@ -29,6 +29,27 @@
       "when": 1794307911706,
       "tag": "0003_config_per_workspace",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1794310654635,
+      "tag": "0004_tool_health",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1794312037375,
+      "tag": "0005_intake_endpoints",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1794320406514,
+      "tag": "0006_case_investigations",
+      "breakpoints": true
     }
   ]
 }

@@ -77,7 +77,7 @@ export async function latestInvestigationsFor(db: Db, scope: Scope, disputeIds: 
     .orderBy(desc(investigations.attempt));
   const seen = new Set<string>();
   return rows.filter((row) => {
-    if (seen.has(row.disputeId)) return false;
+    if (!row.disputeId || seen.has(row.disputeId)) return false;
     seen.add(row.disputeId);
     return true;
   });

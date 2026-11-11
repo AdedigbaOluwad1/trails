@@ -10,6 +10,7 @@ import { getDisputeById, updateDispute } from '../db/repos/disputes';
 import { customerMessageUpdate, getLatestInvestigation } from '../db/repos/investigations';
 import { disputeStatusUpdate } from '../db/repos/resolution';
 import { HttpError } from '../errors';
+import { appendEntry } from '../ledger/writer';
 import { loadDisputeDetail } from './disputeView';
 
 export interface ActionContext {
@@ -85,6 +86,25 @@ function actionRow(
   } as const;
 }
 
+async function recordOnLedger(ctx: ActionContext, record: ReturnType<typeof actionRow>) {
+  await appendEntry(
+    ctx.db,
+    ctx.scope,
+    {
+      kind: 'analyst_action',
+      payload: {
+        action_id: record.id,
+        dispute_id: record.disputeId,
+        actor: record.actorEmail,
+        action: record.action,
+        override_action: record.overrideAction,
+        reason: record.reason,
+      },
+    },
+    { now: ctx.now },
+  );
+}
+
 async function resolveWith(
   ctx: ActionContext,
   disputeId: string,
@@ -115,6 +135,7 @@ async function resolveWith(
     }
     throw error;
   }
+  await recordOnLedger(ctx, record);
 }
 
 export async function approve(ctx: ActionContext, id: string, body: { message?: string }) {
@@ -175,10 +196,12 @@ export async function escalate(ctx: ActionContext, id: string, body: { reason: s
   if (dispute.status !== 'awaiting_review') throw invalidState(dispute.status);
 
   const now = (ctx.now ?? Date.now)();
+  const record = actionRow(ctx, id, 'escalate', { reason: body.reason });
   await runAtomically(ctx.db, [
-    actionInsert(ctx.db, ctx.scope, actionRow(ctx, id, 'escalate', { reason: body.reason })),
+    actionInsert(ctx.db, ctx.scope, record),
     disputeStatusUpdate(ctx.db, ctx.scope, id, 'escalated', now),
   ]);
+  await recordOnLedger(ctx, record);
   return view(ctx, id);
 }
 
@@ -190,10 +213,12 @@ export async function editMessage(ctx: ActionContext, id: string, body: { messag
   if (!investigation) {
     throw new HttpError(409, 'no_recommendation', 'There is no draft message to edit yet.');
   }
+  const record = actionRow(ctx, id, 'edit_message');
   await runAtomically(ctx.db, [
-    actionInsert(ctx.db, ctx.scope, actionRow(ctx, id, 'edit_message')),
+    actionInsert(ctx.db, ctx.scope, record),
     customerMessageUpdate(ctx.db, ctx.scope, investigation.id, body.message),
   ]);
+  await recordOnLedger(ctx, record);
   return view(ctx, id);
 }
 
@@ -205,10 +230,12 @@ export async function retry(ctx: ActionContext, id: string) {
   if (dispute.status !== 'failed') throw invalidState(dispute.status);
 
   const now = (ctx.now ?? Date.now)();
+  const record = actionRow(ctx, id, 'retry');
   await runAtomically(ctx.db, [
-    actionInsert(ctx.db, ctx.scope, actionRow(ctx, id, 'retry')),
+    actionInsert(ctx.db, ctx.scope, record),
     disputeStatusUpdate(ctx.db, ctx.scope, id, 'queued', now),
   ]);
+  await recordOnLedger(ctx, record);
   try {
     await ctx.enqueue(id);
   } catch {

@@ -1,6 +1,7 @@
 import type { ChatRequest, ChatResponse, LLMProvider } from '../ai/provider';
 import type { SeedData } from '../seed/context';
 import { stepIdsFrom, toolTurn } from './fakeProvider';
+import { toPackDecision } from './packDecision';
 
 type Variation = (demoCaseId: string, answer: Record<string, unknown>) => Record<string, unknown>;
 
@@ -75,13 +76,17 @@ export function createExpectedAnswerProvider(data: SeedData, vary?: Variation): 
       const stepIds = stepIdsFrom(request);
       if (stepIds.length === 0) {
         return toolTurn([
-          { id: 'a', name: 'get_transaction', arguments: { transaction_id: transactionId } },
-          { id: 'b', name: 'get_ledger_entries', arguments: { transaction_id: transactionId } },
-          { id: 'c', name: 'get_settlement_status', arguments: { transaction_id: transactionId } },
+          { id: 'a', name: 'get_transaction', arguments: {} },
+          { id: 'b', name: 'get_ledger_entries', arguments: {} },
+          { id: 'c', name: 'get_settlement_status', arguments: {} },
         ]);
       }
       return toolTurn([
-        { id: 'd', name: 'submit_decision', arguments: answerFor(transactionId, stepIds) },
+        {
+          id: 'd',
+          name: 'submit_decision',
+          arguments: toPackDecision(answerFor(transactionId, stepIds), request),
+        },
       ]);
     },
   };
