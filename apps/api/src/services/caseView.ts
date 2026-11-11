@@ -52,7 +52,7 @@ function decisionFlags(investigation: InvestigationRow) {
   return flags;
 }
 
-function currentState(item: CaseAction) {
+export function currentState(item: CaseAction) {
   return item.events[item.events.length - 1]?.state ?? 'proposed';
 }
 
@@ -153,7 +153,7 @@ async function investigationSummary(db: Db, scope: Scope, investigation: Investi
   };
 }
 
-function presentAction(item: CaseAction, kind: 'external' | 'internal', summary: string) {
+export function presentAction(item: CaseAction, kind: 'external' | 'internal', summary: string) {
   return {
     id: item.action.id,
     case_id: item.action.caseId,

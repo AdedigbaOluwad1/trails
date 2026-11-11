@@ -75,7 +75,6 @@ export const getListApprovalsUrl = (params?: ListApprovalsParams,) => {
 }
 
 /**
- * Contract only until X04 lands. Requires actions.decide.
  * @summary Actions waiting for approval, and shadow actions
  */
 export const listApprovals = async (params?: ListApprovalsParams, options?: Parameters<typeof apiFetch>[1]): Promise<ApprovalPage> => {
@@ -122,10 +121,7 @@ export type ListApprovalsQueryResult = NonNullable<Awaited<ReturnType<typeof lis
 export type ListApprovalsQueryError = ErrorType<Error>
 
 
-/**
- * Contract only until X04 lands. Requires actions.decide.
- * @summary Actions waiting for approval, and shadow actions
- */
+/** @summary Actions waiting for approval, and shadow actions */
 export function useListApprovals<TData = Awaited<ReturnType<typeof listApprovals>>, TError = ErrorType<Error>>(
  params: undefined |  ListApprovalsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listApprovals>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -136,10 +132,7 @@ export function useListApprovals<TData = Awaited<ReturnType<typeof listApprovals
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * Contract only until X04 lands. Requires actions.decide.
- * @summary Actions waiting for approval, and shadow actions
- */
+/** @summary Actions waiting for approval, and shadow actions */
 export function useListApprovals<TData = Awaited<ReturnType<typeof listApprovals>>, TError = ErrorType<Error>>(
  params?: ListApprovalsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listApprovals>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -150,18 +143,12 @@ export function useListApprovals<TData = Awaited<ReturnType<typeof listApprovals
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * Contract only until X04 lands. Requires actions.decide.
- * @summary Actions waiting for approval, and shadow actions
- */
+/** @summary Actions waiting for approval, and shadow actions */
 export function useListApprovals<TData = Awaited<ReturnType<typeof listApprovals>>, TError = ErrorType<Error>>(
  params?: ListApprovalsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listApprovals>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * Contract only until X04 lands. Requires actions.decide.
- * @summary Actions waiting for approval, and shadow actions
- */
+/** @summary Actions waiting for approval, and shadow actions */
 export function useListApprovals<TData = Awaited<ReturnType<typeof listApprovals>>, TError = ErrorType<Error>>(
  params?: ListApprovalsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listApprovals>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
@@ -188,7 +175,6 @@ export const getGetActionUrl = (id: string,) => {
 }
 
 /**
- * Contract only until X02 lands. Requires cases.view_content.
  * @summary One action with the exact payload and its events
  */
 export const getAction = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<Action> => {
@@ -235,10 +221,7 @@ export type GetActionQueryResult = NonNullable<Awaited<ReturnType<typeof getActi
 export type GetActionQueryError = ErrorType<Error>
 
 
-/**
- * Contract only until X02 lands. Requires cases.view_content.
- * @summary One action with the exact payload and its events
- */
+/** @summary One action with the exact payload and its events */
 export function useGetAction<TData = Awaited<ReturnType<typeof getAction>>, TError = ErrorType<Error>>(
  id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAction>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -249,10 +232,7 @@ export function useGetAction<TData = Awaited<ReturnType<typeof getAction>>, TErr
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * Contract only until X02 lands. Requires cases.view_content.
- * @summary One action with the exact payload and its events
- */
+/** @summary One action with the exact payload and its events */
 export function useGetAction<TData = Awaited<ReturnType<typeof getAction>>, TError = ErrorType<Error>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAction>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -263,18 +243,12 @@ export function useGetAction<TData = Awaited<ReturnType<typeof getAction>>, TErr
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * Contract only until X02 lands. Requires cases.view_content.
- * @summary One action with the exact payload and its events
- */
+/** @summary One action with the exact payload and its events */
 export function useGetAction<TData = Awaited<ReturnType<typeof getAction>>, TError = ErrorType<Error>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAction>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * Contract only until X02 lands. Requires cases.view_content.
- * @summary One action with the exact payload and its events
- */
+/** @summary One action with the exact payload and its events */
 export function useGetAction<TData = Awaited<ReturnType<typeof getAction>>, TError = ErrorType<Error>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAction>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
@@ -301,7 +275,6 @@ export const getApproveActionUrl = (id: string,) => {
 }
 
 /**
- * Contract only until X04 lands. Requires actions.decide.
  * @summary Approve an action so it is delivered
  */
 export const approveAction = async (id: string,
@@ -368,10 +341,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ApproveActionMutationError = ErrorType<Error>
     export type ApproveActionMutationVariables = {id: string;data: BodyType<ApproveActionBody>}
 
-    /**
- * Contract only until X04 lands. Requires actions.decide.
- * @summary Approve an action so it is delivered
- */
+    /** @summary Approve an action so it is delivered */
 export const useApproveAction = <TError = ErrorType<Error>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof approveAction>>, TError,ApproveActionMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -391,7 +361,6 @@ export const useApproveAction = <TError = ErrorType<Error>,
 }
 
 /**
- * Contract only until X04 lands. Requires actions.decide.
  * @summary Reject an action. A reason is required
  */
 export const rejectAction = async (id: string,
@@ -458,10 +427,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type RejectActionMutationError = ErrorType<Error>
     export type RejectActionMutationVariables = {id: string;data: BodyType<RejectActionBody>}
 
-    /**
- * Contract only until X04 lands. Requires actions.decide.
- * @summary Reject an action. A reason is required
- */
+    /** @summary Reject an action. A reason is required */
 export const useRejectAction = <TError = ErrorType<Error>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof rejectAction>>, TError,RejectActionMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<

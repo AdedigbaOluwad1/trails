@@ -21,6 +21,7 @@ import { connections } from './routes/connections';
 import { caseTypes } from './routes/caseTypes';
 import { apiKeys } from './routes/apiKeys';
 import { caseRoutes } from './routes/cases';
+import { caseDecisionRoutes } from './routes/caseDecisions';
 import { intake, intakeWebhook } from './routes/intake';
 import { packs } from './routes/packs';
 import { tools } from './routes/tools';
@@ -140,6 +141,7 @@ export function createApp(deps: AppDeps = {}) {
   app.route('/api/v1', packs);
   app.route('/api/v1', apiKeys);
   app.route('/api/v1', caseRoutes);
+  app.route('/api/v1', caseDecisionRoutes);
   app.route('/api/v1', ledgerRoutes);
   app.route('/api/v1', settingsRoutes);
   app.route('/api/v1', workspaceMetrics);

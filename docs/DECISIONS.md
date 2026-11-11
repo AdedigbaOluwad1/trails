@@ -921,3 +921,14 @@ Pure functions in `apps/api/src/ledger`. No new dependency: SHA-256 and Ed25519 
 - **Delivery.** An approved external action is posted to the workspace webhook named in its definition, signed with the endpoint secret (`x-trails-signature`), with the action id as the idempotency key. A failure goes `failed`, `retrying`, up to three attempts, then `failed_final`. Retries run inline, not through a queue, to keep the demo path simple; the same event id on every attempt lets the receiver drop repeats. If the definition names a `confirm_with` tool, the action closes only after that read returns the expected value. Until then it stays `sent` and the case stays open. `confirmAction` re-checks it.
 - **Packs.** `failed-withdrawal` and `payment-not-credited` now define a reversal or refund action that needs approval and posts to a webhook named `core_banking`.
 - **Migration 0009** rebuilds `action_events`. Migration 0002 renamed the old bank `ledger_entries` table, and SQLite carried the `action_events.ledger_entry_id` foreign key across to the renamed table, so no event could be written.
+
+## D-105 Approval queue and case decisions (X04, R03)
+
+- **Live endpoints.** `GET /approvals`, `GET /actions/{id}`, approve and reject for actions, and override, escalate, notes and reveal for cases. They sit in `routes/caseDecisions.ts` and are removed from the contract-only list.
+- **Approve and reject** call the executor. Approving an action that is not waiting is a 409, so a second click sends nothing. Reject needs a reason of at least ten characters. Both need `actions.decide`.
+- **Override** replaces the outcome on the latest investigation, withdraws any action still waiting, and proposes the actions of the new outcome. Those always wait for approval, because a person chose the outcome. It writes an `analyst_action` ledger entry with the old outcome, the new one and the reason.
+- **Escalate.** Staff with `cases.escalate` close the case as `escalated` and withdraw waiting actions. Support only records a request in the ledger and the case stays where it is.
+- **Notes** are `analyst_action` ledger entries. There is no notes table, so the note is kept in the tamper-evident record and is not listed on the case yet.
+- **Reveal** reads one field of the case intake, needs `values.reveal` and a reason, and writes an `access` ledger entry. Tool outputs are stored masked and cannot be revealed.
+- **Admin.** The session role table gives `admin` the permission `actions.decide`, so admins can approve. The task asks for this to be off by default; it changes when R03 replaces the role table.
+- **Demo bank.** It now accepts `POST /v1/actions` (202), and the in-process fetch passes request bodies, so the demo workspace can use `https://demo-bank.example/v1/actions` as a `core_banking` webhook.
