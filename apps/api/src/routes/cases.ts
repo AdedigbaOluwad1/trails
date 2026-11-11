@@ -9,7 +9,7 @@ import {
   createCaseBodySchema,
   createCaseResultSchema,
 } from '../schemas/cases';
-import { getCaseView, listCaseItems } from '../services/caseView';
+import { getCaseView, listCaseItems, retryCase } from '../services/caseView';
 import { sessionPermissions } from '../services/session';
 import { getCaseTrace } from '../services/caseTrace';
 import { createCase } from '../services/cases';
@@ -84,6 +84,23 @@ const detailRoute = createRoute({
   },
 });
 
+const retryRoute = createRoute({
+  method: 'post',
+  path: '/cases/{id}/retry',
+  operationId: 'retryCaseInvestigation',
+  tags: ['Cases'],
+  summary: 'Start a new investigation attempt',
+  middleware: [requireWorkspacePermission('cases.escalate')],
+  request: { params: z.object({ id: z.string().min(1).max(64) }) },
+  responses: {
+    202: json('The case is queued for another attempt', caseViewSchema),
+    401: COMMON_ERRORS[401],
+    403: errorResponse('Not permitted'),
+    404: errorResponse('That case does not exist'),
+    409: errorResponse('Only a failed case can be retried'),
+  },
+});
+
 const traceRoute = createRoute({
   method: 'get',
   path: '/cases/{id}/trace',
@@ -103,6 +120,20 @@ const traceRoute = createRoute({
 export const caseRoutes = createRouter()
   .openapi(listRoute, async (c) =>
     c.json(await listCaseItems(c.get('db'), c.get('scope'), c.req.valid('query')), 200),
+  )
+  .openapi(retryRoute, async (c) =>
+    c.json(
+      await retryCase(
+        {
+          db: c.get('db'),
+          scope: c.get('scope'),
+          enqueue: (caseId) => c.get('enqueueCase')(c.get('scope'), caseId),
+        },
+        c.req.valid('param').id,
+        sessionPermissions(c.get('user').role),
+      ),
+      202,
+    ),
   )
   .openapi(detailRoute, async (c) =>
     c.json(

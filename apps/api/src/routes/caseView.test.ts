@@ -15,7 +15,8 @@ import {
 } from '../test/fakeProvider';
 import { handleQueue, type ConsumerDeps } from '../queue/consumer';
 import { INVESTIGATION_QUEUE } from '../queue/names';
-import { staff } from '../db/schema';
+import { cases, staff } from '../db/schema';
+import { eq } from 'drizzle-orm';
 
 const NOW = Date.UTC(2026, 9, 10, 12);
 let db: ReturnType<typeof createTestDb>['db'];
@@ -263,5 +264,59 @@ describe('GET /cases/{id}', () => {
 
   it('returns 404 for an unknown case', async () => {
     expect((await call('/cases/cas_missing', '810002')).status).toBe(404);
+  });
+});
+
+describe('POST /cases/{id}/retry', () => {
+  const retry = (id: string, as: string, enqueueCase = vi.fn(async () => undefined)) =>
+    createApp({ db, enqueueCase }).request(
+      `/api/v1/cases/${id}/retry`,
+      { method: 'POST', headers: { 'x-dev-user': as } },
+      { ...env(), AUTH_MODE: 'dev' } as AppEnv,
+    );
+
+  const markFailed = (id: string) =>
+    db.update(cases).set({ state: 'failed' }).where(eq(cases.id, id));
+
+  it('queues a failed case again', async () => {
+    const made = await create('case-key-0001');
+    await markFailed(made.id);
+    const enqueue = vi.fn(async () => undefined);
+    const res = await retry(made.id, '810002', enqueue);
+    expect(res.status).toBe(202);
+    expect(enqueue).toHaveBeenCalledWith(made.id);
+    expect((await json(res)).state).toBe('queued');
+  });
+
+  it('does nothing for a case already in the queue', async () => {
+    const made = await create('case-key-0001');
+    const enqueue = vi.fn(async () => undefined);
+    const res = await retry(made.id, '810002', enqueue);
+    expect(res.status).toBe(202);
+    expect(enqueue).not.toHaveBeenCalled();
+  });
+
+  it('refuses a case that is not failed', async () => {
+    const made = await create('case-key-0001');
+    await investigate(made.id, 0.96);
+    expect((await retry(made.id, '810002')).status).toBe(409);
+  });
+
+  it('puts the case back to failed when the queue is down', async () => {
+    const made = await create('case-key-0001');
+    await markFailed(made.id);
+    const res = await retry(
+      made.id,
+      '810002',
+      vi.fn(async () => Promise.reject(new Error('down'))),
+    );
+    expect((await json(res)).state).toBe('failed');
+  });
+
+  it('is closed to support and unknown cases give 404', async () => {
+    const made = await create('case-key-0001');
+    await markFailed(made.id);
+    expect((await retry(made.id, '810003')).status).toBe(403);
+    expect((await retry('cas_missing', '810002')).status).toBe(404);
   });
 });

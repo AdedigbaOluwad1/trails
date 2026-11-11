@@ -859,3 +859,9 @@ Pure functions in `apps/api/src/ledger`. No new dependency: SHA-256 and Ed25519 
 - **Two views.** `GET /cases/{id}` returns the full view to anyone holding `cases.view_content` and the reduced support view otherwise. The support view has no intake, amount, reasoning or evidence, and the schema is strict so a new field cannot slip into it. Both routes need `cases.view_status`, through `requireWorkspacePermission` until R03 replaces it.
 - **Evidence is checked again on every read.** Each cited step is looked up in the ledger and the quoted value is re-read from the stored result, so the screen shows `verified`, the problem if any, and the value found.
 - **Gaps until X01 to X04.** No action rows are written yet, so `actions` is empty. When they exist, `kind` comes from the action key in the case's pinned definition and `shadow` is always false, because nothing records it per action. The investigation does not store its flags, so `flags` holds `fraud_suspected` when the agent raised it and nothing else.
+
+## D-103 Retry a case (K05)
+
+- `POST /cases/{id}/retry` needs `cases.escalate` and answers 202 with the case view. Only a `failed` case can be retried. A case already `queued` or `investigating` is returned as it is, so a double click starts nothing twice. Any other state is 409.
+- The case goes back to `queued` and is sent to the same queue as a new case, which starts the next attempt on the version the case was created on. If the queue refuses the message the case goes back to `failed`, so it is never left queued with no job.
+- The retry is not yet written to the ledger as an analyst action. That comes with the case actions in X04.

@@ -260,6 +260,77 @@ export const useCreateCase = <TError = ErrorType<Error>,
       > => {
       return useMutation(getCreateCaseMutationOptions(options), queryClient);
     }
+    export const getRetryCaseInvestigationUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/cases/${id}/retry`
+}
+
+/**
+ * @summary Start a new investigation attempt
+ */
+export const retryCaseInvestigation = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<CaseView> => {
+
+  return apiFetch<CaseView>(getRetryCaseInvestigationUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getRetryCaseInvestigationMutationKey = () => ['retryCaseInvestigation'] as const;
+
+export const getRetryCaseInvestigationMutationOptions = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof retryCaseInvestigation>>, TError,RetryCaseInvestigationMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof retryCaseInvestigation>>, TError,RetryCaseInvestigationMutationVariables, TContext> => {
+
+const mutationKey = getRetryCaseInvestigationMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof retryCaseInvestigation>>, RetryCaseInvestigationMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  retryCaseInvestigation(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RetryCaseInvestigationMutationResult = NonNullable<Awaited<ReturnType<typeof retryCaseInvestigation>>>
+
+    export type RetryCaseInvestigationMutationError = ErrorType<Error>
+    export type RetryCaseInvestigationMutationVariables = {id: string}
+
+    /** @summary Start a new investigation attempt */
+export const useRetryCaseInvestigation = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof retryCaseInvestigation>>, TError,RetryCaseInvestigationMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof retryCaseInvestigation>>,
+        TError,
+        RetryCaseInvestigationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRetryCaseInvestigationMutationOptions(options), queryClient);
+    }
     export const getGetCaseUrl = (id: string,) => {
 
 
@@ -904,79 +975,4 @@ export const useRevealCaseValue = <TError = ErrorType<Error>,
         TContext
       > => {
       return useMutation(getRevealCaseValueMutationOptions(options), queryClient);
-    }
-    export const getRetryCaseInvestigationUrl = (id: string,) => {
-
-
-
-
-  return `/api/v1/cases/${id}/retry`
-}
-
-/**
- * Contract only until K05 lands. Requires cases.escalate.
- * @summary Start a new investigation attempt
- */
-export const retryCaseInvestigation = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<CaseView> => {
-
-  return apiFetch<CaseView>(getRetryCaseInvestigationUrl(id),
-  {
-    ...options,
-    method: 'POST'
-
-
-  }
-);}
-
-
-
-
-
-export const getRetryCaseInvestigationMutationKey = () => ['retryCaseInvestigation'] as const;
-
-export const getRetryCaseInvestigationMutationOptions = <TError = ErrorType<Error>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof retryCaseInvestigation>>, TError,RetryCaseInvestigationMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof retryCaseInvestigation>>, TError,RetryCaseInvestigationMutationVariables, TContext> => {
-
-const mutationKey = getRetryCaseInvestigationMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof retryCaseInvestigation>>, RetryCaseInvestigationMutationVariables> = (props) => {
-          const {id} = props ?? {};
-
-          return  retryCaseInvestigation(id,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type RetryCaseInvestigationMutationResult = NonNullable<Awaited<ReturnType<typeof retryCaseInvestigation>>>
-
-    export type RetryCaseInvestigationMutationError = ErrorType<Error>
-    export type RetryCaseInvestigationMutationVariables = {id: string}
-
-    /**
- * Contract only until K05 lands. Requires cases.escalate.
- * @summary Start a new investigation attempt
- */
-export const useRetryCaseInvestigation = <TError = ErrorType<Error>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof retryCaseInvestigation>>, TError,RetryCaseInvestigationMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof retryCaseInvestigation>>,
-        TError,
-        RetryCaseInvestigationMutationVariables,
-        TContext
-      > => {
-      return useMutation(getRetryCaseInvestigationMutationOptions(options), queryClient);
     }

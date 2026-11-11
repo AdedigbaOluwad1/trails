@@ -4,9 +4,11 @@ import type { Db } from '../db/client';
 import type { Scope } from '../db/scope';
 import {
   actionsWithEvents,
+  getCaseById,
   getCaseWithType,
   latestInvestigationsForCases,
   listCases,
+  updateCase,
   type CaseListRow,
 } from '../db/repos/cases';
 import { getCaseTypeVersionById } from '../db/repos/caseTypes';
@@ -234,4 +236,36 @@ export async function getCaseView(
     message_to_requester: latest?.customerMessage ?? null,
     ledger_entry_count: entries.length,
   };
+}
+
+export interface RetryDeps {
+  db: Db;
+  scope: Scope;
+  now?: () => number;
+  enqueue: (caseId: string) => Promise<void>;
+}
+
+export async function retryCase(
+  deps: RetryDeps,
+  id: string,
+  permissions: readonly CaseViewerPermission[],
+) {
+  const { db, scope } = deps;
+  const now = deps.now ?? Date.now;
+  const row = await getCaseById(db, scope, id);
+  if (!row) throw new HttpError(404, 'not_found', 'That case does not exist.');
+  if (row.state === 'queued' || row.state === 'investigating') {
+    return getCaseView(db, scope, id, permissions);
+  }
+  if (row.state !== 'failed') {
+    throw new HttpError(409, 'invalid_state', `A ${row.state} case cannot be retried.`);
+  }
+  await updateCase(db, scope, id, { state: 'queued' }, now());
+  try {
+    await deps.enqueue(id);
+  } catch {
+    console.error(JSON.stringify({ level: 'error', msg: 'enqueue_case_failed', case_id: id }));
+    await updateCase(db, scope, id, { state: 'failed' }, now());
+  }
+  return getCaseView(db, scope, id, permissions);
 }
