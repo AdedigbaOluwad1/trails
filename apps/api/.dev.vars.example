@@ -6,6 +6,11 @@
 AUTH_MODE=dev
 ADMIN_EMAILS=dev@local
 
+# Platform operators, comma separated. In dev, send x-dev-user plus x-platform-mfa: 000000 on /platform routes.
+PLATFORM_OPERATORS=ops@local
+# Set to true only when the Access policy requires MFA. Needed for /platform in access mode.
+PLATFORM_MFA_ENFORCED_BY_ACCESS=
+
 # Only used when AUTH_MODE=access. ADMIN_EMAILS then names who becomes the first admin while the team is empty.
 ACCESS_TEAM_DOMAIN=
 ACCESS_AUD=

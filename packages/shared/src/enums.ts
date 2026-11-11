@@ -141,6 +141,7 @@ export const ID_PREFIXES = {
   actionEvent: 'aev_',
   webhookEndpoint: 'whk_',
   breakGlassGrant: 'bgg_',
+  tenantInvite: 'tin_',
 } as const;
 export type IdPrefix = (typeof ID_PREFIXES)[keyof typeof ID_PREFIXES];
 

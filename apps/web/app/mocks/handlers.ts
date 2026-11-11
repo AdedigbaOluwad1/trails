@@ -1093,6 +1093,20 @@ const routes: Route[] = [
   },
   {
     method: 'GET',
+    pattern: /^\/platform\/session$/,
+    permission: 'platform.health.view',
+    plane: 'platform',
+    run: ({ role, email }): Session => ({
+      plane: 'platform',
+      user: { id: `usr_${role}`, name: roleForIdentity(email).name, email, role },
+      workspace: null,
+      permissions: MOCK_ROLE_PERMISSIONS[role],
+      mfa_verified: true,
+      expires_at: Date.now() + 900_000,
+    }),
+  },
+  {
+    method: 'GET',
     pattern: /^\/platform\/health$/,
     permission: 'platform.health.view',
     plane: 'platform',

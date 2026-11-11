@@ -161,7 +161,7 @@ export const getGetWorkspaceMetricsUrl = () => {
 }
 
 /**
- * Contract only until R04 lands. Requires workspace.metrics.view.
+ * Requires workspace.metrics.view.
  * @summary Aggregate counts for the signed-in workspace
  */
 export const getWorkspaceMetrics = async ( options?: Parameters<typeof apiFetch>[1]): Promise<WorkspaceMetrics> => {
@@ -209,7 +209,7 @@ export type GetWorkspaceMetricsQueryError = ErrorType<Error>
 
 
 /**
- * Contract only until R04 lands. Requires workspace.metrics.view.
+ * Requires workspace.metrics.view.
  * @summary Aggregate counts for the signed-in workspace
  */
 export function useGetWorkspaceMetrics<TData = Awaited<ReturnType<typeof getWorkspaceMetrics>>, TError = ErrorType<Error>>(
@@ -223,7 +223,7 @@ export function useGetWorkspaceMetrics<TData = Awaited<ReturnType<typeof getWork
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Contract only until R04 lands. Requires workspace.metrics.view.
+ * Requires workspace.metrics.view.
  * @summary Aggregate counts for the signed-in workspace
  */
 export function useGetWorkspaceMetrics<TData = Awaited<ReturnType<typeof getWorkspaceMetrics>>, TError = ErrorType<Error>>(
@@ -237,7 +237,7 @@ export function useGetWorkspaceMetrics<TData = Awaited<ReturnType<typeof getWork
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Contract only until R04 lands. Requires workspace.metrics.view.
+ * Requires workspace.metrics.view.
  * @summary Aggregate counts for the signed-in workspace
  */
 export function useGetWorkspaceMetrics<TData = Awaited<ReturnType<typeof getWorkspaceMetrics>>, TError = ErrorType<Error>>(
@@ -245,7 +245,7 @@ export function useGetWorkspaceMetrics<TData = Awaited<ReturnType<typeof getWork
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Contract only until R04 lands. Requires workspace.metrics.view.
+ * Requires workspace.metrics.view.
  * @summary Aggregate counts for the signed-in workspace
  */
 export function useGetWorkspaceMetrics<TData = Awaited<ReturnType<typeof getWorkspaceMetrics>>, TError = ErrorType<Error>>(

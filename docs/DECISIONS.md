@@ -851,3 +851,31 @@ Pure functions in `apps/api/src/ledger`. No new dependency: SHA-256 and Ed25519 
 - **Contract change.** `SigningKey` gains `previous_key_id`, `rotation_signature` and `encoding_version`, as D-097 said it would. `openapi.json` and the web client are regenerated. The web mock holds no `SigningKey` objects, so nothing there changes.
 - **Agreement.** A test takes the bundle from the endpoint and runs `scripts/verify-ledger.mjs` on it: it passes a clean case, and when a hash is rewritten both the server check and the offline check fail.
 - **Permissions.** Routes use a new `requireWorkspacePermission`, which reads the same role table as `GET /session`. R03 will replace both with the shared `checkAccess`. Support staff hold only `ledger.view_own_status`, so they get 403 on all five routes; their own-case status comes with the case views (X-track).
+
+## D-120 Platform and workspace guards (R01)
+
+- **Two guards by route group.** `middleware/planes.ts` holds `platformGuard`, applied with `use('/platform/*')` at the top of the platform router, and `workspaceGuard`, applied globally and skipping `/api/v1/platform`. A workspace session on a platform route gets 403 `wrong_plane`, and a platform session on any workspace route gets the same. Per-route permissions use `requirePlatformPermission`, which reads the shared `checkAccess` and role table.
+- **Operators.** A platform identity is an email in the `PLATFORM_OPERATORS` env var (comma separated) or an active row in `platform_operators` (migration 0008). Operators never have a `staff` row and never get a workspace scope: `attachScope` skips them.
+- **Unguarded-route test.** `routes/platform.test.ts` walks `app.routes`, and fails for any `/api/v1/platform/*` route not covered by a guard registered before it. A future platform route must live in `platformRoutes` (or any router that applies the guard).
+- **Migration number.** `0008_platform.sql` adds `platform_operators` and `tenant_invites`. 0007 belongs to another branch, so the journal index jumps from 6 to 8 here. Renumber if that branch lands with a different shape.
+
+## D-121 Platform sign-in and MFA (R02)
+
+- **Dev mode.** A platform request needs the header `x-platform-mfa: 000000` next to `x-dev-user`. This fixed code is a stand-in for a real second factor, which is out of scope. Without it the answer is 401 `mfa_required`.
+- **Access mode.** MFA is taken from the identity provider behind Cloudflare Access. It counts as satisfied only when `PLATFORM_MFA_ENFORCED_BY_ACCESS=true`, which the deployer sets after requiring MFA in the Access policy. Otherwise platform requests get 401 `mfa_required`.
+- **Session.** Platform sessions are stateless like workspace ones and last 15 minutes from each request (`expires_at` in `GET /platform/session`, a new route). Workspace admins are not given an MFA gate here: the R02 line about `admin` is left for the workspace session work.
+
+## D-122 Aggregate counters and bucketing (R04)
+
+- **Writes at event time.** `services/platformCounters.ts` upserts into `platform_counters` with `(workspace, metric, period)` keys. Day periods are `YYYY-MM-DD`; hourly error counts use `YYYY-MM-DDTHH`; gauges (tool health by colour, queue depth) use period `now` and are set, not added. Hooks: `createCase` (cases opened), `investigateCase` (investigations, tokens, a latency bucket) and `failExhaustedCase` (queue errors), and `recordToolCall` refreshes the tool health gauges. A counter failure is logged and never fails the caller.
+- **Latency percentiles** come from bucket counters (250ms, 1s, 5s, 20s, 60s, over). A percentile is reported as the upper bound of its bucket.
+- **Not yet fed.** `actions_sent` and `cost_minor` have counter names but no writer: the executor is another engineer's file, and no cost source exists. They read as 0 (bucketed) and null.
+- **Small numbers.** Per-tenant usage counts under 5 return `{ value: null, below_threshold: true }`. In `/platform/metrics`, whose schema has plain integers, a daily or total count under 5 is reported as 0.
+- **Platform code reads no tenant content.** Platform routes and services import only `repos/platform` and `repos/staff` and never `db/schema`. A test checks that. `repos/platform.ts` counts staff rows per workspace for `member_count`; those are named `...AcrossWorkspaces` and sit on the allow-list in `db/scope.test.ts` because each one deliberately aggregates across workspaces.
+- **Workspace metrics.** `GET /metrics/workspace` reads the signed-in workspace's own cases, investigations and tool health through scoped repos (`repos/workspaceMetrics.ts`).
+
+## D-123 Tenant onboarding and suspension (R05)
+
+- **Create.** `POST /platform/tenants` inserts the workspace, an admin `staff` row with status `invited` and a `tenant_invites` row in one batch. A random 32-byte invite token is made and only its SHA-256 is stored. The token is not returned or logged, so the operator never sees a credential. Delivery of the invite is not built: the invited admin signs in with their own identity (Access email or dev staff ID), which activates the row as for any invited user.
+- **Suspend and restore.** The status change commits first, then a `suspension` entry (action, reason, operator email) is appended to the tenant's own chain with `appendEntry`. As with analyst actions, a crash between the two leaves no entry.
+- **What suspension blocks.** `assertWorkspaceActive` runs when a staff member resolves at sign-in, when an API key authenticates, in `createCase` and at the start of `investigateCase`. A queued investigation for a suspended workspace fails and is retried by the queue, so cases opened just before suspension need a manual retry after restore. Analyst actions are blocked because every action request needs a signed-in staff member.

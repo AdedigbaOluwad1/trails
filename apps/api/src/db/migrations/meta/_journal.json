@@ -50,6 +50,13 @@
       "when": 1794320406514,
       "tag": "0006_case_investigations",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1794379887503,
+      "tag": "0008_platform",
+      "breakpoints": true
     }
   ]
 }

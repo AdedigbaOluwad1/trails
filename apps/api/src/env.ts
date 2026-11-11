@@ -1,6 +1,8 @@
 export type AppEnv = Env & {
   AI_GATEWAY_AUTH_TOKEN?: string;
   SECRETS_MASTER_KEY?: string;
+  PLATFORM_OPERATORS?: string;
+  PLATFORM_MFA_ENFORCED_BY_ACCESS?: string;
   /** PKCS8 Ed25519 private key, base64. Signs ledger blocks. A Worker secret. */
   LEDGER_SIGNING_KEY?: string;
   /** The key being replaced, supplied only while a rotation is announced. */

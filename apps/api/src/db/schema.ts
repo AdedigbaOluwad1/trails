@@ -702,3 +702,34 @@ export const platformCounters = sqliteTable(
   },
   (t) => [primaryKey({ columns: [t.workspaceId, t.metric, t.period] })],
 );
+
+export const platformOperators = sqliteTable(
+  'platform_operators',
+  {
+    id: text('id').primaryKey(),
+    email: text('email').notNull(),
+    name: text('name').notNull(),
+    status: text('status', { enum: ['active', 'disabled'] })
+      .notNull()
+      .default('active'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [uniqueIndex('platform_operators_email_uniq').on(t.email)],
+);
+
+export const tenantInvites = sqliteTable(
+  'tenant_invites',
+  {
+    id: text('id').primaryKey(),
+    tenantId: text('tenant_id')
+      .notNull()
+      .references(() => workspaces.id),
+    staffRowId: text('staff_row_id').notNull(),
+    email: text('email').notNull(),
+    tokenHash: text('token_hash').notNull(),
+    expiresAt: integer('expires_at').notNull(),
+    usedAt: integer('used_at'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [index('tenant_invites_tenant_idx').on(t.tenantId)],
+);

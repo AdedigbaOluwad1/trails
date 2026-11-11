@@ -31,6 +31,7 @@ import type {
   OperatorCaseView,
   PlatformHealth,
   PlatformMetrics,
+  Session,
   SuspendTenantBody,
   Tenant,
   TenantPage
@@ -63,6 +64,119 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
+export const getGetPlatformSessionUrl = () => {
+
+
+
+
+  return `/api/v1/platform/session`
+}
+
+/**
+ * Requires authenticated.
+ * @summary The platform operator session: short-lived, with MFA confirmed
+ */
+export const getPlatformSession = async ( options?: Parameters<typeof apiFetch>[1]): Promise<Session> => {
+
+  return apiFetch<Session>(getGetPlatformSessionUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPlatformSessionQueryKey = () => {
+    return [
+    `/api/v1/platform/session`
+    ] as const;
+    }
+
+
+export const getGetPlatformSessionQueryOptions = <TData = Awaited<ReturnType<typeof getPlatformSession>>, TError = ErrorType<Error>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlatformSession>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPlatformSessionQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPlatformSession>>> = ({ signal }) => getPlatformSession({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPlatformSession>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetPlatformSessionQueryResult = NonNullable<Awaited<ReturnType<typeof getPlatformSession>>>
+export type GetPlatformSessionQueryError = ErrorType<Error>
+
+
+/**
+ * Requires authenticated.
+ * @summary The platform operator session: short-lived, with MFA confirmed
+ */
+export function useGetPlatformSession<TData = Awaited<ReturnType<typeof getPlatformSession>>, TError = ErrorType<Error>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlatformSession>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPlatformSession>>,
+          TError,
+          Awaited<ReturnType<typeof getPlatformSession>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Requires authenticated.
+ * @summary The platform operator session: short-lived, with MFA confirmed
+ */
+export function useGetPlatformSession<TData = Awaited<ReturnType<typeof getPlatformSession>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlatformSession>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPlatformSession>>,
+          TError,
+          Awaited<ReturnType<typeof getPlatformSession>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Requires authenticated.
+ * @summary The platform operator session: short-lived, with MFA confirmed
+ */
+export function useGetPlatformSession<TData = Awaited<ReturnType<typeof getPlatformSession>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlatformSession>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Requires authenticated.
+ * @summary The platform operator session: short-lived, with MFA confirmed
+ */
+export function useGetPlatformSession<TData = Awaited<ReturnType<typeof getPlatformSession>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlatformSession>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetPlatformSessionQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 export const getGetPlatformHealthUrl = () => {
 
 
@@ -72,7 +186,7 @@ export const getGetPlatformHealthUrl = () => {
 }
 
 /**
- * Contract only until R04 lands. Requires platform.health.view.
+ * Requires platform.health.view.
  * @summary System health, queue depth, error rates and tool health counts
  */
 export const getPlatformHealth = async ( options?: Parameters<typeof apiFetch>[1]): Promise<PlatformHealth> => {
@@ -120,7 +234,7 @@ export type GetPlatformHealthQueryError = ErrorType<Error>
 
 
 /**
- * Contract only until R04 lands. Requires platform.health.view.
+ * Requires platform.health.view.
  * @summary System health, queue depth, error rates and tool health counts
  */
 export function useGetPlatformHealth<TData = Awaited<ReturnType<typeof getPlatformHealth>>, TError = ErrorType<Error>>(
@@ -134,7 +248,7 @@ export function useGetPlatformHealth<TData = Awaited<ReturnType<typeof getPlatfo
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Contract only until R04 lands. Requires platform.health.view.
+ * Requires platform.health.view.
  * @summary System health, queue depth, error rates and tool health counts
  */
 export function useGetPlatformHealth<TData = Awaited<ReturnType<typeof getPlatformHealth>>, TError = ErrorType<Error>>(
@@ -148,7 +262,7 @@ export function useGetPlatformHealth<TData = Awaited<ReturnType<typeof getPlatfo
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Contract only until R04 lands. Requires platform.health.view.
+ * Requires platform.health.view.
  * @summary System health, queue depth, error rates and tool health counts
  */
 export function useGetPlatformHealth<TData = Awaited<ReturnType<typeof getPlatformHealth>>, TError = ErrorType<Error>>(
@@ -156,7 +270,7 @@ export function useGetPlatformHealth<TData = Awaited<ReturnType<typeof getPlatfo
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Contract only until R04 lands. Requires platform.health.view.
+ * Requires platform.health.view.
  * @summary System health, queue depth, error rates and tool health counts
  */
 export function useGetPlatformHealth<TData = Awaited<ReturnType<typeof getPlatformHealth>>, TError = ErrorType<Error>>(
@@ -192,7 +306,7 @@ export const getGetPlatformMetricsUrl = (params?: GetPlatformMetricsParams,) => 
 }
 
 /**
- * Contract only until R04 lands. Requires platform.metrics.view.
+ * Requires platform.metrics.view.
  * @summary Aggregate usage over a period. No case content
  */
 export const getPlatformMetrics = async (params?: GetPlatformMetricsParams, options?: Parameters<typeof apiFetch>[1]): Promise<PlatformMetrics> => {
@@ -240,7 +354,7 @@ export type GetPlatformMetricsQueryError = ErrorType<Error>
 
 
 /**
- * Contract only until R04 lands. Requires platform.metrics.view.
+ * Requires platform.metrics.view.
  * @summary Aggregate usage over a period. No case content
  */
 export function useGetPlatformMetrics<TData = Awaited<ReturnType<typeof getPlatformMetrics>>, TError = ErrorType<Error>>(
@@ -254,7 +368,7 @@ export function useGetPlatformMetrics<TData = Awaited<ReturnType<typeof getPlatf
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Contract only until R04 lands. Requires platform.metrics.view.
+ * Requires platform.metrics.view.
  * @summary Aggregate usage over a period. No case content
  */
 export function useGetPlatformMetrics<TData = Awaited<ReturnType<typeof getPlatformMetrics>>, TError = ErrorType<Error>>(
@@ -268,7 +382,7 @@ export function useGetPlatformMetrics<TData = Awaited<ReturnType<typeof getPlatf
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Contract only until R04 lands. Requires platform.metrics.view.
+ * Requires platform.metrics.view.
  * @summary Aggregate usage over a period. No case content
  */
 export function useGetPlatformMetrics<TData = Awaited<ReturnType<typeof getPlatformMetrics>>, TError = ErrorType<Error>>(
@@ -276,7 +390,7 @@ export function useGetPlatformMetrics<TData = Awaited<ReturnType<typeof getPlatf
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Contract only until R04 lands. Requires platform.metrics.view.
+ * Requires platform.metrics.view.
  * @summary Aggregate usage over a period. No case content
  */
 export function useGetPlatformMetrics<TData = Awaited<ReturnType<typeof getPlatformMetrics>>, TError = ErrorType<Error>>(
@@ -312,7 +426,7 @@ export const getListTenantsUrl = (params?: ListTenantsParams,) => {
 }
 
 /**
- * Contract only until R05 lands. Requires platform.metrics.view.
+ * Requires platform.metrics.view.
  * @summary Tenants with bucketed usage counts
  */
 export const listTenants = async (params?: ListTenantsParams, options?: Parameters<typeof apiFetch>[1]): Promise<TenantPage> => {
@@ -360,7 +474,7 @@ export type ListTenantsQueryError = ErrorType<Error>
 
 
 /**
- * Contract only until R05 lands. Requires platform.metrics.view.
+ * Requires platform.metrics.view.
  * @summary Tenants with bucketed usage counts
  */
 export function useListTenants<TData = Awaited<ReturnType<typeof listTenants>>, TError = ErrorType<Error>>(
@@ -374,7 +488,7 @@ export function useListTenants<TData = Awaited<ReturnType<typeof listTenants>>, 
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Contract only until R05 lands. Requires platform.metrics.view.
+ * Requires platform.metrics.view.
  * @summary Tenants with bucketed usage counts
  */
 export function useListTenants<TData = Awaited<ReturnType<typeof listTenants>>, TError = ErrorType<Error>>(
@@ -388,7 +502,7 @@ export function useListTenants<TData = Awaited<ReturnType<typeof listTenants>>, 
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Contract only until R05 lands. Requires platform.metrics.view.
+ * Requires platform.metrics.view.
  * @summary Tenants with bucketed usage counts
  */
 export function useListTenants<TData = Awaited<ReturnType<typeof listTenants>>, TError = ErrorType<Error>>(
@@ -396,7 +510,7 @@ export function useListTenants<TData = Awaited<ReturnType<typeof listTenants>>, 
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Contract only until R05 lands. Requires platform.metrics.view.
+ * Requires platform.metrics.view.
  * @summary Tenants with bucketed usage counts
  */
 export function useListTenants<TData = Awaited<ReturnType<typeof listTenants>>, TError = ErrorType<Error>>(
@@ -425,7 +539,7 @@ export const getCreateTenantUrl = () => {
 }
 
 /**
- * Contract only until R05 lands. Requires platform.tenants.manage.
+ * Requires platform.tenants.manage.
  * @summary Create a workspace and invite its first admin
  */
 export const createTenant = async (createTenantBody: CreateTenantBody, options?: Parameters<typeof apiFetch>[1]): Promise<Tenant> => {
@@ -492,7 +606,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreateTenantMutationVariables = {data: BodyType<CreateTenantBody>}
 
     /**
- * Contract only until R05 lands. Requires platform.tenants.manage.
+ * Requires platform.tenants.manage.
  * @summary Create a workspace and invite its first admin
  */
 export const useCreateTenant = <TError = ErrorType<Error>,
@@ -514,7 +628,7 @@ export const useCreateTenant = <TError = ErrorType<Error>,
 }
 
 /**
- * Contract only until R05 lands. Requires platform.metrics.view.
+ * Requires platform.metrics.view.
  * @summary One tenant with usage counts
  */
 export const getTenant = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<Tenant> => {
@@ -562,7 +676,7 @@ export type GetTenantQueryError = ErrorType<Error>
 
 
 /**
- * Contract only until R05 lands. Requires platform.metrics.view.
+ * Requires platform.metrics.view.
  * @summary One tenant with usage counts
  */
 export function useGetTenant<TData = Awaited<ReturnType<typeof getTenant>>, TError = ErrorType<Error>>(
@@ -576,7 +690,7 @@ export function useGetTenant<TData = Awaited<ReturnType<typeof getTenant>>, TErr
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Contract only until R05 lands. Requires platform.metrics.view.
+ * Requires platform.metrics.view.
  * @summary One tenant with usage counts
  */
 export function useGetTenant<TData = Awaited<ReturnType<typeof getTenant>>, TError = ErrorType<Error>>(
@@ -590,7 +704,7 @@ export function useGetTenant<TData = Awaited<ReturnType<typeof getTenant>>, TErr
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Contract only until R05 lands. Requires platform.metrics.view.
+ * Requires platform.metrics.view.
  * @summary One tenant with usage counts
  */
 export function useGetTenant<TData = Awaited<ReturnType<typeof getTenant>>, TError = ErrorType<Error>>(
@@ -598,7 +712,7 @@ export function useGetTenant<TData = Awaited<ReturnType<typeof getTenant>>, TErr
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Contract only until R05 lands. Requires platform.metrics.view.
+ * Requires platform.metrics.view.
  * @summary One tenant with usage counts
  */
 export function useGetTenant<TData = Awaited<ReturnType<typeof getTenant>>, TError = ErrorType<Error>>(
@@ -627,7 +741,7 @@ export const getSuspendTenantUrl = (id: string,) => {
 }
 
 /**
- * Contract only until R05 lands. Requires platform.tenants.manage.
+ * Requires platform.tenants.manage.
  * @summary Suspend a workspace. Nothing is deleted
  */
 export const suspendTenant = async (id: string,
@@ -695,7 +809,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type SuspendTenantMutationVariables = {id: string;data: BodyType<SuspendTenantBody>}
 
     /**
- * Contract only until R05 lands. Requires platform.tenants.manage.
+ * Requires platform.tenants.manage.
  * @summary Suspend a workspace. Nothing is deleted
  */
 export const useSuspendTenant = <TError = ErrorType<Error>,
@@ -717,7 +831,7 @@ export const useSuspendTenant = <TError = ErrorType<Error>,
 }
 
 /**
- * Contract only until R05 lands. Requires platform.tenants.manage.
+ * Requires platform.tenants.manage.
  * @summary Restore a suspended workspace
  */
 export const restoreTenant = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<Tenant> => {
@@ -770,7 +884,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type RestoreTenantMutationVariables = {id: string}
 
     /**
- * Contract only until R05 lands. Requires platform.tenants.manage.
+ * Requires platform.tenants.manage.
  * @summary Restore a suspended workspace
  */
 export const useRestoreTenant = <TError = ErrorType<Error>,

@@ -1,5 +1,4 @@
 import { idPathParam } from '../schemas/primitives';
-import { workspaceMetricsSchema } from '../schemas/platform';
 import {
   breakGlassGrantSchema,
   createBreakGlassBodySchema,
@@ -17,16 +16,6 @@ import {
 import { define, itemsOf } from './define';
 
 export const workspaceContracts = [
-  define({
-    id: 'getWorkspaceMetrics',
-    method: 'get',
-    path: '/metrics/workspace',
-    tag: 'Session',
-    summary: 'Aggregate counts for the signed-in workspace',
-    task: 'R04',
-    permission: 'workspace.metrics.view',
-    ok: workspaceMetricsSchema,
-  }),
   define({
     id: 'getSafetySettings',
     method: 'get',
