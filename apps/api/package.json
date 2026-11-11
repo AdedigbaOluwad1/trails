@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev",
+    "dev": "node -e \"require('fs').mkdirSync('../web/build/client',{recursive:true})\" && wrangler dev",
     "types": "wrangler types --env-interface Env",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests",
