@@ -9,3 +9,5 @@ export * from './merkle';
 export * from './signing';
 export * from './storage';
 export * from './verify';
+export * from './chainKeys';
+export * from './sealer';

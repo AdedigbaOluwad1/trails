@@ -102,7 +102,7 @@ Task IDs match the overview in `docs/TASKS.md`. Dependencies named below may be 
 **Do:** The only code that creates ledger entries. Callers pass facts. The writer assigns seq, ws_seq, timestamps and hashes, serialises appends per workspace using the approach from C01, and rejects backward timestamps. Replace `appendStep`. Analyst actions move onto the ledger.
 **Done when:** concurrent append tests produce a gap-free ordered chain; the append-only grep test covers all ledger tables; `audit.ts` is retired.
 
-### - [ ] L06 · Sealer job · M
+### - [x] L06 · Sealer job · M
 
 **Deps:** L03, L05
 **Do:** Queue job that seals a block when N entries or T seconds pass, records block and signature, and enqueues anchors.

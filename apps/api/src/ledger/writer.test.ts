@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { eq } from 'drizzle-orm';
+import { drizzle } from 'drizzle-orm/better-sqlite3';
+import * as schema from '../db/schema';
 import { scopeFor } from '../db/scope';
 import { ledgerEntries } from '../db/schema';
 import { listCaseEntries, listInvestigationEntries } from '../db/repos/ledger';
@@ -121,5 +123,25 @@ describe('appendEntry', () => {
     );
     const rows = await listInvestigationEntries(db, scope, 'inv_1');
     expect(rows.map((r) => r.kind)).toEqual(['system', 'model']);
+  });
+
+  it('recovers when another writer has moved the chain on since the cached heads', async () => {
+    await appendEntry(db, scope, { kind: 'system', caseId: 'cas_1' }, { now: () => T0 });
+    // Another isolate appends behind this one's back: same database, a separate handle.
+    const other = drizzle(sqlite, { schema });
+    await appendEntry(other, scope, { kind: 'system', caseId: 'cas_1' }, { now: () => T0 + 1 });
+    const row = await appendEntry(
+      db,
+      scope,
+      { kind: 'system', caseId: 'cas_1' },
+      { now: () => T0 + 2 },
+    );
+    expect(row).toMatchObject({ wsSeq: 3, seq: 3 });
+    const rows = all();
+    expect(rows.map((r) => r.wsSeq)).toEqual([1, 2, 3]);
+    rows.forEach((r, i) => {
+      const previous = rows[i - 1];
+      if (previous) expect(checkEntryLink(r, previous)).toBeNull();
+    });
   });
 });

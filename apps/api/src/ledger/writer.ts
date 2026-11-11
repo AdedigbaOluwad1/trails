@@ -41,6 +41,27 @@ export class LedgerAppendError extends Error {
 
 const queues = new Map<string, Promise<unknown>>();
 
+interface CachedHeads {
+  workspace: WorkspaceHead | null;
+  cases: Map<string, CaseHead | null>;
+}
+
+/**
+ * The last heads this process wrote, per database handle and workspace. They save two reads
+ * on every append. They are a hint only: the unique indexes still decide, and a clash (or
+ * any other failure) drops the cache so the retry reads the real heads.
+ */
+const headCache = new WeakMap<object, Map<string, CachedHeads>>();
+
+function cacheFor(db: Db): Map<string, CachedHeads> {
+  let byWorkspace = headCache.get(db);
+  if (!byWorkspace) {
+    byWorkspace = new Map();
+    headCache.set(db, byWorkspace);
+  }
+  return byWorkspace;
+}
+
 function serialise<T>(key: string, task: () => Promise<T>): Promise<T> {
   const previous = queues.get(key) ?? Promise.resolve();
   const next = previous.then(task, task);
@@ -77,15 +98,28 @@ async function appendNow(
   const clock = options.now ?? Date.now;
 
   for (let attempt = 0; attempt < MAX_APPEND_ATTEMPTS; attempt++) {
-    const headRow = await getWorkspaceHeadEntry(db, scope);
-    const caseRow = caseId === null ? undefined : await getCaseHeadEntry(db, scope, caseId);
-    const workspaceHead: WorkspaceHead | null = headRow
-      ? { wsSeq: headRow.wsSeq, hash: headRow.hash, createdAt: headRow.createdAt }
-      : null;
-    const caseHead: CaseHead | null =
-      caseRow && caseRow.seq !== null
-        ? { seq: caseRow.seq, hash: caseRow.hash, createdAt: caseRow.createdAt }
-        : null;
+    const cache = cacheFor(db);
+    let heads = cache.get(scope.workspaceId);
+    if (!heads) {
+      const headRow = await getWorkspaceHeadEntry(db, scope);
+      heads = {
+        workspace: headRow
+          ? { wsSeq: headRow.wsSeq, hash: headRow.hash, createdAt: headRow.createdAt }
+          : null,
+        cases: new Map(),
+      };
+    }
+    if (caseId !== null && !heads.cases.has(caseId)) {
+      const caseRow = await getCaseHeadEntry(db, scope, caseId);
+      heads.cases.set(
+        caseId,
+        caseRow && caseRow.seq !== null
+          ? { seq: caseRow.seq, hash: caseRow.hash, createdAt: caseRow.createdAt }
+          : null,
+      );
+    }
+    const workspaceHead = heads.workspace;
+    const caseHead = caseId === null ? null : (heads.cases.get(caseId) ?? null);
     const latest = Math.max(workspaceHead?.createdAt ?? 0, caseHead?.createdAt ?? 0);
     const createdAt = entryTime(clock(), latest);
     const entry = await chainEntry({
@@ -128,8 +162,14 @@ async function appendNow(
     };
     try {
       await insertLedgerEntry(db, scope, row);
+      heads.workspace = { wsSeq: row.wsSeq, hash: row.hash, createdAt: row.createdAt };
+      if (caseId !== null && row.seq !== null) {
+        heads.cases.set(caseId, { seq: row.seq, hash: row.hash, createdAt: row.createdAt });
+      }
+      cache.set(scope.workspaceId, heads);
       return row;
     } catch (error) {
+      cache.delete(scope.workspaceId);
       if (!isUniqueViolation(error)) throw error;
     }
   }
