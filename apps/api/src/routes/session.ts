@@ -1,3 +1,4 @@
+import { ROLE_PERMISSIONS } from '@trails/shared';
 import { createRoute } from '@hono/zod-openapi';
 import { COMMON_ERRORS } from '../errors';
 import { sessionSchema } from '../schemas/access';
@@ -19,6 +20,25 @@ const route = createRoute({
   },
 });
 
-export const session = createRouter().openapi(route, async (c) =>
-  c.json(await buildSession(c.get('db'), c.get('scope'), c.get('user'), Date.now()), 200),
-);
+export const session = createRouter().openapi(route, async (c) => {
+  const user = c.get('user');
+  if (user.plane === 'platform') {
+    return c.json(
+      {
+        plane: 'platform' as const,
+        user: {
+          id: user.email,
+          name: user.name ?? user.email,
+          email: user.email,
+          role: 'platform_operator' as const,
+        },
+        workspace: null,
+        permissions: [...ROLE_PERMISSIONS.platform_operator],
+        mfa_verified: user.mfaVerified === true,
+        expires_at: user.sessionExpiresAt ?? Date.now() + 60 * 60 * 1000,
+      },
+      200,
+    );
+  }
+  return c.json(await buildSession(c.get('db'), c.get('scope'), user, Date.now()), 200);
+});

@@ -262,3 +262,24 @@ describe('Cloudflare Access mode', () => {
     expect((await app().request('/api/v1/openapi.json', {}, e)).status).toBe(200);
   });
 });
+
+describe('platform operator session', () => {
+  const operator = env({ PLATFORM_OPERATORS: 'super@trails.local' });
+  const session = (headers: Record<string, string>) =>
+    app().request('/api/v1/session', { headers }, operator);
+
+  it('returns the platform plane for an operator with the second factor', async () => {
+    const res = await session({ 'x-dev-user': 'super@trails.local', 'x-platform-mfa': '000000' });
+    expect(res.status).toBe(200);
+    expect(await json(res)).toMatchObject({
+      plane: 'platform',
+      workspace: null,
+      user: { role: 'platform_operator' },
+    });
+  });
+
+  it('does not treat an operator without the second factor as a workspace user', async () => {
+    const res = await session({ 'x-dev-user': 'super@trails.local' });
+    expect(res.status).toBe(403);
+  });
+});

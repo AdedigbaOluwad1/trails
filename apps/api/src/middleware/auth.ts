@@ -1,7 +1,7 @@
 import { DEMO_WORKSPACE_ID, can, type Permission, type PermissionName } from '@trails/shared';
 import { createMiddleware } from 'hono/factory';
 import { AccessAuthError, verifyAccessJwt } from '../auth/access';
-import { PLATFORM_MFA_HEADER, resolveOperator } from '../auth/platform';
+import { PLATFORM_MFA_HEADER, resolveOperator, type OperatorInput } from '../auth/platform';
 import { DEV_EMAIL, resolveStaff } from '../auth/staff';
 import { isPlatformPath } from './planes';
 import { scopeFor } from '../db/scope';
@@ -12,6 +12,8 @@ import { HttpError } from '../errors';
 import type { AuthUser, HonoEnv } from '../types';
 
 const API_KEY_ROUTES = new Set(['POST /api/v1/cases']);
+
+const SESSION_PATH = '/api/v1/session';
 
 const PUBLIC_PATHS = new Set(['/api/v1/health', '/api/v1/openapi.json']);
 
@@ -88,20 +90,25 @@ export const createAuth = (options: AuthOptions = {}) =>
       throw new HttpError(401, 'unauthorized', 'Authentication required');
     }
 
+    const operatorInput: OperatorInput = {
+      db: c.get('db'),
+      identity,
+      mode,
+      allowList: c.env.PLATFORM_OPERATORS,
+      mfaHeader: c.req.header(PLATFORM_MFA_HEADER),
+      accessEnforcesMfa: c.env.PLATFORM_MFA_ENFORCED_BY_ACCESS,
+      now,
+    };
     if (isPlatformPath(c.req.path)) {
-      c.set(
-        'user',
-        await resolveOperator({
-          db: c.get('db'),
-          identity,
-          mode,
-          allowList: c.env.PLATFORM_OPERATORS,
-          mfaHeader: c.req.header(PLATFORM_MFA_HEADER),
-          accessEnforcesMfa: c.env.PLATFORM_MFA_ENFORCED_BY_ACCESS,
-          now,
-        }),
-      );
+      c.set('user', await resolveOperator(operatorInput));
       return next();
+    }
+    if (c.req.path === SESSION_PATH) {
+      const operator = await resolveOperator(operatorInput).catch(() => null);
+      if (operator) {
+        c.set('user', operator);
+        return next();
+      }
     }
 
     c.set('user', await resolveStaff(c.get('db'), identity, mode, c.env.ADMIN_EMAILS, now));

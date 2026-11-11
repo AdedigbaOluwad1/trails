@@ -112,7 +112,7 @@ describe('route guards', () => {
   });
 
   it('rejects a platform session on workspace routes', async () => {
-    for (const path of ['/session', '/metrics/workspace', '/cases']) {
+    for (const path of ['/metrics/workspace', '/cases']) {
       const res = await call('GET', path, { headers: MFA });
       expect([403]).toContain(res.status);
     }

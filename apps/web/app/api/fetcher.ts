@@ -45,7 +45,7 @@ export async function apiFetch<T>(url: string, options: RequestInit = {}): Promi
   if (!headers.has('accept')) headers.set('accept', 'application/json');
   const devUser = getDevUser();
   if (devUser && !headers.has('x-dev-user')) headers.set('x-dev-user', devUser);
-  if (import.meta.env.DEV && url.includes('/platform') && !headers.has('x-platform-mfa')) {
+  if (import.meta.env.DEV && !headers.has('x-platform-mfa')) {
     headers.set('x-platform-mfa', '000000');
   }
 
