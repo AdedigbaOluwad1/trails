@@ -11,7 +11,7 @@ export function Select({ size = 'md', className, children, ...props }: SelectPro
     <span className="relative inline-flex">
       <select
         className={cn(
-          'appearance-none rounded-md border border-control-border bg-surface pr-9 pl-3 text-small text-text transition-[border-color,box-shadow] duration-fast ease-standard hover:border-text-3 focus-visible:border-focus focus-visible:ring-3 focus-visible:ring-focus/25 focus-visible:outline-none disabled:bg-surface-2 disabled:text-text-3',
+          'appearance-none rounded-md border border-control-border bg-surface pr-9 pl-3 text-small text-text transition-[border-color,box-shadow] duration-fast ease-standard hover:border-text-3 focus-visible:border-accent focus-visible:ring-3 focus-visible:ring-accent/25 focus-visible:outline-none disabled:bg-surface-2 disabled:text-text-3',
           size === 'md' ? 'h-9' : 'h-8',
           className,
         )}
