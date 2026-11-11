@@ -26,6 +26,7 @@ import {
   postApiV1DisputesIdOverride,
   postApiV1DisputesIdRetry,
 } from './generated/actions/actions';
+import { listCases } from './generated/cases/cases';
 import { getApiV1Insights, getApiV1Overview } from './generated/insights/insights';
 import { getApiV1Metrics } from './generated/metrics/metrics';
 import { getApiV1Me } from './generated/system/system';
@@ -111,10 +112,10 @@ export function useDisputes(query: DisputeQuery) {
   });
 }
 
-export function useDisputeSearch(q: string) {
+export function useCaseSearch(q: string) {
   return useQuery({
-    queryKey: ['disputes', 'search', q],
-    queryFn: () => getApiV1Disputes({ q: q.trim(), pageSize: 6, sort: 'priority', order: 'asc' }),
+    queryKey: ['cases', 'search', q],
+    queryFn: () => listCases({ q: q.trim(), page_size: 6 }),
     enabled: q.trim().length >= 2,
     placeholderData: keepPreviousData,
     staleTime: 2_000,

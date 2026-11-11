@@ -1,5 +1,5 @@
 import { z } from '@hono/zod-openapi';
-import { CLASSIFIED_TYPES, DISPUTE_STATUSES } from '@trails/shared';
+import { DISPUTE_STATUSES } from '@trails/shared';
 
 export const metricsSchema = z
   .object({
@@ -13,9 +13,9 @@ export const metricsSchema = z
     p95_investigation_ms: z.number(),
     sla: z.object({ at_risk: z.number().int(), breached: z.number().int() }),
     throughput_by_hour: z.array(z.object({ hour: z.number().int(), count: z.number().int() })),
-    by_type: z.array(z.object({ type: z.enum(CLASSIFIED_TYPES), count: z.number().int() })),
+    by_type: z.array(z.object({ type: z.string(), count: z.number().int() })),
     outcomes_by_type: z.array(
-      z.object({ type: z.enum(CLASSIFIED_TYPES), values: z.record(z.string(), z.number().int()) }),
+      z.object({ type: z.string(), values: z.record(z.string(), z.number().int()) }),
     ),
     provider_usage: z.array(
       z.object({

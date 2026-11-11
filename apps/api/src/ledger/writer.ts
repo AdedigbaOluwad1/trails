@@ -13,6 +13,8 @@ import { canonicalJson } from './canonical';
 import { LedgerOrderError, chainEntry, type CaseHead, type WorkspaceHead } from './chain';
 import { limitForStorage, toPlainJson } from './storage';
 
+const PAYLOAD_AS_INPUT: ReadonlySet<LedgerKind> = new Set(['analyst_action', 'access']);
+
 export const MAX_APPEND_ATTEMPTS = 16;
 export const MAX_CLOCK_SKEW_MS = 5000;
 
@@ -90,7 +92,9 @@ async function appendNow(
   options: AppendOptions,
 ): Promise<LedgerEntryRow> {
   const caseId = facts.caseId ?? null;
-  const input = toPlainJson(facts.input ?? {});
+  const input = toPlainJson(
+    facts.input ?? (PAYLOAD_AS_INPUT.has(facts.kind) ? facts.payload : undefined) ?? {},
+  );
   const output = toPlainJson(facts.output ?? {});
   const payload = toPlainJson(facts.payload ?? {});
   const inputJson = canonicalJson(limitForStorage(input));

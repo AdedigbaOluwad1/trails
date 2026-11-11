@@ -7,7 +7,6 @@ import { ErrorCard } from '~/components/ui/error-card';
 import { PageHeader } from '~/components/ui/page-header';
 import { SkeletonCard, SkeletonKpiCard } from '~/components/ui/skeleton';
 import { useIntegrity, useMetrics, useOverview } from '~/api/hooks';
-import { POLICY_REASON_SENTENCES, TYPE_LABELS } from '~/lib/labels';
 import { paths } from '~/lib/paths';
 import { usePermissions } from '~/lib/use-permissions';
 import type { StackRow } from '~/components/charts/stacked-bars';
@@ -51,7 +50,7 @@ export default function Overview() {
   const outcomeRows = useMemo<StackRow[]>(
     () =>
       (metrics.data?.outcomes_by_type ?? []).map((entry) => ({
-        label: TYPE_LABELS[entry.type],
+        label: entry.type,
         values: entry.values,
       })),
     [metrics.data],
@@ -64,13 +63,14 @@ export default function Overview() {
       now: o.now,
       queue: o.queue.map((item) => ({
         id: item.id,
-        customer: item.customer_name,
-        type: item.classified_type ?? 'unknown',
+        reference: item.reference,
+        caseType: item.case_type,
         amountMinor: item.amount_minor,
+        state: item.state,
+        createdAt: item.created_at,
         slaDueAt: item.sla_due_at,
-        recommendation: item.recommendation,
+        outcomeLabel: item.outcome_label,
         confidence: item.confidence,
-        reasons: item.reasons.map((code) => POLICY_REASON_SENTENCES[code]),
       })),
       awaitingCount: o.awaiting_count,
       atRiskCount: o.at_risk_count,
@@ -129,11 +129,17 @@ export default function Overview() {
           <EmptyState
             icon="nav.cases"
             title="No cases yet"
-            description="Cases arrive from your systems through the API. Set up a case type and an API key to send the first one."
+            description={
+              permissions.has('case_types.manage')
+                ? 'Cases arrive from your systems through the API. Set up a case type and an API key to send the first one.'
+                : 'Cases arrive from your systems. Once one is sent, it shows up here. Ask an admin if you expected cases by now.'
+            }
             action={
-              <Link to={paths.caseTypes} className={buttonStyles({ variant: 'primary' })}>
-                Set up a case type
-              </Link>
+              permissions.has('case_types.manage') ? (
+                <Link to={paths.caseTypes} className={buttonStyles({ variant: 'primary' })}>
+                  Set up a case type
+                </Link>
+              ) : undefined
             }
           />
         </div>

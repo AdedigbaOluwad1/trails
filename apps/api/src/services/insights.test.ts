@@ -13,7 +13,6 @@ import {
   median,
   openAt,
   percent,
-  recommendationOf,
   type ActionRow,
   type CaseRow,
 } from './insights';
@@ -27,7 +26,7 @@ function row(overrides: Partial<CaseRow> = {}): CaseRow {
   return {
     id: 'dsp',
     status: 'resolved',
-    classifiedType: 'failed_transfer_debit',
+    caseType: 'Failed transfer',
     amountMinor: 100_000,
     slaDueAt: NOW + 48 * HOUR,
     createdAt: NOW - 3 * HOUR,
@@ -45,16 +44,6 @@ describe('small helpers', () => {
     expect(median([])).toBe(0);
     expect(median([5, 1, 3])).toBe(3);
     expect(median([1, 2, 3, 4])).toBe(2.5);
-  });
-
-  it('maps outcomes and actions to a recommendation', () => {
-    expect(recommendationOf('auto_resolve', null)).toBe('approve');
-    expect(recommendationOf('reject', null)).toBe('reject');
-    expect(recommendationOf('escalate', 'reverse_debit')).toBe('escalate');
-    expect(recommendationOf(null, 'reverse_debit')).toBe('approve');
-    expect(recommendationOf(null, 'none')).toBe('reject');
-    expect(recommendationOf(null, 'manual_review')).toBe('escalate');
-    expect(recommendationOf(null, null)).toBe('escalate');
   });
 
   it('starts days at local midnight', () => {
@@ -159,10 +148,10 @@ describe('buildKpis', () => {
     }),
   ];
   const actions: ActionRow[] = [
-    { action: 'approve', classifiedType: 'failed_transfer_debit', createdAt: TODAY + HOUR },
-    { action: 'approve', classifiedType: 'failed_transfer_debit', createdAt: TODAY + 2 * HOUR },
-    { action: 'override', classifiedType: 'failed_transfer_debit', createdAt: TODAY + 3 * HOUR },
-    { action: 'escalate', classifiedType: 'failed_transfer_debit', createdAt: TODAY + 3 * HOUR },
+    { action: 'approve', caseType: 'Failed transfer', createdAt: TODAY + HOUR },
+    { action: 'approve', caseType: 'Failed transfer', createdAt: TODAY + 2 * HOUR },
+    { action: 'override', caseType: 'Failed transfer', createdAt: TODAY + 3 * HOUR },
+    { action: 'escalate', caseType: 'Failed transfer', createdAt: TODAY + 3 * HOUR },
   ];
 
   it('returns four series of the requested length', () => {
@@ -229,17 +218,17 @@ describe('buildArrivals', () => {
 describe('buildTypePerformance', () => {
   it('summarises each classified type and orders by volume', () => {
     const cases = [
-      row({ id: 'a', classifiedType: 'failed_transfer_debit', resolvedBy: 'agent' }),
-      row({ id: 'b', classifiedType: 'failed_transfer_debit', resolvedBy: 'analyst' }),
-      row({ id: 'c', classifiedType: 'duplicate_charge', resolvedBy: 'agent' }),
-      row({ id: 'd', classifiedType: null }),
+      row({ id: 'a', caseType: 'Failed transfer', resolvedBy: 'agent' }),
+      row({ id: 'b', caseType: 'Failed transfer', resolvedBy: 'analyst' }),
+      row({ id: 'c', caseType: 'Duplicate charge', resolvedBy: 'agent' }),
+      row({ id: 'd', caseType: null }),
     ];
     const actions: ActionRow[] = [
-      { action: 'approve', classifiedType: 'failed_transfer_debit', createdAt: NOW },
-      { action: 'override', classifiedType: 'failed_transfer_debit', createdAt: NOW },
+      { action: 'approve', caseType: 'Failed transfer', createdAt: NOW },
+      { action: 'override', caseType: 'Failed transfer', createdAt: NOW },
     ];
     const types = buildTypePerformance(cases, actions, NOW - 5 * DAY, NOW);
-    expect(types.map((item) => item.type)).toEqual(['failed_transfer_debit', 'duplicate_charge']);
+    expect(types.map((item) => item.type)).toEqual(['Failed transfer', 'Duplicate charge']);
     expect(types[0]).toMatchObject({ cases: 2, autoResolvedPercent: 50, agreementPercent: 50 });
     expect(types[1]?.agreementPercent).toBeNull();
     expect(types[1]?.medianMinutes).toBe(120);

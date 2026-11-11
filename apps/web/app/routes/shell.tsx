@@ -17,14 +17,13 @@ import { ErrorCard } from '~/components/ui/error-card';
 import { paths } from '~/lib/paths';
 import { useMediaQuery } from '~/lib/use-media-query';
 import { useTheme } from '~/lib/theme';
-import { TYPE_ICONS, TYPE_LABELS } from '~/lib/labels';
 import { formatNaira } from '@trails/shared';
 import { shortId } from '~/lib/format';
 import { adminLogout, getSession } from '~/api/generated/session/session';
 import { useListApprovals } from '~/api/generated/approvals/approvals';
 import {
   keys,
-  useDisputeSearch,
+  useCaseSearch,
   useProfiles,
   useSession,
   useSetProfile,
@@ -96,7 +95,7 @@ export default function Shell() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [paletteQuery, setPaletteQuery] = useState('');
   const setProfile = useSetProfile();
-  const found = useDisputeSearch(paletteOpen ? paletteQuery : '');
+  const found = useCaseSearch(paletteOpen ? paletteQuery : '');
 
   useEffect(() => {
     setCollapsed(window.localStorage.getItem(SIDEBAR_KEY) === '1');
@@ -211,8 +210,15 @@ export default function Shell() {
       },
       ...(found.data?.items ?? []).map<PaletteItem>((item) => ({
         id: `case-${item.id}`,
-        label: `${item.customer_name} · ${item.classified_type ? TYPE_LABELS[item.classified_type] : 'Investigating'} · ${formatNaira(item.amount_minor)} · ${item.reference} ${item.id}`,
-        icon: item.classified_type ? TYPE_ICONS[item.classified_type] : 'nav.cases',
+        label: [
+          item.external_ref ?? shortId(item.id),
+          item.case_type_name,
+          item.amount_minor === null ? null : formatNaira(item.amount_minor),
+        ]
+          .filter(Boolean)
+          .join(' · '),
+        icon: 'nav.cases',
+        keywords: [item.id],
         group: 'Cases',
         hint: shortId(item.id),
         onSelect: () => navigate(paths.case(item.id)),

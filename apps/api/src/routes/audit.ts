@@ -4,7 +4,6 @@ import { listAccessEvents } from '../db/repos/accessEvents';
 import { listActionAudit, listInvestigationAudit } from '../db/repos/audit';
 import { COMMON_ERRORS, errorResponse } from '../errors';
 import { requirePermission } from '../middleware/auth';
-import { toAnalystAction } from '../presenters/disputes';
 import {
   actionAuditPageSchema,
   auditQuerySchema,
@@ -77,7 +76,7 @@ export const audit = createRouter()
         ...result,
         items: result.items.map((row) => ({
           id: row.id,
-          dispute_id: row.disputeId!,
+          case_id: row.caseId!,
           model: row.model,
           profile: row.profile,
           provider_kind: profileKind(c.env.AI_PROFILES, row.profile),
@@ -96,7 +95,16 @@ export const audit = createRouter()
     return c.json(
       {
         ...result,
-        items: result.items.map((row) => ({ ...toAnalystAction(row), dispute_id: row.disputeId })),
+        items: result.items.map((row) => ({
+          id: row.id,
+          case_id: row.caseId,
+          case_type: row.caseType,
+          actor_email: row.actor,
+          action: row.action,
+          outcome: row.outcome,
+          reason: row.reason,
+          created_at: row.createdAt,
+        })),
       },
       200,
     );

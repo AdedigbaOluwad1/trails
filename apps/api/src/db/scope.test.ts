@@ -4,7 +4,15 @@ import { getTableColumns } from 'drizzle-orm';
 import { SQLiteTable } from 'drizzle-orm/sqlite-core';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestDb } from '../test/db';
-import { addDispute, addInvestigation, addStep, addTransaction, seedBase } from '../test/fixtures';
+import { seedInvestigation, seedPackCases } from '../test/cases';
+import {
+  addDispute,
+  addInvestigation,
+  addStep,
+  addTransaction,
+  seedBase,
+  T0,
+} from '../test/fixtures';
 import * as schema from './schema';
 import { listAccessEvents, accessEventInsert } from './repos/accessEvents';
 import { actionInsert, listActionsForDispute } from './repos/actions';
@@ -25,7 +33,7 @@ import {
   nextAttempt,
   updateInvestigation,
 } from './repos/investigations';
-import { countDisputesByStatus, countSla, countTerminalByResolver } from './repos/metrics';
+import { countCasesByState, countSla, countTerminalByResolver } from './repos/metrics';
 import { disputeResolutionUpdate, disputeStatusUpdate } from './repos/resolution';
 import {
   countActiveAdmins,
@@ -218,12 +226,30 @@ describe('two workspaces never see each other', () => {
     });
     expect((await listActionsForDispute(db, DEMO_SCOPE, 'dsp_1')).length).toBe(1);
     expect(await listActionsForDispute(db, other, 'dsp_1')).toEqual([]);
+    const [caseId] = await seedPackCases(db, T0, [
+      { n: 1, state: 'awaiting_review', createdAt: T0, dueAt: T0 + 1_000 },
+    ]);
+    await seedInvestigation(db, 'inv_case', caseId!);
+    await insertLedgerEntry(db, DEMO_SCOPE, {
+      id: 'led_action',
+      caseId: caseId!,
+      wsSeq: 99,
+      kind: 'analyst_action',
+      inputJson: JSON.stringify({ action: 'approve', actor: 'a@b.c' }),
+      inputHash: 'i',
+      outputHash: 'o',
+      payloadHash: 'p',
+      prevHash: 'p',
+      wsPrevHash: 'p',
+      hash: 'h',
+      createdAt: T0 + 100,
+    });
     expect((await listActionAudit(db, other, 1, 10)).total).toBe(0);
     expect((await listActionAudit(db, DEMO_SCOPE, 1, 10)).total).toBe(1);
-    expect((await listInvestigationAudit(db, DEMO_SCOPE, 1, 10)).total).toBe(1);
-    expect((await listInvestigationAudit(db, other, 1, 10)).items.map((i) => i.id)).toEqual([
-      'inv_2',
+    expect((await listInvestigationAudit(db, DEMO_SCOPE, 1, 10)).items.map((i) => i.id)).toEqual([
+      'inv_case',
     ]);
+    expect((await listInvestigationAudit(db, other, 1, 10)).total).toBe(0);
   });
 
   it('keeps config per workspace, with the same key in both', async () => {
@@ -277,11 +303,14 @@ describe('two workspaces never see each other', () => {
   });
 
   it('counts only its own cases in the dashboard and metrics queries', async () => {
-    expect(await countDisputesByStatus(db, DEMO_SCOPE)).toEqual([{ status: 'queued', count: 1 }]);
-    expect(await countDisputesByStatus(db, scopeFor('ws_none'))).toEqual([]);
+    const [caseId] = await seedPackCases(db, 1_000, [
+      { n: 1, state: 'queued', createdAt: 1_000, dueAt: 2_000 },
+    ]);
+    expect(await countCasesByState(db, DEMO_SCOPE)).toEqual([{ status: 'queued', count: 1 }]);
+    expect(await countCasesByState(db, scopeFor('ws_none'))).toEqual([]);
     expect(await countTerminalByResolver(db, other)).toEqual([]);
     expect(await countSla(db, other, 0)).toEqual({ atRisk: 0, breached: 0 });
-    expect((await listCasesSince(db, DEMO_SCOPE, 0)).map((c) => c.id)).toEqual(['dsp_1']);
+    expect((await listCasesSince(db, DEMO_SCOPE, 0)).map((c) => c.id)).toEqual([caseId]);
     expect(await listReviewQueue(db, other, 10)).toEqual([]);
     expect((await reviewTotals(db, other)).count).toBe(0);
     expect(await listDemoCases(db, other)).toEqual([]);

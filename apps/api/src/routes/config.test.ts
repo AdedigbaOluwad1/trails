@@ -3,7 +3,8 @@ import { createApp } from '../app';
 import type { AppEnv } from '../env';
 import type { AuthUser } from '../types';
 import { createFakeKv, createFakeR2, createTestDb } from '../test/db';
-import { addDispute, addInvestigation, addTransaction, seedBase } from '../test/fixtures';
+import { addDispute, addTransaction, seedBase, T0 } from '../test/fixtures';
+import { seedInvestigation, seedPackCases } from '../test/cases';
 
 const PROFILES = JSON.stringify([
   {
@@ -228,8 +229,10 @@ describe('POST /disputes and GET /metrics', () => {
   });
 
   it('serves metrics', async () => {
-    addDispute(db, 'dsp_1', 'txn_1', { status: 'queued' });
-    addInvestigation(db, 'inv_1', 'dsp_1');
+    const [caseId] = await seedPackCases(db, T0, [
+      { n: 1, state: 'queued', createdAt: T0, dueAt: T0 + 1_000 },
+    ]);
+    await seedInvestigation(db, 'inv_1', caseId!);
     const res = await call('/metrics');
     expect(res.status).toBe(200);
     const body = await json(res);

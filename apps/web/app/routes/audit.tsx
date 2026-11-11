@@ -15,21 +15,19 @@ import { formatDurationMs, shortId } from '~/lib/format';
 import { ANALYST_ACTION_LABELS } from '~/lib/labels';
 import { paths } from '~/lib/paths';
 import { cn } from '~/lib/cn';
-import {
-  getApiV1DisputesIdCaseFile,
-  getApiV1DisputesIdVerify,
-} from '~/api/generated/disputes/disputes';
+import { getCaseProof, verifyLedger } from '~/api/generated/ledger/ledger';
+import type { VerifyResult } from '~/api/generated/model';
+import { usePermissions } from '~/lib/use-permissions';
 import { useAccessEvents, useAnalystActions, useInvestigations } from '~/api/hooks';
 import type { AccessAction } from '@trails/shared';
 import { ApiError } from '~/api/errors';
-import { type VerifyResponse } from '~/api/types';
 
 export function meta() {
   return [{ title: 'Audit · trails' }];
 }
 
 type VerifyState =
-  { status: 'loading' } | { status: 'done'; result: VerifyResponse } | { status: 'error' };
+  { status: 'loading' } | { status: 'done'; result: VerifyResult } | { status: 'error' };
 
 function Table({
   children,
@@ -78,11 +76,11 @@ function CaseLink({ id }: { id: string }) {
 }
 
 function Integrity({
-  disputeId,
+  caseId,
   state,
   onVerify,
 }: {
-  disputeId: string;
+  caseId: string;
   state?: VerifyState;
   onVerify: () => void;
 }) {
@@ -111,16 +109,16 @@ function Integrity({
     );
   }
   const { result } = state;
-  return result.valid ? (
+  return result.ok ? (
     <span role="status" className="inline-flex items-center gap-1.5 whitespace-nowrap text-success">
       <AppIcon name="common.shield_check" size={16} />
-      Chain verified, {result.checked} steps
+      Chain verified, {result.entries_checked} entries
     </span>
   ) : (
     <span role="status" className="inline-flex items-center gap-1.5 whitespace-nowrap text-danger">
       <AppIcon name="common.shield_alert" size={16} />
-      Chain broken at step {result.broken_at_seq}.{' '}
-      <Link to={paths.case(disputeId)} className="underline underline-offset-4">
+      Chain broken at entry {result.first_break?.ws_seq ?? '?'}.{' '}
+      <Link to={paths.case(caseId)} className="underline underline-offset-4">
         Open case
       </Link>
     </span>
@@ -135,9 +133,28 @@ const ACCESS_LABELS: Record<AccessAction, string> = {
   first_sign_in: 'Signed in for the first time',
   password_reset: 'Password reset',
   password_changed: 'Changed their password',
+  mfa_recovery_used: 'Signed in with a recovery code',
+  mfa_recovery_regenerated: 'Made new recovery codes',
+  mfa_reset: 'Second factor reset',
 };
 
+function humanize(key: string): string {
+  const text = key.replace(/[_-]+/g, ' ').trim();
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+function actionLabel(action: string, outcome: string | null): string {
+  const base =
+    action in ANALYST_ACTION_LABELS
+      ? ANALYST_ACTION_LABELS[action as keyof typeof ANALYST_ACTION_LABELS]
+      : humanize(action);
+  return outcome ? `${base}: ${humanize(outcome)}` : base;
+}
+
 export default function Audit() {
+  const permissions = usePermissions();
+  const canVerify = permissions.has('ledger.verify');
+  const canExport = permissions.has('proof.download');
   const [search, setSearch] = useSearchParams();
   const tabParam = search.get('tab');
   const tab = tabParam === 'actions' || tabParam === 'access' ? tabParam : 'investigations';
@@ -175,26 +192,26 @@ export default function Audit() {
   const [verify, setVerify] = useState<Record<string, VerifyState>>({});
   const [exporting, setExporting] = useState<string | null>(null);
 
-  const runVerify = async (disputeId: string) => {
-    setVerify((current) => ({ ...current, [disputeId]: { status: 'loading' } }));
+  const runVerify = async (caseId: string) => {
+    setVerify((current) => ({ ...current, [caseId]: { status: 'loading' } }));
     try {
-      const result = await getApiV1DisputesIdVerify(disputeId);
-      setVerify((current) => ({ ...current, [disputeId]: { status: 'done', result } }));
+      const result = await verifyLedger({ case_id: caseId });
+      setVerify((current) => ({ ...current, [caseId]: { status: 'done', result } }));
     } catch {
-      setVerify((current) => ({ ...current, [disputeId]: { status: 'error' } }));
+      setVerify((current) => ({ ...current, [caseId]: { status: 'error' } }));
     }
   };
 
-  const exportFile = async (disputeId: string) => {
-    setExporting(disputeId);
+  const exportFile = async (caseId: string) => {
+    setExporting(caseId);
     try {
-      const file = await getApiV1DisputesIdCaseFile(disputeId);
+      const file = await getCaseProof(caseId);
       const url = URL.createObjectURL(
         new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' }),
       );
       const link = document.createElement('a');
       link.href = url;
-      link.download = `case-${disputeId}.json`;
+      link.download = `case-${caseId}-proof.json`;
       link.click();
       URL.revokeObjectURL(url);
     } catch (error) {
@@ -269,7 +286,7 @@ export default function Audit() {
                       <CopyableId id={row.id} />
                     </td>
                     <td className="px-3">
-                      <CaseLink id={row.dispute_id} />
+                      <CaseLink id={row.case_id} />
                     </td>
                     <td className="px-3 whitespace-nowrap text-text">{row.model}</td>
                     <td className="px-3 whitespace-nowrap text-text-2">
@@ -280,23 +297,29 @@ export default function Audit() {
                       {row.duration_ms === null ? '—' : formatDurationMs(row.duration_ms)}
                     </td>
                     <td className="px-3">
-                      <Integrity
-                        disputeId={row.dispute_id}
-                        state={verify[row.dispute_id]}
-                        onVerify={() => void runVerify(row.dispute_id)}
-                      />
+                      {canVerify ? (
+                        <Integrity
+                          caseId={row.case_id}
+                          state={verify[row.case_id]}
+                          onVerify={() => void runVerify(row.case_id)}
+                        />
+                      ) : (
+                        <span className="text-text-3">Not available to your role</span>
+                      )}
                     </td>
                     <td className="px-3 text-right">
-                      <Button
-                        size="icon-sm"
-                        variant="ghost"
-                        aria-label={`Export case file for ${shortId(row.dispute_id)}`}
-                        loading={exporting === row.dispute_id}
-                        loadingLabel="Exporting…"
-                        onClick={() => void exportFile(row.dispute_id)}
-                      >
-                        <AppIcon name="common.download" size={16} />
-                      </Button>
+                      {canExport ? (
+                        <Button
+                          size="icon-sm"
+                          variant="ghost"
+                          aria-label={`Export proof for ${shortId(row.case_id)}`}
+                          loading={exporting === row.case_id}
+                          loadingLabel="Exporting…"
+                          onClick={() => void exportFile(row.case_id)}
+                        >
+                          <AppIcon name="common.download" size={16} />
+                        </Button>
+                      ) : null}
                     </td>
                   </tr>
                 ))}
@@ -345,10 +368,10 @@ export default function Audit() {
                   >
                     <td className="px-3 whitespace-nowrap text-text">{row.actor_email}</td>
                     <td className="px-3 whitespace-nowrap text-text">
-                      {ANALYST_ACTION_LABELS[row.action]}
+                      {actionLabel(row.action, row.outcome)}
                     </td>
                     <td className="px-3">
-                      <CaseLink id={row.dispute_id} />
+                      <CaseLink id={row.case_id} />
                     </td>
                     <td
                       className="max-w-md truncate px-3 text-text-2"

@@ -14,37 +14,38 @@ import {
 import { MS_PER_HOUR, SLA_AT_RISK_HOURS } from '@trails/shared';
 import type { Db } from '../client';
 import type { Scope } from '../scope';
-import { analystActions, disputes, investigations } from '../schema';
+import { caseTypes, cases, investigations, ledgerEntries } from '../schema';
 
-const OPEN_EXCLUDED = ['resolved', 'rejected'] as const;
+const OPEN_EXCLUDED = ['resolved', 'rejected', 'failed'] as const;
 
-export async function countDisputesByStatus(db: Db, scope: Scope) {
+export async function countCasesByState(db: Db, scope: Scope) {
   return db
-    .select({ status: disputes.status, count: count() })
-    .from(disputes)
-    .where(eq(disputes.workspaceId, scope.workspaceId))
-    .groupBy(disputes.status);
+    .select({ status: cases.state, count: count() })
+    .from(cases)
+    .where(eq(cases.workspaceId, scope.workspaceId))
+    .groupBy(cases.state);
 }
 
 export async function countTerminalByResolver(db: Db, scope: Scope) {
   return db
-    .select({ resolvedBy: disputes.resolvedBy, count: count() })
-    .from(disputes)
+    .select({ resolvedBy: cases.resolvedBy, count: count() })
+    .from(cases)
     .where(
-      and(
-        eq(disputes.workspaceId, scope.workspaceId),
-        inArray(disputes.status, ['resolved', 'rejected']),
-      ),
+      and(eq(cases.workspaceId, scope.workspaceId), inArray(cases.state, ['resolved', 'rejected'])),
     )
-    .groupBy(disputes.resolvedBy);
+    .groupBy(cases.resolvedBy);
 }
 
 export async function countOverrides(db: Db, scope: Scope) {
   const rows = await db
     .select({ total: count() })
-    .from(analystActions)
+    .from(ledgerEntries)
     .where(
-      and(eq(analystActions.workspaceId, scope.workspaceId), eq(analystActions.action, 'override')),
+      and(
+        eq(ledgerEntries.workspaceId, scope.workspaceId),
+        eq(ledgerEntries.kind, 'analyst_action'),
+        sql`json_extract(${ledgerEntries.inputJson}, '$.action') = 'override'`,
+      ),
     );
   return rows[0]?.total ?? 0;
 }
@@ -66,24 +67,24 @@ export async function listFinishedInvestigations(db: Db, scope: Scope) {
 
 export async function countSla(db: Db, scope: Scope, now: number) {
   const open = and(
-    eq(disputes.workspaceId, scope.workspaceId),
-    notInArray(disputes.status, [...OPEN_EXCLUDED]),
+    eq(cases.workspaceId, scope.workspaceId),
+    notInArray(cases.state, [...OPEN_EXCLUDED]),
   );
   const [atRisk, breached] = await Promise.all([
     db
       .select({ total: count() })
-      .from(disputes)
+      .from(cases)
       .where(
         and(
           open,
-          sql`${disputes.slaDueAt} > ${now}`,
-          lte(disputes.slaDueAt, now + SLA_AT_RISK_HOURS * MS_PER_HOUR),
+          sql`${cases.dueAt} > ${now}`,
+          lte(cases.dueAt, now + SLA_AT_RISK_HOURS * MS_PER_HOUR),
         ),
       ),
     db
       .select({ total: count() })
-      .from(disputes)
-      .where(and(open, lte(disputes.slaDueAt, now))),
+      .from(cases)
+      .where(and(open, lte(cases.dueAt, now))),
   ]);
   return { atRisk: atRisk[0]?.total ?? 0, breached: breached[0]?.total ?? 0 };
 }
@@ -104,12 +105,13 @@ export async function throughputByHour(db: Db, scope: Scope, since: number) {
     .orderBy(bucket);
 }
 
-export async function countByClassifiedType(db: Db, scope: Scope) {
+export async function countByCaseType(db: Db, scope: Scope) {
   return db
-    .select({ type: disputes.classifiedType, count: count() })
-    .from(disputes)
-    .where(and(eq(disputes.workspaceId, scope.workspaceId), isNotNull(disputes.classifiedType)))
-    .groupBy(disputes.classifiedType);
+    .select({ type: caseTypes.name, count: count() })
+    .from(cases)
+    .innerJoin(caseTypes, eq(caseTypes.id, cases.caseTypeId))
+    .where(eq(cases.workspaceId, scope.workspaceId))
+    .groupBy(caseTypes.name);
 }
 
 export async function providerUsage(db: Db, scope: Scope) {
@@ -130,24 +132,25 @@ export async function providerUsage(db: Db, scope: Scope) {
 export async function countOutcomesByType(db: Db, scope: Scope) {
   return db
     .select({
-      type: disputes.classifiedType,
-      status: disputes.status,
-      resolvedBy: disputes.resolvedBy,
+      type: caseTypes.name,
+      status: cases.state,
+      resolvedBy: cases.resolvedBy,
       count: count(),
     })
-    .from(disputes)
-    .where(and(eq(disputes.workspaceId, scope.workspaceId), isNotNull(disputes.classifiedType)))
-    .groupBy(disputes.classifiedType, disputes.status, disputes.resolvedBy);
+    .from(cases)
+    .innerJoin(caseTypes, eq(caseTypes.id, cases.caseTypeId))
+    .where(eq(cases.workspaceId, scope.workspaceId))
+    .groupBy(caseTypes.name, cases.state, cases.resolvedBy);
 }
 
 export async function oldestReviewCreatedAt(db: Db, scope: Scope) {
   const rows = await db
-    .select({ oldest: min(disputes.createdAt) })
-    .from(disputes)
+    .select({ oldest: min(cases.createdAt) })
+    .from(cases)
     .where(
       and(
-        eq(disputes.workspaceId, scope.workspaceId),
-        inArray(disputes.status, ['awaiting_review', 'escalated']),
+        eq(cases.workspaceId, scope.workspaceId),
+        inArray(cases.state, ['awaiting_review', 'escalated']),
       ),
     );
   return rows[0]?.oldest ?? null;

@@ -1,16 +1,17 @@
-import { POLICY_REASON_CODES, type PolicyReasonCode } from '@trails/shared';
 import { verifyInvestigationChain } from '../ledger/investigation';
 import type { Db } from '../db/client';
 import type { Scope } from '../db/scope';
+import { getCaseTypeVersionById } from '../db/repos/caseTypes';
 import {
-  latestInvestigationsFor,
-  listAnalystActionsSince,
+  latestInvestigationsForCases,
+  listAnalystActionRows,
   listCasesSince,
   listReviewQueue,
   recentFinishedInvestigationIds,
   reviewTotals,
 } from '../db/repos/insights';
 import { countSla } from '../db/repos/metrics';
+import { caseTypeDefinitionSchema } from '../schemas/caseTypes';
 import {
   MS_PER_DAY,
   OVERVIEW_DAYS,
@@ -19,7 +20,6 @@ import {
   buildOverviewTrends,
   buildTypePerformance,
   dayWindows,
-  recommendationOf,
   type ActionRow,
   type CaseRow,
 } from './insights';
@@ -28,19 +28,18 @@ const QUEUE_LIMIT = 8;
 const OVERRIDE_LIMIT = 10;
 const INTEGRITY_LIMIT = 100;
 
-const REASON_CODES: ReadonlySet<string> = new Set(POLICY_REASON_CODES);
-
-function parseReasons(json: string | null): PolicyReasonCode[] {
-  if (!json) return [];
-  try {
-    const parsed: unknown = JSON.parse(json);
-    if (!Array.isArray(parsed)) return [];
-    return parsed.filter(
-      (item): item is PolicyReasonCode => typeof item === 'string' && REASON_CODES.has(item),
-    );
-  } catch {
-    return [];
+async function outcomeLabels(db: Db, scope: Scope, versionIds: readonly string[]) {
+  const labels = new Map<string, Map<string, string>>();
+  for (const id of new Set(versionIds)) {
+    const version = await getCaseTypeVersionById(db, scope, id);
+    const parsed = version
+      ? caseTypeDefinitionSchema.safeParse(JSON.parse(version.definitionJson))
+      : null;
+    if (parsed?.success) {
+      labels.set(id, new Map(parsed.data.outcomes.map((outcome) => [outcome.key, outcome.label])));
+    }
   }
+  return labels;
 }
 
 export async function computeOverview(db: Db, scope: Scope, now: number) {
@@ -51,30 +50,37 @@ export async function computeOverview(db: Db, scope: Scope, now: number) {
     reviewTotals(db, scope),
     countSla(db, scope, now),
   ]);
-  const latest = await latestInvestigationsFor(
-    db,
-    scope,
-    queueRows.map((row) => row.id),
-  );
-  const byDispute = new Map(latest.map((row) => [row.disputeId, row]));
+  const [latest, labels] = await Promise.all([
+    latestInvestigationsForCases(
+      db,
+      scope,
+      queueRows.map((row) => row.id),
+    ),
+    outcomeLabels(
+      db,
+      scope,
+      queueRows.map((row) => row.caseTypeVersionId),
+    ),
+  ]);
+  const byCase = new Map(latest.map((row) => [row.caseId, row]));
   const trends = buildOverviewTrends(cases as CaseRow[], now);
 
   return {
     now,
     queue: queueRows.map((row) => {
-      const investigation = byDispute.get(row.id);
+      const investigation = byCase.get(row.id);
+      const key = investigation?.outcomeKey ?? null;
       return {
         id: row.id,
-        customer_name: row.customerName,
-        classified_type: row.classifiedType,
+        reference: row.externalRef ?? row.id,
+        case_type: row.caseType,
         amount_minor: row.amountMinor,
+        state: row.state,
         sla_due_at: row.slaDueAt,
-        recommendation: recommendationOf(
-          investigation?.outcome ?? null,
-          investigation?.recommendedAction ?? null,
-        ),
-        confidence: investigation?.confidence ?? 0,
-        reasons: parseReasons(investigation?.policyReasonsJson ?? null),
+        created_at: row.createdAt,
+        outcome_key: key,
+        outcome_label: key ? (labels.get(row.caseTypeVersionId)?.get(key) ?? key) : null,
+        confidence: investigation?.confidence ?? null,
       };
     }),
     awaiting_count: totals.count,
@@ -96,25 +102,24 @@ export async function computeInsights(db: Db, scope: Scope, now: number, days: n
   const previousSince = since - days * MS_PER_DAY;
   const [cases, actionRows] = await Promise.all([
     listCasesSince(db, scope, previousSince),
-    listAnalystActionsSince(db, scope, previousSince),
+    listAnalystActionRows(db, scope, previousSince),
   ]);
   const actions: ActionRow[] = actionRows.map((row) => ({
     action: row.action,
-    classifiedType: row.classifiedType,
+    caseType: row.caseType,
     createdAt: row.createdAt,
   }));
   const typedCases = cases as CaseRow[];
 
   const overrideRows = actionRows
     .filter((row) => row.action === 'override' && row.createdAt >= since)
-    .sort((a, b) => b.createdAt - a.createdAt)
     .slice(0, OVERRIDE_LIMIT);
-  const latest = await latestInvestigationsFor(
+  const latest = await latestInvestigationsForCases(
     db,
     scope,
-    overrideRows.map((row) => row.disputeId),
+    overrideRows.map((row) => row.caseId),
   );
-  const byDispute = new Map(latest.map((row) => [row.disputeId, row]));
+  const byCase = new Map(latest.map((row) => [row.caseId, row]));
 
   return {
     days,
@@ -134,10 +139,10 @@ export async function computeInsights(db: Db, scope: Scope, now: number, days: n
       median_minutes: row.medianMinutes,
     })),
     overrides: overrideRows.map((row) => ({
-      dispute_id: row.disputeId,
-      classified_type: row.classifiedType,
-      agent_recommended: byDispute.get(row.disputeId)?.recommendedAction ?? null,
-      analyst_chose: row.overrideAction,
+      case_id: row.caseId,
+      case_type: row.caseType,
+      agent_recommended: byCase.get(row.caseId)?.outcomeKey ?? null,
+      analyst_chose: row.outcome,
       reason: row.reason,
       created_at: row.createdAt,
     })),

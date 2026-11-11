@@ -11,6 +11,7 @@ export interface PaletteItem {
   icon: IconKey;
   group: string;
   hint?: string;
+  keywords?: string[];
   onSelect?: () => void;
 }
 
@@ -55,7 +56,8 @@ export function PaletteList({
               .map((item) => (
                 <Command.Item
                   key={item.id}
-                  value={item.label}
+                  value={item.id}
+                  keywords={[item.label, ...(item.keywords ?? [])]}
                   onSelect={() => {
                     item.onSelect?.();
                     onSelect?.(item);

@@ -85,7 +85,7 @@ function Share({ value }: { value: number | null }) {
   );
 }
 
-const TYPE_HEADERS = ['Dispute type', 'Cases', 'Auto-resolved', 'Analyst agreed', 'Median time'];
+const TYPE_HEADERS = ['Case type', 'Cases', 'Auto-resolved', 'Analyst agreed', 'Median time'];
 
 export function Insights({ data, period }: { data: InsightsData; period?: ReactNode }) {
   return (
@@ -116,7 +116,7 @@ export function Insights({ data, period }: { data: InsightsData; period?: ReactN
       </div>
 
       <Card
-        title="When disputes arrive"
+        title="When cases arrive"
         description="Cases opened by weekday and hour. Use it to plan who is on shift."
       >
         <ThroughputHeatmap height={260} data={data.arrivals} />
@@ -124,7 +124,7 @@ export function Insights({ data, period }: { data: InsightsData; period?: ReactN
 
       <section className="overflow-hidden rounded-lg border border-border bg-surface shadow-card">
         <header className="flex flex-col gap-1 px-6 py-5">
-          <h2 className="text-h2 font-semibold">Performance by dispute type</h2>
+          <h2 className="text-h2 font-semibold">Performance by case type</h2>
           <p className="text-small text-text-3">
             Analyst agreed is how often your team kept the agent's recommendation.
           </p>
@@ -182,7 +182,7 @@ export function Insights({ data, period }: { data: InsightsData; period?: ReactN
         <table className="w-full border-collapse text-left">
           <thead>
             <tr className="bg-surface-2 text-caption text-text-3">
-              {['Case', 'Dispute type', 'Agent said', 'Analyst did', 'Reason'].map((header) => (
+              {['Case', 'Case type', 'Agent said', 'Analyst did', 'Reason'].map((header) => (
                 <th key={header} scope="col" className="px-6 py-2.5 font-medium">
                   {header}
                 </th>

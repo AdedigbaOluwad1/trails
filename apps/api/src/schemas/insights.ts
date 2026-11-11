@@ -1,16 +1,17 @@
 import { z } from '@hono/zod-openapi';
-import { CLASSIFIED_TYPES, POLICY_REASON_CODES, RECOMMENDED_ACTIONS } from '@trails/shared';
 
 export const queueItemSchema = z
   .object({
     id: z.string(),
-    customer_name: z.string(),
-    classified_type: z.enum(CLASSIFIED_TYPES).nullable(),
-    amount_minor: z.number().int(),
+    reference: z.string(),
+    case_type: z.string(),
+    amount_minor: z.number().int().nullable(),
+    state: z.string(),
     sla_due_at: z.number().int(),
-    recommendation: z.enum(['approve', 'escalate', 'reject']),
-    confidence: z.number(),
-    reasons: z.array(z.enum(POLICY_REASON_CODES)),
+    created_at: z.number().int(),
+    outcome_key: z.string().nullable(),
+    outcome_label: z.string().nullable(),
+    confidence: z.number().nullable(),
   })
   .openapi('QueueItem');
 
@@ -62,7 +63,7 @@ export const insightsKpiSchema = z
 
 export const typePerformanceSchema = z
   .object({
-    type: z.enum(CLASSIFIED_TYPES),
+    type: z.string(),
     cases: z.number().int(),
     auto_resolved_percent: z.number().int(),
     agreement_percent: z.number().int().nullable(),
@@ -72,10 +73,10 @@ export const typePerformanceSchema = z
 
 export const overrideRowSchema = z
   .object({
-    dispute_id: z.string(),
-    classified_type: z.enum(CLASSIFIED_TYPES).nullable(),
-    agent_recommended: z.enum(RECOMMENDED_ACTIONS).nullable(),
-    analyst_chose: z.enum(['reverse_debit', 'refund_duplicate', 'none']).nullable(),
+    case_id: z.string(),
+    case_type: z.string().nullable(),
+    agent_recommended: z.string().nullable(),
+    analyst_chose: z.string().nullable(),
     reason: z.string().nullable(),
     created_at: z.number().int(),
   })

@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
-import type { ClassifiedType } from '@trails/shared';
 import type { AreaPoint } from '~/components/charts/area-chart';
 import { ThroughputColumns } from '~/components/echarts/charts';
 import { CasesPanel, SummaryTiles } from '~/components/dashboard-queue';
@@ -12,17 +11,16 @@ import { RelativeTime } from '~/components/ui/relative-time';
 import { cn } from '~/lib/cn';
 import { paths } from '~/lib/paths';
 
-export type Recommendation = 'approve' | 'escalate' | 'reject';
-
 export interface QueueItem {
   id: string;
-  customer: string;
-  type: ClassifiedType;
-  amountMinor: number;
+  reference: string;
+  caseType: string;
+  amountMinor: number | null;
+  state: string;
+  createdAt: number;
   slaDueAt: number;
-  recommendation: Recommendation;
-  confidence: number;
-  reasons: readonly string[];
+  outcomeLabel: string | null;
+  confidence: number | null;
 }
 
 export interface DashboardData {
@@ -110,10 +108,10 @@ export function Dashboard({ data }: { data: DashboardData }) {
       <CasesPanel data={data} />
 
       <div className="grid grid-cols-3 gap-6">
-        <Card title="Cases handled, last 24 hours" className="col-span-2">
+        <Card title="Investigations finished, last 24 hours" className="col-span-2">
           <ThroughputColumns data={data.throughput} height={240} />
         </Card>
-        <Card title="Auto-resolved by dispute type">
+        <Card title="Auto-resolved by case type">
           <OutcomeList rows={data.outcomeRows} />
         </Card>
       </div>

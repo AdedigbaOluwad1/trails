@@ -1,10 +1,10 @@
 import { DEMO_SCOPE } from '../db/scope';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { MS_PER_HOUR } from '@trails/shared';
-import { appendStep } from '../ledger/writer';
-import { analystActions } from '../db/schema';
+import { appendEntry, appendStep } from '../ledger/writer';
 import { createTestDb } from '../test/db';
-import { addDispute, addInvestigation, addTransaction, seedBase } from '../test/fixtures';
+import { seedPackCases, seedInvestigation } from '../test/cases';
+import { seedBase } from '../test/fixtures';
 import { computeInsights, computeIntegrity, computeOverview } from './dashboard';
 
 const HOUR = MS_PER_HOUR;
@@ -13,118 +13,143 @@ const NOW = 1_800_000_000_000;
 describe('dashboard data', () => {
   let ctx: ReturnType<typeof createTestDb>;
 
-  function dispute(n: number, overrides: Parameters<typeof addDispute>[3] = {}) {
-    addTransaction(ctx.db, `txn_${n}`);
-    addDispute(ctx.db, `dsp_${n}`, `txn_${n}`, {
-      createdAt: NOW - (n + 2) * HOUR,
-      updatedAt: NOW - n * HOUR,
-      slaDueAt: NOW + 40 * HOUR,
-      ...overrides,
-    });
-  }
-
   beforeEach(() => {
     ctx = createTestDb();
     seedBase(ctx.db);
   });
 
-  it('builds the overview queue with the agent recommendation, ordered by deadline', async () => {
-    dispute(1, {
-      status: 'awaiting_review',
-      classifiedType: 'unauthorised_payment',
-      slaDueAt: NOW + 30 * HOUR,
-      amountMinor: 500_000,
-    });
-    dispute(2, {
-      status: 'escalated',
-      classifiedType: 'merchant_non_delivery',
-      slaDueAt: NOW + 6 * HOUR,
-      amountMinor: 250_000,
-    });
-    dispute(3, { status: 'queued' });
-    addInvestigation(ctx.db, 'inv_1', 'dsp_1', {
+  it('builds the overview queue from real cases, ordered by their own deadline', async () => {
+    const [a, b, , d] = await seedPackCases(ctx.db, NOW, [
+      {
+        n: 1,
+        state: 'awaiting_review',
+        amountMinor: 500_000,
+        createdAt: NOW - 5 * HOUR,
+        dueAt: NOW + 30 * HOUR,
+      },
+      {
+        n: 2,
+        state: 'escalated',
+        amountMinor: 250_000,
+        createdAt: NOW - 4 * HOUR,
+        dueAt: NOW + 6 * HOUR,
+      },
+      { n: 3, state: 'queued', createdAt: NOW - 3 * HOUR, dueAt: NOW + 40 * HOUR },
+      {
+        n: 4,
+        state: 'resolved',
+        resolvedBy: 'agent',
+        resolvedAt: NOW - HOUR,
+        createdAt: NOW - 3 * HOUR,
+        dueAt: NOW + 40 * HOUR,
+      },
+    ]);
+    await seedInvestigation(ctx.db, 'inv_1', a!, {
       status: 'completed',
-      outcome: 'auto_resolve',
+      outcomeKey: 'reverse_debit',
       confidence: 0.93,
-      policyReasonsJson: JSON.stringify(['review_type', 'not_a_code']),
       finishedAt: NOW - HOUR,
     });
-    addInvestigation(ctx.db, 'inv_2', 'dsp_2', {
+    await seedInvestigation(ctx.db, 'inv_2', b!, {
       status: 'completed',
-      outcome: 'escalate',
+      outcomeKey: 'manual_review',
       confidence: 0.4,
       finishedAt: NOW - HOUR,
     });
 
     const overview = await computeOverview(ctx.db, DEMO_SCOPE, NOW);
-    expect(overview.queue.map((item) => item.id)).toEqual(['dsp_2', 'dsp_1']);
-    expect(overview.queue[0]).toMatchObject({ recommendation: 'escalate', confidence: 0.4 });
-    expect(overview.queue[1]).toMatchObject({
-      recommendation: 'approve',
-      reasons: ['review_type'],
+    expect(overview.queue.map((item) => item.id)).toEqual([b, a]);
+    expect(overview.queue[0]).toMatchObject({
+      reference: 'TXN-2',
+      case_type: 'Payment not credited',
+      outcome_key: 'manual_review',
+      outcome_label: 'Manual review',
+      confidence: 0.4,
+      state: 'escalated',
+      sla_due_at: NOW + 6 * HOUR,
+      created_at: NOW - 4 * HOUR,
     });
+    expect(overview.queue[1]).toMatchObject({
+      outcome_label: 'Reverse the debit',
+      amount_minor: 500_000,
+      sla_due_at: NOW + 30 * HOUR,
+    });
+    expect(overview.queue.map((item) => item.id)).not.toContain(d);
     expect(overview.awaiting_count).toBe(2);
     expect(overview.value_in_review_minor).toBe(750_000);
     expect(overview.at_risk_count).toBe(1);
     expect(overview.trends.awaiting).toHaveLength(7);
   });
 
+  it('shows an empty queue when no case is waiting', async () => {
+    await seedPackCases(ctx.db, NOW, [
+      { n: 1, state: 'queued', createdAt: NOW - HOUR, dueAt: NOW + 40 * HOUR },
+    ]);
+    const overview = await computeOverview(ctx.db, DEMO_SCOPE, NOW);
+    expect(overview.queue).toEqual([]);
+    expect(overview.awaiting_count).toBe(0);
+  });
+
   it('builds insights with overrides and per-type performance', async () => {
-    dispute(1, {
-      status: 'resolved',
-      resolvedBy: 'agent',
-      resolvedAt: NOW - 2 * HOUR,
-      classifiedType: 'failed_transfer_debit',
-    });
-    dispute(2, {
-      status: 'resolved',
-      resolvedBy: 'analyst',
-      resolvedAt: NOW - HOUR,
-      classifiedType: 'failed_transfer_debit',
-    });
-    addInvestigation(ctx.db, 'inv_2', 'dsp_2', {
+    const [one, two] = await seedPackCases(ctx.db, NOW, [
+      {
+        n: 1,
+        state: 'resolved',
+        resolvedBy: 'agent',
+        resolvedAt: NOW - 2 * HOUR,
+        createdAt: NOW - 4 * HOUR,
+        dueAt: NOW + 40 * HOUR,
+      },
+      {
+        n: 2,
+        state: 'resolved',
+        resolvedBy: 'analyst',
+        resolvedAt: NOW - HOUR,
+        createdAt: NOW - 4 * HOUR,
+        dueAt: NOW + 40 * HOUR,
+      },
+    ]);
+    await seedInvestigation(ctx.db, 'inv_2', two!, {
       status: 'completed',
-      recommendedAction: 'refund_duplicate',
+      outcomeKey: 'wait_for_settlement',
       finishedAt: NOW - 2 * HOUR,
     });
-    ctx.db
-      .insert(analystActions)
-      .values([
-        {
-          id: 'act_1',
-          disputeId: 'dsp_2',
-          actorEmail: 'a@b.c',
-          action: 'override',
-          overrideAction: 'reverse_debit',
-          reason: 'Debit was real',
-          createdAt: NOW - HOUR,
-        },
-        {
-          id: 'act_2',
-          disputeId: 'dsp_1',
-          actorEmail: 'a@b.c',
-          action: 'approve',
-          overrideAction: null,
-          reason: null,
-          createdAt: NOW - 90 * 60_000,
-        },
-      ])
-      .run();
+    await appendEntry(
+      ctx.db,
+      DEMO_SCOPE,
+      { kind: 'analyst_action', caseId: one, payload: { action: 'approve', actor: 'a@b.c' } },
+      { now: () => NOW - 90 * 60_000 },
+    );
 
+    await appendEntry(
+      ctx.db,
+      DEMO_SCOPE,
+      {
+        kind: 'analyst_action',
+        caseId: two,
+        payload: {
+          action: 'override',
+          actor: 'a@b.c',
+          to: 'reverse_debit',
+          reason: 'Debit was real',
+        },
+      },
+      { now: () => NOW - HOUR },
+    );
     const insights = await computeInsights(ctx.db, DEMO_SCOPE, NOW, 30);
     expect(insights.days).toBe(30);
     expect(insights.kpis).toHaveLength(4);
     expect(insights.arrivals).toHaveLength(7);
     expect(insights.types[0]).toMatchObject({
-      type: 'failed_transfer_debit',
+      type: 'Payment not credited',
       cases: 2,
       agreement_percent: 50,
     });
     expect(insights.overrides).toEqual([
       {
-        dispute_id: 'dsp_2',
-        classified_type: 'failed_transfer_debit',
-        agent_recommended: 'refund_duplicate',
+        case_id: two,
+        case_type: 'Payment not credited',
+        agent_recommended: 'wait_for_settlement',
         analyst_chose: 'reverse_debit',
         reason: 'Debit was real',
         created_at: NOW - HOUR,
@@ -133,8 +158,20 @@ describe('dashboard data', () => {
   });
 
   it('verifies the hash chains and reports the first break', async () => {
-    dispute(1, { status: 'resolved', resolvedBy: 'agent', resolvedAt: NOW - HOUR });
-    addInvestigation(ctx.db, 'inv_1', 'dsp_1', { status: 'completed', finishedAt: NOW - HOUR });
+    const [caseId] = await seedPackCases(ctx.db, NOW, [
+      {
+        n: 1,
+        state: 'resolved',
+        resolvedBy: 'agent',
+        resolvedAt: NOW - HOUR,
+        createdAt: NOW - 3 * HOUR,
+        dueAt: NOW + 40 * HOUR,
+      },
+    ]);
+    await seedInvestigation(ctx.db, 'inv_1', caseId!, {
+      status: 'completed',
+      finishedAt: NOW - HOUR,
+    });
     for (const kind of ['system', 'model', 'tool'] as const) {
       await appendStep(ctx.db, DEMO_SCOPE, {
         investigationId: 'inv_1',
