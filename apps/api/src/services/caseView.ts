@@ -43,6 +43,15 @@ function parseJson<T>(json: string | null, fallback: T): T {
   }
 }
 
+function decisionFlags(investigation: InvestigationRow) {
+  const flags: string[] = [];
+  if (investigation.fraudSuspected) flags.push('fraud_suspected');
+  if (investigation.riskLevel === 'medium' || investigation.riskLevel === 'high') {
+    flags.push(`risk_${investigation.riskLevel}`);
+  }
+  return flags;
+}
+
 function currentState(item: CaseAction) {
   return item.events[item.events.length - 1]?.state ?? 'proposed';
 }
@@ -127,7 +136,7 @@ async function investigationSummary(db: Db, scope: Scope, investigation: Investi
             quote,
             supports,
           })),
-          flags: investigation.fraudSuspected ? ['fraud_suspected'] : [],
+          flags: decisionFlags(investigation),
           message_to_requester: investigation.customerMessage ?? undefined,
         }
       : null,

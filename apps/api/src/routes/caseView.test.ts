@@ -237,7 +237,7 @@ describe('GET /cases/{id}', () => {
       status: 'completed',
       disposition: 'auto_resolve',
       evidence_valid: true,
-      decision: { outcome: 'reverse_debit' },
+      decision: { outcome: 'reverse_debit', flags: [] },
     });
     expect(body.investigation.evidence).toHaveLength(2);
     expect(body.investigation.evidence[0]).toMatchObject({ verified: true, value: 'true' });

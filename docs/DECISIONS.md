@@ -858,7 +858,7 @@ Pure functions in `apps/api/src/ledger`. No new dependency: SHA-256 and Ed25519 
 - **List rows** take outcome, confidence and disposition from the latest investigation of each case. `pending_action` is true when any action on the case has its last event in `awaiting_approval`.
 - **Two views.** `GET /cases/{id}` returns the full view to anyone holding `cases.view_content` and the reduced support view otherwise. The support view has no intake, amount, reasoning or evidence, and the schema is strict so a new field cannot slip into it. Both routes need `cases.view_status`, through `requireWorkspacePermission` until R03 replaces it.
 - **Evidence is checked again on every read.** Each cited step is looked up in the ledger and the quoted value is re-read from the stored result, so the screen shows `verified`, the problem if any, and the value found.
-- **Gaps until X01 to X04.** No action rows are written yet, so `actions` is empty. When they exist, `kind` comes from the action key in the case's pinned definition and `shadow` is always false, because nothing records it per action. The investigation does not store its flags, so `flags` holds `fraud_suspected` when the agent raised it and nothing else.
+- **Gaps until X01 to X04.** No action rows are written yet, so `actions` is empty. When they exist, `kind` comes from the action key in the case's pinned definition and `shadow` is always false, because nothing records it per action. The agent's decision has no free flag list, only `fraud_suspected` and `risk_level`, so `flags` is derived from those two: `fraud_suspected`, and `risk_medium` or `risk_high`. Nothing the agent said is lost.
 
 ## D-103 Retry a case (K05)
 
