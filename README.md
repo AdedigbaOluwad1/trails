@@ -15,6 +15,36 @@ The AI layer is not tied to one model. It talks to any OpenAI-compatible endpoin
 5. Where an outcome needs something done, such as a reversal, trails produces an action. A person approves it (or, if the business allows, it runs automatically inside strict limits) and it is delivered to the business's own system by signed webhook. A read tool then confirms the change.
 6. Every step is written to a hash-linked, signed ledger whose heads are sent outside the system, so tampering is detectable and an auditor can check a case offline.
 
+```mermaid
+flowchart LR
+  subgraph Client["The business"]
+    SYS["Its own systems<br/>(read APIs, action webhook)"]
+  end
+  subgraph Trails["trails (one Cloudflare Worker)"]
+    API["API and dashboard host"]
+    Q["Investigation queue"]
+    AGENT["Agent loop and rules"]
+    GW["Tool gateway<br/>read only, masked"]
+    LEDGER["Ledger and sealer"]
+  end
+  DB[("D1, KV, R2")]
+  MODEL["Model<br/>hosted or on-premise"]
+  OPS["Platform operator"]
+  STAFF["Workspace staff"]
+
+  SYS -- "case (API key, webhook)" --> API
+  API --> Q --> AGENT
+  AGENT --> GW -- "GET only" --> SYS
+  AGENT <--> MODEL
+  AGENT --> LEDGER
+  API <--> DB
+  LEDGER --> DB
+  STAFF -- "review and approve" --> API
+  API -- "signed action" --> SYS
+  OPS -- "tenants, health" --> API
+  LEDGER -- "block hashes" --> ANCHOR["External anchor"]
+```
+
 Rules that always apply:
 
 - Tools can only read. The model cannot trigger an action.
@@ -118,6 +148,11 @@ AUTH_MODE=dev
 ADMIN_EMAILS=dev@local
 INVESTIGATE_INLINE=true
 
+ADMIN_EMAIL=admin@trails.local
+ADMIN_PASSWORD=choose-a-password
+SESSION_SECRET=any-random-text-of-at-least-32-characters
+SECRETS_MASTER_KEY=any-other-random-text-of-at-least-32-characters
+
 AI_ACTIVE_PROFILE=onprem
 AI_PROFILES='[{"name":"hosted","label":"Hosted","kind":"hosted","base_url":"https://gateway.ai.cloudflare.com/v1/<ACCOUNT_ID>/<GATEWAY_ID>/compat","model":"<provider>/<model>"},{"name":"onprem","label":"On-premise","kind":"onprem","base_url":"http://localhost:11434/v1","model":"<ollama-model>","extra_body":{"reasoning_effort":"none"},"timeout_ms":180000}]'
 
@@ -182,7 +217,7 @@ To onboard a client, create a workspace there and name its first admin. The cons
 
 The whole path is also written as a test, `apps/api/src/e2e.test.ts`, which you can run with `pnpm --filter api exec vitest run src/e2e.test.ts`. By hand, it goes like this:
 
-1. A platform operator creates a workspace and names its first admin (`POST /platform/tenants`). The admin signs in with their own identity.
+1. A platform operator creates a workspace and names its first admin (`POST /platform/tenants`). The response holds a one-time password. The admin signs in with their email and that password, then chooses their own.
 2. The admin turns shadow mode off (`PATCH /settings/safety`) and imports a pack (`POST /packs/payment-not-credited/import`). That creates the tools and the case type.
 3. The admin adds two webhook endpoints under Settings: one called `core_banking` that receives approved actions, and one that receives `ledger.sealed` events for anchoring.
 4. The admin creates an intake endpoint that maps the provider payload to the case fields. The provider posts a signed payload to it and a case is created.
