@@ -4,8 +4,17 @@
  * trails API
  * OpenAPI spec version: 0.1.0
  */
-import type { AnalystAction } from './analystAction';
 
-export type AnalystActionAuditRow = AnalystAction & {
-  dispute_id: string;
-};
+export interface AnalystActionAuditRow {
+  id: string;
+  case_id: string;
+  /** @nullable */
+  case_type: string | null;
+  actor_email: string;
+  action: string;
+  /** @nullable */
+  outcome: string | null;
+  /** @nullable */
+  reason: string | null;
+  created_at: number;
+}

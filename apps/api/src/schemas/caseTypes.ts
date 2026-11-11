@@ -226,7 +226,10 @@ export const packSummarySchema = z
   .openapi('PackSummary');
 
 export const importPackBodySchema = z
-  .object({ connection_map: z.record(kebabKey, z.string()).default({}) })
+  .object({
+    connection_map: z.record(kebabKey, z.string()).default({}),
+    probe_sample: z.record(snakeKey, z.union([z.string(), z.number(), z.boolean()])).default({}),
+  })
   .openapi('ImportPackBody');
 
 export const importPackResultSchema = z

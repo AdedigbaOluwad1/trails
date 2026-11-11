@@ -4,10 +4,9 @@
  * trails API
  * OpenAPI spec version: 0.1.0
  */
-import type { MetricsOutcomesByTypeItemType } from './metricsOutcomesByTypeItemType';
 import type { MetricsOutcomesByTypeItemValues } from './metricsOutcomesByTypeItemValues';
 
 export type MetricsOutcomesByTypeItem = {
-  type: MetricsOutcomesByTypeItemType;
+  type: string;
   values: MetricsOutcomesByTypeItemValues;
 };

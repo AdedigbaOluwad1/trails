@@ -4,9 +4,8 @@
  * trails API
  * OpenAPI spec version: 0.1.0
  */
-import type { MetricsByTypeItemType } from './metricsByTypeItemType';
 
 export type MetricsByTypeItem = {
-  type: MetricsByTypeItemType;
+  type: string;
   count: number;
 };

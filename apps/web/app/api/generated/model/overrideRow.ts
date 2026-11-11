@@ -4,18 +4,15 @@
  * trails API
  * OpenAPI spec version: 0.1.0
  */
-import type { OverrideRowAgentRecommended } from './overrideRowAgentRecommended';
-import type { OverrideRowAnalystChose } from './overrideRowAnalystChose';
-import type { OverrideRowClassifiedType } from './overrideRowClassifiedType';
 
 export interface OverrideRow {
-  dispute_id: string;
+  case_id: string;
   /** @nullable */
-  classified_type: OverrideRowClassifiedType;
+  case_type: string | null;
   /** @nullable */
-  agent_recommended: OverrideRowAgentRecommended;
+  agent_recommended: string | null;
   /** @nullable */
-  analyst_chose: OverrideRowAnalystChose;
+  analyst_chose: string | null;
   /** @nullable */
   reason: string | null;
   created_at: number;

@@ -11,14 +11,14 @@ const base = {
 
 describe('deliverSigned', () => {
   it('calls fetch without binding it to the request object', async () => {
-    let boundTo: unknown = 'unset';
+    const seen: unknown[] = [];
     const fetcher = async function (this: unknown) {
-      boundTo = this;
+      seen.push(this);
       return new Response('{}', { status: 200 });
     };
     const result = await deliverSigned({ ...base, fetch: fetcher as unknown as typeof fetch });
     expect(result).toEqual({ ok: true, status: 200, error: null });
-    expect(boundTo).toBeUndefined();
+    expect(seen).toEqual([undefined]);
   });
 
   it('reports a non-2xx answer', async () => {

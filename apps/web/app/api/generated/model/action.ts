@@ -13,6 +13,8 @@ export interface Action {
   id: string;
   case_id: string;
   /** @nullable */
+  case_ref: string | null;
+  /** @nullable */
   investigation_id: string | null;
   /** @pattern ^[a-z][a-z0-9_]{1,63}$ */
   action_key: string;
