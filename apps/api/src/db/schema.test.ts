@@ -1,11 +1,12 @@
 import Database from 'better-sqlite3';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { applyMigrations } from '../test/db';
+import { applyMigrations, restoreFixtureWorkspace } from '../test/db';
 
 function freshDb() {
   const db = new Database(':memory:');
   db.pragma('foreign_keys = ON');
   applyMigrations(db);
+  restoreFixtureWorkspace(db);
   return db;
 }
 
@@ -73,7 +74,13 @@ describe('schema', () => {
     );
   });
 
-  it('seeds the demo workspace and defaults legacy rows to it', () => {
+  it('leaves no workspace behind after the migrations', () => {
+    const bare = new Database(':memory:');
+    applyMigrations(bare);
+    expect(bare.prepare(`select id from workspaces`).all()).toEqual([]);
+  });
+
+  it('defaults legacy rows to the fixture workspace', () => {
     const ws = db.prepare(`select id, status, shadow_mode as shadow from workspaces`).all();
     expect(ws).toEqual([{ id: 'ws_demo', status: 'active', shadow: 1 }]);
     const dispute = db.prepare(`select workspace_id as w from disputes where id = 'dsp_1'`).get();
