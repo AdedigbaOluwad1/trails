@@ -1,9 +1,10 @@
-import { DEMO_WORKSPACE_ID, can, type Permission } from '@trails/shared';
+import { DEMO_WORKSPACE_ID, can, type Permission, type PermissionName } from '@trails/shared';
 import { createMiddleware } from 'hono/factory';
 import { AccessAuthError, verifyAccessJwt } from '../auth/access';
 import { DEV_EMAIL, resolveStaff } from '../auth/staff';
 import { scopeFor } from '../db/scope';
 import { authenticateApiKey } from '../services/apiKeys';
+import { sessionPermissions } from '../services/session';
 import { HttpError } from '../errors';
 import type { AuthUser, HonoEnv } from '../types';
 
@@ -89,6 +90,20 @@ export const createAuth = (options: AuthOptions = {}) =>
 export function requirePermission(permission: Permission) {
   return createMiddleware<HonoEnv>(async (c, next) => {
     if (!can(c.get('user')?.role, permission)) {
+      throw new HttpError(403, 'forbidden', 'You do not have permission to do that');
+    }
+    await next();
+  });
+}
+
+/**
+ * Guards a route with one of the 29 workspace permissions the session reports. Until R03 moves
+ * every handler onto them, the permission comes from the same role table the session uses.
+ */
+export function requireWorkspacePermission(permission: PermissionName) {
+  return createMiddleware<HonoEnv>(async (c, next) => {
+    const role = c.get('user')?.role;
+    if (!role || !sessionPermissions(role).includes(permission)) {
       throw new HttpError(403, 'forbidden', 'You do not have permission to do that');
     }
     await next();

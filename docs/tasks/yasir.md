@@ -108,7 +108,7 @@ Task IDs match the overview in `docs/TASKS.md`. Dependencies named below may be 
 **Do:** Queue job that seals a block when N entries or T seconds pass, records block and signature, and enqueues anchors.
 **Done when:** a test seals on both triggers and never seals an empty period.
 
-### - [ ] L07 · Verify endpoint and proof bundle · M
+### - [x] L07 · Verify endpoint and proof bundle · M
 
 **Deps:** L05, L06
 **Do:** `GET /v1/ledger/verify` over a range and `GET /v1/cases/{id}/proof` returning entries, proofs, block headers, signatures and public keys. No secrets in the bundle.

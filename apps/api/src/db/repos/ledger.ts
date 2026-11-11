@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gte, inArray } from 'drizzle-orm';
+import { and, asc, count, desc, eq, gte, inArray } from 'drizzle-orm';
 import type { Db } from '../client';
 import type { Scope } from '../scope';
 import { ledgerAnchors, ledgerBlocks, ledgerEntries } from '../schema';
@@ -124,4 +124,38 @@ export async function listAnchorsForBlocks(db: Db, scope: Scope, blockIds: strin
       ),
     )
     .orderBy(asc(ledgerAnchors.createdAt));
+}
+
+export async function listEntryPage(
+  db: Db,
+  scope: Scope,
+  filter: { caseId?: string; kind?: LedgerEntryRow['kind'] },
+  page: number,
+  pageSize: number,
+) {
+  const where = and(
+    eq(ledgerEntries.workspaceId, scope.workspaceId),
+    filter.caseId ? eq(ledgerEntries.caseId, filter.caseId) : undefined,
+    filter.kind ? eq(ledgerEntries.kind, filter.kind) : undefined,
+  );
+  const [items, total] = await Promise.all([
+    db
+      .select()
+      .from(ledgerEntries)
+      .where(where)
+      .orderBy(desc(ledgerEntries.wsSeq))
+      .limit(pageSize)
+      .offset((page - 1) * pageSize),
+    db.select({ total: count() }).from(ledgerEntries).where(where),
+  ]);
+  return { items, total: total[0]?.total ?? 0 };
+}
+
+export async function listRecentAnchors(db: Db, scope: Scope, limit: number) {
+  return db
+    .select()
+    .from(ledgerAnchors)
+    .where(eq(ledgerAnchors.workspaceId, scope.workspaceId))
+    .orderBy(desc(ledgerAnchors.createdAt), desc(ledgerAnchors.id))
+    .limit(limit);
 }
