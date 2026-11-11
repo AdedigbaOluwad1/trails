@@ -34,7 +34,8 @@ function mfaSatisfied(input: OperatorInput) {
 export async function resolveOperator(input: OperatorInput): Promise<AuthUser> {
   const email = input.identity.trim().toLowerCase();
   const listed = allowed(input.allowList).includes(email);
-  const row = listed ? undefined : await getActiveOperatorByEmail(input.db, email);
+  const row =
+    listed && !input.verifiedSession ? undefined : await getActiveOperatorByEmail(input.db, email);
   if (!listed && !row) {
     throw new HttpError(403, 'wrong_plane', 'This account is not a platform operator.');
   }
@@ -49,6 +50,7 @@ export async function resolveOperator(input: OperatorInput): Promise<AuthUser> {
     signedInAt: input.now,
     plane: 'platform',
     mfaVerified: true,
+    credentialHash: row?.passwordHash,
     sessionExpiresAt: input.verifiedSession?.expiresAt ?? input.now + PLATFORM_SESSION_MS,
   };
 }

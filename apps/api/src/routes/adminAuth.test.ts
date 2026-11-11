@@ -30,6 +30,20 @@ const login = (body: unknown, e: AppEnv = env()) =>
 
 const cookieOf = (res: Response) => (res.headers.get('set-cookie') ?? '').split(';')[0] ?? '';
 
+async function settle(cookie: string, current: string, next: string) {
+  const res = await createApp({ db }).request(
+    '/api/v1/auth/password',
+    {
+      method: 'POST',
+      headers: { cookie, 'content-type': 'application/json' },
+      body: JSON.stringify({ current_password: current, new_password: next }),
+    },
+    env(),
+  );
+  expect(res.status).toBe(204);
+  return cookieOf(res) || cookie;
+}
+
 beforeEach(() => {
   ({ db, sqlite } = createTestDb());
 });
@@ -146,15 +160,13 @@ describe('tenant admins and invited staff', () => {
       password: tenant.first_admin.one_time_password,
     });
     expect(res.status).toBe(200);
-    const headers = { cookie: cookieOf(res) };
-    await send('/auth/password', {
-      method: 'POST',
-      headers: { ...headers, 'content-type': 'application/json' },
-      body: JSON.stringify({
-        current_password: tenant.first_admin.one_time_password,
-        new_password: 'a long new password',
-      }),
-    });
+    const headers = {
+      cookie: await settle(
+        cookieOf(res),
+        tenant.first_admin.one_time_password,
+        'a long new password',
+      ),
+    };
 
     const session = await send('/session', { headers });
     expect(await session.json()).toMatchObject({
@@ -180,15 +192,11 @@ describe('tenant admins and invited staff', () => {
       email: 'ada@acme.example',
       password: tenant.first_admin.one_time_password,
     });
-    const cookie = cookieOf(adminLogin);
-    await send('/auth/password', {
-      method: 'POST',
-      headers: { cookie, 'content-type': 'application/json' },
-      body: JSON.stringify({
-        current_password: tenant.first_admin.one_time_password,
-        new_password: 'a long new password',
-      }),
-    });
+    const cookie = await settle(
+      cookieOf(adminLogin),
+      tenant.first_admin.one_time_password,
+      'a long new password',
+    );
     const invited = await send('/team', {
       method: 'POST',
       headers: { cookie, 'content-type': 'application/json' },
@@ -205,15 +213,8 @@ describe('tenant admins and invited staff', () => {
 
     const own = await login({ email: 'tunde@acme.example', password: member.one_time_password });
     expect(own.status).toBe(200);
-    await send('/auth/password', {
-      method: 'POST',
-      headers: { cookie: cookieOf(own), 'content-type': 'application/json' },
-      body: JSON.stringify({
-        current_password: member.one_time_password,
-        new_password: 'tunde picked this one',
-      }),
-    });
-    const roster = await send('/team', { headers: { cookie: cookieOf(own) } });
+    const tunde = await settle(cookieOf(own), member.one_time_password, 'tunde picked this one');
+    const roster = await send('/team', { headers: { cookie: tunde } });
     expect(roster.status).toBe(403);
 
     await send(`/team/${member.id}`, {
@@ -242,6 +243,8 @@ describe('changing and resetting passwords', () => {
       headers: { cookie, ...json },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
+  const code = async (res: Response) =>
+    ((await res.json()) as { error: { code: string } }).error.code;
 
   async function setup() {
     const op = cookieOf(
@@ -268,47 +271,39 @@ describe('changing and resetting passwords', () => {
     expect(await mustChange(ada)).toBe(true);
     const blocked = await send('/team', { headers: { cookie: ada } });
     expect(blocked.status).toBe(403);
-    expect(((await blocked.json()) as { error: { code: string } }).error.code).toBe(
-      'password_change_required',
+    expect(await code(blocked)).toBe('password_change_required');
+
+    const body = (current: string, next: string) => ({
+      current_password: current,
+      new_password: next,
+    });
+    expect((await post('/auth/password', ada, body('wrong', 'a long new password'))).status).toBe(
+      401,
     );
+    expect((await post('/auth/password', ada, body(otp, 'short'))).status).toBe(400);
+    expect((await post('/auth/password', ada, body(otp, otp))).status).toBe(400);
 
-    expect(
-      (
-        await post('/auth/password', ada, {
-          current_password: 'wrong',
-          new_password: 'a long new password',
-        })
-      ).status,
-    ).toBe(401);
-    expect(
-      (await post('/auth/password', ada, { current_password: otp, new_password: 'short' })).status,
-    ).toBe(400);
-    expect(
-      (await post('/auth/password', ada, { current_password: otp, new_password: otp })).status,
-    ).toBe(400);
-    expect(
-      (
-        await post('/auth/password', ada, {
-          current_password: otp,
-          new_password: 'a long new password',
-        })
-      ).status,
-    ).toBe(204);
-
-    expect((await send('/team', { headers: { cookie: ada } })).status).toBe(200);
-    expect(await mustChange(ada)).toBe(false);
+    const fresh = await settle(ada, otp, 'a long new password');
+    expect((await send('/team', { headers: { cookie: fresh } })).status).toBe(200);
+    expect(await mustChange(fresh)).toBe(false);
     expect((await login({ email: 'ada@acme.example', password: otp })).status).toBe(401);
     expect(
       (await login({ email: 'ada@acme.example', password: 'a long new password' })).status,
     ).toBe(200);
   });
 
-  it('lets an admin reset a teammate, and not themselves', async () => {
+  it('ends the old sessions when a password changes, and keeps the one that changed it', async () => {
     const { ada, otp } = await setup();
-    await post('/auth/password', ada, {
-      current_password: otp,
-      new_password: 'a long new password',
-    });
+    const fresh = await settle(ada, otp, 'a long new password');
+    const stale = await send('/session', { headers: { cookie: ada } });
+    expect(stale.status).toBe(401);
+    expect(await code(stale)).toBe('session_ended');
+    expect((await send('/session', { headers: { cookie: fresh } })).status).toBe(200);
+  });
+
+  it('lets an admin reset a teammate, ends their session, and not their own', async () => {
+    const { ada: first, otp } = await setup();
+    const ada = await settle(first, otp, 'a long new password');
     const invited = (await (
       await post('/team', ada, {
         name: 'Tunde Bello',
@@ -317,17 +312,18 @@ describe('changing and resetting passwords', () => {
         role: 'analyst',
       })
     ).json()) as { id: string; one_time_password: string };
-    const tunde = cookieOf(
+    const tundeFirst = cookieOf(
       await login({ email: 'tunde@acme.example', password: invited.one_time_password }),
     );
-    await post('/auth/password', tunde, {
-      current_password: invited.one_time_password,
-      new_password: 'tunde picked this one',
-    });
+    const tunde = await settle(tundeFirst, invited.one_time_password, 'tunde picked this one');
+    expect((await send('/cases', { headers: { cookie: tunde } })).status).toBe(200);
 
     const reset = await post(`/team/${invited.id}/password-reset`, ada);
     expect(reset.status).toBe(200);
     const fresh = (await reset.json()) as { one_time_password: string };
+    const ended = await send('/cases', { headers: { cookie: tunde } });
+    expect(ended.status).toBe(401);
+    expect(await code(ended)).toBe('session_ended');
     expect(
       (await login({ email: 'tunde@acme.example', password: 'tunde picked this one' })).status,
     ).toBe(401);
@@ -336,22 +332,23 @@ describe('changing and resetting passwords', () => {
     );
     expect((await send('/cases', { headers: { cookie: again } })).status).toBe(403);
 
-    const me = (await (await send('/team', { headers: { cookie: ada } })).json()) as {
+    const roster = (await (await send('/team', { headers: { cookie: ada } })).json()) as {
       id: string;
       email: string;
     }[];
-    const own = me.find((m) => m.email === 'ada@acme.example');
+    const own = roster.find((m) => m.email === 'ada@acme.example');
     expect((await post(`/team/${own?.id}/password-reset`, ada)).status).toBe(409);
-    expect((await post(`/team/${invited.id}/password-reset`, tunde)).status).toBe(403);
+    expect((await post(`/team/${invited.id}/password-reset`, again)).status).toBe(403);
   });
 
-  it('lets the platform operator reset a workspace admin who lost their password', async () => {
-    const { op, tenantId, otp } = await setup();
+  it('lets the platform operator reset a workspace admin and ends their session', async () => {
+    const { op, ada, tenantId, otp } = await setup();
     const path = `/platform/tenants/${tenantId}/admin-password-reset`;
     expect((await post(path, op, { email: 'nobody@acme.example' })).status).toBe(404);
     const res = await post(path, op, { email: 'ada@acme.example' });
     expect(res.status).toBe(200);
     const fresh = (await res.json()) as { one_time_password: string };
+    expect((await send('/session', { headers: { cookie: ada } })).status).toBe(401);
     expect((await login({ email: 'ada@acme.example', password: otp })).status).toBe(401);
     expect(
       (await login({ email: 'ada@acme.example', password: fresh.one_time_password })).status,
@@ -360,14 +357,9 @@ describe('changing and resetting passwords', () => {
 
   it('lets the platform admin change their own password and keeps it over the env value', async () => {
     const { op } = await setup();
-    expect(
-      (
-        await post('/auth/password', op, {
-          current_password: ADMIN.ADMIN_PASSWORD,
-          new_password: 'operator new password',
-        })
-      ).status,
-    ).toBe(204);
+    const fresh = await settle(op, ADMIN.ADMIN_PASSWORD, 'operator new password');
+    expect((await send('/platform/tenants', { headers: { cookie: fresh } })).status).toBe(200);
+    expect((await send('/platform/tenants', { headers: { cookie: op } })).status).toBe(401);
     expect(
       (await login({ email: 'admin@trails.local', password: ADMIN.ADMIN_PASSWORD })).status,
     ).toBe(401);

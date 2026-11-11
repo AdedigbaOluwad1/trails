@@ -22,7 +22,7 @@ export async function changeOwnPassword(
   user: AuthUser,
   input: { current_password: string; new_password: string },
   now: number = Date.now(),
-) {
+): Promise<string> {
   if (input.new_password === input.current_password) {
     throw new HttpError(400, 'validation_error', 'Choose a password you have not used before.');
   }
@@ -43,7 +43,7 @@ export async function changeOwnPassword(
       .update(platformOperators)
       .set({ passwordHash: nextHash })
       .where(eq(platformOperators.id, operator.id));
-    return;
+    return nextHash;
   }
 
   const member = await findStaffByEmailAcrossWorkspaces(db, user.email);
@@ -60,6 +60,7 @@ export async function changeOwnPassword(
       createdAt: now,
     }),
   ]);
+  return nextHash;
 }
 
 export async function resetStaffPassword(

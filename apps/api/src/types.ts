@@ -15,6 +15,7 @@ export interface AuthUser {
   plane?: 'workspace' | 'platform';
   mfaVerified?: boolean;
   mustChangePassword?: boolean;
+  credentialHash?: string | null;
   sessionExpiresAt?: number;
 }
 

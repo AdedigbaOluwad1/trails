@@ -1,6 +1,11 @@
 import { DEMO_WORKSPACE_ID, can, type Permission, type PermissionName } from '@trails/shared';
 import { createMiddleware } from 'hono/factory';
-import { SESSION_COOKIE, cookieValue, readSession } from '../auth/adminSession';
+import {
+  SESSION_COOKIE,
+  cookieValue,
+  credentialFingerprint,
+  readSession,
+} from '../auth/adminSession';
 import { AccessAuthError, verifyAccessJwt } from '../auth/access';
 import { PLATFORM_MFA_HEADER, resolveOperator, type OperatorInput } from '../auth/platform';
 import { DEV_EMAIL, resolveStaff } from '../auth/staff';
@@ -115,13 +120,24 @@ export const createAuth = (options: AuthOptions = {}) =>
       now,
       verifiedSession: cookie ? { expiresAt: cookie.expiresAt } : undefined,
     };
+    const stillValid = async (user: AuthUser) => {
+      if (!cookie) return;
+      const current = user.credentialHash ? await credentialFingerprint(user.credentialHash) : null;
+      if (current !== cookie.fingerprint) {
+        throw new HttpError(401, 'session_ended', 'Your password changed. Sign in again.');
+      }
+      user.credentialHash = undefined;
+    };
     if (isPlatformPath(c.req.path)) {
-      c.set('user', await resolveOperator(operatorInput));
+      const operator = await resolveOperator(operatorInput);
+      await stillValid(operator);
+      c.set('user', operator);
       return next();
     }
     if (c.req.path === SESSION_PATH || c.req.path === PASSWORD_PATH) {
       const operator = await resolveOperator(operatorInput).catch(() => null);
       if (operator) {
+        await stillValid(operator);
         c.set('user', operator);
         return next();
       }
@@ -134,6 +150,7 @@ export const createAuth = (options: AuthOptions = {}) =>
       c.env.ADMIN_EMAILS,
       now,
     );
+    await stillValid(staffUser);
     if (
       cookie &&
       staffUser.mustChangePassword &&

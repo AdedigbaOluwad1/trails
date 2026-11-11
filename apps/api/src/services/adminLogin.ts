@@ -72,6 +72,6 @@ export async function adminLogin(
   if (!account || !active || !account.passwordHash || !matches) {
     throw new HttpError(401, 'invalid_credentials', 'Email or password is wrong.');
   }
-  const session = await issueSession(env.SESSION_SECRET, email, now);
+  const session = await issueSession(env.SESSION_SECRET, email, account.passwordHash, now);
   return { ...session, name: account.name, email };
 }

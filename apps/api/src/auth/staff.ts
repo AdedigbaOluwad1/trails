@@ -46,6 +46,7 @@ function toUser(row: StaffRow, mode: 'dev' | 'access', signedInAt: number | null
     authMode: mode,
     signedInAt,
     mustChangePassword: row.mustChangePassword,
+    credentialHash: row.passwordHash,
   };
 }
 

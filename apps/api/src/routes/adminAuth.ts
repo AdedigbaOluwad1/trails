@@ -1,6 +1,6 @@
 import { createRoute, z } from '@hono/zod-openapi';
 import { deleteCookie, setCookie } from 'hono/cookie';
-import { SESSION_COOKIE, SESSION_TTL_MS } from '../auth/adminSession';
+import { SESSION_COOKIE, SESSION_TTL_MS, issueSession } from '../auth/adminSession';
 import { COMMON_ERRORS, errorResponse } from '../errors';
 import { adminLogin } from '../services/adminLogin';
 import { MIN_PASSWORD_LENGTH, changeOwnPassword } from '../services/passwords';
@@ -76,7 +76,19 @@ export const adminAuth = createRouter()
     return c.json({ email: session.email, name: session.name, expires_at: session.expiresAt }, 200);
   })
   .openapi(changePassword, async (c) => {
-    await changeOwnPassword(c.get('db'), c.get('user'), c.req.valid('json'));
+    const now = Date.now();
+    const user = c.get('user');
+    const nextHash = await changeOwnPassword(c.get('db'), user, c.req.valid('json'), now);
+    if (c.env.SESSION_SECRET) {
+      const session = await issueSession(c.env.SESSION_SECRET, user.email, nextHash, now);
+      setCookie(c, SESSION_COOKIE, session.token, {
+        httpOnly: true,
+        sameSite: 'Lax',
+        secure: c.env.AUTH_MODE !== 'dev',
+        path: '/',
+        maxAge: SESSION_TTL_MS / 1000,
+      });
+    }
     return c.body(null, 204);
   })
   .openapi(logout, (c) => {

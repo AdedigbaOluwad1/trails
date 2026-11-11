@@ -1,3 +1,4 @@
+import { sha256Hex } from '../ledger/canonical';
 import { timingSafeEqual } from './password';
 
 export const SESSION_COOKIE = 'trails_session';
@@ -30,9 +31,21 @@ async function sign(secret: string, payload: string) {
   return new Uint8Array(await crypto.subtle.sign('HMAC', key, encoder.encode(payload)));
 }
 
-export async function issueSession(secret: string, email: string, now: number) {
+export const credentialFingerprint = async (passwordHash: string) =>
+  (await sha256Hex(passwordHash)).slice(0, 16);
+
+export async function issueSession(
+  secret: string,
+  email: string,
+  passwordHash: string,
+  now: number,
+) {
   const expiresAt = now + SESSION_TTL_MS;
-  const payload = toBase64Url(encoder.encode(JSON.stringify({ e: email, x: expiresAt })));
+  const payload = toBase64Url(
+    encoder.encode(
+      JSON.stringify({ e: email, x: expiresAt, v: await credentialFingerprint(passwordHash) }),
+    ),
+  );
   const signature = toBase64Url(await sign(secret, payload));
   return { token: `${payload}.${signature}`, expiresAt };
 }
@@ -46,9 +59,17 @@ export async function readSession(secret: string, token: string | undefined, now
     const body = JSON.parse(new TextDecoder().decode(fromBase64Url(payload))) as {
       e?: unknown;
       x?: unknown;
+      v?: unknown;
     };
-    if (typeof body.e !== 'string' || typeof body.x !== 'number' || body.x <= now) return null;
-    return { email: body.e, expiresAt: body.x };
+    if (
+      typeof body.e !== 'string' ||
+      typeof body.x !== 'number' ||
+      typeof body.v !== 'string' ||
+      body.x <= now
+    ) {
+      return null;
+    }
+    return { email: body.e, expiresAt: body.x, fingerprint: body.v };
   } catch {
     return null;
   }
