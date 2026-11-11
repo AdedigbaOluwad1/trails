@@ -1,6 +1,6 @@
 import type { DisputeStatus } from '@trails/shared';
 import { caseFileKey, writeCaseFile } from '../agent/caseFile';
-import { appendStep } from '../agent/audit';
+import { appendStep } from '../ledger/writer';
 import { ExecutionError, executeResolution } from '../agent/executor';
 import { validateEvidence } from '../agent/evidence';
 import { toolHealthStates } from '../health/probe';
@@ -148,13 +148,17 @@ export async function processDispute(
         finalStatus = executed.status === 'rejected' ? 'awaiting_review' : 'resolved';
       } catch (error) {
         if (!(error instanceof ExecutionError)) throw error;
-        await appendStep(db, scope, {
-          investigationId: run.investigationId,
-          kind: 'system',
-          input: { event: 'execution_blocked', code: error.code },
-          output: { message: error.message },
-          now: now(),
-        });
+        await appendStep(
+          db,
+          scope,
+          {
+            investigationId: run.investigationId,
+            kind: 'system',
+            input: { event: 'execution_blocked', code: error.code },
+            output: { message: error.message },
+          },
+          { now },
+        );
         const last = await getLastStep(db, scope, run.investigationId);
         await updateInvestigation(db, scope, run.investigationId, {
           policyDisposition: 'needs_review',

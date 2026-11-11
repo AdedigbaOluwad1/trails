@@ -54,7 +54,7 @@ Task IDs match the overview in `docs/TASKS.md`. Dependencies named below may be 
 
 ---
 
-### - [ ] C01 · Platform checks · S
+### - [x] C01 · Platform checks · S
 
 **Owner:** Yasir · **Deps:** none
 **Do:** Check current Cloudflare and runtime documentation for four things and write the answer and the fallback in `docs/DECISIONS.md`:
@@ -66,49 +66,49 @@ Task IDs match the overview in `docs/TASKS.md`. Dependencies named below may be 
 
 **Done when:** each item has a yes or no, a link, and the chosen approach.
 
-### - [ ] C04 · Permission set and guard types · S
+### - [x] C04 · Permission set and guard types · S
 
 **Owner:** Yasir · **Deps:** C03
 **Do:** In `packages/shared`, replace `STAFF_ROLES` with the workspace roles `admin`, `analyst`, `support` and add the platform role `platform_operator`. Define the finer permission list (see Roles and access) and the role to permission bundles. Keep `checkRoleChange` and its tests, adapted.
 **Done when:** shared tests pass, including that `support` has no evidence permission and `platform_operator` has no case permission.
 
-### - [ ] L01 · Canonical encoding and hashing · M
+### - [x] L01 · Canonical encoding and hashing · M
 
 **Deps:** none
 **Do:** In a ledger module with pure functions: versioned canonical JSON, SHA-256 hex, entry hash over the full field set (workspace, case, investigation, seq, ws_seq, timestamp, kind, tool, tool version, input hash, output hash, payload hash, both previous hashes, encoding version). Known-answer vectors.
 **Done when:** unit tests include known-answer vectors and a test that flips one bit in each field and expects a different hash.
 
-### - [ ] L02 · Merkle tree and inclusion proofs · M
+### - [x] L02 · Merkle tree and inclusion proofs · M
 
 **Deps:** L01
 **Do:** Binary Merkle tree with domain-separated leaf and node hashing, root, inclusion proof generation and verification.
 **Done when:** tests cover odd leaf counts, single leaf, tampered leaf, tampered sibling.
 
-### - [ ] L03 · Block sealing and signing · M
+### - [x] L03 · Block sealing and signing · M
 
 **Deps:** L02, C01
 **Do:** Block hash over version, workspace, block number, previous block hash, entry range, Merkle root and sealed time. Sign with the algorithm chosen in C01. Key record and rotation entry signed by the previous key.
 **Done when:** tests verify signatures, reject altered blocks, and follow a key rotation chain.
 
-### - [ ] L04 · Offline verifier · M
+### - [x] L04 · Offline verifier · M
 
 **Deps:** L03
 **Do:** A standalone script under `scripts/` with no network access and no dependency on the API that takes a proof bundle and checks entries, both chains, inclusion proofs, block links, signatures and keys. Prints the first break.
 **Done when:** it passes a good bundle and fails a bundle with one flipped bit, one removed entry and one swapped case.
 
-### - [ ] L05 · Ledger writer · L
+### - [x] L05 · Ledger writer · L
 
 **Deps:** L01, C02, K01
 **Do:** The only code that creates ledger entries. Callers pass facts. The writer assigns seq, ws_seq, timestamps and hashes, serialises appends per workspace using the approach from C01, and rejects backward timestamps. Replace `appendStep`. Analyst actions move onto the ledger.
 **Done when:** concurrent append tests produce a gap-free ordered chain; the append-only grep test covers all ledger tables; `audit.ts` is retired.
 
-### - [ ] L06 · Sealer job · M
+### - [x] L06 · Sealer job · M
 
 **Deps:** L03, L05
 **Do:** Queue job that seals a block when N entries or T seconds pass, records block and signature, and enqueues anchors.
 **Done when:** a test seals on both triggers and never seals an empty period.
 
-### - [ ] L07 · Verify endpoint and proof bundle · M
+### - [x] L07 · Verify endpoint and proof bundle · M
 
 **Deps:** L05, L06
 **Do:** `GET /v1/ledger/verify` over a range and `GET /v1/cases/{id}/proof` returning entries, proofs, block headers, signatures and public keys. No secrets in the bundle.

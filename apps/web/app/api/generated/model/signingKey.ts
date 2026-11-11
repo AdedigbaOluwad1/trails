@@ -17,4 +17,10 @@ export interface SigningKey {
      * @nullable
      */
   valid_to: number | null;
+  /** @nullable */
+  previous_key_id: string | null;
+  /** @nullable */
+  rotation_signature: string | null;
+  /** @exclusiveMinimum 0 */
+  encoding_version: number;
 }

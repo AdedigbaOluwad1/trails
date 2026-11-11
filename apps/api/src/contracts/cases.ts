@@ -16,17 +16,8 @@ import {
   revealBodySchema,
   revealResultSchema,
 } from '../schemas/cases';
-import {
-  ledgerBlockSchema,
-  ledgerEntryPageQuerySchema,
-  ledgerEntryPageSchema,
-  ledgerStatusSchema,
-  proofBundleSchema,
-  verifyQuerySchema,
-  verifyResultSchema,
-} from '../schemas/ledger';
 import { idPathParam } from '../schemas/primitives';
-import { define, itemsOf } from './define';
+import { define } from './define';
 
 const caseId = idPathParam('cas_01J9Z');
 const actionId = idPathParam('axn_01J9Z');
@@ -169,59 +160,5 @@ export const caseContracts = [
     body: rejectActionBodySchema,
     ok: actionSchema,
     errors: [404, 409],
-  }),
-  define({
-    id: 'getLedgerStatus',
-    method: 'get',
-    path: '/ledger/status',
-    tag: 'Ledger',
-    summary: 'Last verification, last block and last anchor of each kind',
-    task: 'L07',
-    permission: 'ledger.view',
-    ok: ledgerStatusSchema,
-  }),
-  define({
-    id: 'verifyLedger',
-    method: 'get',
-    path: '/ledger/verify',
-    tag: 'Ledger',
-    summary: 'Verify both chains, blocks, signatures and anchors over a range',
-    task: 'L07',
-    permission: 'ledger.verify',
-    query: verifyQuerySchema,
-    ok: verifyResultSchema,
-  }),
-  define({
-    id: 'listLedgerEntries',
-    method: 'get',
-    path: '/ledger/entries',
-    tag: 'Ledger',
-    summary: 'Ledger entries (hashes and metadata only)',
-    task: 'L07',
-    permission: 'ledger.view',
-    query: ledgerEntryPageQuerySchema,
-    ok: ledgerEntryPageSchema,
-  }),
-  define({
-    id: 'listLedgerBlocks',
-    method: 'get',
-    path: '/ledger/blocks',
-    tag: 'Ledger',
-    summary: 'Sealed blocks, newest first',
-    task: 'L07',
-    permission: 'ledger.view',
-    ok: itemsOf(ledgerBlockSchema, 'LedgerBlockList'),
-  }),
-  define({
-    id: 'getCaseProof',
-    method: 'get',
-    path: '/cases/{id}/proof',
-    tag: 'Ledger',
-    summary: 'Proof bundle for one case, verifiable offline',
-    task: 'L07',
-    permission: 'proof.download',
-    params: caseId,
-    ok: proofBundleSchema,
-    errors: [404],
   }),
 ];

@@ -7,7 +7,7 @@ import { listSteps } from '../db/repos/steps';
 import { seedDatabase, generateSeed } from '../seed';
 import { createTestDb } from '../test/db';
 import { createScriptedProvider, stepIdsFrom, textTurn, toolTurn } from '../test/fakeProvider';
-import { verifyChain } from './audit';
+import { verifyInvestigationChain as verifyChain } from '../ledger/investigation';
 import { caseTypeDefinitionSchema } from '../schemas/caseTypes';
 import { failedWithdrawalCaseType } from '../packs/failedWithdrawal';
 import { buildDecisionSpec } from './caseTypeDecision';

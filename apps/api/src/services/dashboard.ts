@@ -1,5 +1,5 @@
 import { POLICY_REASON_CODES, type PolicyReasonCode } from '@trails/shared';
-import { verifyChain } from '../agent/audit';
+import { verifyInvestigationChain } from '../ledger/investigation';
 import type { Db } from '../db/client';
 import type { Scope } from '../db/scope';
 import {
@@ -147,7 +147,7 @@ export async function computeInsights(db: Db, scope: Scope, now: number, days: n
 export async function computeIntegrity(db: Db, scope: Scope, now: number) {
   const ids = await recentFinishedInvestigationIds(db, scope, INTEGRITY_LIMIT);
   const results = await Promise.all(
-    ids.map(async (id) => ({ id, result: await verifyChain(db, scope, id) })),
+    ids.map(async (id) => ({ id, result: await verifyInvestigationChain(db, scope, id) })),
   );
   const broken = results.find((entry) => !entry.result.valid);
   return {

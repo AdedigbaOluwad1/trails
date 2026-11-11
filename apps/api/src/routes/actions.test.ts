@@ -260,6 +260,10 @@ describe('override', () => {
       reason: 'Customer confirmed by phone',
     });
     expect(ledger(txn.id)).toContain('reversal');
+    const entries = sqlite
+      .prepare("select kind, payload_hash from ledger_entries where kind = 'analyst_action'")
+      .all();
+    expect(entries).toHaveLength(1);
   });
 
   it('rejects with action none', async () => {

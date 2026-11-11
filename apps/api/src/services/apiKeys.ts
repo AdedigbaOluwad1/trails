@@ -1,5 +1,5 @@
 import { ID_PREFIXES } from '@trails/shared';
-import { sha256Hex } from '../agent/audit';
+import { sha256Hex } from '../ledger/canonical';
 import type { Db } from '../db/client';
 import { newId } from '../db/ids';
 import { scopeFor, type Scope } from '../db/scope';

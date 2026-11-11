@@ -16,7 +16,7 @@ import {
   nextCaseAttempt,
   updateInvestigation,
 } from '../db/repos/investigations';
-import { appendStep, type AppendStepInput } from './audit';
+import { appendStep, type StepFacts } from '../ledger/writer';
 import type { DecisionSpec, ToolRuntime, ToolRunOutcome } from './runtime';
 
 export const MAX_TOKENS_PER_TURN = 1500;
@@ -56,6 +56,12 @@ export interface AgentRunResult<D> {
   tokensOut: number;
 }
 
+function toolVersionOf(audit: unknown): string | null {
+  if (audit === null || typeof audit !== 'object') return null;
+  const versionId = (audit as { tool_version_id?: unknown }).tool_version_id;
+  return typeof versionId === 'string' ? versionId : null;
+}
+
 export async function runAgent<D>(input: AgentRunInput<D>): Promise<AgentRunResult<D>> {
   const { db, scope, provider, caseId, config, profile, tools, decision: spec } = input;
   const now = input.now ?? Date.now;
@@ -86,9 +92,14 @@ export async function runAgent<D>(input: AgentRunInput<D>): Promise<AgentRunResu
   let turns = 0;
   let toolOrdinal = 0;
 
-  const record = async (step: Omit<AppendStepInput, 'investigationId' | 'now'>) => {
-    const row = await appendStep(db, scope, { ...step, investigationId, now: now() });
-    stepsCount = row.seq;
+  const record = async (step: Omit<StepFacts, 'investigationId' | 'caseId'>) => {
+    const row = await appendStep(
+      db,
+      scope,
+      { ...step, investigationId, caseId: subject === 'case' ? caseId : null },
+      { now },
+    );
+    stepsCount += 1;
     return row;
   };
   const syncProgress = () =>
@@ -198,6 +209,7 @@ export async function runAgent<D>(input: AgentRunInput<D>): Promise<AgentRunResu
           input: isParseError(call.arguments)
             ? { __parse_error: true, raw: call.arguments.raw.slice(0, 500) }
             : call.arguments,
+          toolVersionId: toolVersionOf(outcome.audit),
           output: outcome.audit,
           latencyMs: outcome.latencyMs,
         });

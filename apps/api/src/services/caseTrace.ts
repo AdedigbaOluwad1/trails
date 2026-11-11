@@ -23,16 +23,12 @@ export async function getCaseTrace(db: Db, scope: Scope, caseId: string) {
     investigation_id: investigation?.id ?? null,
     steps: steps.map((step) => {
       const output = parse(step.outputJson);
-      const versionId =
-        output && typeof output === 'object' && 'tool_version_id' in output
-          ? (output as { tool_version_id?: unknown }).tool_version_id
-          : null;
       return {
-        ws_seq: step.seq,
+        ws_seq: step.wsSeq,
         seq: step.seq,
         kind: step.kind === 'tool' ? ('tool_result' as const) : step.kind,
         tool: step.toolName,
-        tool_version_id: typeof versionId === 'string' ? versionId : null,
+        tool_version_id: step.toolVersionId,
         input: parse(step.inputJson),
         output,
         latency_ms: step.latencyMs,

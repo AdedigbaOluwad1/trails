@@ -6,7 +6,7 @@ import { disputes } from '../db/schema';
 import { getDisputeById } from '../db/repos/disputes';
 import { getLatestInvestigation } from '../db/repos/investigations';
 import { listSteps } from '../db/repos/steps';
-import { verifyChain } from '../agent/audit';
+import { verifyInvestigationChain as verifyChain } from '../ledger/investigation';
 import { generateSeed, seedDatabase } from '../seed';
 import type { SeedData } from '../seed/context';
 import { createFakeKv, createFakeR2, createTestDb } from '../test/db';
@@ -191,7 +191,7 @@ describe('clean failed transfer', () => {
     const stepRows = await listSteps(db, DEMO_SCOPE, investigation.id);
     const toolIds = stepRows.filter((s) => s.kind === 'tool').map((s) => s.id);
     expect(stored.every((e) => toolIds.includes(e.tool_call_id))).toBe(true);
-    expect(stored.every((e) => e.tool_call_id.startsWith('stp_'))).toBe(true);
+    expect(stored.every((e) => e.tool_call_id.startsWith('lgr_'))).toBe(true);
     expect(investigation.customerMessage).toContain('returning the money');
     expect(await verifyChain(db, DEMO_SCOPE, investigation.id)).toMatchObject({ valid: true });
     expect(r2.store.has('ws_demo/cases/dsp_1/case-file.json')).toBe(true);

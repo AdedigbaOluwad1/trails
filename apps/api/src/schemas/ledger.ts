@@ -78,6 +78,9 @@ export const signingKeySchema = z
     public_key: z.string(),
     valid_from: epochMs,
     valid_to: epochMs.nullable(),
+    previous_key_id: z.string().nullable(),
+    rotation_signature: z.string().nullable(),
+    encoding_version: z.number().int().positive(),
   })
   .openapi('SigningKey');
 
