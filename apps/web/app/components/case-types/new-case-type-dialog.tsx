@@ -243,7 +243,7 @@ export function NewCaseTypeDialog({ open, onClose }: NewCaseTypeDialogProps) {
         </section>
 
         <fieldset className="flex flex-col gap-3">
-          <legend className="text-h4">Tools the agent may use</legend>
+          <legend className="mb-3 text-h4">Tools the agent may use</legend>
           {shown.tools ? <p className="text-small text-danger">{shown.tools}</p> : null}
           {tools.isLoading ? (
             <p className="text-small text-text-3">Loading tools…</p>
