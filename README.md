@@ -129,7 +129,6 @@ AI_KEY_ONPREM=
 
 ```bash
 VITE_ICONS_MODE=api
-VITE_MOCK=0
 ```
 
 Every variable is described in the table further down.
@@ -193,17 +192,7 @@ The whole path is also written as a test, `apps/api/src/e2e.test.ts`, which you 
 8. Download the proof for the case (`GET /cases/{id}/proof`) and check it offline with `node scripts/verify-ledger.mjs bundle.json`.
 9. Change one stored value and `GET /ledger/verify` fails at that entry.
 
-### Look around without the API
-
-To explore every screen on built-in sample data, with no API or database running, set `VITE_MOCK=1` in `apps/web/.env` and start only the dashboard:
-
-```bash
-pnpm --filter web dev
-```
-
-The sign-in screen then offers five people: two admins, an analyst, a support agent and a platform operator. Each sees only the pages their role allows. Changes you make last until you reload. On the Ledger page, a button breaks the sample ledger so you can see how a failed verification looks.
-
-To start over, stop the app and run `pnpm db:reset:local`. It clears the local database, applies the migrations and seeds it again.
+To start over, stop the app and run `pnpm db:reset:local`. It clears the local database and applies the migrations.
 
 ## Environment variables
 
@@ -234,7 +223,6 @@ To start over, stop the app and run `pnpm db:reset:local`. It clears the local d
 | Name              | Required | Description                                                                                                                                  |
 | ----------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | `VITE_ICONS_MODE` | No       | `api` loads icons from the public Iconify API (local development). `offline` bundles them into the build (production and on-premise builds). |
-| `VITE_MOCK`       | No       | `1` runs the dashboard on built-in sample data with no API. Leave at `0` for real use.                                                       |
 
 ## Commands
 

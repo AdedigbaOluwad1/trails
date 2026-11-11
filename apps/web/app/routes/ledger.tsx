@@ -10,7 +10,6 @@ import {
 import type { LedgerAnchor, LedgerBreak } from '~/api/generated/model';
 import { ApiError } from '~/api/errors';
 import { AppIcon } from '~/components/app-icon';
-import { BREAK_FLAG } from '~/mocks/handlers';
 import { Banner } from '~/components/ui/banner';
 import { Button } from '~/components/ui/button';
 import { ErrorCard } from '~/components/ui/error-card';
@@ -368,28 +367,6 @@ export default function Ledger() {
           </table>
         )}
       </SectionCard>
-
-      {import.meta.env.VITE_MOCK === '1' ? (
-        <div className="mt-6 rounded-lg border border-dashed border-border-strong p-4 text-small text-text-2">
-          <p className="mb-2 text-caption text-text-3">Mock data only</p>
-          <Button
-            size="sm"
-            variant="secondary"
-            onClick={() => {
-              const next = window.localStorage.getItem(BREAK_FLAG) === '1' ? '0' : '1';
-              window.localStorage.setItem(BREAK_FLAG, next);
-              void status.refetch();
-              toast(
-                next === '1'
-                  ? 'The mock ledger is now broken. Verify to see it.'
-                  : 'The mock ledger is intact again.',
-              );
-            }}
-          >
-            Toggle a mock break
-          </Button>
-        </div>
-      ) : null}
     </>
   );
 }

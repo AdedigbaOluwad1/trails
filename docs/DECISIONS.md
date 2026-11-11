@@ -988,3 +988,7 @@ Pure functions in `apps/api/src/ledger`. No new dependency: SHA-256 and Ed25519 
 - A code can be used once: the last accepted step is stored and a code from that step or earlier is refused. Five wrong codes lock the check for 15 minutes (a KV counter).
 - A platform operator's password session lasts 15 minutes, the platform session length. Workspace sessions stay at 12 hours.
 - Not built: recovery codes and a way to reset someone's second factor. A lost authenticator today means deleting that person's row in `mfa_factors`.
+
+## D-113 No sample-data mode in the dashboard (W10)
+
+- `VITE_MOCK` is removed. The dashboard always talks to the API. The mock handlers and seed remain under `app/mocks` as fixtures for tests only, and `contract.test.ts` keeps them matching the generated client.

@@ -112,22 +112,24 @@ Task IDs match the overview in `docs/TASKS.md`. Dependencies named below may be 
 **Do:** System health, queue depth, error rates, tenant list with usage counts, onboarding form, suspend and restore. No link anywhere to tenant content.
 **Done when:** the console has no route that renders case, evidence or ledger content.
 
-### - [ ] W10 · Swap mocks for the real API · M
+### - [x] W10 · Swap mocks for the real API · M
 
 **Deps:** K and R endpoints merged
 **Do:** Remove the mock flag path for finished endpoints and fix drift.
 **Done when:** every screen runs against `pnpm dev` with real data.
+**Status:** done. The `VITE_MOCK` path is gone from the running app, the sign-in page and the README (the fixtures stay for tests). A browser sweep as workspace admin, analyst and platform operator loaded every route against a real tenant with cases, with no console errors, failed requests or error cards.
 
 ### - [x] Z04 · README and env examples · S
 
 **Do:** Update the README (plain voice, no mention of tooling or planning files) and the `.example` env files for every new command and variable.
 **Done when:** a new person can run the demo from the README alone.
 
-### - [ ] Z03F · Security and role tests sweep, frontend half · S
+### - [x] Z03F · Security and role tests sweep, frontend half · S
 
 **Deps:** W10
 **Do:** Tests that prove the `support` view receives no evidence, trace or tool output fields in the response or the DOM, the platform console has no route that renders tenant content, and secret fields are never rendered back.
 **Done when:** all pass in CI.
+**Status:** done. `app/security.test.tsx` renders the support view with forbidden fields injected and finds none of them, checks the generated types, and checks secrets are never in the connection type, always a password input and never seeded from a saved connection. `platform-isolation.test.ts` covers the platform console.
 
 ---
 
