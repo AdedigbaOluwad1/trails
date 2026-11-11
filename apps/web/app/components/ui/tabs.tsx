@@ -9,7 +9,15 @@ interface Bar {
   width: number;
 }
 
-export function TabsList({ children, label }: { children: ReactNode; label: string }) {
+export function TabsList({
+  children,
+  label,
+  trailing,
+}: {
+  children: ReactNode;
+  label: string;
+  trailing?: ReactNode;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const [bar, setBar] = useState<Bar | null>(null);
   const [animate, setAnimate] = useState(false);
@@ -42,23 +50,22 @@ export function TabsList({ children, label }: { children: ReactNode; label: stri
   }, [bar, animate]);
 
   return (
-    <Primitive.List
-      ref={ref}
-      aria-label={label}
-      className="relative flex gap-1 border-b border-border"
-    >
-      {children}
-      {bar ? (
-        <span
-          aria-hidden="true"
-          className={cn(
-            'pointer-events-none absolute -bottom-px left-0 h-0.5 rounded-full bg-accent',
-            animate && 'transition-[transform,width] duration-base ease-standard',
-          )}
-          style={{ width: bar.width, transform: `translateX(${bar.left}px)` }}
-        />
-      ) : null}
-    </Primitive.List>
+    <div className="flex w-full flex-wrap items-end justify-between gap-x-4 gap-y-2 border-b border-border">
+      <Primitive.List ref={ref} aria-label={label} className="relative flex gap-1">
+        {children}
+        {bar ? (
+          <span
+            aria-hidden="true"
+            className={cn(
+              'pointer-events-none absolute -bottom-px left-0 h-0.5 rounded-full bg-accent',
+              animate && 'transition-[transform,width] duration-base ease-standard',
+            )}
+            style={{ width: bar.width, transform: `translateX(${bar.left}px)` }}
+          />
+        ) : null}
+      </Primitive.List>
+      {trailing ? <div className="pb-1.5">{trailing}</div> : null}
+    </div>
   );
 }
 
