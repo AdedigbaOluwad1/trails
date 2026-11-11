@@ -13,6 +13,7 @@ import { registerContracts } from './contracts';
 import { health } from './routes/health';
 import { analystActions } from './routes/actions';
 import { ledgerRoutes } from './routes/ledger';
+import { settingsRoutes } from './routes/settings';
 import { audit } from './routes/audit';
 import { config } from './routes/config';
 import { connections } from './routes/connections';
@@ -136,6 +137,7 @@ export function createApp(deps: AppDeps = {}) {
   app.route('/api/v1', apiKeys);
   app.route('/api/v1', caseRoutes);
   app.route('/api/v1', ledgerRoutes);
+  app.route('/api/v1', settingsRoutes);
   app.route('/api/v1', intake);
   app.route('/api/v1', intakeWebhook);
 

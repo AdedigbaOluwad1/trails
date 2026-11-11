@@ -6102,6 +6102,506 @@
           "encoding_version"
         ]
       },
+      "SafetySettings": {
+        "type": "object",
+        "properties": {
+          "auto_resolve_enabled": {
+            "type": "boolean"
+          },
+          "auto_execute_enabled": {
+            "type": "boolean"
+          },
+          "shadow_mode": {
+            "type": "boolean"
+          },
+          "kill_switch": {
+            "type": "boolean"
+          },
+          "daily_amount_cap_minor": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "example": 250000
+          },
+          "daily_action_limit": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "exclusiveMinimum": 0
+          },
+          "admin_count": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
+          "pending_changes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PendingSafetyChange"
+            }
+          },
+          "updated_at": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 1767225600000
+          }
+        },
+        "required": [
+          "auto_resolve_enabled",
+          "auto_execute_enabled",
+          "shadow_mode",
+          "kill_switch",
+          "daily_amount_cap_minor",
+          "daily_action_limit",
+          "admin_count",
+          "pending_changes",
+          "updated_at"
+        ]
+      },
+      "PendingSafetyChange": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "switch": {
+            "$ref": "#/components/schemas/SafetySwitch"
+          },
+          "value": {
+            "type": "boolean"
+          },
+          "proposed_by": {
+            "type": "string"
+          },
+          "proposed_at": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 1767225600000
+          }
+        },
+        "required": [
+          "id",
+          "switch",
+          "value",
+          "proposed_by",
+          "proposed_at"
+        ]
+      },
+      "SafetySwitch": {
+        "type": "string",
+        "enum": [
+          "auto_resolve_enabled",
+          "auto_execute_enabled",
+          "shadow_mode",
+          "kill_switch"
+        ]
+      },
+      "UpdateSafetyBody": {
+        "type": "object",
+        "properties": {
+          "shadow_mode": {
+            "type": "boolean"
+          },
+          "kill_switch": {
+            "type": "boolean"
+          },
+          "daily_amount_cap_minor": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "example": 250000
+          },
+          "daily_action_limit": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "exclusiveMinimum": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProposeSafetyChangeBody": {
+        "type": "object",
+        "properties": {
+          "switch": {
+            "$ref": "#/components/schemas/SafetySwitch"
+          },
+          "value": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "switch",
+          "value",
+          "reason"
+        ]
+      },
+      "WebhookList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WebhookEndpoint"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "WebhookEndpoint": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "case.decided",
+                "case.escalated",
+                "case.resolved",
+                "action.proposed",
+                "action.approved",
+                "action.sent",
+                "ledger.sealed"
+              ]
+            }
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "disabled"
+            ]
+          },
+          "last_delivery_at": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "example": 1767225600000
+          },
+          "last_delivery_ok": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "created_at": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 1767225600000
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "url",
+          "events",
+          "status",
+          "last_delivery_at",
+          "last_delivery_ok",
+          "created_at"
+        ]
+      },
+      "CreatedWebhook": {
+        "type": "object",
+        "properties": {
+          "endpoint": {
+            "$ref": "#/components/schemas/WebhookEndpoint"
+          },
+          "signing_secret": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "endpoint",
+          "signing_secret"
+        ]
+      },
+      "CreateWebhookBody": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "case.decided",
+                "case.escalated",
+                "case.resolved",
+                "action.proposed",
+                "action.approved",
+                "action.sent",
+                "ledger.sealed"
+              ]
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "name",
+          "url",
+          "events"
+        ]
+      },
+      "UpdateWebhookBody": {
+        "type": "object",
+        "properties": {
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "case.decided",
+                "case.escalated",
+                "case.resolved",
+                "action.proposed",
+                "action.approved",
+                "action.sent",
+                "ledger.sealed"
+              ]
+            },
+            "minItems": 1
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "disabled"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "WebhookDeliveryList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WebhookDelivery"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "WebhookDelivery": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "event_id": {
+            "type": "string"
+          },
+          "event": {
+            "type": "string",
+            "enum": [
+              "case.decided",
+              "case.escalated",
+              "case.resolved",
+              "action.proposed",
+              "action.approved",
+              "action.sent",
+              "ledger.sealed"
+            ]
+          },
+          "attempt": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
+          "status": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "created_at": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 1767225600000
+          }
+        },
+        "required": [
+          "id",
+          "event_id",
+          "event",
+          "attempt",
+          "status",
+          "ok",
+          "created_at"
+        ]
+      },
+      "ModelProfileSelection": {
+        "type": "object",
+        "properties": {
+          "active_profile": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,63}$"
+          }
+        },
+        "required": [
+          "active_profile"
+        ]
+      },
+      "BreakGlassList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BreakGlassGrant"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "BreakGlassGrant": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "operator_email": {
+            "type": "string"
+          },
+          "case_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "reason": {
+            "type": "string"
+          },
+          "requested_by": {
+            "type": "string"
+          },
+          "confirmed_by": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "starts_at": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 1767225600000
+          },
+          "expires_at": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 1767225600000
+          },
+          "revoked_at": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "example": 1767225600000
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "active",
+              "expired",
+              "revoked"
+            ]
+          },
+          "reads": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "operator_email",
+          "case_ids",
+          "reason",
+          "requested_by",
+          "confirmed_by",
+          "starts_at",
+          "expires_at",
+          "revoked_at",
+          "status",
+          "reads"
+        ]
+      },
+      "CreateBreakGlassBody": {
+        "type": "object",
+        "properties": {
+          "operator_email": {
+            "type": "string",
+            "format": "email"
+          },
+          "case_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "maxItems": 20
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 500
+          },
+          "duration_minutes": {
+            "type": "integer",
+            "minimum": 5,
+            "maximum": 240
+          }
+        },
+        "required": [
+          "operator_email",
+          "case_ids",
+          "reason",
+          "duration_minutes"
+        ]
+      },
       "IntakeEndpointList": {
         "type": "object",
         "properties": {
@@ -6801,506 +7301,6 @@
           "green",
           "amber",
           "red"
-        ]
-      },
-      "SafetySettings": {
-        "type": "object",
-        "properties": {
-          "auto_resolve_enabled": {
-            "type": "boolean"
-          },
-          "auto_execute_enabled": {
-            "type": "boolean"
-          },
-          "shadow_mode": {
-            "type": "boolean"
-          },
-          "kill_switch": {
-            "type": "boolean"
-          },
-          "daily_amount_cap_minor": {
-            "type": [
-              "integer",
-              "null"
-            ],
-            "minimum": 0,
-            "example": 250000
-          },
-          "daily_action_limit": {
-            "type": [
-              "integer",
-              "null"
-            ],
-            "exclusiveMinimum": 0
-          },
-          "admin_count": {
-            "type": "integer",
-            "exclusiveMinimum": 0
-          },
-          "pending_changes": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PendingSafetyChange"
-            }
-          },
-          "updated_at": {
-            "type": "integer",
-            "minimum": 0,
-            "example": 1767225600000
-          }
-        },
-        "required": [
-          "auto_resolve_enabled",
-          "auto_execute_enabled",
-          "shadow_mode",
-          "kill_switch",
-          "daily_amount_cap_minor",
-          "daily_action_limit",
-          "admin_count",
-          "pending_changes",
-          "updated_at"
-        ]
-      },
-      "PendingSafetyChange": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "switch": {
-            "$ref": "#/components/schemas/SafetySwitch"
-          },
-          "value": {
-            "type": "boolean"
-          },
-          "proposed_by": {
-            "type": "string"
-          },
-          "proposed_at": {
-            "type": "integer",
-            "minimum": 0,
-            "example": 1767225600000
-          }
-        },
-        "required": [
-          "id",
-          "switch",
-          "value",
-          "proposed_by",
-          "proposed_at"
-        ]
-      },
-      "SafetySwitch": {
-        "type": "string",
-        "enum": [
-          "auto_resolve_enabled",
-          "auto_execute_enabled",
-          "shadow_mode",
-          "kill_switch"
-        ]
-      },
-      "UpdateSafetyBody": {
-        "type": "object",
-        "properties": {
-          "shadow_mode": {
-            "type": "boolean"
-          },
-          "kill_switch": {
-            "type": "boolean"
-          },
-          "daily_amount_cap_minor": {
-            "type": [
-              "integer",
-              "null"
-            ],
-            "minimum": 0,
-            "example": 250000
-          },
-          "daily_action_limit": {
-            "type": [
-              "integer",
-              "null"
-            ],
-            "exclusiveMinimum": 0
-          }
-        },
-        "additionalProperties": false
-      },
-      "ProposeSafetyChangeBody": {
-        "type": "object",
-        "properties": {
-          "switch": {
-            "$ref": "#/components/schemas/SafetySwitch"
-          },
-          "value": {
-            "type": "boolean"
-          },
-          "reason": {
-            "type": "string",
-            "minLength": 10,
-            "maxLength": 500
-          }
-        },
-        "required": [
-          "switch",
-          "value",
-          "reason"
-        ]
-      },
-      "WebhookList": {
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/WebhookEndpoint"
-            }
-          }
-        },
-        "required": [
-          "items"
-        ]
-      },
-      "WebhookEndpoint": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "url": {
-            "type": "string",
-            "format": "uri"
-          },
-          "events": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "enum": [
-                "case.decided",
-                "case.escalated",
-                "case.resolved",
-                "action.proposed",
-                "action.approved",
-                "action.sent",
-                "ledger.sealed"
-              ]
-            }
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "active",
-              "disabled"
-            ]
-          },
-          "last_delivery_at": {
-            "type": [
-              "integer",
-              "null"
-            ],
-            "minimum": 0,
-            "example": 1767225600000
-          },
-          "last_delivery_ok": {
-            "type": [
-              "boolean",
-              "null"
-            ]
-          },
-          "created_at": {
-            "type": "integer",
-            "minimum": 0,
-            "example": 1767225600000
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "url",
-          "events",
-          "status",
-          "last_delivery_at",
-          "last_delivery_ok",
-          "created_at"
-        ]
-      },
-      "CreatedWebhook": {
-        "type": "object",
-        "properties": {
-          "endpoint": {
-            "$ref": "#/components/schemas/WebhookEndpoint"
-          },
-          "signing_secret": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "endpoint",
-          "signing_secret"
-        ]
-      },
-      "CreateWebhookBody": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "minLength": 2,
-            "maxLength": 80
-          },
-          "url": {
-            "type": "string",
-            "format": "uri"
-          },
-          "events": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "enum": [
-                "case.decided",
-                "case.escalated",
-                "case.resolved",
-                "action.proposed",
-                "action.approved",
-                "action.sent",
-                "ledger.sealed"
-              ]
-            },
-            "minItems": 1
-          }
-        },
-        "required": [
-          "name",
-          "url",
-          "events"
-        ]
-      },
-      "UpdateWebhookBody": {
-        "type": "object",
-        "properties": {
-          "events": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "enum": [
-                "case.decided",
-                "case.escalated",
-                "case.resolved",
-                "action.proposed",
-                "action.approved",
-                "action.sent",
-                "ledger.sealed"
-              ]
-            },
-            "minItems": 1
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "active",
-              "disabled"
-            ]
-          }
-        },
-        "additionalProperties": false
-      },
-      "WebhookDeliveryList": {
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/WebhookDelivery"
-            }
-          }
-        },
-        "required": [
-          "items"
-        ]
-      },
-      "WebhookDelivery": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "event_id": {
-            "type": "string"
-          },
-          "event": {
-            "type": "string",
-            "enum": [
-              "case.decided",
-              "case.escalated",
-              "case.resolved",
-              "action.proposed",
-              "action.approved",
-              "action.sent",
-              "ledger.sealed"
-            ]
-          },
-          "attempt": {
-            "type": "integer",
-            "exclusiveMinimum": 0
-          },
-          "status": {
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "ok": {
-            "type": "boolean"
-          },
-          "created_at": {
-            "type": "integer",
-            "minimum": 0,
-            "example": 1767225600000
-          }
-        },
-        "required": [
-          "id",
-          "event_id",
-          "event",
-          "attempt",
-          "status",
-          "ok",
-          "created_at"
-        ]
-      },
-      "ModelProfileSelection": {
-        "type": "object",
-        "properties": {
-          "active_profile": {
-            "type": "string",
-            "pattern": "^[a-z][a-z0-9_]{1,63}$"
-          }
-        },
-        "required": [
-          "active_profile"
-        ]
-      },
-      "BreakGlassList": {
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/BreakGlassGrant"
-            }
-          }
-        },
-        "required": [
-          "items"
-        ]
-      },
-      "BreakGlassGrant": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "operator_email": {
-            "type": "string"
-          },
-          "case_ids": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "reason": {
-            "type": "string"
-          },
-          "requested_by": {
-            "type": "string"
-          },
-          "confirmed_by": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "starts_at": {
-            "type": "integer",
-            "minimum": 0,
-            "example": 1767225600000
-          },
-          "expires_at": {
-            "type": "integer",
-            "minimum": 0,
-            "example": 1767225600000
-          },
-          "revoked_at": {
-            "type": [
-              "integer",
-              "null"
-            ],
-            "minimum": 0,
-            "example": 1767225600000
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "pending",
-              "active",
-              "expired",
-              "revoked"
-            ]
-          },
-          "reads": {
-            "type": "integer",
-            "minimum": 0
-          }
-        },
-        "required": [
-          "id",
-          "operator_email",
-          "case_ids",
-          "reason",
-          "requested_by",
-          "confirmed_by",
-          "starts_at",
-          "expires_at",
-          "revoked_at",
-          "status",
-          "reads"
-        ]
-      },
-      "CreateBreakGlassBody": {
-        "type": "object",
-        "properties": {
-          "operator_email": {
-            "type": "string",
-            "format": "email"
-          },
-          "case_ids": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "minLength": 1
-            },
-            "minItems": 1,
-            "maxItems": 20
-          },
-          "reason": {
-            "type": "string",
-            "minLength": 10,
-            "maxLength": 500
-          },
-          "duration_minutes": {
-            "type": "integer",
-            "minimum": 5,
-            "maximum": 240
-          }
-        },
-        "required": [
-          "operator_email",
-          "case_ids",
-          "reason",
-          "duration_minutes"
         ]
       },
       "PlatformHealth": {
@@ -11948,6 +11948,954 @@
         }
       }
     },
+    "/api/v1/settings/safety": {
+      "get": {
+        "operationId": "getSafetySettings",
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Shadow mode, auto-resolve, auto-execution, caps and the kill switch",
+        "description": "Requires safety.manage.",
+        "x-task": "R07",
+        "x-permission": "safety.manage",
+        "responses": {
+          "200": {
+            "description": "Shadow mode, auto-resolve, auto-execution, caps and the kill switch",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SafetySettings"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updateSafetySettings",
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Change settings that apply at once: shadow mode, kill switch and caps",
+        "description": "Requires safety.manage.",
+        "x-task": "R07",
+        "x-permission": "safety.manage",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSafetyBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Change settings that apply at once: shadow mode, kill switch and caps",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SafetySettings"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/settings/safety/proposals": {
+      "post": {
+        "operationId": "proposeSafetyChange",
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Propose enabling auto-resolve or auto-execution",
+        "description": "Requires safety.manage.",
+        "x-task": "R07",
+        "x-permission": "safety.manage",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProposeSafetyChangeBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Propose enabling auto-resolve or auto-execution",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PendingSafetyChange"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict with the current state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/settings/safety/proposals/{id}/confirm": {
+      "post": {
+        "operationId": "confirmSafetyChange",
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Confirm a proposal. It must be a different admin from the proposer",
+        "description": "Requires safety.manage.",
+        "x-task": "R07",
+        "x-permission": "safety.manage",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "example": "psc_01J9Z"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Confirm a proposal. It must be a different admin from the proposer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SafetySettings"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict with the current state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/settings/safety/proposals/{id}": {
+      "delete": {
+        "operationId": "cancelSafetyChange",
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Withdraw a pending proposal",
+        "description": "Requires safety.manage.",
+        "x-task": "R07",
+        "x-permission": "safety.manage",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "example": "psc_01J9Z"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Done"
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/settings/webhooks": {
+      "get": {
+        "operationId": "listWebhooks",
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Outbound webhook endpoints",
+        "description": "Requires webhooks.manage.",
+        "x-task": "I03",
+        "x-permission": "webhooks.manage",
+        "responses": {
+          "200": {
+            "description": "Outbound webhook endpoints",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createWebhook",
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Register an outbound endpoint. The signing secret is shown once",
+        "description": "Requires webhooks.manage.",
+        "x-task": "I03",
+        "x-permission": "webhooks.manage",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateWebhookBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Register an outbound endpoint. The signing secret is shown once",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedWebhook"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict with the current state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/settings/webhooks/{id}": {
+      "patch": {
+        "operationId": "updateWebhook",
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Change the events or disable an endpoint",
+        "description": "Requires webhooks.manage.",
+        "x-task": "I03",
+        "x-permission": "webhooks.manage",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "example": "whk_01J9Z"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateWebhookBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Change the events or disable an endpoint",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookEndpoint"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteWebhook",
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Remove an endpoint",
+        "description": "Requires webhooks.manage.",
+        "x-task": "I03",
+        "x-permission": "webhooks.manage",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "example": "whk_01J9Z"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Done"
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/settings/webhooks/{id}/deliveries": {
+      "get": {
+        "operationId": "listWebhookDeliveries",
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Recent deliveries for an endpoint",
+        "description": "Requires webhooks.manage.",
+        "x-task": "I03",
+        "x-permission": "webhooks.manage",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "example": "whk_01J9Z"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recent deliveries for an endpoint",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookDeliveryList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/settings/model-profile": {
+      "get": {
+        "operationId": "getModelProfile",
+        "tags": [
+          "Settings"
+        ],
+        "summary": "The active model profile for the workspace",
+        "description": "Requires model_profile.manage.",
+        "x-task": "K05",
+        "x-permission": "model_profile.manage",
+        "responses": {
+          "200": {
+            "description": "The active model profile for the workspace",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelProfileSelection"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "setModelProfile",
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Switch the active model profile",
+        "description": "Requires model_profile.manage.",
+        "x-task": "K05",
+        "x-permission": "model_profile.manage",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelProfileSelection"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Switch the active model profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelProfileSelection"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/settings/break-glass": {
+      "get": {
+        "operationId": "listBreakGlassGrants",
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Grants given to platform operators, with how often each was used",
+        "description": "Requires break_glass.grant.",
+        "x-task": "R06",
+        "x-permission": "break_glass.grant",
+        "responses": {
+          "200": {
+            "description": "Grants given to platform operators, with how often each was used",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BreakGlassList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createBreakGlassGrant",
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Give a named operator time-boxed, read-only access to named cases",
+        "description": "Requires break_glass.grant.",
+        "x-task": "R06",
+        "x-permission": "break_glass.grant",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBreakGlassBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Give a named operator time-boxed, read-only access to named cases",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BreakGlassGrant"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/settings/break-glass/{id}/revoke": {
+      "post": {
+        "operationId": "revokeBreakGlassGrant",
+        "tags": [
+          "Settings"
+        ],
+        "summary": "End a grant now",
+        "description": "Requires break_glass.grant.",
+        "x-task": "R06",
+        "x-permission": "break_glass.grant",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "example": "bgg_01J9Z"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "End a grant now",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BreakGlassGrant"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict with the current state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/intake-endpoints": {
       "get": {
         "operationId": "listIntakeEndpoints",
@@ -13229,944 +14177,6 @@
           },
           "403": {
             "description": "Not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/settings/safety": {
-      "get": {
-        "operationId": "getSafetySettings",
-        "tags": [
-          "Settings"
-        ],
-        "summary": "Shadow mode, auto-resolve, auto-execution, caps and the kill switch",
-        "description": "Contract only until X03 lands. Requires safety.manage.",
-        "x-task": "X03",
-        "x-permission": "safety.manage",
-        "responses": {
-          "200": {
-            "description": "Shadow mode, auto-resolve, auto-execution, caps and the kill switch",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SafetySettings"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      },
-      "patch": {
-        "operationId": "updateSafetySettings",
-        "tags": [
-          "Settings"
-        ],
-        "summary": "Change settings that apply at once: shadow mode, kill switch and caps",
-        "description": "Contract only until X03 lands. Requires safety.manage.",
-        "x-task": "X03",
-        "x-permission": "safety.manage",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateSafetyBody"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Change settings that apply at once: shadow mode, kill switch and caps",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SafetySettings"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/settings/safety/proposals": {
-      "post": {
-        "operationId": "proposeSafetyChange",
-        "tags": [
-          "Settings"
-        ],
-        "summary": "Propose enabling auto-resolve or auto-execution",
-        "description": "Contract only until R07 lands. Requires safety.manage.",
-        "x-task": "R07",
-        "x-permission": "safety.manage",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ProposeSafetyChangeBody"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Propose enabling auto-resolve or auto-execution",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PendingSafetyChange"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict with the current state",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/settings/safety/proposals/{id}/confirm": {
-      "post": {
-        "operationId": "confirmSafetyChange",
-        "tags": [
-          "Settings"
-        ],
-        "summary": "Confirm a proposal. It must be a different admin from the proposer",
-        "description": "Contract only until R07 lands. Requires safety.manage.",
-        "x-task": "R07",
-        "x-permission": "safety.manage",
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "example": "psc_01J9Z"
-            },
-            "required": true,
-            "name": "id",
-            "in": "path"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Confirm a proposal. It must be a different admin from the proposer",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SafetySettings"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict with the current state",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/settings/safety/proposals/{id}": {
-      "delete": {
-        "operationId": "cancelSafetyChange",
-        "tags": [
-          "Settings"
-        ],
-        "summary": "Withdraw a pending proposal",
-        "description": "Contract only until R07 lands. Requires safety.manage.",
-        "x-task": "R07",
-        "x-permission": "safety.manage",
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "example": "psc_01J9Z"
-            },
-            "required": true,
-            "name": "id",
-            "in": "path"
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Done"
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/settings/webhooks": {
-      "get": {
-        "operationId": "listWebhooks",
-        "tags": [
-          "Settings"
-        ],
-        "summary": "Outbound webhook endpoints",
-        "description": "Contract only until I03 lands. Requires webhooks.manage.",
-        "x-task": "I03",
-        "x-permission": "webhooks.manage",
-        "responses": {
-          "200": {
-            "description": "Outbound webhook endpoints",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WebhookList"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "operationId": "createWebhook",
-        "tags": [
-          "Settings"
-        ],
-        "summary": "Register an outbound endpoint. The signing secret is shown once",
-        "description": "Contract only until I03 lands. Requires webhooks.manage.",
-        "x-task": "I03",
-        "x-permission": "webhooks.manage",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateWebhookBody"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Register an outbound endpoint. The signing secret is shown once",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CreatedWebhook"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict with the current state",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/settings/webhooks/{id}": {
-      "patch": {
-        "operationId": "updateWebhook",
-        "tags": [
-          "Settings"
-        ],
-        "summary": "Change the events or disable an endpoint",
-        "description": "Contract only until I03 lands. Requires webhooks.manage.",
-        "x-task": "I03",
-        "x-permission": "webhooks.manage",
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "example": "whk_01J9Z"
-            },
-            "required": true,
-            "name": "id",
-            "in": "path"
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateWebhookBody"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Change the events or disable an endpoint",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WebhookEndpoint"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      },
-      "delete": {
-        "operationId": "deleteWebhook",
-        "tags": [
-          "Settings"
-        ],
-        "summary": "Remove an endpoint",
-        "description": "Contract only until I03 lands. Requires webhooks.manage.",
-        "x-task": "I03",
-        "x-permission": "webhooks.manage",
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "example": "whk_01J9Z"
-            },
-            "required": true,
-            "name": "id",
-            "in": "path"
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Done"
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/settings/webhooks/{id}/deliveries": {
-      "get": {
-        "operationId": "listWebhookDeliveries",
-        "tags": [
-          "Settings"
-        ],
-        "summary": "Recent deliveries for an endpoint",
-        "description": "Contract only until I03 lands. Requires webhooks.manage.",
-        "x-task": "I03",
-        "x-permission": "webhooks.manage",
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "example": "whk_01J9Z"
-            },
-            "required": true,
-            "name": "id",
-            "in": "path"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Recent deliveries for an endpoint",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WebhookDeliveryList"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/settings/model-profile": {
-      "get": {
-        "operationId": "getModelProfile",
-        "tags": [
-          "Settings"
-        ],
-        "summary": "The active model profile for the workspace",
-        "description": "Contract only until K05 lands. Requires model_profile.manage.",
-        "x-task": "K05",
-        "x-permission": "model_profile.manage",
-        "responses": {
-          "200": {
-            "description": "The active model profile for the workspace",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ModelProfileSelection"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      },
-      "put": {
-        "operationId": "setModelProfile",
-        "tags": [
-          "Settings"
-        ],
-        "summary": "Switch the active model profile",
-        "description": "Contract only until K05 lands. Requires model_profile.manage.",
-        "x-task": "K05",
-        "x-permission": "model_profile.manage",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ModelProfileSelection"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Switch the active model profile",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ModelProfileSelection"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/settings/break-glass": {
-      "get": {
-        "operationId": "listBreakGlassGrants",
-        "tags": [
-          "Settings"
-        ],
-        "summary": "Grants given to platform operators, with how often each was used",
-        "description": "Contract only until R06 lands. Requires break_glass.grant.",
-        "x-task": "R06",
-        "x-permission": "break_glass.grant",
-        "responses": {
-          "200": {
-            "description": "Grants given to platform operators, with how often each was used",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BreakGlassList"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "operationId": "createBreakGlassGrant",
-        "tags": [
-          "Settings"
-        ],
-        "summary": "Give a named operator time-boxed, read-only access to named cases",
-        "description": "Contract only until R06 lands. Requires break_glass.grant.",
-        "x-task": "R06",
-        "x-permission": "break_glass.grant",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateBreakGlassBody"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Give a named operator time-boxed, read-only access to named cases",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BreakGlassGrant"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/settings/break-glass/{id}/revoke": {
-      "post": {
-        "operationId": "revokeBreakGlassGrant",
-        "tags": [
-          "Settings"
-        ],
-        "summary": "End a grant now",
-        "description": "Contract only until R06 lands. Requires break_glass.grant.",
-        "x-task": "R06",
-        "x-permission": "break_glass.grant",
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "example": "bgg_01J9Z"
-            },
-            "required": true,
-            "name": "id",
-            "in": "path"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "End a grant now",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BreakGlassGrant"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict with the current state",
             "content": {
               "application/json": {
                 "schema": {

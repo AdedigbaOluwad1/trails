@@ -50,6 +50,13 @@
       "when": 1794320406514,
       "tag": "0006_case_investigations",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1794379882348,
+      "tag": "0007_bent_doomsday",
+      "breakpoints": true
     }
   ]
 }

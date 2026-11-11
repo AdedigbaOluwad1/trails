@@ -865,3 +865,21 @@ Pure functions in `apps/api/src/ledger`. No new dependency: SHA-256 and Ed25519 
 - `POST /cases/{id}/retry` needs `cases.escalate` and answers 202 with the case view. Only a `failed` case can be retried. A case already `queued` or `investigating` is returned as it is, so a double click starts nothing twice. Any other state is 409.
 - The case goes back to `queued` and is sent to the same queue as a new case, which starts the next attempt on the version the case was created on. If the queue refuses the message the case goes back to `failed`, so it is never left queued with no job.
 - The retry is not yet written to the ledger as an analyst action. That comes with the case actions in X04.
+
+## D-110 Safety settings and proposals (R07)
+
+- **Kill switch is a column.** `workspaces.kill_switch` is added in migration 0007 because the settings contract already lists it. Shadow mode, kill switch and the two caps change at once through `PATCH /settings/safety`.
+- **Proposals live in `safety_proposals`.** Rows are updated when confirmed or withdrawn; they are not an audit table, the ledger entries are. Only enabling auto-resolve or auto-execution needs a second admin, and only when the workspace has more than one active admin. In every other case the proposal is applied at once and returned.
+- **Admins are identified by email.** `proposed_by` is the proposer's email and the confirmer must have a different one. At most one pending proposal exists per switch. A change to the value a switch already has is a 409.
+- **Ledger.** Every applied change, proposal and withdrawal appends a `config_change` entry holding the actor and the before and after values.
+
+## D-111 Webhook endpoints (I03)
+
+- **Secret.** The signing secret is `whsec_` plus 32 random bytes, sealed per workspace with the same helper as intake endpoints, and returned only by the create call.
+- **Deliveries.** `webhook_deliveries` is added in migration 0007 and is written by the delivery sender, not by these routes. Rows may be updated as attempts are made. `last_delivery_at` and `last_delivery_ok` on an endpoint come from its newest delivery row. Deleting an endpoint deletes its deliveries first.
+- **Ledger.** Create, update and delete append `config_change` entries. They never contain the secret.
+
+## D-112 Model profile and break glass (K05, R06)
+
+- **Model profile.** `PUT /settings/model-profile` accepts only a profile named in `AI_PROFILES` (404 otherwise), writes the existing `ai.active_profile` config key and appends a `config_change` entry.
+- **Break glass.** A grant starts when it is created and has no second confirmer, so `confirmed_by` stays null and the status is never `pending` for now. Every case must exist in the workspace. The operator email is stored lower case. `reads` is 0 until the operator read path counts `break_glass_read` entries. Grant and revoke append `break_glass_grant` entries.
