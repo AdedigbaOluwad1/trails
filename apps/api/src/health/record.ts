@@ -5,11 +5,13 @@ import { newId } from '../db/ids';
 import type { Scope } from '../db/scope';
 import {
   getToolHealth,
+  listAllToolHealth,
   pruneToolChecks,
   toolCheckInsert,
   toolHealthUpsert,
 } from '../db/repos/toolHealth';
 import type { ToolCallRecord } from '../gateway/run';
+import { setToolHealthCounts, type ToolHealthColour } from '../services/platformCounters';
 import { INITIAL_HEALTH, nextHealth, type HealthSnapshot } from './state';
 
 export const SLOW_FRACTION = 0.75;
@@ -37,6 +39,12 @@ export function checkFromCall(record: ToolCallRecord, timeoutMs: number) {
             .join('; ')
         : null,
   };
+}
+
+export async function syncToolHealthCounts(deps: RecordDeps) {
+  const counts: Record<ToolHealthColour, number> = { unknown: 0, green: 0, amber: 0, red: 0 };
+  for (const row of await listAllToolHealth(deps.db, deps.scope)) counts[row.state] += 1;
+  await setToolHealthCounts(deps, counts);
 }
 
 export async function recordToolCall(
@@ -84,5 +92,6 @@ export async function recordToolCall(
     }),
   ]);
   await pruneToolChecks(deps.db, deps.scope, record.tool_id);
+  await syncToolHealthCounts(deps);
   return next;
 }

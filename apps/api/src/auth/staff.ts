@@ -13,6 +13,7 @@ import {
   type StaffRow,
 } from '../db/repos/staff';
 import { HttpError } from '../errors';
+import { assertWorkspaceActive } from '../services/workspaceStatus';
 import type { AuthUser } from '../types';
 
 const SIGN_IN_REFRESH_MS = MS_PER_HOUR;
@@ -123,6 +124,7 @@ export async function resolveStaff(
   }
 
   const scope = scopeFor(row.workspaceId);
+  await assertWorkspaceActive(db, row.workspaceId);
 
   if (row.status === 'invited') {
     await runAtomically(db, [

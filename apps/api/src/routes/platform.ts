@@ -1,0 +1,206 @@
+import type { z } from '@hono/zod-openapi';
+import { permissionsOf } from '@trails/shared';
+import type { Context } from 'hono';
+import { define } from '../contracts/define';
+import { requirePlatformPermission, platformGuard } from '../middleware/planes';
+import { sessionSchema } from '../schemas/access';
+import {
+  createTenantBodySchema,
+  platformHealthSchema,
+  platformMetricsQuerySchema,
+  platformMetricsSchema,
+  suspendTenantBodySchema,
+  tenantPageSchema,
+  tenantSchema,
+} from '../schemas/platform';
+import { idPathParam, pageQuery } from '../schemas/primitives';
+import { getPlatformHealth, getPlatformMetrics } from '../services/platformMetrics';
+import {
+  createTenant,
+  getTenant,
+  listTenants,
+  restoreTenant,
+  suspendTenant,
+} from '../services/tenants';
+import type { HonoEnv } from '../types';
+import { createRouter } from './router';
+
+const validated = <S extends z.ZodType>(
+  c: Context<HonoEnv>,
+  target: 'query' | 'param' | 'json',
+): z.infer<S> =>
+  (c.req as unknown as { valid: (t: string) => unknown }).valid(target) as z.infer<S>;
+
+const tenantId = idPathParam('ws_01J9Z');
+
+const sessionRoute = define({
+  id: 'getPlatformSession',
+  method: 'get',
+  path: '/platform/session',
+  tag: 'Platform',
+  summary: 'The platform operator session: short-lived, with MFA confirmed',
+  task: 'R02',
+  permission: 'authenticated',
+  middleware: [],
+  ok: sessionSchema,
+});
+
+const healthRoute = define({
+  id: 'getPlatformHealth',
+  method: 'get',
+  path: '/platform/health',
+  tag: 'Platform',
+  summary: 'System health, queue depth, error rates and tool health counts',
+  task: 'R04',
+  permission: 'platform.health.view',
+  middleware: [requirePlatformPermission('platform.health.view')],
+  ok: platformHealthSchema,
+});
+
+const metricsRoute = define({
+  id: 'getPlatformMetrics',
+  method: 'get',
+  path: '/platform/metrics',
+  tag: 'Platform',
+  summary: 'Aggregate usage over a period. No case content',
+  task: 'R04',
+  permission: 'platform.metrics.view',
+  middleware: [requirePlatformPermission('platform.metrics.view')],
+  query: platformMetricsQuerySchema,
+  ok: platformMetricsSchema,
+});
+
+const listRoute = define({
+  id: 'listTenants',
+  method: 'get',
+  path: '/platform/tenants',
+  tag: 'Platform',
+  summary: 'Tenants with bucketed usage counts',
+  task: 'R05',
+  permission: 'platform.metrics.view',
+  middleware: [requirePlatformPermission('platform.metrics.view')],
+  query: pageQuery,
+  ok: tenantPageSchema,
+});
+
+const createRoute = define({
+  id: 'createTenant',
+  method: 'post',
+  path: '/platform/tenants',
+  tag: 'Platform',
+  summary: 'Create a workspace and invite its first admin',
+  task: 'R05',
+  permission: 'platform.tenants.manage',
+  middleware: [requirePlatformPermission('platform.tenants.manage')],
+  body: createTenantBodySchema,
+  ok: tenantSchema,
+  status: 201,
+  errors: [409],
+});
+
+const getRoute = define({
+  id: 'getTenant',
+  method: 'get',
+  path: '/platform/tenants/{id}',
+  tag: 'Platform',
+  summary: 'One tenant with usage counts',
+  task: 'R05',
+  permission: 'platform.metrics.view',
+  middleware: [requirePlatformPermission('platform.metrics.view')],
+  params: tenantId,
+  ok: tenantSchema,
+  errors: [404],
+});
+
+const suspendRoute = define({
+  id: 'suspendTenant',
+  method: 'post',
+  path: '/platform/tenants/{id}/suspend',
+  tag: 'Platform',
+  summary: 'Suspend a workspace. Nothing is deleted',
+  task: 'R05',
+  permission: 'platform.tenants.manage',
+  middleware: [requirePlatformPermission('platform.tenants.manage')],
+  params: tenantId,
+  body: suspendTenantBodySchema,
+  ok: tenantSchema,
+  errors: [404, 409],
+});
+
+const restoreRoute = define({
+  id: 'restoreTenant',
+  method: 'post',
+  path: '/platform/tenants/{id}/restore',
+  tag: 'Platform',
+  summary: 'Restore a suspended workspace',
+  task: 'R05',
+  permission: 'platform.tenants.manage',
+  middleware: [requirePlatformPermission('platform.tenants.manage')],
+  params: tenantId,
+  ok: tenantSchema,
+  errors: [404, 409],
+});
+
+const deps = (c: Context<HonoEnv>) => ({
+  db: c.get('db'),
+  operatorEmail: c.get('user').email,
+});
+
+export const platformRoutes = createRouter();
+
+platformRoutes.use('/platform/*', platformGuard);
+
+platformRoutes
+  .openapi(sessionRoute, (c) => {
+    const user = c.get('user');
+    return c.json(
+      {
+        plane: 'platform' as const,
+        user: {
+          id: user.email,
+          name: user.name ?? user.email,
+          email: user.email,
+          role: 'platform_operator' as const,
+        },
+        workspace: null,
+        permissions: [...permissionsOf('platform_operator')],
+        mfa_verified: user.mfaVerified === true,
+        expires_at: user.sessionExpiresAt ?? Date.now(),
+      },
+      200,
+    );
+  })
+  .openapi(healthRoute, async (c) => c.json(await getPlatformHealth(c.get('db'), Date.now()), 200))
+  .openapi(metricsRoute, async (c) =>
+    c.json(
+      await getPlatformMetrics(
+        c.get('db'),
+        validated<typeof platformMetricsQuerySchema>(c, 'query').days,
+        Date.now(),
+      ),
+      200,
+    ),
+  )
+  .openapi(listRoute, async (c) => {
+    const query = validated<typeof pageQuery>(c, 'query');
+    return c.json(await listTenants(c.get('db'), query.page, query.page_size), 200);
+  })
+  .openapi(createRoute, async (c) =>
+    c.json(await createTenant(deps(c), validated<typeof createTenantBodySchema>(c, 'json')), 201),
+  )
+  .openapi(getRoute, async (c) =>
+    c.json(await getTenant(c.get('db'), validated<typeof tenantId>(c, 'param').id), 200),
+  )
+  .openapi(suspendRoute, async (c) =>
+    c.json(
+      await suspendTenant(
+        deps(c),
+        validated<typeof tenantId>(c, 'param').id,
+        validated<typeof suspendTenantBodySchema>(c, 'json').reason,
+      ),
+      200,
+    ),
+  )
+  .openapi(restoreRoute, async (c) =>
+    c.json(await restoreTenant(deps(c), validated<typeof tenantId>(c, 'param').id), 200),
+  );

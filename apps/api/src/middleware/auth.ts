@@ -1,9 +1,12 @@
 import { DEMO_WORKSPACE_ID, can, type Permission, type PermissionName } from '@trails/shared';
 import { createMiddleware } from 'hono/factory';
 import { AccessAuthError, verifyAccessJwt } from '../auth/access';
+import { PLATFORM_MFA_HEADER, resolveOperator } from '../auth/platform';
 import { DEV_EMAIL, resolveStaff } from '../auth/staff';
+import { isPlatformPath } from './planes';
 import { scopeFor } from '../db/scope';
 import { authenticateApiKey } from '../services/apiKeys';
+import { assertWorkspaceActive } from '../services/workspaceStatus';
 import { sessionPermissions } from '../services/session';
 import { HttpError } from '../errors';
 import type { AuthUser, HonoEnv } from '../types';
@@ -16,7 +19,8 @@ export const DEV_USER: AuthUser = { email: DEV_EMAIL, role: 'admin' };
 
 export const attachScope = createMiddleware<HonoEnv>(async (c, next) => {
   const user = c.get('user');
-  if (user) c.set('scope', scopeFor(user.workspaceId ?? DEMO_WORKSPACE_ID));
+  if (user && user.plane !== 'platform')
+    c.set('scope', scopeFor(user.workspaceId ?? DEMO_WORKSPACE_ID));
   await next();
 });
 
@@ -43,6 +47,7 @@ export const createAuth = (options: AuthOptions = {}) =>
     if (bearer && API_KEY_ROUTES.has(`${c.req.method} ${c.req.path}`)) {
       const principal = await authenticateApiKey(c.get('db'), bearer, now);
       if (!principal) throw new HttpError(401, 'unauthorized', 'Authentication required');
+      await assertWorkspaceActive(c.get('db'), principal.workspaceId);
       c.set('apiKeyId', principal.keyId);
       c.set('user', {
         email: `api-key:${principal.keyId}`,
@@ -81,6 +86,22 @@ export const createAuth = (options: AuthOptions = {}) =>
       }
     } else {
       throw new HttpError(401, 'unauthorized', 'Authentication required');
+    }
+
+    if (isPlatformPath(c.req.path)) {
+      c.set(
+        'user',
+        await resolveOperator({
+          db: c.get('db'),
+          identity,
+          mode,
+          allowList: c.env.PLATFORM_OPERATORS,
+          mfaHeader: c.req.header(PLATFORM_MFA_HEADER),
+          accessEnforcesMfa: c.env.PLATFORM_MFA_ENFORCED_BY_ACCESS,
+          now,
+        }),
+      );
+      return next();
     }
 
     c.set('user', await resolveStaff(c.get('db'), identity, mode, c.env.ADMIN_EMAILS, now));

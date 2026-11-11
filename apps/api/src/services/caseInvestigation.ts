@@ -23,6 +23,8 @@ import { listSteps } from '../db/repos/steps';
 import type { LLMProvider } from '../ai/provider';
 import { proposeActions } from '../actions/executor';
 import { pinCaseTypeForInvestigation } from './caseTypes';
+import { recordInvestigationCounters, recordQueueError } from './platformCounters';
+import { assertWorkspaceActive } from './workspaceStatus';
 
 export interface CaseInvestigationDeps {
   db: Db;
@@ -50,6 +52,8 @@ export async function investigateCase(
 ): Promise<CaseInvestigationOutcome> {
   const { db, scope, config } = deps;
   const now = deps.now ?? Date.now;
+  await assertWorkspaceActive(db, scope.workspaceId);
+  const startedAt = now();
   const row = await getCaseById(db, scope, caseId);
   if (!row) return { outcome: 'skipped', reason: 'not_found' };
   if (!OPEN_STATES.includes(row.state)) return { outcome: 'skipped', reason: 'not_open' };
@@ -120,6 +124,10 @@ export async function investigateCase(
       finishedAt: now(),
     });
 
+    await recordInvestigationCounters(
+      { db, scope, now },
+      { tokens: run.tokensIn + run.tokensOut, latencyMs: now() - startedAt },
+    );
     if (pinned.definition.actions.some((a) => a.on_outcome === decision.outcome)) {
       await proposeActions(
         { db, scope, masterKey: deps.masterKey, fetch: deps.fetch, now },
@@ -173,6 +181,7 @@ export async function investigateCase(
 }
 
 export async function failExhaustedCase(db: Db, scope: Scope, caseId: string, now: () => number) {
+  await recordQueueError({ db, scope, now });
   const row = await getCaseById(db, scope, caseId);
   if (!row || row.state === 'resolved' || row.state === 'rejected') return;
 

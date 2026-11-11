@@ -10,6 +10,8 @@ import { getCaseTypeByKey, getCaseTypeVersionById } from '../db/repos/caseTypes'
 import { HttpError } from '../errors';
 import { caseTypeDefinitionSchema } from '../schemas/caseTypes';
 import { validateIntake } from './intake';
+import { COUNTER_METRICS, bumpCounter } from './platformCounters';
+import { assertWorkspaceActive } from './workspaceStatus';
 
 export interface CaseDeps {
   db: Db;
@@ -33,6 +35,7 @@ const result = (row: CaseRow, created: boolean) => ({
 });
 
 export async function createCase(deps: CaseDeps, input: CreateCaseInput) {
+  await assertWorkspaceActive(deps.db, deps.scope.workspaceId);
   const caseType = await getCaseTypeByKey(deps.db, deps.scope, input.caseType);
   const version =
     caseType?.status === 'active' && caseType.currentVersionId
@@ -81,6 +84,7 @@ export async function createCase(deps: CaseDeps, input: CreateCaseInput) {
     if (raced) return replay(raced, caseType.id, intakeJson);
     throw error;
   }
+  await bumpCounter(deps, COUNTER_METRICS.casesOpened);
   if (deps.onCreated) {
     try {
       await deps.onCreated(row.id);

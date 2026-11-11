@@ -883,3 +883,41 @@ Pure functions in `apps/api/src/ledger`. No new dependency: SHA-256 and Ed25519 
 
 - **Model profile.** `PUT /settings/model-profile` accepts only a profile named in `AI_PROFILES` (404 otherwise), writes the existing `ai.active_profile` config key and appends a `config_change` entry.
 - **Break glass.** A grant starts when it is created and has no second confirmer, so `confirmed_by` stays null and the status is never `pending` for now. Every case must exist in the workspace. The operator email is stored lower case. `reads` is 0 until the operator read path counts `break_glass_read` entries. Grant and revoke append `break_glass_grant` entries.
+
+## D-120 Platform and workspace guards (R01)
+
+- **Two guards by route group.** `middleware/planes.ts` holds `platformGuard`, applied with `use('/platform/*')` at the top of the platform router, and `workspaceGuard`, applied globally and skipping `/api/v1/platform`. A workspace session on a platform route gets 403 `wrong_plane`, and a platform session on any workspace route gets the same. Per-route permissions use `requirePlatformPermission`, which reads the shared `checkAccess` and role table.
+- **Operators.** A platform identity is an email in the `PLATFORM_OPERATORS` env var (comma separated) or an active row in `platform_operators` (migration 0008). Operators never have a `staff` row and never get a workspace scope: `attachScope` skips them.
+- **Unguarded-route test.** `routes/platform.test.ts` walks `app.routes`, and fails for any `/api/v1/platform/*` route not covered by a guard registered before it. A future platform route must live in `platformRoutes` (or any router that applies the guard).
+- **Migration number.** `0008_platform.sql` adds `platform_operators` and `tenant_invites`. 0007 belongs to another branch, so the journal index jumps from 6 to 8 here. Renumber if that branch lands with a different shape.
+
+## D-121 Platform sign-in and MFA (R02)
+
+- **Dev mode.** A platform request needs the header `x-platform-mfa: 000000` next to `x-dev-user`. This fixed code is a stand-in for a real second factor, which is out of scope. Without it the answer is 401 `mfa_required`.
+- **Access mode.** MFA is taken from the identity provider behind Cloudflare Access. It counts as satisfied only when `PLATFORM_MFA_ENFORCED_BY_ACCESS=true`, which the deployer sets after requiring MFA in the Access policy. Otherwise platform requests get 401 `mfa_required`.
+- **Session.** Platform sessions are stateless like workspace ones and last 15 minutes from each request (`expires_at` in `GET /platform/session`, a new route). Workspace admins are not given an MFA gate here: the R02 line about `admin` is left for the workspace session work.
+
+## D-122 Aggregate counters and bucketing (R04)
+
+- **Writes at event time.** `services/platformCounters.ts` upserts into `platform_counters` with `(workspace, metric, period)` keys. Day periods are `YYYY-MM-DD`; hourly error counts use `YYYY-MM-DDTHH`; gauges (tool health by colour, queue depth) use period `now` and are set, not added. Hooks: `createCase` (cases opened), `investigateCase` (investigations, tokens, a latency bucket) and `failExhaustedCase` (queue errors), and `recordToolCall` refreshes the tool health gauges. A counter failure is logged and never fails the caller.
+- **Latency percentiles** come from bucket counters (250ms, 1s, 5s, 20s, 60s, over). A percentile is reported as the upper bound of its bucket.
+- **Not yet fed.** `actions_sent` and `cost_minor` have counter names but no writer: the executor is another engineer's file, and no cost source exists. They read as 0 (bucketed) and null.
+- **Small numbers.** Per-tenant usage counts under 5 return `{ value: null, below_threshold: true }`. In `/platform/metrics`, whose schema has plain integers, a daily or total count under 5 is reported as 0.
+- **Platform code reads no tenant content.** Platform routes and services import only `repos/platform` and `repos/staff` and never `db/schema`. A test checks that. `repos/platform.ts` counts staff rows per workspace for `member_count`; those are named `...AcrossWorkspaces` and sit on the allow-list in `db/scope.test.ts` because each one deliberately aggregates across workspaces.
+- **Workspace metrics.** `GET /metrics/workspace` reads the signed-in workspace's own cases, investigations and tool health through scoped repos (`repos/workspaceMetrics.ts`).
+
+## D-123 Tenant onboarding and suspension (R05)
+
+- **Create.** `POST /platform/tenants` inserts the workspace, an admin `staff` row with status `invited` and a `tenant_invites` row in one batch. A random 32-byte invite token is made and only its SHA-256 is stored. The token is not returned or logged, so the operator never sees a credential. Delivery of the invite is not built: the invited admin signs in with their own identity (Access email or dev staff ID), which activates the row as for any invited user.
+- **Suspend and restore.** The status change commits first, then a `suspension` entry (action, reason, operator email) is appended to the tenant's own chain with `appendEntry`. As with analyst actions, a crash between the two leaves no entry.
+- **What suspension blocks.** `assertWorkspaceActive` runs when a staff member resolves at sign-in, when an API key authenticates, in `createCase` and at the start of `investigateCase`. A queued investigation for a suspended workspace fails and is retried by the queue, so cases opened just before suspension need a manual retry after restore. Analyst actions are blocked because every action request needs a signed-in staff member.
+
+## D-104 Actions: binding, safety, state machine and delivery (X01 to X03, X05)
+
+- **Binding** (`actions/binding.ts`). Params come only from `case.*`, `tool.<name>.<path>`, constants and `action.id`. Anything else, including `decision.*`, is refused both by the definition schema and at bind time. A test reads every non-test file in `actions/` and fails if one binds from the decision.
+- **State machine** (`actions/transitions.ts`). The state of an action is its last `action_events` row. There is no state column and no update. Each transition appends one event and one `action_transition` ledger entry carrying the payload hash, and the event stores that entry id. A clash on the event sequence is a 409, so a double submission cannot land twice.
+- **Safety** (`actions/safety.ts`). A suspended workspace blocks; shadow mode writes the payload and sends nothing; otherwise an action runs on its own only when auto-execute is on, policy said `auto_resolve`, evidence is valid, no required tool is red, the action does not ask for approval, and the amount is under the action cap and the workspace daily count and amount caps. Anything else waits for approval. Rules cannot relax these checks, because the policy result is only one input.
+- **Executor** (`actions/executor.ts`). `investigateCase` proposes actions for the decided outcome after the policy check. One action per case and key; asking again creates nothing. Internal actions (`escalate`, `reject`, `close`) run at once when approved. The case becomes `resolved` only when every action is confirmed (or shadow, with at least one confirmed). Otherwise it waits in `awaiting_review`.
+- **Delivery.** An approved external action is posted to the workspace webhook named in its definition, signed with the endpoint secret (`x-trails-signature`), with the action id as the idempotency key. A failure goes `failed`, `retrying`, up to three attempts, then `failed_final`. Retries run inline, not through a queue, to keep the demo path simple; the same event id on every attempt lets the receiver drop repeats. If the definition names a `confirm_with` tool, the action closes only after that read returns the expected value. Until then it stays `sent` and the case stays open. `confirmAction` re-checks it.
+- **Packs.** `failed-withdrawal` and `payment-not-credited` now define a reversal or refund action that needs approval and posts to a webhook named `core_banking`.
+- **Migration 0009** rebuilds `action_events`. Migration 0002 renamed the old bank `ledger_entries` table, and SQLite carried the `action_events.ledger_entry_id` foreign key across to the renamed table, so no event could be written.

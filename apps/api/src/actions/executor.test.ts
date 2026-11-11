@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { createApp } from '../app';
 import { ConfigService } from '../config/service';
 import { DEMO_SCOPE } from '../db/scope';
 import { eq } from 'drizzle-orm';
@@ -144,15 +143,6 @@ const batch = (queue: string, m: ReturnType<typeof message>) =>
     ackAll: vi.fn(),
     retryAll: vi.fn(),
   }) as unknown as MessageBatch<unknown>;
-
-async function newCase(key = 'case-key-0001') {
-  const queued: string[] = [];
-  const created = await createCase(
-    { db, scope: DEMO_SCOPE, now: () => NOW, onCreated: async (id) => void queued.push(id) },
-    { caseType: 'payment-not-credited', intake, idempotencyKey: key },
-  );
-  return { created, queued };
-}
 
 function open() {
   sqlite

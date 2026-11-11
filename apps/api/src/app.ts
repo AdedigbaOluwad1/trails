@@ -7,6 +7,7 @@ import { createDb, type Db } from './db/client';
 import { notFound, onError, validationHook } from './errors';
 import { ConfigService } from './config/service';
 import { attachScope, createAuth } from './middleware/auth';
+import { workspaceGuard } from './middleware/planes';
 import { logger } from './middleware/logger';
 import { requestId } from './middleware/requestId';
 import { registerContracts } from './contracts';
@@ -29,6 +30,8 @@ import { insights } from './routes/insights';
 import { metrics } from './routes/metrics';
 import { team } from './routes/team';
 import { me } from './routes/me';
+import { platformRoutes } from './routes/platform';
+import { workspaceMetrics } from './routes/workspaceMetrics';
 import { session } from './routes/session';
 import type { AuthUser, HonoEnv } from './types';
 import { APP_VERSION } from './version';
@@ -85,6 +88,7 @@ export function createApp(deps: AppDeps = {}) {
     }),
   );
   app.use('/api/*', createAuth({ testUser: deps.devUser }));
+  app.use('/api/*', workspaceGuard);
   app.use('/api/*', attachScope);
   app.use(
     '/api/*',
@@ -138,6 +142,8 @@ export function createApp(deps: AppDeps = {}) {
   app.route('/api/v1', caseRoutes);
   app.route('/api/v1', ledgerRoutes);
   app.route('/api/v1', settingsRoutes);
+  app.route('/api/v1', workspaceMetrics);
+  app.route('/api/v1', platformRoutes);
   app.route('/api/v1', intake);
   app.route('/api/v1', intakeWebhook);
 
