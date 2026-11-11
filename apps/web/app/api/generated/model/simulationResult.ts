@@ -9,7 +9,13 @@ import type { SimulationRow } from './simulationRow';
 
 export interface SimulationResult {
   /** @minimum 0 */
+  considered: number;
+  /** @minimum 0 */
   compared: number;
+  /** @minimum 0 */
+  skipped: number;
+  /** @exclusiveMinimum 0 */
+  limit: number;
   /** @minimum 0 */
   flipped: number;
   /** @minimum 0 */

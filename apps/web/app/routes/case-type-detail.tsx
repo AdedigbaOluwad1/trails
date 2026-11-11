@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQueries, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import {
   getGetCaseTypeQueryKey,
@@ -8,8 +8,10 @@ import {
   useGetCaseType,
   usePublishCaseTypeVersion,
 } from '~/api/generated/case-types/case-types';
-import { useListTools } from '~/api/generated/tools/tools';
+import { useListTools, getGetToolQueryOptions } from '~/api/generated/tools/tools';
+import { useListWebhooks } from '~/api/generated/settings/settings';
 import type {
+  ActionDefinition,
   CaseTypeDefinition,
   IntakeField,
   OutcomeDefinition,
@@ -17,6 +19,8 @@ import type {
 } from '~/api/generated/model';
 import { ApiError } from '~/api/errors';
 import { AppIcon } from '~/components/app-icon';
+import { ActionsEditor } from '~/components/case-types/actions-editor';
+import { IntakeFieldExtras } from '~/components/case-types/intake-field-extras';
 import { ExpressionEditor } from '~/components/rules/expression-editor';
 import { PublishDialog } from '~/components/rules/publish-dialog';
 import { Banner } from '~/components/ui/banner';
@@ -31,6 +35,7 @@ import { Select } from '~/components/ui/select';
 import { SkeletonCard } from '~/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '~/components/ui/tabs';
 import { factsFor, validateDefinition } from '~/lib/case-type-form';
+import { clearDraft, loadDraft, saveDraft } from '~/lib/draft-storage';
 import { newLeaf } from '~/lib/rules';
 
 export function meta() {
@@ -60,12 +65,49 @@ export default function CaseTypeDetail() {
   const [draft, setDraft] = useState<CaseTypeDefinition | null>(null);
   const [publishing, setPublishing] = useState(false);
   const [publishError, setPublishError] = useState<string | null>(null);
+  const [restored, setRestored] = useState(false);
+  const webhooks = useListWebhooks();
+  const webhookNames = useMemo(
+    () => (webhooks.data?.items ?? []).map((hook) => hook.name),
+    [webhooks.data],
+  );
 
   const published = detail.data?.current?.definition ?? null;
+  const versionId = detail.data?.current?.id ?? '';
+  const loadedFor = useRef('');
 
   useEffect(() => {
-    if (published && !draft) setDraft(clone(published));
-  }, [published, draft]);
+    if (!published || draft) return;
+    const stored = loadDraft(id, versionId);
+    if (stored && JSON.stringify(stored) !== JSON.stringify(published)) {
+      setDraft(stored);
+      setRestored(true);
+    } else {
+      setDraft(clone(published));
+    }
+    loadedFor.current = `${id}:${versionId}`;
+  }, [published, draft, id, versionId]);
+
+  useEffect(() => {
+    if (!draft || !published || loadedFor.current !== `${id}:${versionId}`) return;
+    if (JSON.stringify(draft) === JSON.stringify(published)) clearDraft(id, versionId);
+    else saveDraft(id, versionId, draft);
+  }, [draft, published, id, versionId]);
+
+  const toolQueries = useQueries({
+    queries: (draft?.tools ?? []).map((ref) => {
+      const summary = (tools.data?.items ?? []).find((t) => t.name === ref.name);
+      return {
+        ...getGetToolQueryOptions(summary?.id ?? ''),
+        enabled: Boolean(summary),
+      };
+    }),
+  });
+  const toolDefinitions = useMemo(
+    () =>
+      toolQueries.flatMap((q) => (q.data?.current?.definition ? [q.data.current.definition] : [])),
+    [toolQueries],
+  );
 
   const errors = useMemo(() => (draft ? validateDefinition(draft) : {}), [draft]);
   const dirty = draft && published ? JSON.stringify(draft) !== JSON.stringify(published) : false;
@@ -75,7 +117,10 @@ export default function CaseTypeDetail() {
         JSON.stringify([published.rules, published.default])
       : false;
 
-  const facts = useMemo(() => (draft ? factsFor(draft, []) : []), [draft]);
+  const facts = useMemo(
+    () => (draft ? factsFor(draft, toolDefinitions) : []),
+    [draft, toolDefinitions],
+  );
 
   if (detail.isError) {
     return (
@@ -123,6 +168,8 @@ export default function CaseTypeDetail() {
         onSuccess: (version) => {
           void client.invalidateQueries({ queryKey: getGetCaseTypeQueryKey(id) });
           void client.invalidateQueries({ queryKey: getListCaseTypesQueryKey() });
+          clearDraft(id);
+          setRestored(false);
           setPublishing(false);
           setDraft(null);
           toast.success(`Published version ${version?.version ?? ''}.`);
@@ -142,7 +189,15 @@ export default function CaseTypeDetail() {
         subtitle={`Version ${detail.data.current?.version ?? 0} is live. Changes below are a draft until you publish.`}
         actions={
           <>
-            <Button variant="ghost" disabled={!dirty} onClick={() => setDraft(clone(published))}>
+            <Button
+              variant="ghost"
+              disabled={!dirty}
+              onClick={() => {
+                clearDraft(id, versionId);
+                setRestored(false);
+                setDraft(clone(published));
+              }}
+            >
               Discard changes
             </Button>
             <Button
@@ -155,6 +210,17 @@ export default function CaseTypeDetail() {
           </>
         }
       />
+      {restored && dirty ? (
+        <Banner
+          variant="info"
+          title="Restored your unpublished changes"
+          className="mb-6"
+          onDismiss={() => setRestored(false)}
+        >
+          They were saved in this browser. Publish them, or choose Discard changes to go back to the
+          live version.
+        </Banner>
+      ) : null}
       {errorCount > 0 ? (
         <Banner variant="danger" title="This draft can't be published yet" className="mb-6">
           {errorCount} {errorCount === 1 ? 'problem needs' : 'problems need'} fixing. They are
@@ -168,6 +234,7 @@ export default function CaseTypeDetail() {
           <TabsTrigger value="intake">Intake</TabsTrigger>
           <TabsTrigger value="tools">Tools</TabsTrigger>
           <TabsTrigger value="outcomes">Outcomes</TabsTrigger>
+          <TabsTrigger value="actions">Actions</TabsTrigger>
           <TabsTrigger value="rules">Rules</TabsTrigger>
           <TabsTrigger value="versions">Versions</TabsTrigger>
         </TabsList>
@@ -256,6 +323,66 @@ export default function CaseTypeDetail() {
                 {errors.intake}
               </p>
             ) : null}
+            <div className="mb-5 grid grid-cols-2 gap-3 max-md:grid-cols-1">
+              <Field
+                label="Amount field"
+                hint="The field that holds the amount, in kobo. Shown in the case list."
+                error={errors.amount_field}
+              >
+                {({ id: fid, describedBy, invalid }) => (
+                  <Select
+                    id={fid}
+                    aria-describedby={describedBy}
+                    aria-invalid={invalid || undefined}
+                    className="w-full"
+                    value={draft.intake.amount_field ?? ''}
+                    onChange={(e) =>
+                      set({
+                        intake: { ...draft.intake, amount_field: e.target.value || undefined },
+                      })
+                    }
+                  >
+                    <option value="">None</option>
+                    {draft.intake.fields
+                      .filter((f) => f.key !== '')
+                      .map((f) => (
+                        <option key={f.key} value={f.key}>
+                          {f.label || f.key}
+                        </option>
+                      ))}
+                  </Select>
+                )}
+              </Field>
+              <Field
+                label="Reference field"
+                hint="The field that holds the requester's own reference."
+                error={errors.reference_field}
+              >
+                {({ id: fid, describedBy, invalid }) => (
+                  <Select
+                    id={fid}
+                    aria-describedby={describedBy}
+                    aria-invalid={invalid || undefined}
+                    className="w-full"
+                    value={draft.intake.reference_field ?? ''}
+                    onChange={(e) =>
+                      set({
+                        intake: { ...draft.intake, reference_field: e.target.value || undefined },
+                      })
+                    }
+                  >
+                    <option value="">None</option>
+                    {draft.intake.fields
+                      .filter((f) => f.key !== '')
+                      .map((f) => (
+                        <option key={f.key} value={f.key}>
+                          {f.label || f.key}
+                        </option>
+                      ))}
+                  </Select>
+                )}
+              </Field>
+            </div>
             <ul className="flex flex-col gap-3">
               {draft.intake.fields.map((field, i) => (
                 <li
@@ -292,7 +419,10 @@ export default function CaseTypeDetail() {
                         className="w-full"
                         value={field.type}
                         onChange={(e) =>
-                          setField(i, { type: e.target.value as IntakeField['type'] })
+                          setField(i, {
+                            type: e.target.value as IntakeField['type'],
+                            ...(e.target.value === 'enum' ? {} : { enum: undefined }),
+                          })
                         }
                       >
                         {FIELD_TYPES.map((t) => (
@@ -338,6 +468,13 @@ export default function CaseTypeDetail() {
                       Free text from the requester
                     </span>
                   </label>
+                  <IntakeFieldExtras
+                    key={`${i}-${field.type}`}
+                    field={field}
+                    at={`intake.${i}`}
+                    errors={errors}
+                    onChange={(patch) => setField(i, patch)}
+                  />
                 </li>
               ))}
             </ul>
@@ -469,19 +606,18 @@ export default function CaseTypeDetail() {
                 </li>
               ))}
             </ul>
-            {(draft.actions ?? []).length > 0 ? (
-              <p className="mt-4 text-small text-text-3">
-                Actions attached to these outcomes are kept as they are:{' '}
-                {(draft.actions ?? []).map((a) => `${a.key} on ${a.on_outcome}`).join(', ')}.
-              </p>
-            ) : null}
-            {Object.keys(errors)
-              .filter((k) => k.startsWith('actions.'))
-              .map((k) => (
-                <p key={k} role="alert" className="mt-2 text-small text-danger">
-                  {errors[k]}
-                </p>
-              ))}
+          </SectionCard>
+        </TabsContent>
+
+        <TabsContent value="actions" className="mt-6">
+          <SectionCard title="Actions" description="What trails does once an outcome is reached.">
+            <ActionsEditor
+              draft={draft}
+              errors={errors}
+              webhookNames={webhookNames}
+              facts={facts}
+              onChange={(actions: ActionDefinition[]) => set({ actions })}
+            />
           </SectionCard>
         </TabsContent>
 

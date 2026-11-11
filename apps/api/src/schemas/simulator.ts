@@ -22,7 +22,10 @@ export const simulationRowSchema = z
 
 export const simulationResultSchema = z
   .object({
+    considered: z.number().int().nonnegative(),
     compared: z.number().int().nonnegative(),
+    skipped: z.number().int().nonnegative(),
+    limit: z.number().int().positive(),
     flipped: z.number().int().nonnegative(),
     to_auto_resolve: z.number().int().nonnegative(),
     to_needs_review: z.number().int().nonnegative(),

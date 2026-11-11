@@ -237,6 +237,26 @@ export function NewCaseTypeDialog({ open, onClose }: NewCaseTypeDialogProps) {
                 >
                   Remove
                 </Button>
+                {field.type === 'enum' ? (
+                  <div className="col-span-4 max-md:col-span-1">
+                    <Field
+                      label="Allowed values"
+                      hint="Separate with commas."
+                      error={shown[`fields.${index}.values`]}
+                    >
+                      {({ id, describedBy, invalid }) => (
+                        <Input
+                          id={id}
+                          aria-describedby={describedBy}
+                          invalid={invalid}
+                          placeholder="duplicate, fraud, not_received"
+                          value={field.values ?? ''}
+                          onChange={(e) => setField(index, { values: e.target.value })}
+                        />
+                      )}
+                    </Field>
+                  </div>
+                ) : null}
               </li>
             ))}
           </ul>

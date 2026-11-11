@@ -206,7 +206,10 @@ function simulate(def: CaseTypeDefinition, draft: RuleSet): SimulationResult {
   const count = (key: 'before' | 'after', d: string) =>
     rows.filter((r) => r[key].disposition === d).length;
   return {
+    considered: rows.length,
     compared: rows.length,
+    skipped: 0,
+    limit: 100,
     flipped: rows.filter((r) => r.flipped).length,
     to_auto_resolve: rows.filter((r) => r.flipped && r.after.disposition === 'auto_resolve').length,
     to_needs_review: rows.filter((r) => r.flipped && r.after.disposition === 'needs_review').length,

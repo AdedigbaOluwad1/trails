@@ -140,7 +140,10 @@ export async function simulateRules(deps: SimulatorDeps, caseTypeId: string, inp
   const count = (key: 'before' | 'after', disposition: 'auto_resolve' | 'needs_review') =>
     rows.filter((row) => row[key].disposition === disposition).length;
   return {
+    considered: investigations.length,
     compared: rows.length,
+    skipped: investigations.length - rows.length,
+    limit: input.limit,
     flipped: rows.filter((row) => row.flipped).length,
     to_auto_resolve: rows.filter((r) => r.flipped && r.after.disposition === 'auto_resolve').length,
     to_needs_review: rows.filter((r) => r.flipped && r.after.disposition === 'needs_review').length,

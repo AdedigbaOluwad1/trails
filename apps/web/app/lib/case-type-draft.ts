@@ -1,6 +1,13 @@
 import type { CaseTypeDefinition } from '~/api/generated/model';
 
-export const NEW_FIELD_TYPES = ['string', 'integer', 'money_minor', 'boolean', 'date'] as const;
+export const NEW_FIELD_TYPES = [
+  'string',
+  'integer',
+  'money_minor',
+  'boolean',
+  'date',
+  'enum',
+] as const;
 
 export type NewFieldType = (typeof NEW_FIELD_TYPES)[number];
 
@@ -8,6 +15,7 @@ export interface DraftField {
   key: string;
   label: string;
   type: NewFieldType;
+  values?: string;
 }
 
 export interface CaseTypeDraft {
@@ -27,6 +35,13 @@ export const EMPTY_DRAFT: CaseTypeDraft = {
   fields: [{ key: '', label: '', type: 'string' }],
   tools: [],
 };
+
+export function parseValues(text: string): string[] {
+  return text
+    .split(',')
+    .map((part) => part.trim())
+    .filter((part) => part !== '');
+}
 
 export const KEY_PATTERN = /^[a-z][a-z0-9-]{1,63}$/;
 export const FIELD_KEY_PATTERN = /^[a-z][a-z0-9_]{1,63}$/;
@@ -69,6 +84,9 @@ export function validateDraft(draft: CaseTypeDraft): Record<string, string> {
       errors[`fields.${index}.key`] = 'Keys must be unique.';
     }
     seen.add(field.key);
+    if (field.type === 'enum' && parseValues(field.values ?? '').length === 0) {
+      errors[`fields.${index}.values`] = 'List the allowed values, separated by commas.';
+    }
   });
   if (draft.fields.length === 0) errors.fields = 'Add at least one intake field.';
   if (draft.tools.length === 0) errors.tools = 'Choose at least one tool for the agent.';
@@ -83,6 +101,7 @@ export function buildDefinition(draft: CaseTypeDraft): CaseTypeDefinition {
     sla_hours: Number(draft.slaHours),
     intake: {
       fields: draft.fields.map((field) => ({
+        ...(field.type === 'enum' ? { enum: parseValues(field.values ?? '') } : {}),
         key: field.key,
         label: field.label.trim(),
         type: field.type,
