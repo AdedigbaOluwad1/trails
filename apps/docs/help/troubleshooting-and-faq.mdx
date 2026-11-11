@@ -13,8 +13,7 @@ description: Symptoms, causes and fixes for the problems people hit most.
     profile in **Settings**.
   </Accordion>
   <Accordion title="A case stays Queued">
-    The investigator has not picked it up. Check platform health for queue depth. Locally, make sure
-    `INVESTIGATE_INLINE=true` or that the queue consumer is running.
+    The investigator has not picked it up. Contact your trails administrator and quote the case id.
   </Accordion>
   <Accordion title="I cannot find a case by searching in the command palette">
     The palette's Cases group searches older data. Use the search box on the **Cases** page.
@@ -83,20 +82,16 @@ description: Symptoms, causes and fixes for the problems people hit most.
   </Accordion>
 </AccordionGroup>
 
-## Running it
+## Platform
 
 <AccordionGroup>
-  <Accordion title="Saved credentials stopped working">
-    `SECRETS_MASTER_KEY` changed. Enter the credentials again, and keep the key stable.
+  <Accordion title="Saved connection credentials stopped working">
+    The workspace's credential encryption key changed. Enter the credentials again on the connection
+    and contact your trails administrator.
   </Accordion>
   <Accordion title="Ledger blocks are unsigned">
-    `LEDGER_SIGNING_KEY` is not set. The ledger is still linked but cannot be checked by signature.
-  </Accordion>
-  <Accordion title="The deploy failed on permissions">
-    Add the permission the error names to the Cloudflare API token.
-  </Accordion>
-  <Accordion title="Overview or Insights show zeros">
-    Those figures need resolved cases. A workspace with none shows zeros.
+    Signing is not enabled for your workspace. The ledger is still linked but cannot be checked by
+    signature. Contact your trails administrator.
   </Accordion>
 </AccordionGroup>
 

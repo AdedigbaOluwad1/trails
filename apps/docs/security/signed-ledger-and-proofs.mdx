@@ -17,7 +17,7 @@ Entries are grouped into blocks. A block is sealed when it holds 500 entries or 
 
 ## Signatures
 
-Each block is signed with Ed25519 using the host's `LEDGER_SIGNING_KEY`. When the key is rotated, a `config_change` entry announces the new key, and the host keeps the old key as `LEDGER_SIGNING_KEY_PREVIOUS` until the next block is sealed. Without a key nothing is sealed. Entries are still hash-linked, but not signed.
+Each block is signed with Ed25519 using a signing key held by trails. When the key is rotated, a `config_change` entry announces the new key, and the old key stays valid until the next block is sealed. Without a key nothing is sealed. Entries are still hash-linked, but not signed.
 
 ## Anchors
 
