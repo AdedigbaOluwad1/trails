@@ -11,5 +11,10 @@ export interface PackSummary {
   name: string;
   description: string;
   tool_count: number;
+  /**
+     * @nullable
+     * @pattern ^[a-z][a-z0-9-]{1,63}$
+     */
+  connection_key: string | null;
   imported: boolean;
 }

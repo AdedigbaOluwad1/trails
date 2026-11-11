@@ -4,6 +4,8 @@ export const paths = {
   cases: '/dashboard/cases',
   intake: '/dashboard/intake',
   caseTypes: '/dashboard/case-types',
+  caseType: (id: string) => `/dashboard/case-types/${id}`,
+  connections: '/dashboard/connections',
   case: (id: string) => `/dashboard/cases/${id}`,
   insights: '/dashboard/insights',
   audit: '/dashboard/audit',

@@ -3631,11 +3631,15 @@
           "tool_count": {
             "type": "integer"
           },
+          "connection_key": {
+            "type": ["string", "null"],
+            "pattern": "^[a-z][a-z0-9-]{1,63}$"
+          },
           "imported": {
             "type": "boolean"
           }
         },
-        "required": ["key", "name", "description", "tool_count", "imported"]
+        "required": ["key", "name", "description", "tool_count", "connection_key", "imported"]
       },
       "ImportPackResult": {
         "type": "object",

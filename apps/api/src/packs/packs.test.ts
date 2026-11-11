@@ -49,7 +49,11 @@ describe('importing the failed-withdrawal pack', () => {
   });
 
   it('lists the pack and marks it imported', async () => {
-    expect((await listAllPacks(deps()))[0]).toMatchObject({ imported: false, tool_count: 8 });
+    expect((await listAllPacks(deps()))[0]).toMatchObject({
+      imported: false,
+      tool_count: 8,
+      connection_key: expect.any(String),
+    });
     await importPack(deps(), 'failed-withdrawal', {});
     expect((await listAllPacks(deps()))[0]?.imported).toBe(true);
   });
