@@ -7,6 +7,8 @@ export type AppEnv = Env & {
   ADMIN_PASSWORD?: string;
   /** Signs the admin session cookie. At least 32 random characters. A Worker secret. */
   SESSION_SECRET?: string;
+  /** true or false. Defaults to true unless AUTH_MODE is dev. Admins and platform operators then need an authenticator code after the password. */
+  REQUIRE_MFA?: string;
   /** Dev only: lets the gateway and webhooks reach http://localhost. Ignored outside AUTH_MODE=dev. */
   ALLOW_LOCAL_EGRESS?: string;
   PLATFORM_MFA_ENFORCED_BY_ACCESS?: string;

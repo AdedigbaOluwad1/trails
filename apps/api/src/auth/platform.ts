@@ -15,7 +15,7 @@ export interface OperatorInput {
   mfaHeader: string | undefined;
   accessEnforcesMfa: string | undefined;
   now: number;
-  verifiedSession?: { expiresAt: number };
+  verifiedSession?: { expiresAt: number; mfa: boolean };
 }
 
 function allowed(allowList: string | undefined) {
@@ -26,7 +26,6 @@ function allowed(allowList: string | undefined) {
 }
 
 function mfaSatisfied(input: OperatorInput) {
-  if (input.verifiedSession) return true;
   if (input.mode === 'dev') return input.mfaHeader === DEV_PLATFORM_MFA_CODE;
   return input.accessEnforcesMfa === 'true';
 }
@@ -39,7 +38,7 @@ export async function resolveOperator(input: OperatorInput): Promise<AuthUser> {
   if (!listed && !row) {
     throw new HttpError(403, 'wrong_plane', 'This account is not a platform operator.');
   }
-  if (!mfaSatisfied(input)) {
+  if (!input.verifiedSession && !mfaSatisfied(input)) {
     throw new HttpError(401, 'mfa_required', 'Platform sign-in needs a second factor.');
   }
   return {
@@ -49,7 +48,7 @@ export async function resolveOperator(input: OperatorInput): Promise<AuthUser> {
     authMode: input.mode,
     signedInAt: input.now,
     plane: 'platform',
-    mfaVerified: true,
+    mfaVerified: input.verifiedSession ? input.verifiedSession.mfa : true,
     credentialHash: row?.passwordHash,
     sessionExpiresAt: input.verifiedSession?.expiresAt ?? input.now + PLATFORM_SESSION_MS,
   };

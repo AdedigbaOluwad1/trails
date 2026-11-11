@@ -4,9 +4,11 @@
  * trails API
  * OpenAPI spec version: 0.1.0
  */
+import type { AdminLoginResultMfa } from './adminLoginResultMfa';
 
 export interface AdminLoginResult {
   email: string;
   name: string;
   expires_at: number;
+  mfa: AdminLoginResultMfa;
 }

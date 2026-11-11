@@ -978,3 +978,13 @@ Pure functions in `apps/api/src/ledger`. No new dependency: SHA-256 and Ed25519 
 - A one-time password sets `must_change_password`. While it is set, a password session gets 403 `password_change_required` on everything except `GET /session` and `POST /auth/password`, and the dashboard sends the person to `/change-password`. The flag is not applied to the dev header, which has no password.
 - Resets: an admin resets a teammate with `POST /team/{id}/password-reset` (not themselves), and the platform operator resets a workspace admin with `POST /platform/tenants/{id}/admin-password-reset`. Both issue a new one-time password and log `password_reset`.
 - The session cookie carries a fingerprint of the password hash. Every request compares it with the account's current hash, so a reset or a change ends every other session at once (401 `session_ended`). Changing your own password re-issues your cookie so you stay signed in. Suspending someone also ends their session, because the account is checked on every request.
+
+## D-112 Second factor and short platform sessions for password sign-in (R02)
+
+- Platform operators and workspace admins who sign in with a password also need a 6-digit authenticator code (TOTP, RFC 6238, SHA-1, 30 seconds, one step either side). Analysts and support staff do not.
+- It is on by default except when `AUTH_MODE=dev`; `REQUIRE_MFA=true|false` overrides. The header and Access paths keep their own MFA checks from R01 and R02's first half.
+- The first sign-in shows the setup key once (`POST /auth/mfa/setup`) and the code confirms it (`POST /auth/mfa/verify`). The key is sealed with the platform key scope of `SECRETS_MASTER_KEY` and stored in `mfa_factors`. There is no QR code, to avoid a new dependency; the person types the key into the app.
+- The session cookie carries an `m` flag. Until the code is confirmed, every route except `GET /session` and the two MFA routes answers 401 `mfa_required`, and `/platform` answers the same through the platform guard.
+- A code can be used once: the last accepted step is stored and a code from that step or earlier is refused. Five wrong codes lock the check for 15 minutes (a KV counter).
+- A platform operator's password session lasts 15 minutes, the platform session length. Workspace sessions stay at 12 hours.
+- Not built: recovery codes and a way to reset someone's second factor. A lost authenticator today means deleting that person's row in `mfa_factors`.

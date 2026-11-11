@@ -2,6 +2,7 @@ import { ROLE_PERMISSIONS } from '@trails/shared';
 import { createRoute } from '@hono/zod-openapi';
 import { COMMON_ERRORS } from '../errors';
 import { sessionSchema } from '../schemas/access';
+import { mfaEnrolled } from '../services/mfa';
 import { buildSession } from '../services/session';
 import { createRouter } from './router';
 
@@ -35,11 +36,20 @@ export const session = createRouter().openapi(route, async (c) => {
         workspace: null,
         permissions: [...ROLE_PERMISSIONS.platform_operator],
         mfa_verified: user.mfaVerified === true,
+        mfa_enrolled: await mfaEnrolled(c.get('db'), user.email),
         must_change_password: false,
         expires_at: user.sessionExpiresAt ?? Date.now() + 60 * 60 * 1000,
       },
       200,
     );
   }
-  return c.json(await buildSession(c.get('db'), c.get('scope'), user, Date.now()), 200);
+  const built = await buildSession(c.get('db'), c.get('scope'), user, Date.now());
+  return c.json(
+    {
+      ...built,
+      mfa_verified: user.mfaVerified !== false,
+      mfa_enrolled: await mfaEnrolled(c.get('db'), user.email),
+    },
+    200,
+  );
 });

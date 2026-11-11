@@ -156,11 +156,12 @@ Task IDs match the overview in `docs/TASKS.md`. Dependencies named below may be 
 **Do:** A platform guard and a workspace guard applied by route group. A workspace session is rejected on platform routes and the reverse. A route without a guard fails a test.
 **Done when:** the unguarded-route test and cross-plane rejection tests pass.
 
-### - [ ] R02 · Platform sign-in with MFA · M
+### - [x] R02 · Platform sign-in with MFA · M
 
 **Deps:** R01
 **Do:** Separate session type, short lifetime, MFA required for `platform_operator` and for `admin`.
 **Done when:** tests cover session separation and MFA enforcement.
+**Status:** done. The header and Access paths had it from R01. Password sessions now need an authenticator code for operators and workspace admins, and platform sessions last 15 minutes (D-112). Recovery codes and second-factor reset are not built.
 
 ### - [x] R03 · Permission enforcement and field-level views · M
 

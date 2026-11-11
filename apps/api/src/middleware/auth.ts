@@ -7,6 +7,7 @@ import {
   readSession,
 } from '../auth/adminSession';
 import { AccessAuthError, verifyAccessJwt } from '../auth/access';
+import { MFA_ALLOWED_PATHS, mfaRequired } from '../auth/mfa';
 import { PLATFORM_MFA_HEADER, resolveOperator, type OperatorInput } from '../auth/platform';
 import { DEV_EMAIL, resolveStaff } from '../auth/staff';
 import { isPlatformPath } from './planes';
@@ -118,7 +119,9 @@ export const createAuth = (options: AuthOptions = {}) =>
       mfaHeader: c.req.header(PLATFORM_MFA_HEADER),
       accessEnforcesMfa: c.env.PLATFORM_MFA_ENFORCED_BY_ACCESS,
       now,
-      verifiedSession: cookie ? { expiresAt: cookie.expiresAt } : undefined,
+      verifiedSession: cookie
+        ? { expiresAt: cookie.expiresAt, mfa: cookie.mfa || !mfaRequired(c.env) }
+        : undefined,
     };
     const stillValid = async (user: AuthUser) => {
       if (!cookie) return;
@@ -134,7 +137,11 @@ export const createAuth = (options: AuthOptions = {}) =>
       c.set('user', operator);
       return next();
     }
-    if (c.req.path === SESSION_PATH || c.req.path === PASSWORD_PATH) {
+    if (
+      c.req.path === SESSION_PATH ||
+      c.req.path === PASSWORD_PATH ||
+      MFA_ALLOWED_PATHS.has(c.req.path)
+    ) {
       const operator = await resolveOperator(operatorInput).catch(() => null);
       if (operator) {
         await stillValid(operator);
@@ -151,11 +158,19 @@ export const createAuth = (options: AuthOptions = {}) =>
       now,
     );
     await stillValid(staffUser);
+    if (cookie) {
+      const needsMfa = mfaRequired(c.env) && staffUser.role === 'admin' && !cookie.mfa;
+      staffUser.mfaVerified = !needsMfa;
+      if (needsMfa && !MFA_ALLOWED_PATHS.has(c.req.path)) {
+        throw new HttpError(401, 'mfa_required', 'Enter your authenticator code to continue.');
+      }
+    }
     if (
       cookie &&
       staffUser.mustChangePassword &&
       c.req.path !== SESSION_PATH &&
-      c.req.path !== PASSWORD_PATH
+      c.req.path !== PASSWORD_PATH &&
+      !MFA_ALLOWED_PATHS.has(c.req.path)
     ) {
       throw new HttpError(
         403,

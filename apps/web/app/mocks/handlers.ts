@@ -312,6 +312,18 @@ type SafetyKey = 'auto_resolve_enabled' | 'auto_execute_enabled';
 const routes: Route[] = [
   {
     method: 'POST',
+    pattern: /^\/auth\/mfa\/setup$/,
+    permission: 'any',
+    run: () => ({ secret: 'JBSWY3DPEHPK3PXP', otpauth_url: 'otpauth://totp/trails:mock' }),
+  },
+  {
+    method: 'POST',
+    pattern: /^\/auth\/mfa\/verify$/,
+    permission: 'any',
+    run: () => undefined,
+  },
+  {
+    method: 'POST',
     pattern: /^\/auth\/password$/,
     permission: 'any',
     run: () => undefined,
@@ -342,7 +354,12 @@ const routes: Route[] = [
     method: 'POST',
     pattern: /^\/auth\/login$/,
     permission: 'any',
-    run: ({ email }) => ({ email, name: 'Platform admin', expires_at: Date.now() + 43_200_000 }),
+    run: ({ email }) => ({
+      email,
+      name: 'Platform admin',
+      expires_at: Date.now() + 43_200_000,
+      mfa: 'none',
+    }),
   },
   {
     method: 'POST',
@@ -372,6 +389,7 @@ const routes: Route[] = [
             },
         permissions: MOCK_ROLE_PERMISSIONS[role],
         mfa_verified: true,
+        mfa_enrolled: true,
         must_change_password: false,
         expires_at: Date.now() + (platform ? 3_600_000 : 8 * 3_600_000),
       };
@@ -1143,6 +1161,7 @@ const routes: Route[] = [
       workspace: null,
       permissions: MOCK_ROLE_PERMISSIONS[role],
       mfa_verified: true,
+      mfa_enrolled: true,
       must_change_password: false,
       expires_at: Date.now() + 900_000,
     }),

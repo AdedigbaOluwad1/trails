@@ -13,6 +13,7 @@ const devRoutes = isDev
 export default [
   index('routes/login.tsx'),
   route('change-password', 'routes/change-password.tsx'),
+  route('mfa', 'routes/mfa.tsx'),
   route('dashboard', 'routes/shell.tsx', [
     index('routes/overview.tsx'),
     route('cases', 'routes/cases.tsx'),

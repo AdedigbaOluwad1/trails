@@ -9,4 +9,5 @@ export const paths = {
   settings: '/dashboard/settings',
   platform: '/platform',
   changePassword: '/change-password',
+  mfa: '/mfa',
 } as const;

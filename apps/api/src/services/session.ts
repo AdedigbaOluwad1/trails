@@ -81,6 +81,7 @@ export async function buildSession(
       : null,
     permissions: sessionPermissions(user.role),
     mfa_verified: true,
+    mfa_enrolled: false,
     must_change_password: user.mustChangePassword === true,
     expires_at: now + 60 * 60 * 1000,
   };

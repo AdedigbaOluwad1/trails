@@ -16,6 +16,7 @@ export interface Session {
   workspace: SessionWorkspace;
   permissions: Permission[];
   mfa_verified: boolean;
+  mfa_enrolled: boolean;
   must_change_password: boolean;
   expires_at: number;
 }

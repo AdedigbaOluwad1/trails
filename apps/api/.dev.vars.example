@@ -14,6 +14,9 @@ ADMIN_EMAIL=admin@trails.local
 ADMIN_PASSWORD=
 SESSION_SECRET=
 
+# Admins and platform operators need an authenticator-app code after their password. Defaults to true everywhere except AUTH_MODE=dev. Set true to try it locally. Needs SECRETS_MASTER_KEY.
+REQUIRE_MFA=
+
 # Set to true only when the Access policy requires MFA. Needed for /platform in access mode.
 PLATFORM_MFA_ENFORCED_BY_ACCESS=
 

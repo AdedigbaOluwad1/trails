@@ -32,7 +32,8 @@ export const workspaceGuard = createMiddleware<HonoEnv>(async (c, next) => {
   if (
     isPlatformPath(c.req.path) ||
     c.req.path === '/api/v1/session' ||
-    c.req.path === '/api/v1/auth/password'
+    c.req.path === '/api/v1/auth/password' ||
+    c.req.path.startsWith('/api/v1/auth/mfa/')
   )
     return next();
   if (c.get('user')?.plane === 'platform') {

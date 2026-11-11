@@ -17,6 +17,21 @@ import type { AuthUser } from '../types';
 
 export const MIN_PASSWORD_LENGTH = 10;
 
+export async function credentialHashOf(db: Db, user: AuthUser): Promise<string> {
+  const hash =
+    user.plane === 'platform'
+      ? (
+          await db
+            .select()
+            .from(platformOperators)
+            .where(eq(platformOperators.email, user.email))
+            .limit(1)
+        )[0]?.passwordHash
+      : (await findStaffByEmailAcrossWorkspaces(db, user.email))?.passwordHash;
+  if (!hash) throw new HttpError(401, 'unauthorized', 'Authentication required');
+  return hash;
+}
+
 export async function changeOwnPassword(
   db: Db,
   user: AuthUser,

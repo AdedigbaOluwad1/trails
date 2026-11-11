@@ -110,9 +110,13 @@ export default function Login() {
     setError(null);
     try {
       clearDevUser();
-      await adminLogin({ email: adminEmail.trim(), password: adminPassword });
+      const result = await adminLogin({ email: adminEmail.trim(), password: adminPassword });
       markAdminSession(true);
       queryClient.clear();
+      if (result.mfa !== 'none') {
+        navigate(paths.mfa);
+        return;
+      }
       const current = await getSession();
       navigate(current.plane === 'platform' ? paths.platform : paths.dashboard);
     } catch (caught) {

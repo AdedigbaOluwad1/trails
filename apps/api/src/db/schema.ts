@@ -789,3 +789,11 @@ export const tenantInvites = sqliteTable(
   },
   (t) => [index('tenant_invites_tenant_idx').on(t.tenantId)],
 );
+
+export const mfaFactors = sqliteTable('mfa_factors', {
+  accountEmail: text('account_email').primaryKey(),
+  sealed: text('sealed').notNull(),
+  enabledAt: integer('enabled_at'),
+  lastStep: integer('last_step').notNull().default(0),
+  createdAt: integer('created_at').notNull(),
+});

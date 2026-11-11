@@ -168,6 +168,9 @@
           "mfa_verified": {
             "type": "boolean"
           },
+          "mfa_enrolled": {
+            "type": "boolean"
+          },
           "must_change_password": {
             "type": "boolean"
           },
@@ -181,6 +184,7 @@
           "workspace",
           "permissions",
           "mfa_verified",
+          "mfa_enrolled",
           "must_change_password",
           "expires_at"
         ]
@@ -246,12 +250,21 @@
           },
           "expires_at": {
             "type": "integer"
+          },
+          "mfa": {
+            "type": "string",
+            "enum": [
+              "none",
+              "enroll",
+              "verify"
+            ]
           }
         },
         "required": [
           "email",
           "name",
-          "expires_at"
+          "expires_at",
+          "mfa"
         ]
       },
       "AdminLogin": {
@@ -290,6 +303,33 @@
         "required": [
           "current_password",
           "new_password"
+        ]
+      },
+      "MfaSetup": {
+        "type": "object",
+        "properties": {
+          "secret": {
+            "type": "string"
+          },
+          "otpauth_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "secret",
+          "otpauth_url"
+        ]
+      },
+      "MfaCode": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^\\d{6}$"
+          }
+        },
+        "required": [
+          "code"
         ]
       },
       "DisputePage": {
@@ -7789,6 +7829,101 @@
           },
           "401": {
             "description": "Your current password is wrong",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/mfa/setup": {
+      "post": {
+        "operationId": "setupMfa",
+        "tags": [
+          "Session"
+        ],
+        "summary": "Start setting up an authenticator app",
+        "responses": {
+          "200": {
+            "description": "The key to add to the authenticator app. Shown once.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MfaSetup"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A second factor is already set up",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/mfa/verify": {
+      "post": {
+        "operationId": "verifyMfa",
+        "tags": [
+          "Session"
+        ],
+        "summary": "Confirm an authenticator code and finish signing in",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MfaCode"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Second factor confirmed. The session cookie is replaced."
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The code is not right",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "No second factor has been set up",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many wrong codes",
             "content": {
               "application/json": {
                 "schema": {
