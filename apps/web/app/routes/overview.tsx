@@ -129,10 +129,10 @@ export default function Overview() {
           <EmptyState
             icon="nav.cases"
             title="No cases yet"
-            description="Submit a dispute to watch the agent work."
+            description="Cases arrive from your systems through the API. Set up a case type and an API key to send the first one."
             action={
-              <Link to={`${paths.cases}?demo=1`} className={buttonStyles({ variant: 'primary' })}>
-                Submit demo cases
+              <Link to={paths.caseTypes} className={buttonStyles({ variant: 'primary' })}>
+                Set up a case type
               </Link>
             }
           />

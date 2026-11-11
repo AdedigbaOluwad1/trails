@@ -206,7 +206,7 @@ export function DecisionCard({
         </div>
         {state === 'needs_review' && decision.reasons.length > 0 ? (
           <div className="flex flex-col gap-2 rounded-md bg-surface-2 p-4">
-            <h3 className="text-h3">Why this needs review</h3>
+            <h2 className="text-h3">Why this needs review</h2>
             <ul className="flex list-disc flex-col gap-1 pl-5 text-small text-text-2">
               {decision.reasons.map((reason) => (
                 <li key={reason}>{POLICY_REASON_SENTENCES[reason]}</li>

@@ -86,7 +86,7 @@ export default function Cases() {
         >
           <TabsList label="Filter cases by state">
             {TABS.map((t) => (
-              <TabsTrigger key={t.value} value={t.value}>
+              <TabsTrigger key={t.value} value={t.value} filterOnly>
                 {t.label}
               </TabsTrigger>
             ))}

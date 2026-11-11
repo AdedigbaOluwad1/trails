@@ -66,14 +66,17 @@ export function TabsTrigger({
   value,
   children,
   count,
+  filterOnly = false,
 }: {
   value: string;
   children: ReactNode;
   count?: number;
+  filterOnly?: boolean;
 }) {
   return (
     <Primitive.Trigger
       value={value}
+      {...(filterOnly ? { 'aria-controls': undefined } : {})}
       className="inline-flex h-9 items-center gap-2 px-3 text-small font-medium text-text-2 transition-colors duration-fast ease-standard hover:text-text data-[state=active]:text-text"
     >
       {children}

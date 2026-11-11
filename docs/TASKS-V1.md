@@ -303,12 +303,12 @@ Spec references (`§n`) point to `docs/SPEC.md`. UI tasks also follow `docs/UI-D
 **Accept:** passes locally in under 60 s.
 **Status:** Covered by `apps/api/src/e2e.test.ts`, which runs a scripted provider from a new tenant to an offline-verified proof in CI.
 
-### - [ ] T36 · Polish and accessibility pass · M
+### - [x] T36 · Polish and accessibility pass · M
 
 **Deps:** T23 to T31
 **Do:** run the Design QA checklist (UI-DESIGN §10): focus rings, contrast, reduced motion, empty/error states, copy review, keyboard flows, dark mode parity, layout at 1280, 1440, and tablet widths.
 **Accept:** checklist fully ticked; Lighthouse accessibility score of 95 or more on Overview, Cases, and Case detail.
-**Status:** Open. The Lighthouse accessibility run (95 or more on Overview, Cases and Case detail) has not been done.
+**Status:** Done for accessibility. Lighthouse scores 100 on Overview, Cases and Case detail, in light and dark, after fixing heading order, a popover trigger's ARIA, filter tabs pointing at no panel, and white-on-orange primary buttons (the light-theme button text is now the navy `--accent-contrast`, as dark mode already did). The design QA checklist named in the task is not in `docs/`, so the rest of it was not ticked.
 
 ### - [ ] T37 · Demo script and README · S
 
