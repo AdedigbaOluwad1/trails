@@ -14,7 +14,7 @@ const scope = scopeFor('ws_demo');
 let db: ReturnType<typeof createTestDb>['db'];
 let caseId: string;
 let otherCaseId: string;
-let now = Date.now();
+const now = Date.now();
 
 beforeEach(async () => {
   ({ db } = createTestDb());
