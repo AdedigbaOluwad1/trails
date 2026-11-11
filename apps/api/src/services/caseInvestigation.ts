@@ -21,6 +21,7 @@ import {
 } from '../db/repos/investigations';
 import { listSteps } from '../db/repos/steps';
 import type { LLMProvider } from '../ai/provider';
+import { emitEvent } from './webhookEvents';
 import { proposeActions } from '../actions/executor';
 import { pinCaseTypeForInvestigation } from './caseTypes';
 import { recordInvestigationCounters, recordQueueError } from './platformCounters';
@@ -128,6 +129,19 @@ export async function investigateCase(
       { db, scope, now },
       { tokens: run.tokensIn + run.tokensOut, latencyMs: now() - startedAt },
     );
+    await emitEvent(
+      { db, scope, masterKey: deps.masterKey, fetch: deps.fetch, now },
+      {
+        type: 'case.decided',
+        caseId,
+        data: {
+          outcome: decision.outcome,
+          confidence: decision.confidence,
+          disposition: policy.disposition,
+        },
+      },
+    );
+
     if (pinned.definition.actions.some((a) => a.on_outcome === decision.outcome)) {
       await proposeActions(
         { db, scope, masterKey: deps.masterKey, fetch: deps.fetch, now },
@@ -162,6 +176,12 @@ export async function investigateCase(
         : { state: 'awaiting_review' },
       now(),
     );
+    if (resolvedNow) {
+      await emitEvent(
+        { db, scope, masterKey: deps.masterKey, fetch: deps.fetch, now },
+        { type: 'case.resolved', caseId, data: { resolved_by: 'agent' } },
+      );
+    }
     return {
       outcome: resolvedNow ? 'resolved' : 'needs_review',
       investigationId: run.investigationId,

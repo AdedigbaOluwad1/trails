@@ -7,6 +7,7 @@ import { HttpError } from '../errors';
 import { caseTypeDefinitionSchema } from '../schemas/caseTypes';
 import { proposeActions, type ExecutorDeps } from '../actions/executor';
 import { stateOf, transitionAction } from '../actions/transitions';
+import { emitEvent } from './webhookEvents';
 import { listSteps } from '../db/repos/steps';
 import { getCaseAction } from '../db/repos/caseActions';
 
@@ -119,6 +120,7 @@ export async function escalateCase(
   if (!canDecide) return;
   await rejectOpenActions(deps, id, `Escalated: ${body.reason}`);
   await updateCase(deps.db, deps.scope, id, { state: 'escalated' }, (deps.now ?? Date.now)());
+  await emitEvent(deps, { type: 'case.escalated', caseId: id, data: { reason: body.reason } });
 }
 
 export async function addNote(deps: DecisionDeps, id: string, note: string) {

@@ -28,6 +28,7 @@ import { caseTypeDefinitionSchema } from '../schemas/caseTypes';
 import { deriveWorkspaceKey, openSecret, secretContext } from '../security/secrets';
 import { bindActionParams, BindingError } from './binding';
 import { deliverSigned } from './delivery';
+import { emitEvent } from '../services/webhookEvents';
 import { evaluateSafety } from './safety';
 import { stateOf, transitionAction } from './transitions';
 
@@ -231,6 +232,7 @@ async function runInternal(
   const resolver = approver === AGENT ? ('agent' as const) : ('analyst' as const);
   if (definition.operation === 'escalate') {
     await updateCase(deps.db, deps.scope, row.id, { state: 'escalated' }, now);
+    await emitEvent(deps, { type: 'case.escalated', caseId: row.id, data: { reason: 'action' } });
   } else if (definition.operation === 'reject') {
     await updateCase(
       deps.db,
@@ -409,6 +411,11 @@ export async function settleCase(deps: ExecutorDeps, caseId: string) {
       { state: 'resolved', resolvedBy: resolver, resolvedAt: now },
       now,
     );
+    await emitEvent(deps, {
+      type: 'case.resolved',
+      caseId,
+      data: { resolved_by: resolver },
+    });
     return;
   }
   if (row.state !== 'awaiting_review') {

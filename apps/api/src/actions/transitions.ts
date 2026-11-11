@@ -12,6 +12,7 @@ import {
   type CaseActionRow,
 } from '../db/repos/caseActions';
 import { HttpError } from '../errors';
+import { emitEvent } from '../services/webhookEvents';
 
 export const TRANSITIONS: Record<ActionState, readonly ActionState[]> = {
   proposed: ['awaiting_approval', 'approved', 'shadow', 'rejected'],
@@ -26,10 +27,18 @@ export const TRANSITIONS: Record<ActionState, readonly ActionState[]> = {
   failed_final: [],
 };
 
+const EVENT_FOR_STATE: Partial<Record<ActionState, string>> = {
+  proposed: 'action.proposed',
+  approved: 'action.approved',
+  sent: 'action.sent',
+};
+
 export interface TransitionContext {
   db: Db;
   scope: Scope;
   now?: () => number;
+  masterKey?: string;
+  fetch?: typeof fetch;
 }
 
 export function stateOf(events: readonly { state: ActionState }[]): ActionState {
@@ -87,6 +96,19 @@ export async function transitionAction(
       throw new HttpError(409, 'invalid_state', 'That action was changed by someone else.');
     }
     throw error;
+  }
+  const type = EVENT_FOR_STATE[to];
+  if (type) {
+    await emitEvent(ctx, {
+      type,
+      caseId: action.caseId,
+      data: {
+        action_id: action.id,
+        action_key: action.actionKey,
+        state: to,
+        payload_hash: action.payloadHash,
+      },
+    });
   }
   return { ...row, workspaceId: ctx.scope.workspaceId };
 }

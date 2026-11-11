@@ -6,7 +6,7 @@ import { actions, caseTypeVersions } from '../db/schema';
 import { getCaseById } from '../db/repos/cases';
 import { listActionEvents } from '../db/repos/caseActions';
 import { listCaseEntries } from '../db/repos/ledger';
-import { webhookEndpoints } from '../db/schema';
+import { webhookDeliveries, webhookEndpoints } from '../db/schema';
 import { deriveWorkspaceKey, sealSecret, secretContext } from '../security/secrets';
 import { verifySignature } from '../services/intakeEndpoints';
 import { approveAction, confirmAction, proposeActions, rejectAction } from './executor';
@@ -342,5 +342,62 @@ describe('action executor', () => {
     expect((await getCaseById(db, DEMO_SCOPE, caseId))?.state).toBe('awaiting_review');
     await confirmAction(executor(), action.id);
     expect((await states(action.id)).at(-1)).toBe('sent');
+  });
+});
+
+describe('outbound events', () => {
+  async function subscribe(events: string[]) {
+    const key = await deriveWorkspaceKey(MASTER, 'ws_demo');
+    const sealed = await sealSecret(key, 'whsec_hooks', secretContext('ws_demo', 'whk_hooks'));
+    await db.insert(webhookEndpoints).values({
+      id: 'whk_hooks',
+      workspaceId: 'ws_demo',
+      name: 'hooks',
+      url: 'https://hooks.example/in',
+      eventsJson: JSON.stringify(events),
+      secretCiphertext: sealed.ciphertext,
+      secretIv: sealed.iv,
+      status: 'active',
+      createdAt: NOW,
+      updatedAt: NOW,
+    });
+  }
+
+  it('signs and records each subscribed event, and skips the others', async () => {
+    open();
+    await subscribe(['action.approved', 'action.sent', 'case.resolved']);
+    const { action } = await investigated();
+    const sent = fakeFetch();
+    await approveAction(executor(sent.fn), action.id, 'tunde@bank.example');
+    const hooks = sent.calls.filter((c) => c.url === 'https://hooks.example/in');
+    expect(hooks.map((c) => c.headers['x-trails-event'])).toEqual([
+      'action.approved',
+      'action.sent',
+      'case.resolved',
+    ]);
+    for (const call of hooks) {
+      expect(
+        await verifySignature('whsec_hooks', call.body, call.headers['x-trails-signature']),
+      ).toBe(true);
+    }
+    const rows = await db.select().from(webhookDeliveries);
+    expect(rows.map((r) => r.status)).toEqual(['delivered', 'delivered', 'delivered']);
+    expect(new Set(rows.map((r) => r.eventId)).size).toBe(3);
+  });
+
+  it('retries a failing receiver and records the failure without breaking the action', async () => {
+    open();
+    await subscribe(['action.sent']);
+    const { action } = await investigated();
+    const calls: string[] = [];
+    const fetchFn = (async (url: string | URL | Request) => {
+      calls.push(String(url));
+      return new Response('{}', { status: String(url).includes('hooks.example') ? 500 : 200 });
+    }) as typeof fetch;
+    await approveAction(executor(fetchFn), action.id, 'tunde@bank.example');
+    expect(calls.filter((u) => u.includes('hooks.example'))).toHaveLength(3);
+    const rows = await db.select().from(webhookDeliveries);
+    expect(rows[0]).toMatchObject({ status: 'failed', attempts: 3, lastStatusCode: 500 });
+    expect((await states(action.id)).at(-1)).toBe('confirmed');
   });
 });

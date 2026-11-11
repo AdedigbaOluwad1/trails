@@ -932,3 +932,11 @@ Pure functions in `apps/api/src/ledger`. No new dependency: SHA-256 and Ed25519 
 - **Reveal** reads one field of the case intake, needs `values.reveal` and a reason, and writes an `access` ledger entry. Tool outputs are stored masked and cannot be revealed.
 - **Admin.** The session role table gives `admin` the permission `actions.decide`, so admins can approve. The task asks for this to be off by default; it changes when R03 replaces the role table.
 - **Demo bank.** It now accepts `POST /v1/actions` (202), and the in-process fetch passes request bodies, so the demo workspace can use `https://demo-bank.example/v1/actions` as a `core_banking` webhook.
+
+## D-106 Outbound events and webhook anchors (I03, L08)
+
+- **Events** (`services/webhookEvents.ts`). `case.decided`, `case.escalated`, `case.resolved` and `action.proposed`, `action.approved`, `action.sent` go to every active endpoint subscribed to them. The body is `{id, type, data}`, signed with the endpoint secret in `x-trails-signature`, with the event id also sent as `idempotency-key`, so delivery is at least once and the receiver can drop repeats. Each delivery is a `webhook_deliveries` row with its attempts and last status. A failing receiver gets three attempts in a row, then the row is marked failed. A failure never fails the case or the action.
+- **Retries run inline**, not through a queue, to keep the demo path short. A queue consumer is the production follow-up.
+- **Anchors** (`ledger/anchors.ts`). The sealer already records a pending `webhook` anchor per block. `sendWebhookAnchors` sends each one as a `ledger.sealed` event carrying the block hash and Merkle root, then records a new anchor row (`confirmed` or `failed`, attempt plus one, the event id as reference) and an `anchor_attempt` ledger entry. Anchor rows are only ever inserted. The minute cron runs it after sealing.
+- **Comparison.** `compareWithAnchors` checks every confirmed block hash against what an outside source holds. A test rewrites a block and its local anchor row together and the comparison still fails, because the endpoint kept the original hash. The source is passed in: the real one is the receiver's own record, which the tamper demo reads from the test endpoint.
+- **Not done.** The optional write-once storage and public timestamp anchors, and a scheduled alert. Nothing is wired to page anyone yet.
