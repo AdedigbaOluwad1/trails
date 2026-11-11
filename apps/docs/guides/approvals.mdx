@@ -1,0 +1,44 @@
+---
+title: Approvals
+description: How an action leaves trails, and who has to say yes.
+---
+
+Some outcomes need something done in your own system, such as reversing a debit. trails turns the outcome into an **action**.
+
+## The lifecycle
+
+<Steps>
+  <Step title="Proposed">
+    The action is created from the decision and waits under **Approvals**.
+  </Step>
+  <Step title="Approved or rejected">An analyst approves it, or rejects it with a reason.</Step>
+  <Step title="Sent">
+    trails delivers it to your action webhook, signed, with the action id as the idempotency key.
+  </Step>
+  <Step title="Confirmed">
+    A read tool checks that the change happened. The case closes once it is confirmed.
+  </Step>
+</Steps>
+
+In the queue, focus a card and press `A` to approve or `R` to reject.
+
+## Shadow mode
+
+Shadow mode is on first. While it is on, trails investigates and proposes but nothing is sent, and the **Shadow log** shows what it would have done. Turn it off under **Safety** when you trust the results.
+
+## Auto-execution
+
+A business can allow some actions to run without a person, inside strict limits. Both `auto_resolve_enabled` and `auto_execute_enabled` start off, and daily limits on amount and on the number of actions apply. A kill switch stops everything.
+
+Changes to the safety switches are proposals and are logged.
+
+## Receiving actions
+
+Your system receives a signed JSON `POST` with these headers:
+
+| Header               | Value                                                                               |
+| -------------------- | ----------------------------------------------------------------------------------- |
+| `x-trails-event`     | The event type, such as `action.sent`                                               |
+| `x-trails-event-id`  | A unique id for the event                                                           |
+| `idempotency-key`    | The same id. Use it so a retry does nothing twice                                   |
+| `x-trails-signature` | `sha256=` plus the HMAC-SHA256 of the raw body, using the endpoint's signing secret |

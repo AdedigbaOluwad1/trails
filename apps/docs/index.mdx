@@ -1,0 +1,58 @@
+---
+title: Introduction
+description: trails investigates disputed and failed transactions, cites its evidence, lets rules decide, and records every step in a ledger anyone can verify.
+---
+
+trails investigates disputed and failed transactions for a business, using the read APIs the business already has. It works out what happened, cites the evidence it found, lets deterministic rules decide what happens next, and records every step in a ledger that anyone can verify.
+
+## How a case moves
+
+<Steps>
+  <Step title="A case arrives">
+    Through the API, a mapped provider webhook, a form or a CSV file. See [Sending
+    cases](/guides/sending-cases).
+  </Step>
+  <Step title="The investigator looks things up">
+    It calls the business's read tools through a gateway that only reads, masks personal data and
+    wraps everything the model sees as untrusted.
+  </Step>
+  <Step title="The model proposes a decision">
+    It submits an outcome, a confidence and cited evidence. Evidence that cannot be checked sends
+    the case to a person.
+  </Step>
+  <Step title="Rules decide">
+    The rules, not the model, decide whether the case resolves itself or goes to a person. See
+    [Rules](/guides/rules).
+  </Step>
+  <Step title="A person approves what leaves the building">
+    Where an outcome needs something done, such as a reversal, trails produces an action. A person
+    approves it and it is delivered to the business's own system by signed webhook. See
+    [Approvals](/guides/approvals).
+  </Step>
+  <Step title="Everything is recorded">
+    Every step goes into a hash-linked, signed ledger. An auditor can check a case offline. See [The
+    ledger](/guides/ledger).
+  </Step>
+</Steps>
+
+## Rules that always apply
+
+- Tools can only read. The model cannot trigger an action.
+- Free text from customers, merchants and tool output is untrusted and never treated as an instruction.
+- Money is integer minor units, never floats.
+- Personal data is masked before it reaches a model or a log.
+- The ledger is append-only and tamper-evident. It is not a blockchain and does not claim to be unbreakable.
+- Auto-resolve and auto-execution are off until a business turns them on, and shadow mode comes first.
+
+## Works with any model
+
+trails talks to any OpenAI-compatible endpoint, so you can use a hosted model or run one on your own hardware.
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    From a new workspace to a verified proof.
+  </Card>
+  <Card title="Send your first case" icon="paper-plane" href="/guides/sending-cases">
+    The three ways a case gets in.
+  </Card>
+</CardGroup>

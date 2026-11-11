@@ -1,0 +1,36 @@
+---
+title: Settings
+description: Model, API keys, webhooks and break glass for a workspace.
+---
+
+## Model
+
+Choose which AI profile the workspace uses, hosted or on-premise, and test the connection. The model is configuration, never hard-coded. Any OpenAI-compatible endpoint works.
+
+## API keys
+
+Admins create keys that let your systems open cases. The secret is shown once. See [Direct API](/guides/api-and-keys).
+
+## Webhooks
+
+An outbound endpoint receives events from trails. Each is signed in `x-trails-signature` (`sha256=` plus the HMAC-SHA256 of the raw body) with a secret shown once, and has an event list you choose from:
+
+| Event             | When                                |
+| ----------------- | ----------------------------------- |
+| `case.decided`    | The investigator reached a decision |
+| `case.escalated`  | A case went to a person             |
+| `case.resolved`   | A case closed                       |
+| `action.proposed` | An action is waiting for approval   |
+| `action.approved` | An action was approved              |
+| `action.sent`     | An action was delivered             |
+| `ledger.sealed`   | A block was signed                  |
+
+Each endpoint shows recent deliveries with their status, so you can see failures. Deliveries are retried.
+
+## Break glass
+
+An admin can grant the platform team time-limited access to one named case, for support. Every read under a grant is logged to your workspace.
+
+## Safety
+
+Safety switches live on their own page: auto-resolve, auto-execute, shadow mode and the kill switch, plus daily limits. See [Approvals](/guides/approvals).

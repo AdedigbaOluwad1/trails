@@ -1,0 +1,26 @@
+---
+title: Sending cases
+description: The three ways a case reaches trails, and how to choose between them.
+---
+
+A case always belongs to one case type, and its details must fit that case type's intake fields (see [Case types](/guides/case-types)). Every entry point checks the same schema, refuses unknown fields and reports each problem by field name.
+
+| Entry point                                   | Use it when                                     | How it signs in                          |
+| --------------------------------------------- | ----------------------------------------------- | ---------------------------------------- |
+| [Direct API](/guides/api-and-keys)            | Your own system opens the case                  | A workspace API key as a bearer token    |
+| [Provider webhook](/guides/provider-webhooks) | A payment provider or CRM posts its own payload | An HMAC signature of the raw body        |
+| [CSV import](/guides/csv-import)              | An admin loads a backlog or a batch             | An admin session in the dashboard or API |
+
+Staff can also open a case by hand in the dashboard. That is a convenience, not an integration path.
+
+## Duplicates
+
+Each entry point has a way to make sure the same event never opens two cases:
+
+- The direct API requires an `Idempotency-Key` header. Repeating it returns the first case.
+- A provider webhook can read an idempotency value from the payload. Without one, trails hashes the body, so an identical delivery returns the first case.
+- A CSV row is matched by its case type and its mapped values, so loading the same file twice creates nothing new.
+
+## What comes back
+
+A created case returns its `id`, its `state`, its `due_at` time and `created: true`. A repeat returns the same body with `created: false`.

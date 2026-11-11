@@ -21,7 +21,9 @@
     "db:reset:local": "pnpm --filter api db:reset:local",
     "openapi:export": "pnpm --filter api openapi:export",
     "tamper-demo": "pnpm --filter api exec tsx ../../scripts/tamper-demo.ts",
-    "deploy": "pnpm --filter web build:prod && pnpm --filter api deploy:prepare && pnpm --filter api deploy:release"
+    "deploy": "pnpm --filter web build:prod && pnpm --filter api deploy:prepare && pnpm --filter api deploy:release",
+    "docs:sync": "node apps/docs/scripts/sync-openapi.mjs",
+    "docs:dev": "pnpm docs:sync && cd apps/docs && pnpm dlx mint dev"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -1,0 +1,43 @@
+---
+title: Case types and intake fields
+description: Describe what a case looks like, which tools may be used and what outcomes are possible.
+---
+
+A case type is the definition of one kind of case. It holds:
+
+- **Basics.** A name, the investigator's instructions and a deadline (`sla_hours`).
+- **Intake.** The fields a case carries.
+- **Tools.** The read tools an investigator may use.
+- **Outcomes.** The decisions it can reach, each marked auto-eligible or not.
+- **Rules.** What decides whether a person must look. See [Rules](/guides/rules).
+
+Case types are versioned. Saving a change creates a new version, and the version a case was investigated under is kept with it.
+
+## Start from a pack
+
+A pack creates the tools and the case type together. The built-in packs are:
+
+| Pack                   | For                                                  |
+| ---------------------- | ---------------------------------------------------- |
+| `failed-withdrawal`    | A failed withdrawal or a disputed charge             |
+| `payment-not-credited` | A payment that left the customer but has not arrived |
+| `chargeback-response`  | Preparing a response to a card chargeback            |
+
+Import one under **Case types**, then change anything you like.
+
+## Intake fields
+
+Each field has a key, a label and a type.
+
+| Type          | Holds                                                           |
+| ------------- | --------------------------------------------------------------- |
+| `string`      | Text, optionally with a pattern and a maximum length            |
+| `integer`     | A whole number                                                  |
+| `money_minor` | An amount in integer minor units, such as kobo. Never a decimal |
+| `boolean`     | True or false                                                   |
+| `date`        | A date                                                          |
+| `enum`        | One of a list of allowed values                                 |
+
+A field can be optional, can be marked **sensitive** (it is masked in views and in what the model sees) and can be marked **free text**. Free text from customers or merchants is always treated as untrusted and is never read as an instruction.
+
+A case type also names its **amount field** and its **reference field**, so lists can show an amount and a reference.

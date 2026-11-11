@@ -992,3 +992,9 @@ Pure functions in `apps/api/src/ledger`. No new dependency: SHA-256 and Ed25519 
 ## D-113 No sample-data mode in the dashboard (W10)
 
 - `VITE_MOCK` is removed. The dashboard always talks to the API. The mock handlers and seed remain under `app/mocks` as fixtures for tests only, and `contract.test.ts` keeps them matching the generated client.
+
+## D-114 Product documentation on Mintlify
+
+- The customer-facing documentation lives in `apps/docs` as Mintlify MDX and a `docs.json`. It is a hosted service, so it adds no package to the repo; `pnpm docs:dev` runs the `mint` CLI through `pnpm dlx`.
+- The API reference is generated from `apps/api/openapi.json`, copied in by `pnpm docs:sync`. The in-app playground is off, since a workspace is not at a fixed public URL.
+- The internal documents in `docs/` stay as they are and are not published.

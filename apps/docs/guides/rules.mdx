@@ -1,0 +1,53 @@
+---
+title: Rules and the policy engine
+description: Deterministic rules, not the model, decide what happens to a case.
+---
+
+The model proposes an outcome with a confidence and cited evidence. A deterministic engine then decides the **disposition**:
+
+- `auto_resolve`: the case can go ahead without a person.
+- `needs_review`: a person must look.
+
+## Rules
+
+A case type has an ordered list of rules. Each has an id, a condition and an outcome with a reason. The first rule that matches decides. If none match, the default applies.
+
+A condition compares facts:
+
+| Operator                 | Meaning                          |
+| ------------------------ | -------------------------------- |
+| `eq`, `neq`              | Equal, not equal                 |
+| `gt`, `gte`, `lt`, `lte` | Numeric comparisons              |
+| `in`                     | One of a list of up to 50 values |
+| `all`, `any`, `not`      | Combine conditions               |
+
+Facts come from four places: `case.` (intake values), `decision.` (such as `decision.confidence`), `evidence.` and `tool.` (values returned by a tool).
+
+```json
+{
+  "id": "large_amount",
+  "when": {
+    "all": [
+      { "fact": "case.amount_minor", "gte": 50000000 },
+      { "fact": "decision.confidence", "lt": 0.9 }
+    ]
+  },
+  "then": { "disposition": "needs_review", "reason": "large_and_unsure" }
+}
+```
+
+## Guardrails
+
+Whatever the rules say, a case is sent to a person when any of these hold:
+
+| Guardrail                   | Why                                            |
+| --------------------------- | ---------------------------------------------- |
+| `invalid_evidence`          | The evidence the model cited cannot be checked |
+| `outcome_not_auto_eligible` | The outcome is not marked auto-eligible        |
+| `recommend_only_workspace`  | The workspace is set to recommend only         |
+| `shadow_workspace`          | Shadow mode is on                              |
+| `required_tool_red`         | A tool the case type requires is failing       |
+
+## Simulate
+
+Use the simulator to run a rule set against sample facts before saving it. Each result shows which rules matched and why.

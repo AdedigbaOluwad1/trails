@@ -1,0 +1,56 @@
+---
+title: Quickstart
+description: Go from a new workspace to a case with a proof you can check offline.
+---
+
+This is the shortest path through the product. It assumes trails is running (see [Self-hosting](/guides/self-hosting)).
+
+<Steps>
+  <Step title="Create a workspace">
+    A platform operator opens the platform console, creates a workspace and names its first admin. The console shows that admin's one-time password once.
+  </Step>
+  <Step title="Sign in and choose a password">
+    The admin signs in with their email and the one-time password, chooses their own password and sets up an authenticator app. See [Roles, sign-in and MFA](/guides/roles-and-sign-in).
+  </Step>
+  <Step title="Import a pack">
+    Under **Case types**, import a pack. A pack creates the tools and the case type together. The built-in packs are `failed-withdrawal`, `payment-not-credited` and `chargeback-response`.
+  </Step>
+  <Step title="Point trails at your systems">
+    Under **Connections**, add the host your read APIs live on, with its credential. See [Tools and connections](/guides/tools-and-connections).
+  </Step>
+  <Step title="Add your webhooks">
+    Under **Settings**, add an endpoint that receives approved actions, and optionally one for `ledger.sealed` events. See [Settings](/guides/settings).
+  </Step>
+  <Step title="Send a case">
+    Create an API key under **Settings** and post a case.
+
+    ```bash
+    curl -X POST https://YOUR-HOST/api/v1/cases \
+      -H "Authorization: Bearer trk_your_key" \
+      -H "Content-Type: application/json" \
+      -H "Idempotency-Key: dispute-1001" \
+      -d '{
+        "case_type": "failed-withdrawal",
+        "external_ref": "dispute-1001",
+        "intake": {
+          "transaction_id": "txn_123",
+          "customer_id": "cus_456",
+          "amount_minor": 2500000,
+          "reason_code": "failed_transfer"
+        }
+      }'
+    ```
+
+  </Step>
+  <Step title="Review and approve">
+    The investigator runs. If an action is needed, it waits under **Approvals** until an analyst approves it.
+  </Step>
+  <Step title="Download the proof">
+    Open the case and download its proof bundle, then check it offline. See [The ledger](/guides/ledger).
+  </Step>
+</Steps>
+
+<Note>
+  The intake fields above belong to the pack's case type. Yours are whatever your case type defines.
+  See [Case types](/guides/case-types).
+</Note>

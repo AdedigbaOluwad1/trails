@@ -1,0 +1,39 @@
+---
+title: CSV import
+description: Load a backlog of cases from a spreadsheet export.
+---
+
+An admin can create many cases from one CSV file.
+
+```bash
+curl -X POST https://YOUR-HOST/api/v1/cases/import-csv \
+  -H "Content-Type: application/json" \
+  -H "Cookie: trails_session=..." \
+  -d '{
+    "case_type": "failed-withdrawal",
+    "csv": "transaction_id,customer_id,amount_minor,reason_code\ntxn_1,cus_1,250000,duplicate\n",
+    "column_map": {}
+  }'
+```
+
+| Field        | Notes                                                                                                                                                             |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `case_type`  | The case type every row uses                                                                                                                                      |
+| `csv`        | The file contents, with a header row. Up to 2,000,000 characters and 1,000 data rows                                                                              |
+| `column_map` | Optional. Maps an intake field to a differently named column, for example `{ "transaction_id": "Txn ref" }`. Unmapped fields look for a column with the same name |
+
+## Result
+
+```json
+{
+  "created": 18,
+  "duplicates": 1,
+  "rejected": [{ "row": 7, "message": "Use one of the allowed values." }]
+}
+```
+
+- `created` is the number of new cases.
+- `duplicates` counts rows that match an earlier case with the same values.
+- `rejected` lists each bad row. Row numbers count the header as row 1, so the first data row is row 2.
+
+Good rows are created even if others are rejected, so you can fix the rejected rows and load them again.

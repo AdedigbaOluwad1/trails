@@ -103,6 +103,10 @@ packages/shared/  Enums, constants and money helpers shared by both apps
 | [`docs/TASKS.md`](docs/TASKS.md)                   | Task map. Each person's tasks are in `docs/tasks/`    |
 | [`docs/DECISIONS.md`](docs/DECISIONS.md)           | Deliberate choices and deviations, with reasons       |
 
+## Product documentation
+
+The product documentation for customers lives in `apps/docs` and is built with Mintlify. It has guides and an API reference generated from `openapi.json`. Run `pnpm docs:dev` to preview it locally. After changing an API route, run `pnpm openapi:export` and `pnpm docs:sync` so the reference stays current. To publish it, connect the repository in the Mintlify dashboard and set the docs directory to `apps/docs`.
+
 ## Contributing
 
 Branches, commit messages, pull requests and formatting are in [`CONTRIBUTING.md`](CONTRIBUTING.md). Read it before your first commit.
@@ -272,6 +276,8 @@ To start over, stop the app and run `pnpm db:reset:local`. It clears the local d
 | `pnpm --filter web api:generate` | Regenerates the typed API client from `openapi.json`                      |
 | `pnpm --filter web icons:check`  | Confirms every icon name used in the app exists                           |
 | `pnpm --filter web icons:build`  | Builds the offline icon bundle                                            |
+| `pnpm docs:dev`                  | Previews the product documentation site (see Product documentation)       |
+| `pnpm docs:sync`                 | Copies `openapi.json` into the documentation site                         |
 | `pnpm tamper-demo`               | Changes a stored value and shows the ledger check and the anchor catch it |
 | `pnpm run deploy`                | Builds the dashboard and deploys everything (see Deploying)               |
 
