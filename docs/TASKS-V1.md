@@ -310,12 +310,12 @@ Spec references (`§n`) point to `docs/SPEC.md`. UI tasks also follow `docs/UI-D
 **Accept:** checklist fully ticked; Lighthouse accessibility score of 95 or more on Overview, Cases, and Case detail.
 **Status:** Done for accessibility. Lighthouse scores 100 on Overview, Cases and Case detail, in light and dark, after fixing heading order, a popover trigger's ARIA, filter tabs pointing at no panel, and white-on-orange primary buttons (the light-theme button text is now the navy `--accent-contrast`, as dark mode already did). The design QA checklist named in the task is not in `docs/`, so the rest of it was not ticked.
 
-### - [ ] T37 · Demo script and README · S
+### - [x] T37 · Demo script and README · S
 
 **Deps:** T34
 **Do:** run the committed `README.md` steps on a clean clone and fix any drift (rule 17 in `CLAUDE.md`: plain human voice, no mention of AI tooling, `CLAUDE.md` or `docs/`); add a simple architecture diagram to the README; write the 3-minute run of show in `docs/DEMO.md` (local only): queue, batch run, auto-resolved failed transfer, escalated unauthorised payment, model swap hosted to on-prem, audit verify, metrics.
 **Accept:** a new machine can go from clone to running demo using only the README.
-**Status:** Open. The README has not been checked on a clean clone, has no architecture diagram, and `docs/DEMO.md` was never written. The demo it described no longer exists (D-109), so rewrite the run of show for a real client.
+**Status:** Done. The README steps were run on a fresh clone, which found two gaps that are now fixed: missing sign-in settings in the example, and `pnpm dev` failing until the web app was built. The README has an architecture diagram, and the run of show is in `docs/DEMO.md` (local only, in `.gitignore`), written for a real client rather than the removed demo.
 
 ---
 

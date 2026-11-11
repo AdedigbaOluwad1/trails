@@ -28,3 +28,6 @@ coverage/
 # Generated at deploy time
 wrangler.deploy.json
 secrets.deploy.json
+
+# Local run of show
+docs/DEMO.md
