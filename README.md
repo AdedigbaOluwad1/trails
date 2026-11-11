@@ -115,8 +115,6 @@ The interface is built from one design system, documented as a gallery inside th
 - Type is Figtree for the interface, Geist Mono for IDs and hashes, and Nunito for the wordmark.
 - Every screen has loading, empty and error states, and every control works from the keyboard.
 
-trails is a prototype. The Access name and wordmark shown in the interface belong to Access Bank, and nothing here is an official Access Bank product.
-
 ## Requirements
 
 - Node.js 20 or newer

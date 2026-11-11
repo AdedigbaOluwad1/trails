@@ -56,7 +56,7 @@ export const CONCEPTS: readonly Concept[] = [
     name: 'E · Bands',
     idea: 'One diamond cut into three bands, the way light passes across it in the loader.',
     fits: 'Strongest silhouette, and the orange sweep crosses each band in turn.',
-    watch: 'Reads as a rotated menu icon, and a bare diamond is Access territory.',
+    watch: 'Reads as a rotated menu icon.',
     Mark: BandsMark,
   },
   {

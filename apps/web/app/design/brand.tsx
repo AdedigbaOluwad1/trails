@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AppLoading } from '~/components/app-loading';
 import { TrailLogo } from '~/components/brand-logo';
-import { BrandMark, BrandTile, AccessWordmark, Lockup, Wordmark } from '~/components/brand-mark';
+import { BrandMark, BrandTile, Lockup, Wordmark } from '~/components/brand-mark';
 import { Button } from '~/components/ui/button';
 import { StageProgress } from '~/components/ui/stage-progress';
 import { cn } from '~/lib/cn';
@@ -33,21 +33,17 @@ export function Brand() {
     <DesignSection
       id="brand"
       title="Brand"
-      description="trails is a sub-brand of Access. Blue carries action and identity. Orange is the signal: light moving along the trail."
+      description="Blue carries action and identity. Orange is the signal: light moving along the trail."
     >
       <Specimen title="Wordmark and lockup" description="Lowercase, weight 800, tight tracking.">
         <div className="flex flex-wrap items-center gap-10">
           <Wordmark size={56} />
           <TrailLogo className="h-16" />
           <Lockup size={32} />
-          <Lockup size={32} byline={<AccessWordmark />} />
         </div>
       </Specimen>
 
-      <Specimen
-        title="Mark and tile"
-        description="The placeholder mark is neutral geometry. Swap in the official Access mark from the brand pack."
-      >
+      <Specimen title="Mark and tile" description="The trails mark: two linked diamonds.">
         <BrandMark size={72} className="text-brand" />
         <BrandTile size={72} />
         <BrandTile size={40} />

@@ -712,7 +712,6 @@ Full detail and sources in `docs/BUSINESS-MODEL.md`. Everything marked as an ass
 - **Pricing hypothesis:** a platform fee plus a per-investigated-case charge, benchmarked against per-outcome pricing elsewhere (Intercom Fin is reported at $0.99 per outcome). All numbers are placeholders.
 - **Pilot:** shadow mode, read-only credentials, 30 days, measuring agreement with analysts, time saved and breaches avoided.
 - **Honesty about the regulatory facts:** the 72-hour window for transfers and POS comes from a 2020 CBN circular as reported by the press. The 24-hour figure applies to on-us ATM manual reversals. The 2025 ATM guidelines are a draft. A reported ₦100,000-per-day fine after 72 hours has not been checked against a primary text. Do not put any of these in a pitch without checking the source.
-- **Access Bank.** The prototype was built for the Access Bank Tech Forge hackathon. The interface still carries Access colours and wordmark as a prototype and says it is not an official Access Bank product. Use neutral branding before showing any other customer.
 
 ---
 

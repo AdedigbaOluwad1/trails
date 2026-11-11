@@ -1,4 +1,4 @@
-import { AccessWordmark, Lockup } from '~/components/brand-mark';
+import { Lockup } from '~/components/brand-mark';
 import { Button } from '~/components/ui/button';
 import { DesignSection, Specimen } from '~/design/specimen';
 import { cn } from '~/lib/cn';
@@ -73,7 +73,7 @@ function ConceptCard({
         <span className="ml-2">
           <Mark size={48} animated />
         </span>
-        <Lockup Mark={Mark} size={18} byline={<AccessWordmark />} className="ml-auto" />
+        <Lockup Mark={Mark} size={18} className="ml-auto" />
       </div>
 
       <dl className="flex flex-col gap-2 border-t border-border pt-4 text-small">
