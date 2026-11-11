@@ -161,11 +161,10 @@ Any other OpenAI-compatible endpoint also works. Add it as a profile with its ow
 ### 4. Set up the local database
 
 ```bash
-pnpm db:migrate:local
-pnpm db:seed
+pnpm db:reset:local
 ```
 
-The seed script creates synthetic customers, merchants, transactions and 40 demo disputes. No real data is involved.
+This clears the local database and applies the migrations. It adds no data. The first admin is created on the first sign-in from `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `apps/api/.dev.vars`.
 
 ### 5. Start the app
 
@@ -176,12 +175,23 @@ pnpm dev
 - Dashboard: http://localhost:5173
 - API: http://localhost:8787/api/v1 (health check at `/api/v1/health`)
 
-### 6. Try it
+Open the dashboard, choose **Have a password? Sign in with your email**, and use `ADMIN_EMAIL` and `ADMIN_PASSWORD`. That opens the platform console at `/platform`.
 
-1. Open Settings and press Test connection on the active AI profile.
-2. Sign in with a staff ID from the seeded team (the sign-in screen lists them; `100001` is an admin). Then go to Cases and use Submit demo cases.
-3. Watch the cases move from Queued to Investigating to Resolved or Needs review.
-4. Open a case to see the reasoning trace, the cited evidence and the draft customer message.
+To onboard a client, create a workspace there and name its first admin. The console shows that admin's one-time password once. They sign in with their email and that password, then invite their own team from **Team**, which shows each person's one-time password the same way. The first time anyone signs in with a one-time password they are asked to choose their own. Anyone can change theirs from the account menu. An admin can reset a teammate's from **Team**, and the platform admin can reset a workspace admin's from the tenant list.
+
+### Walkthrough: from a new tenant to a proof
+
+The whole path is also written as a test, `apps/api/src/e2e.test.ts`, which you can run with `pnpm --filter api exec vitest run src/e2e.test.ts`. By hand, it goes like this:
+
+1. A platform operator creates a workspace and names its first admin (`POST /platform/tenants`). The admin signs in with their own identity.
+2. The admin turns shadow mode off (`PATCH /settings/safety`) and imports a pack (`POST /packs/payment-not-credited/import`). That creates the tools and the case type.
+3. The admin adds two webhook endpoints under Settings: one called `core_banking` that receives approved actions, and one that receives `ledger.sealed` events for anchoring.
+4. The admin creates an intake endpoint that maps the provider payload to the case fields. The provider posts a signed payload to it and a case is created.
+5. The agent investigates, cites its evidence and proposes an outcome. The rules decide whether it can go ahead, and the action waits in the approval queue (`GET /approvals`).
+6. An analyst approves the action. It is delivered to `core_banking` with the action id as the idempotency key, and the case closes once the delivery is confirmed.
+7. The sealer signs a block and sends its hash to the anchor endpoint.
+8. Download the proof for the case (`GET /cases/{id}/proof`) and check it offline with `node scripts/verify-ledger.mjs bundle.json`.
+9. Change one stored value and `GET /ledger/verify` fails at that entry.
 
 ### Look around without the API
 
@@ -203,6 +213,11 @@ To start over, stop the app and run `pnpm db:reset:local`. It clears the local d
 | --------------------------------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `AUTH_MODE`                                               | Yes                      | `dev` skips Cloudflare Access: the dashboard signs in by staff ID, and API calls without one run as `dev@local` (an admin). `wrangler.jsonc` defaults to `access`, so local use needs `dev` in `.dev.vars`. `access` verifies Cloudflare Access tokens.                                                                                                             |
 | `ADMIN_EMAILS`                                            | With `access`            | Comma-separated emails. The first person in this list to sign in becomes the first admin, but only while the team is empty. After that the team is managed in the app. Ignored in `dev` mode.                                                                                                                                                                       |
+| `PLATFORM_OPERATORS`                                      | No                       | Comma-separated emails allowed to use the `/platform` routes. In `dev` mode send `x-dev-user` and `x-platform-mfa: 000000` with each platform request.                                                                                                                                                                                                              |
+| `ADMIN_EMAIL`                                             | No                       | The platform admin for password sign-in. Created the first time anyone signs in, with `ADMIN_PASSWORD` stored as a salted hash. Changing `ADMIN_PASSWORD` later does not change an existing password.                                                                                                                                                               |
+| `ADMIN_PASSWORD`                                          | No                       | The first password for `ADMIN_EMAIL`. Set it as a Worker secret in production.                                                                                                                                                                                                                                                                                      |
+| `SESSION_SECRET`                                          | With password sign-in    | Signs the session cookie. At least 32 random characters. Set it as a Worker secret in production.                                                                                                                                                                                                                                                                   |
+| `PLATFORM_MFA_ENFORCED_BY_ACCESS`                         | With `access`            | Set to `true` once your Access policy requires MFA. Platform routes refuse sign-in until it is.                                                                                                                                                                                                                                                                     |
 | `ACCESS_TEAM_DOMAIN`                                      | When `access`            | Your Cloudflare Access team domain, for example `your-team.cloudflareaccess.com`.                                                                                                                                                                                                                                                                                   |
 | `ACCESS_AUD`                                              | When `access`            | The application audience tag from your Access application.                                                                                                                                                                                                                                                                                                          |
 | `INVESTIGATE_INLINE`                                      | No                       | `true` runs investigations inside the Worker. `false` sends them through Cloudflare Queues. Use `true` for local work.                                                                                                                                                                                                                                              |
@@ -223,42 +238,23 @@ To start over, stop the app and run `pnpm db:reset:local`. It clears the local d
 
 ## Commands
 
-| Command                          | What it does                                                        |
-| -------------------------------- | ------------------------------------------------------------------- |
-| `pnpm dev`                       | Runs the API and the dashboard together                             |
-| `pnpm typecheck`                 | Type-checks every package                                           |
-| `pnpm lint`                      | Runs ESLint                                                         |
-| `pnpm test`                      | Runs the unit and route tests                                       |
-| `pnpm db:migrate:local`          | Applies database migrations to the local database                   |
-| `pnpm --filter api db:generate`  | Generates a new migration after you change `schema.ts`              |
-| `pnpm db:seed`                   | Seeds synthetic data and demo disputes                              |
-| `pnpm db:reset:local`            | Clears the local database, migrates it and seeds it again           |
-| `pnpm --filter api db:seed:sql`  | Writes the seed as SQL for a remote database, without the demo team |
-| `pnpm openapi:export`            | Writes `apps/api/openapi.json`                                      |
-| `pnpm --filter web api:generate` | Regenerates the typed API client from `openapi.json`                |
-| `pnpm --filter web icons:check`  | Confirms every icon name used in the app exists                     |
-| `pnpm --filter web icons:build`  | Builds the offline icon bundle                                      |
-| `pnpm eval`                      | Runs the seeded demo disputes through the agent and prints accuracy |
-| `pnpm run deploy`                | Builds the dashboard and deploys everything (see Deploying)         |
+| Command                          | What it does                                                              |
+| -------------------------------- | ------------------------------------------------------------------------- |
+| `pnpm dev`                       | Runs the API and the dashboard together                                   |
+| `pnpm typecheck`                 | Type-checks every package                                                 |
+| `pnpm lint`                      | Runs ESLint                                                               |
+| `pnpm test`                      | Runs the unit and route tests                                             |
+| `pnpm db:migrate:local`          | Applies database migrations to the local database                         |
+| `pnpm --filter api db:generate`  | Generates a new migration after you change `schema.ts`                    |
+| `pnpm db:reset:local`            | Clears the local database and migrates it                                 |
+| `pnpm openapi:export`            | Writes `apps/api/openapi.json`                                            |
+| `pnpm --filter web api:generate` | Regenerates the typed API client from `openapi.json`                      |
+| `pnpm --filter web icons:check`  | Confirms every icon name used in the app exists                           |
+| `pnpm --filter web icons:build`  | Builds the offline icon bundle                                            |
+| `pnpm tamper-demo`               | Changes a stored value and shows the ledger check and the anchor catch it |
+| `pnpm run deploy`                | Builds the dashboard and deploys everything (see Deploying)               |
 
 After changing an API route or schema, run `pnpm openapi:export` and then `pnpm --filter web api:generate`.
-
-## Evaluating a model
-
-With the app running:
-
-```bash
-pnpm eval
-pnpm eval --profile onprem
-```
-
-The eval submits all 40 demo cases, waits for them to finish, and prints a report: classification accuracy, how often the policy engine reached the expected outcome, how long investigations took, how often the cited evidence checked out, a table per scenario, and every case that missed.
-
-- `--profile <name>` switches the active AI profile for the run and puts the previous one back afterwards.
-- It talks to `http://localhost:8787` by default. Set `API_URL` to point somewhere else, and pass `--header "Name: value"` (repeatable) if the API needs extra headers.
-- It uses up the demo cases. A second run reports on the same cases instead of creating new ones; run `pnpm db:reset:local` to start from a clean set.
-- Exit code 0 means the targets were met (classification and disposition at least 90%, evidence validity 100%), 1 means they were not, and 2 means the run itself failed.
-- A full run sends 40 investigations to the model. With inline processing (`INVESTIGATE_INLINE=true`) at most three run at a time, which keeps hosted models from rate limiting you. Expect it to take a while on a large hosted model.
 
 ## Deploying to Cloudflare
 
@@ -318,30 +314,6 @@ People sign in through Cloudflare Access. The Worker checks the signed token Acc
 Roles: an admin can do everything, an analyst can act on cases, and a viewer can read cases and the audit log. Admins cannot change or suspend themselves, and the last active admin cannot be removed. Suspending someone blocks their next request. Every change is written to the access log in Audit.
 
 If someone gets through Access but is not on the team, they see a message asking them to contact an admin. Service tokens are not supported for the dashboard API because they carry no email.
-
-### Loading demo data (optional, manual)
-
-Deploys never touch your data. To load the synthetic demo cases into the deployed database, run this once from your machine, with the token and account ID in your environment:
-
-```bash
-export CLOUDFLARE_API_TOKEN=...   # the token from step 1
-export CLOUDFLARE_ACCOUNT_ID=...
-pnpm --filter api deploy:prepare
-pnpm --filter api db:seed:sql
-pnpm --filter api exec wrangler d1 execute DB --remote --config wrangler.deploy.json --file .wrangler/seed.sql
-```
-
-The `deploy:prepare` step is needed even if the workflow already deployed the app. The workflow generates `wrangler.deploy.json` on its own runner, so it does not exist on your machine, and the database ID in `wrangler.jsonc` is only a placeholder. Running `deploy:prepare` writes the real ID into a local `wrangler.deploy.json`.
-
-This adds fake customers, merchants, transactions and demo cases on top of whatever is there, so use it on a fresh database only. It does not add any staff, so it never gets in the way of setting up your real first admin. (Add `--with-team` to `db:seed:sql` if you want the demo team too, but only on a throwaway database.) There is no in-app reset. To start over, delete the D1 database in the Cloudflare dashboard and push again.
-
-### Deploying by hand
-
-`pnpm run deploy` does the same as the workflow from your machine. It needs the same values in your environment as the table above (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` and so on). Note the `run`: plain `pnpm deploy` is a different, built-in pnpm command.
-
-### Rolling back
-
-Each deploy is a version in Cloudflare. In the dashboard open the Worker, Deployments, and roll back to an earlier version. Database migrations are not rolled back.
 
 ## Running a model on-premise
 

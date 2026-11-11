@@ -6,12 +6,10 @@ import {
   useLocation,
   useNavigate,
   useRouteError,
-  useSearchParams,
 } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { CommandPalette, type PaletteItem } from '~/components/command-palette';
-import { DemoDrawer } from '~/components/demo-drawer';
 import { Sidebar, type SidebarItem } from '~/components/shell/sidebar';
 import type { ProviderTestResult } from '~/components/provider-pill';
 import { Topbar } from '~/components/shell/topbar';
@@ -22,7 +20,7 @@ import { useTheme } from '~/lib/theme';
 import { TYPE_ICONS, TYPE_LABELS } from '~/lib/labels';
 import { formatNaira } from '@trails/shared';
 import { shortId } from '~/lib/format';
-import { getSession } from '~/api/generated/session/session';
+import { adminLogout, getSession } from '~/api/generated/session/session';
 import { useListApprovals } from '~/api/generated/approvals/approvals';
 import {
   keys,
@@ -33,7 +31,13 @@ import {
   useTestProfile,
 } from '~/api/hooks';
 import { queryClient } from '~/lib/query-client';
-import { ACCESS_LOGOUT_URL, clearDevUser, getDevUser } from '~/lib/session';
+import {
+  ACCESS_LOGOUT_URL,
+  clearDevUser,
+  getDevUser,
+  hasAdminSession,
+  markAdminSession,
+} from '~/lib/session';
 import { usePermissions } from '~/lib/use-permissions';
 import { allowedAt, entryForPath, navFor } from '~/lib/nav';
 import { Forbidden } from '~/components/forbidden';
@@ -47,17 +51,19 @@ export function noticeFor(error: ApiError) {
 }
 
 export async function clientLoader() {
-  if (import.meta.env.DEV && !getDevUser()) return redirect(paths.login);
+  if (import.meta.env.DEV && !getDevUser() && !hasAdminSession()) return redirect(paths.login);
   try {
     const session = await queryClient.fetchQuery({
       queryKey: keys.session,
       queryFn: () => getSession(),
       staleTime: 30_000,
     });
+    if (session.must_change_password) return redirect(paths.changePassword);
     if (session.plane === 'platform') return redirect(paths.platform);
   } catch (error) {
     if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
       clearDevUser();
+      markAdminSession(false);
       queryClient.clear();
       return redirect(`${paths.login}?notice=${noticeFor(error)}`);
     }
@@ -95,7 +101,6 @@ export default function Shell() {
   const collapsed = narrow || preferCollapsed;
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [paletteQuery, setPaletteQuery] = useState('');
-  const [searchParams, setSearchParams] = useSearchParams();
   const setProfile = useSetProfile();
   const found = useDisputeSearch(paletteOpen ? paletteQuery : '');
 
@@ -125,14 +130,21 @@ export default function Shell() {
     const error = session.error;
     if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
       clearDevUser();
+      markAdminSession(false);
       client.clear();
       navigate(`${paths.login}?notice=${noticeFor(error)}`, { replace: true });
     }
   }, [session.error, client, navigate]);
 
   const handleSignOut = useCallback(() => {
+    const password = hasAdminSession();
     clearDevUser();
+    markAdminSession(false);
     client.clear();
+    if (password) {
+      void adminLogout().finally(() => navigate(paths.login));
+      return;
+    }
     if (import.meta.env.DEV) {
       toast('You are signed out.');
       navigate(paths.login);
@@ -142,8 +154,8 @@ export default function Shell() {
   }, [client, navigate]);
 
   const permissions = usePermissions();
+  const isAdmin = permissions.can('settings.edit');
   const granted = useMemo(() => session.data?.permissions ?? [], [session.data]);
-  const isAdmin = permissions.can('demo.use');
   const approvals = useListApprovals(
     { state: 'awaiting_approval', page_size: 1 },
     { query: { enabled: permissions.has('actions.decide'), refetchInterval: 15_000 } },
@@ -162,30 +174,7 @@ export default function Shell() {
     [granted, waiting],
   );
 
-  const footerItems = useMemo<SidebarItem[]>(
-    () => [
-      ...(isAdmin
-        ? [
-            {
-              id: 'demo',
-              label: 'Demo',
-              icon: 'nav.demo' as const,
-              onSelect: () =>
-                setSearchParams(
-                  (current) => {
-                    const next = new URLSearchParams(current);
-                    next.set('demo', '1');
-                    return next;
-                  },
-                  { replace: true },
-                ),
-            },
-          ]
-        : []),
-      ...DEV_ITEMS,
-    ],
-    [isAdmin, setSearchParams],
-  );
+  const footerItems = useMemo<SidebarItem[]>(() => [...DEV_ITEMS], []);
 
   const paletteItems = useMemo<PaletteItem[]>(
     () => [
@@ -292,6 +281,7 @@ export default function Shell() {
             signedInAt: undefined,
           }}
           onSignOut={handleSignOut}
+          onChangePassword={hasAdminSession() ? () => navigate(paths.changePassword) : undefined}
           onSearch={() => setPaletteOpen(true)}
         />
         <main id="main" tabIndex={-1} className="min-h-0 flex-1 overflow-y-auto focus:outline-none">
@@ -317,22 +307,6 @@ export default function Shell() {
         query={paletteQuery}
         onQueryChange={setPaletteQuery}
       />
-      {isAdmin ? (
-        <DemoDrawer
-          open={searchParams.get('demo') === '1'}
-          onOpenChange={(open) => {
-            if (open) return;
-            setSearchParams(
-              (current) => {
-                const next = new URLSearchParams(current);
-                next.delete('demo');
-                return next;
-              },
-              { replace: true },
-            );
-          }}
-        />
-      ) : null}
     </div>
   );
 }

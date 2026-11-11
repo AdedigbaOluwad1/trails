@@ -851,3 +851,130 @@ Pure functions in `apps/api/src/ledger`. No new dependency: SHA-256 and Ed25519 
 - **Contract change.** `SigningKey` gains `previous_key_id`, `rotation_signature` and `encoding_version`, as D-097 said it would. `openapi.json` and the web client are regenerated. The web mock holds no `SigningKey` objects, so nothing there changes.
 - **Agreement.** A test takes the bundle from the endpoint and runs `scripts/verify-ledger.mjs` on it: it passes a clean case, and when a hash is rewritten both the server check and the offline check fail.
 - **Permissions.** Routes use a new `requireWorkspacePermission`, which reads the same role table as `GET /session`. R03 will replace both with the shared `checkAccess`. Support staff hold only `ledger.view_own_status`, so they get 403 on all five routes; their own-case status comes with the case views (X-track).
+
+## D-102 Case list and case detail (K08)
+
+- **Both endpoints are live** in `routes/cases.ts` and removed from the contract-only list. `GET /cases` filters by state, case type, due date and a search on the case id or external reference (`%` and `_` are matched literally). It returns the newest first, 25 to a page by default.
+- **List rows** take outcome, confidence and disposition from the latest investigation of each case. `pending_action` is true when any action on the case has its last event in `awaiting_approval`.
+- **Two views.** `GET /cases/{id}` returns the full view to anyone holding `cases.view_content` and the reduced support view otherwise. The support view has no intake, amount, reasoning or evidence, and the schema is strict so a new field cannot slip into it. Both routes need `cases.view_status`, through `requireWorkspacePermission` until R03 replaces it.
+- **Evidence is checked again on every read.** Each cited step is looked up in the ledger and the quoted value is re-read from the stored result, so the screen shows `verified`, the problem if any, and the value found.
+- **Gaps until X01 to X04.** No action rows are written yet, so `actions` is empty. When they exist, `kind` comes from the action key in the case's pinned definition and `shadow` is always false, because nothing records it per action. The agent's decision has no free flag list, only `fraud_suspected` and `risk_level`, so `flags` is derived from those two: `fraud_suspected`, and `risk_medium` or `risk_high`. Nothing the agent said is lost.
+
+## D-103 Retry a case (K05)
+
+- `POST /cases/{id}/retry` needs `cases.escalate` and answers 202 with the case view. Only a `failed` case can be retried. A case already `queued` or `investigating` is returned as it is, so a double click starts nothing twice. Any other state is 409.
+- The case goes back to `queued` and is sent to the same queue as a new case, which starts the next attempt on the version the case was created on. If the queue refuses the message the case goes back to `failed`, so it is never left queued with no job.
+- The retry is not yet written to the ledger as an analyst action. That comes with the case actions in X04.
+
+## D-110 Safety settings and proposals (R07)
+
+- **Kill switch is a column.** `workspaces.kill_switch` is added in migration 0007 because the settings contract already lists it. Shadow mode, kill switch and the two caps change at once through `PATCH /settings/safety`.
+- **Proposals live in `safety_proposals`.** Rows are updated when confirmed or withdrawn; they are not an audit table, the ledger entries are. Only enabling auto-resolve or auto-execution needs a second admin, and only when the workspace has more than one active admin. In every other case the proposal is applied at once and returned.
+- **Admins are identified by email.** `proposed_by` is the proposer's email and the confirmer must have a different one. At most one pending proposal exists per switch. A change to the value a switch already has is a 409.
+- **Ledger.** Every applied change, proposal and withdrawal appends a `config_change` entry holding the actor and the before and after values.
+
+## D-111 Webhook endpoints (I03)
+
+- **Secret.** The signing secret is `whsec_` plus 32 random bytes, sealed per workspace with the same helper as intake endpoints, and returned only by the create call.
+- **Deliveries.** `webhook_deliveries` is added in migration 0007 and is written by the delivery sender, not by these routes. Rows may be updated as attempts are made. `last_delivery_at` and `last_delivery_ok` on an endpoint come from its newest delivery row. Deleting an endpoint deletes its deliveries first.
+- **Ledger.** Create, update and delete append `config_change` entries. They never contain the secret.
+
+## D-112 Model profile and break glass (K05, R06)
+
+- **Model profile.** `PUT /settings/model-profile` accepts only a profile named in `AI_PROFILES` (404 otherwise), writes the existing `ai.active_profile` config key and appends a `config_change` entry.
+- **Break glass.** A grant starts when it is created and has no second confirmer, so `confirmed_by` stays null and the status is never `pending` for now. Every case must exist in the workspace. The operator email is stored lower case. `reads` is 0 until the operator read path counts `break_glass_read` entries. Grant and revoke append `break_glass_grant` entries.
+
+## D-120 Platform and workspace guards (R01)
+
+- **Two guards by route group.** `middleware/planes.ts` holds `platformGuard`, applied with `use('/platform/*')` at the top of the platform router, and `workspaceGuard`, applied globally and skipping `/api/v1/platform`. A workspace session on a platform route gets 403 `wrong_plane`, and a platform session on any workspace route gets the same. Per-route permissions use `requirePlatformPermission`, which reads the shared `checkAccess` and role table.
+- **Operators.** A platform identity is an email in the `PLATFORM_OPERATORS` env var (comma separated) or an active row in `platform_operators` (migration 0008). Operators never have a `staff` row and never get a workspace scope: `attachScope` skips them.
+- **Unguarded-route test.** `routes/platform.test.ts` walks `app.routes`, and fails for any `/api/v1/platform/*` route not covered by a guard registered before it. A future platform route must live in `platformRoutes` (or any router that applies the guard).
+- **Migration number.** `0008_platform.sql` adds `platform_operators` and `tenant_invites`. 0007 belongs to another branch, so the journal index jumps from 6 to 8 here. Renumber if that branch lands with a different shape.
+
+## D-121 Platform sign-in and MFA (R02)
+
+- **Dev mode.** A platform request needs the header `x-platform-mfa: 000000` next to `x-dev-user`. This fixed code is a stand-in for a real second factor, which is out of scope. Without it the answer is 401 `mfa_required`.
+- **Access mode.** MFA is taken from the identity provider behind Cloudflare Access. It counts as satisfied only when `PLATFORM_MFA_ENFORCED_BY_ACCESS=true`, which the deployer sets after requiring MFA in the Access policy. Otherwise platform requests get 401 `mfa_required`.
+- **Session.** Platform sessions are stateless like workspace ones and last 15 minutes from each request (`expires_at` in `GET /platform/session`, a new route). Workspace admins are not given an MFA gate here: the R02 line about `admin` is left for the workspace session work.
+
+## D-122 Aggregate counters and bucketing (R04)
+
+- **Writes at event time.** `services/platformCounters.ts` upserts into `platform_counters` with `(workspace, metric, period)` keys. Day periods are `YYYY-MM-DD`; hourly error counts use `YYYY-MM-DDTHH`; gauges (tool health by colour, queue depth) use period `now` and are set, not added. Hooks: `createCase` (cases opened), `investigateCase` (investigations, tokens, a latency bucket) and `failExhaustedCase` (queue errors), and `recordToolCall` refreshes the tool health gauges. A counter failure is logged and never fails the caller.
+- **Latency percentiles** come from bucket counters (250ms, 1s, 5s, 20s, 60s, over). A percentile is reported as the upper bound of its bucket.
+- **Not yet fed.** `actions_sent` and `cost_minor` have counter names but no writer: the executor is another engineer's file, and no cost source exists. They read as 0 (bucketed) and null.
+- **Small numbers.** Per-tenant usage counts under 5 return `{ value: null, below_threshold: true }`. In `/platform/metrics`, whose schema has plain integers, a daily or total count under 5 is reported as 0.
+- **Platform code reads no tenant content.** Platform routes and services import only `repos/platform` and `repos/staff` and never `db/schema`. A test checks that. `repos/platform.ts` counts staff rows per workspace for `member_count`; those are named `...AcrossWorkspaces` and sit on the allow-list in `db/scope.test.ts` because each one deliberately aggregates across workspaces.
+- **Workspace metrics.** `GET /metrics/workspace` reads the signed-in workspace's own cases, investigations and tool health through scoped repos (`repos/workspaceMetrics.ts`).
+
+## D-123 Tenant onboarding and suspension (R05)
+
+- **Create.** `POST /platform/tenants` inserts the workspace, an admin `staff` row with status `invited` and a `tenant_invites` row in one batch. A random 32-byte invite token is made and only its SHA-256 is stored. The token is not returned or logged, so the operator never sees a credential. Delivery of the invite is not built: the invited admin signs in with their own identity (Access email or dev staff ID), which activates the row as for any invited user.
+- **Suspend and restore.** The status change commits first, then a `suspension` entry (action, reason, operator email) is appended to the tenant's own chain with `appendEntry`. As with analyst actions, a crash between the two leaves no entry.
+- **What suspension blocks.** `assertWorkspaceActive` runs when a staff member resolves at sign-in, when an API key authenticates, in `createCase` and at the start of `investigateCase`. A queued investigation for a suspended workspace fails and is retried by the queue, so cases opened just before suspension need a manual retry after restore. Analyst actions are blocked because every action request needs a signed-in staff member.
+
+## D-104 Actions: binding, safety, state machine and delivery (X01 to X03, X05)
+
+- **Binding** (`actions/binding.ts`). Params come only from `case.*`, `tool.<name>.<path>`, constants and `action.id`. Anything else, including `decision.*`, is refused both by the definition schema and at bind time. A test reads every non-test file in `actions/` and fails if one binds from the decision.
+- **State machine** (`actions/transitions.ts`). The state of an action is its last `action_events` row. There is no state column and no update. Each transition appends one event and one `action_transition` ledger entry carrying the payload hash, and the event stores that entry id. A clash on the event sequence is a 409, so a double submission cannot land twice.
+- **Safety** (`actions/safety.ts`). A suspended workspace blocks; shadow mode writes the payload and sends nothing; otherwise an action runs on its own only when auto-execute is on, policy said `auto_resolve`, evidence is valid, no required tool is red, the action does not ask for approval, and the amount is under the action cap and the workspace daily count and amount caps. Anything else waits for approval. Rules cannot relax these checks, because the policy result is only one input.
+- **Executor** (`actions/executor.ts`). `investigateCase` proposes actions for the decided outcome after the policy check. One action per case and key; asking again creates nothing. Internal actions (`escalate`, `reject`, `close`) run at once when approved. The case becomes `resolved` only when every action is confirmed (or shadow, with at least one confirmed). Otherwise it waits in `awaiting_review`.
+- **Delivery.** An approved external action is posted to the workspace webhook named in its definition, signed with the endpoint secret (`x-trails-signature`), with the action id as the idempotency key. A failure goes `failed`, `retrying`, up to three attempts, then `failed_final`. Retries run inline, not through a queue, to keep the demo path simple; the same event id on every attempt lets the receiver drop repeats. If the definition names a `confirm_with` tool, the action closes only after that read returns the expected value. Until then it stays `sent` and the case stays open. `confirmAction` re-checks it.
+- **Packs.** `failed-withdrawal` and `payment-not-credited` now define a reversal or refund action that needs approval and posts to a webhook named `core_banking`.
+- **Migration 0009** rebuilds `action_events`. Migration 0002 renamed the old bank `ledger_entries` table, and SQLite carried the `action_events.ledger_entry_id` foreign key across to the renamed table, so no event could be written.
+
+## D-105 Approval queue and case decisions (X04, R03)
+
+- **Live endpoints.** `GET /approvals`, `GET /actions/{id}`, approve and reject for actions, and override, escalate, notes and reveal for cases. They sit in `routes/caseDecisions.ts` and are removed from the contract-only list.
+- **Approve and reject** call the executor. Approving an action that is not waiting is a 409, so a second click sends nothing. Reject needs a reason of at least ten characters. Both need `actions.decide`.
+- **Override** replaces the outcome on the latest investigation, withdraws any action still waiting, and proposes the actions of the new outcome. Those always wait for approval, because a person chose the outcome. It writes an `analyst_action` ledger entry with the old outcome, the new one and the reason.
+- **Escalate.** Staff with `cases.escalate` close the case as `escalated` and withdraw waiting actions. Support only records a request in the ledger and the case stays where it is.
+- **Notes** are `analyst_action` ledger entries. There is no notes table, so the note is kept in the tamper-evident record and is not listed on the case yet.
+- **Reveal** reads one field of the case intake, needs `values.reveal` and a reason, and writes an `access` ledger entry. Tool outputs are stored masked and cannot be revealed.
+- **Admin.** The session role table gives `admin` the permission `actions.decide`, so admins can approve. The task asks for this to be off by default; it changes when R03 replaces the role table.
+- **Demo bank.** It now accepts `POST /v1/actions` (202), and the in-process fetch passes request bodies, so the demo workspace can use `https://demo-bank.example/v1/actions` as a `core_banking` webhook.
+
+## D-106 Outbound events and webhook anchors (I03, L08)
+
+- **Events** (`services/webhookEvents.ts`). `case.decided`, `case.escalated`, `case.resolved` and `action.proposed`, `action.approved`, `action.sent` go to every active endpoint subscribed to them. The body is `{id, type, data}`, signed with the endpoint secret in `x-trails-signature`, with the event id also sent as `idempotency-key`, so delivery is at least once and the receiver can drop repeats. Each delivery is a `webhook_deliveries` row with its attempts and last status. A failing receiver gets three attempts in a row, then the row is marked failed. A failure never fails the case or the action.
+- **Retries run inline**, not through a queue, to keep the demo path short. A queue consumer is the production follow-up.
+- **Anchors** (`ledger/anchors.ts`). The sealer already records a pending `webhook` anchor per block. `sendWebhookAnchors` sends each one as a `ledger.sealed` event carrying the block hash and Merkle root, then records a new anchor row (`confirmed` or `failed`, attempt plus one, the event id as reference) and an `anchor_attempt` ledger entry. Anchor rows are only ever inserted. The minute cron runs it after sealing.
+- **Comparison.** `compareWithAnchors` checks every confirmed block hash against what an outside source holds. A test rewrites a block and its local anchor row together and the comparison still fails, because the endpoint kept the original hash. The source is passed in: the real one is the receiver's own record, which the tamper demo reads from the test endpoint.
+- **Not done.** The optional write-once storage and public timestamp anchors, and a scheduled alert. Nothing is wired to page anyone yet.
+
+## D-107 Break-glass read (R06)
+
+- `GET /platform/break-glass/{grant_id}/cases/{case_id}` is the only route that gives an operator tenant data. It needs the platform plane and `platform.tenants.manage`. The logic sits in `services/breakGlassAccess.ts`, outside the files the platform grep test covers, so the platform handlers stay free of case tables.
+- A read is allowed when the grant names this operator, has not been revoked, is inside its window, and lists the case. A wrong operator or an unlisted case is a 404, so the answer does not confirm that a case exists. A revoked or expired grant is a 409.
+- The response is the case state and its intake, nothing else. Every read appends a `break_glass_read` entry to the tenant's ledger on that case, with the grant id and the operator.
+- The grant lookup by id crosses workspaces, because an operator has no workspace. It is named `getBreakGlassGrantAcrossWorkspaces` and is on the allow-list in `db/scope.test.ts`.
+
+## D-108 Authoring helpers (K13)
+
+- `POST /tools/import-curl` reads a cURL command and a connection name, and returns a draft tool. Only `GET` is accepted, because tools only read. Headers are dropped with a warning, since credentials come from the connection. The URL must be on the connection host and under its base path.
+- Sample values the caller supplies are found in the path and the query. A path segment that equals one becomes `{name}` and an input; a query value that equals one becomes an input binding; every other query value stays a constant. Inputs are typed from the sample, and a text input gets a safe pattern, so the draft passes the same schema as a hand-made tool.
+- The draft makes one real call through the gateway with the sample input, so the egress rules, the timeout and the size limit apply. The response becomes the example, and up to forty fields (four levels deep) become the response mapping, with a kind guessed from the name and type. Masks are suggested by name: email, phone, account or card number, and person name, and are applied to the draft only.
+- `POST /tools/{id}/test` runs a published tool once with the given input and returns the masked result, the latency and any shape drift. It uses the tool's own rate limit and answers 429 when that is reached.
+- Both need `settings.edit` until the role table is replaced by R03.
+
+## D-109 Trails has no demo, clients are external
+
+- The in-app demo is gone: the `/demo` routes, the demo drawer, the evaluation CLI (`pnpm eval`) and the seed scripts (`db:seed`, `db:seed:sql`). `db:reset:local` now clears the local database and migrates it, and adds no data. The platform operator comes from `PLATFORM_OPERATORS`.
+- Local development needs plain http to localhost. `ALLOW_LOCAL_EGRESS=true` with `AUTH_MODE=dev` lets the egress check pass `localhost` and `127.0.0.1` on any port over http. Without both, every rule stays as it was. The connection and webhook URL schemas accept `http://localhost` and `http://127.0.0.1` so that they can be created; the egress check is what decides at call time. Webhook delivery now runs the egress check too.
+- `POST /tools/{id}/test` takes an optional `sample_case`, so a tool whose inputs come from the case can be tested without a case.
+- The legacy dispute pipeline (`agent/disputeFlow.ts`, `demoBank/`, `seed/`) remains only as a test fixture for its own tests and for the pack tests. Nothing in a running Worker reaches it.
+
+## D-110 Password sign-in for the platform admin
+
+- `POST /auth/login` takes an email and password. The platform admin named by `ADMIN_EMAIL` and `ADMIN_PASSWORD` is seeded into `platform_operators` on the first sign-in, with a PBKDF2-SHA256 hash (100000 iterations, the most Workers allows). Later changes to `ADMIN_PASSWORD` do not overwrite it.
+- A successful login sets an HttpOnly, SameSite=Lax cookie signed with `SESSION_SECRET` (HMAC-SHA256, 12 hours). The cookie wins over the dev header and Access, and counts as the second factor, since the password is the factor.
+- Wrong email and wrong password give the same 401, and a dummy hash is checked for unknown emails so the timing matches.
+- The cookie only ever names a platform operator, so it opens `/platform` and the session, never a tenant's cases.
+
+## D-111 Password sign-in for tenant staff
+
+- `POST /auth/login` now looks up platform operators first, then staff, by email. Staff passwords are PBKDF2 hashes in `staff.password_hash`. The cookie names an email only; the middleware resolves it to a platform operator on `/platform` routes and to a staff member everywhere else, so one plane can never use the other's routes.
+- Creating a tenant (`POST /platform/tenants`) and inviting staff (`POST /team`) each generate a one-time password, return it once in the response, and store only the hash. The console shows it in a dialog. There is no way to read it again.
+- Passwords are 10 characters or more. `POST /auth/password` changes your own (platform operators too) and records `password_changed` in the access log.
+- A one-time password sets `must_change_password`. While it is set, a password session gets 403 `password_change_required` on everything except `GET /session` and `POST /auth/password`, and the dashboard sends the person to `/change-password`. The flag is not applied to the dev header, which has no password.
+- Resets: an admin resets a teammate with `POST /team/{id}/password-reset` (not themselves), and the platform operator resets a workspace admin with `POST /platform/tenants/{id}/admin-password-reset`. Both issue a new one-time password and log `password_reset`.
+- The session cookie carries a fingerprint of the password hash. Every request compares it with the account's current hash, so a reset or a change ends every other session at once (401 `session_ended`). Changing your own password re-issues your cookie so you stay signed in. Suspending someone also ends their session, because the account is checked on every request.

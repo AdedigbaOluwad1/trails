@@ -104,7 +104,11 @@ export function rulesWithConfig(rules: readonly Rule[], values: ConfigValues): R
           ...rule,
           when: { fact: 'evidence.count', lt: values['policy.min_evidence_for_auto'] },
         };
-      case 'confident_fix':
+      case 'confident_fix': {
+        const named = 'in' in rule.when ? (rule.when.in as unknown[]) : [];
+        if (named.some((name) => typeof name === 'string' && !(name in OUTCOME_MEANING))) {
+          return rule;
+        }
         return {
           ...rule,
           when:
@@ -112,6 +116,7 @@ export function rulesWithConfig(rules: readonly Rule[], values: ConfigValues): R
               ? { fact: 'decision.outcome', in: autoOutcomes }
               : { fact: 'decision.outcome', eq: '__none__' },
         };
+      }
       default:
         return rule;
     }

@@ -5,7 +5,6 @@ import { buildDecisionSpec } from '../agent/caseTypeDecision';
 import { dispositionFor } from '../agent/disputeFlow';
 import { createGatewayRuntime, resolveCaseTools } from '../agent/gatewayRuntime';
 import { runAgent } from '../agent/loop';
-import { createDemoBank, createDemoFetch } from '../demoBank/app';
 import { recordToolCall } from '../health/record';
 import { toolHealthStates } from '../health/probe';
 import type { ConfigService } from '../config/service';
@@ -21,7 +20,11 @@ import {
 } from '../db/repos/investigations';
 import { listSteps } from '../db/repos/steps';
 import type { LLMProvider } from '../ai/provider';
+import { emitEvent } from './webhookEvents';
+import { proposeActions } from '../actions/executor';
 import { pinCaseTypeForInvestigation } from './caseTypes';
+import { recordInvestigationCounters, recordQueueError } from './platformCounters';
+import { assertWorkspaceActive } from './workspaceStatus';
 
 export interface CaseInvestigationDeps {
   db: Db;
@@ -49,6 +52,8 @@ export async function investigateCase(
 ): Promise<CaseInvestigationOutcome> {
   const { db, scope, config } = deps;
   const now = deps.now ?? Date.now;
+  await assertWorkspaceActive(db, scope.workspaceId);
+  const startedAt = now();
   const row = await getCaseById(db, scope, caseId);
   if (!row) return { outcome: 'skipped', reason: 'not_found' };
   if (!OPEN_STATES.includes(row.state)) return { outcome: 'skipped', reason: 'not_open' };
@@ -59,8 +64,7 @@ export async function investigateCase(
     const pinned = await pinCaseTypeForInvestigation({ db, scope }, row.caseTypeVersionId);
     const { resolved } = await resolveCaseTools(db, scope, Object.keys(pinned.toolVersions));
     const facts = JSON.parse(row.intakeJson) as Record<string, unknown>;
-    const bank = createDemoBank({ db, scope, now });
-    const gatewayFetch = createDemoFetch(bank, deps.fetch ?? fetch);
+    const gatewayFetch = deps.fetch ?? fetch;
 
     const run = await runAgent({
       db,
@@ -119,6 +123,47 @@ export async function investigateCase(
       finishedAt: now(),
     });
 
+    await recordInvestigationCounters(
+      { db, scope, now },
+      { tokens: run.tokensIn + run.tokensOut, latencyMs: now() - startedAt },
+    );
+    await emitEvent(
+      { db, scope, masterKey: deps.masterKey, fetch: deps.fetch, now },
+      {
+        type: 'case.decided',
+        caseId,
+        data: {
+          outcome: decision.outcome,
+          confidence: decision.confidence,
+          disposition: policy.disposition,
+        },
+      },
+    );
+
+    if (pinned.definition.actions.some((a) => a.on_outcome === decision.outcome)) {
+      await proposeActions(
+        { db, scope, masterKey: deps.masterKey, fetch: deps.fetch, now },
+        {
+          caseId,
+          investigationId: run.investigationId,
+          outcome: decision.outcome,
+          definition: pinned.definition,
+          facts,
+          steps,
+          disposition: policy.disposition,
+          evidenceValid: evidence.valid,
+          requiredToolRed: requiredTools.some((t) => t.health === 'red'),
+          amountMinor: row.amountMinor,
+        },
+      );
+      const settled = await getCaseById(db, scope, caseId);
+      return {
+        outcome: settled?.state === 'resolved' ? 'resolved' : 'needs_review',
+        investigationId: run.investigationId,
+        disposition: policy.disposition,
+      };
+    }
+
     const resolvedNow = policy.disposition === 'auto_resolve';
     await updateCase(
       db,
@@ -129,6 +174,12 @@ export async function investigateCase(
         : { state: 'awaiting_review' },
       now(),
     );
+    if (resolvedNow) {
+      await emitEvent(
+        { db, scope, masterKey: deps.masterKey, fetch: deps.fetch, now },
+        { type: 'case.resolved', caseId, data: { resolved_by: 'agent' } },
+      );
+    }
     return {
       outcome: resolvedNow ? 'resolved' : 'needs_review',
       investigationId: run.investigationId,
@@ -148,6 +199,7 @@ export async function investigateCase(
 }
 
 export async function failExhaustedCase(db: Db, scope: Scope, caseId: string, now: () => number) {
+  await recordQueueError({ db, scope, now });
   const row = await getCaseById(db, scope, caseId);
   if (!row || row.state === 'resolved' || row.state === 'rejected') return;
 

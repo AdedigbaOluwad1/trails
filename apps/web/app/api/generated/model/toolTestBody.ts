@@ -5,7 +5,9 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { ToolTestBodyInput } from './toolTestBodyInput';
+import type { ToolTestBodySampleCase } from './toolTestBodySampleCase';
 
 export interface ToolTestBody {
-  input: ToolTestBodyInput;
+  input?: ToolTestBodyInput;
+  sample_case?: ToolTestBodySampleCase;
 }

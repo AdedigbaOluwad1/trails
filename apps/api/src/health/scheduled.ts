@@ -1,4 +1,3 @@
-import { createDemoBank, createDemoFetch } from '../demoBank/app';
 import { createDb, type Db } from '../db/client';
 import { scopeFor } from '../db/scope';
 import { workspaces } from '../db/schema';
@@ -18,12 +17,11 @@ export async function runScheduledProbes(env: AppEnv, deps: ScheduledDeps = {}) 
   for (const row of rows) {
     const scope = scopeFor(row.id);
     try {
-      const bank = createDemoBank({ db, scope, now: deps.now });
       const summary = await probeDueTools({
         db,
         scope,
         masterKey: env.SECRETS_MASTER_KEY,
-        fetch: createDemoFetch(bank, deps.fetch ?? fetch),
+        fetch: deps.fetch ?? fetch,
         now: deps.now,
       });
       totals.probed += summary.probed;

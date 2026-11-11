@@ -2,33 +2,39 @@ import { OpenAPIHono } from '@hono/zod-openapi';
 import { APP_NAME } from '@trails/shared';
 import type { Context } from 'hono';
 import { createMiddleware } from 'hono/factory';
+import { configureLocalEgress } from './security/egress';
 import { enqueueCaseInvestigation, enqueueInvestigation } from './queue/producer';
 import { createDb, type Db } from './db/client';
 import { notFound, onError, validationHook } from './errors';
 import { ConfigService } from './config/service';
 import { attachScope, createAuth } from './middleware/auth';
+import { workspaceGuard } from './middleware/planes';
 import { logger } from './middleware/logger';
 import { requestId } from './middleware/requestId';
 import { registerContracts } from './contracts';
 import { health } from './routes/health';
 import { analystActions } from './routes/actions';
 import { ledgerRoutes } from './routes/ledger';
+import { settingsRoutes } from './routes/settings';
 import { audit } from './routes/audit';
 import { config } from './routes/config';
 import { connections } from './routes/connections';
 import { caseTypes } from './routes/caseTypes';
 import { apiKeys } from './routes/apiKeys';
 import { caseRoutes } from './routes/cases';
+import { caseDecisionRoutes } from './routes/caseDecisions';
 import { intake, intakeWebhook } from './routes/intake';
 import { packs } from './routes/packs';
 import { tools } from './routes/tools';
-import { demo } from './routes/demo';
 import { disputes } from './routes/disputes';
 import { insights } from './routes/insights';
 import { metrics } from './routes/metrics';
 import { team } from './routes/team';
 import { me } from './routes/me';
+import { platformRoutes } from './routes/platform';
+import { workspaceMetrics } from './routes/workspaceMetrics';
 import { session } from './routes/session';
+import { adminAuth } from './routes/adminAuth';
 import type { AuthUser, HonoEnv } from './types';
 import { APP_VERSION } from './version';
 
@@ -60,6 +66,7 @@ export function createApp(deps: AppDeps = {}) {
   app.use(
     '/api/*',
     createMiddleware<HonoEnv>(async (c, next) => {
+      configureLocalEgress(c.env);
       const db = deps.db ?? createDb(c.env.DB);
       c.set('db', db);
       c.set('fetchFn', deps.fetch ?? fetch);
@@ -84,6 +91,7 @@ export function createApp(deps: AppDeps = {}) {
     }),
   );
   app.use('/api/*', createAuth({ testUser: deps.devUser }));
+  app.use('/api/*', workspaceGuard);
   app.use('/api/*', attachScope);
   app.use(
     '/api/*',
@@ -121,9 +129,9 @@ export function createApp(deps: AppDeps = {}) {
   app.route('/api/v1', health);
   app.route('/api/v1', me);
   app.route('/api/v1', session);
+  app.route('/api/v1', adminAuth);
   app.route('/api/v1', disputes);
   app.route('/api/v1', analystActions);
-  app.route('/api/v1', demo);
   app.route('/api/v1', audit);
   app.route('/api/v1', metrics);
   app.route('/api/v1', insights);
@@ -135,7 +143,11 @@ export function createApp(deps: AppDeps = {}) {
   app.route('/api/v1', packs);
   app.route('/api/v1', apiKeys);
   app.route('/api/v1', caseRoutes);
+  app.route('/api/v1', caseDecisionRoutes);
   app.route('/api/v1', ledgerRoutes);
+  app.route('/api/v1', settingsRoutes);
+  app.route('/api/v1', workspaceMetrics);
+  app.route('/api/v1', platformRoutes);
   app.route('/api/v1', intake);
   app.route('/api/v1', intakeWebhook);
 

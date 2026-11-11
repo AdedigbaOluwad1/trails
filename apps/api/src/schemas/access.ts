@@ -36,6 +36,7 @@ export const sessionSchema = z
       .nullable(),
     permissions: z.array(permissionSchema),
     mfa_verified: z.boolean(),
+    must_change_password: z.boolean(),
     expires_at: z.number().int(),
   })
   .openapi('Session');

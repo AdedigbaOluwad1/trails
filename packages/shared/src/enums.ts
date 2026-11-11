@@ -141,6 +141,9 @@ export const ID_PREFIXES = {
   actionEvent: 'aev_',
   webhookEndpoint: 'whk_',
   breakGlassGrant: 'bgg_',
+  safetyProposal: 'psc_',
+  webhookDelivery: 'wdl_',
+  tenantInvite: 'tin_',
 } as const;
 export type IdPrefix = (typeof ID_PREFIXES)[keyof typeof ID_PREFIXES];
 
@@ -150,6 +153,8 @@ export const ACCESS_ACTIONS = [
   'suspended',
   'reinstated',
   'first_sign_in',
+  'password_reset',
+  'password_changed',
 ] as const;
 export type AccessAction = (typeof ACCESS_ACTIONS)[number];
 

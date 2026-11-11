@@ -1,7 +1,7 @@
-import { and, eq } from 'drizzle-orm';
+import { and, desc, eq, inArray, lt, or, sql } from 'drizzle-orm';
 import type { Db } from '../client';
 import type { Scope } from '../scope';
-import { cases } from '../schema';
+import { actionEvents, actions, caseTypes, cases, investigations } from '../schema';
 
 export type CaseRow = typeof cases.$inferSelect;
 export type NewCase = Omit<typeof cases.$inferInsert, 'workspaceId'>;
@@ -35,4 +35,110 @@ export async function updateCase(db: Db, scope: Scope, id: string, patch: CasePa
     .update(cases)
     .set({ ...patch, updatedAt: now })
     .where(and(eq(cases.workspaceId, scope.workspaceId), eq(cases.id, id)));
+}
+
+export interface CaseListFilter {
+  state?: CaseRow['state'];
+  caseType?: string;
+  search?: string;
+  dueBefore?: number;
+  page: number;
+  pageSize: number;
+}
+
+export interface CaseListRow {
+  row: CaseRow;
+  caseTypeKey: string;
+  caseTypeName: string;
+}
+
+const escapeLike = (value: string) => value.replace(/[\\%_]/g, (char) => `\\${char}`);
+
+export async function listCases(db: Db, scope: Scope, filter: CaseListFilter) {
+  const term = filter.search ? `%${escapeLike(filter.search)}%` : undefined;
+  const where = and(
+    eq(cases.workspaceId, scope.workspaceId),
+    filter.state ? eq(cases.state, filter.state) : undefined,
+    filter.caseType ? eq(caseTypes.key, filter.caseType) : undefined,
+    filter.dueBefore === undefined ? undefined : lt(cases.dueAt, filter.dueBefore),
+    term
+      ? or(
+          sql`${cases.id} like ${term} escape '\\'`,
+          sql`${cases.externalRef} like ${term} escape '\\'`,
+        )
+      : undefined,
+  );
+  const joined = eq(caseTypes.id, cases.caseTypeId);
+  const [items, totals] = await Promise.all([
+    db
+      .select({ row: cases, caseTypeKey: caseTypes.key, caseTypeName: caseTypes.name })
+      .from(cases)
+      .innerJoin(caseTypes, joined)
+      .where(where)
+      .orderBy(desc(cases.createdAt), desc(cases.id))
+      .limit(filter.pageSize)
+      .offset((filter.page - 1) * filter.pageSize),
+    db
+      .select({ total: sql<number>`count(*)` })
+      .from(cases)
+      .innerJoin(caseTypes, joined)
+      .where(where),
+  ]);
+  return { items: items as CaseListRow[], total: Number(totals[0]?.total ?? 0) };
+}
+
+export async function getCaseWithType(db: Db, scope: Scope, id: string) {
+  const rows = await db
+    .select({ row: cases, caseTypeKey: caseTypes.key, caseTypeName: caseTypes.name })
+    .from(cases)
+    .innerJoin(caseTypes, eq(caseTypes.id, cases.caseTypeId))
+    .where(and(eq(cases.workspaceId, scope.workspaceId), eq(cases.id, id)))
+    .limit(1);
+  return rows[0] as CaseListRow | undefined;
+}
+
+export async function latestInvestigationsForCases(db: Db, scope: Scope, caseIds: string[]) {
+  const latest = new Map<string, typeof investigations.$inferSelect>();
+  if (caseIds.length === 0) return latest;
+  const rows = await db
+    .select()
+    .from(investigations)
+    .where(
+      and(
+        eq(investigations.workspaceId, scope.workspaceId),
+        inArray(investigations.caseId, caseIds),
+      ),
+    )
+    .orderBy(desc(investigations.attempt));
+  for (const row of rows) {
+    if (row.caseId && !latest.has(row.caseId)) latest.set(row.caseId, row);
+  }
+  return latest;
+}
+
+export async function actionsWithEvents(db: Db, scope: Scope, caseIds: string[]) {
+  if (caseIds.length === 0) return [];
+  const actionRows = await db
+    .select()
+    .from(actions)
+    .where(and(eq(actions.workspaceId, scope.workspaceId), inArray(actions.caseId, caseIds)))
+    .orderBy(actions.createdAt, actions.id);
+  if (actionRows.length === 0) return [];
+  const events = await db
+    .select()
+    .from(actionEvents)
+    .where(
+      and(
+        eq(actionEvents.workspaceId, scope.workspaceId),
+        inArray(
+          actionEvents.actionId,
+          actionRows.map((a) => a.id),
+        ),
+      ),
+    )
+    .orderBy(actionEvents.actionId, actionEvents.seq);
+  return actionRows.map((action) => ({
+    action,
+    events: events.filter((event) => event.actionId === action.id),
+  }));
 }

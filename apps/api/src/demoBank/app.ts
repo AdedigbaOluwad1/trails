@@ -53,6 +53,11 @@ export function createDemoBank(deps: DemoBankDeps) {
   const notFound = (what: string) =>
     Response.json({ error: { code: 'not_found', message: `${what} not found` } }, { status: 404 });
 
+  app.post('/v1/actions', async (c) => {
+    const body = (await c.req.json().catch(() => null)) as { id?: unknown } | null;
+    return Response.json({ received: true, id: body?.id ?? null }, { status: 202 });
+  });
+
   app.get('/v1/transactions/:id', async (c) => {
     const txn = await ownTransaction(c.req.param('id'), c.req.query('customer_id'));
     if (!txn) return notFound('Transaction');
@@ -266,6 +271,10 @@ export function createDemoFetch(app: Hono, passthrough: typeof fetch): typeof fe
     const url = new URL(input instanceof Request ? input.url : input.toString());
     if (url.hostname !== DEMO_BANK_HOST) return passthrough(input, init);
     const headers = new Headers(init?.headers);
-    return app.request(`${url.pathname}${url.search}`, { method: init?.method ?? 'GET', headers });
+    return app.request(`${url.pathname}${url.search}`, {
+      method: init?.method ?? 'GET',
+      headers,
+      body: init?.body,
+    });
   }) as typeof fetch;
 }

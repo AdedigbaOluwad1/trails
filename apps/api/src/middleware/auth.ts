@@ -1,22 +1,41 @@
 import { DEMO_WORKSPACE_ID, can, type Permission, type PermissionName } from '@trails/shared';
 import { createMiddleware } from 'hono/factory';
+import {
+  SESSION_COOKIE,
+  cookieValue,
+  credentialFingerprint,
+  readSession,
+} from '../auth/adminSession';
 import { AccessAuthError, verifyAccessJwt } from '../auth/access';
+import { PLATFORM_MFA_HEADER, resolveOperator, type OperatorInput } from '../auth/platform';
 import { DEV_EMAIL, resolveStaff } from '../auth/staff';
+import { isPlatformPath } from './planes';
 import { scopeFor } from '../db/scope';
 import { authenticateApiKey } from '../services/apiKeys';
+import { assertWorkspaceActive } from '../services/workspaceStatus';
 import { sessionPermissions } from '../services/session';
 import { HttpError } from '../errors';
 import type { AuthUser, HonoEnv } from '../types';
 
 const API_KEY_ROUTES = new Set(['POST /api/v1/cases']);
 
-const PUBLIC_PATHS = new Set(['/api/v1/health', '/api/v1/openapi.json']);
+const SESSION_PATH = '/api/v1/session';
+
+const PASSWORD_PATH = '/api/v1/auth/password';
+
+const PUBLIC_PATHS = new Set([
+  '/api/v1/health',
+  '/api/v1/openapi.json',
+  '/api/v1/auth/login',
+  '/api/v1/auth/logout',
+]);
 
 export const DEV_USER: AuthUser = { email: DEV_EMAIL, role: 'admin' };
 
 export const attachScope = createMiddleware<HonoEnv>(async (c, next) => {
   const user = c.get('user');
-  if (user) c.set('scope', scopeFor(user.workspaceId ?? DEMO_WORKSPACE_ID));
+  if (user && user.plane !== 'platform')
+    c.set('scope', scopeFor(user.workspaceId ?? DEMO_WORKSPACE_ID));
   await next();
 });
 
@@ -43,6 +62,7 @@ export const createAuth = (options: AuthOptions = {}) =>
     if (bearer && API_KEY_ROUTES.has(`${c.req.method} ${c.req.path}`)) {
       const principal = await authenticateApiKey(c.get('db'), bearer, now);
       if (!principal) throw new HttpError(401, 'unauthorized', 'Authentication required');
+      await assertWorkspaceActive(c.get('db'), principal.workspaceId);
       c.set('apiKeyId', principal.keyId);
       c.set('user', {
         email: `api-key:${principal.keyId}`,
@@ -52,12 +72,21 @@ export const createAuth = (options: AuthOptions = {}) =>
       return next();
     }
 
-    const mode = c.env.AUTH_MODE;
+    const mode: 'dev' | 'access' = c.env.AUTH_MODE === 'dev' ? 'dev' : 'access';
+    const cookie = c.env.SESSION_SECRET
+      ? await readSession(
+          c.env.SESSION_SECRET,
+          cookieValue(c.req.header('cookie'), SESSION_COOKIE),
+          now,
+        )
+      : null;
     let identity: string;
 
-    if (mode === 'dev') {
+    if (cookie) {
+      identity = cookie.email;
+    } else if (mode === 'dev') {
       identity = (c.req.header('x-dev-user') ?? DEV_EMAIL).trim().toLowerCase();
-    } else if (mode === 'access') {
+    } else {
       try {
         const verified = await verifyAccessJwt(c.req.header('cf-access-jwt-assertion'), {
           teamDomain: c.env.ACCESS_TEAM_DOMAIN,
@@ -79,11 +108,62 @@ export const createAuth = (options: AuthOptions = {}) =>
         }
         throw new HttpError(401, 'unauthorized', 'Authentication required');
       }
-    } else {
-      throw new HttpError(401, 'unauthorized', 'Authentication required');
     }
 
-    c.set('user', await resolveStaff(c.get('db'), identity, mode, c.env.ADMIN_EMAILS, now));
+    const operatorInput: OperatorInput = {
+      db: c.get('db'),
+      identity,
+      mode,
+      allowList: c.env.PLATFORM_OPERATORS,
+      mfaHeader: c.req.header(PLATFORM_MFA_HEADER),
+      accessEnforcesMfa: c.env.PLATFORM_MFA_ENFORCED_BY_ACCESS,
+      now,
+      verifiedSession: cookie ? { expiresAt: cookie.expiresAt } : undefined,
+    };
+    const stillValid = async (user: AuthUser) => {
+      if (!cookie) return;
+      const current = user.credentialHash ? await credentialFingerprint(user.credentialHash) : null;
+      if (current !== cookie.fingerprint) {
+        throw new HttpError(401, 'session_ended', 'Your password changed. Sign in again.');
+      }
+      user.credentialHash = undefined;
+    };
+    if (isPlatformPath(c.req.path)) {
+      const operator = await resolveOperator(operatorInput);
+      await stillValid(operator);
+      c.set('user', operator);
+      return next();
+    }
+    if (c.req.path === SESSION_PATH || c.req.path === PASSWORD_PATH) {
+      const operator = await resolveOperator(operatorInput).catch(() => null);
+      if (operator) {
+        await stillValid(operator);
+        c.set('user', operator);
+        return next();
+      }
+    }
+
+    const staffUser = await resolveStaff(
+      c.get('db'),
+      identity,
+      cookie ? 'access' : mode,
+      c.env.ADMIN_EMAILS,
+      now,
+    );
+    await stillValid(staffUser);
+    if (
+      cookie &&
+      staffUser.mustChangePassword &&
+      c.req.path !== SESSION_PATH &&
+      c.req.path !== PASSWORD_PATH
+    ) {
+      throw new HttpError(
+        403,
+        'password_change_required',
+        'Change the one-time password before you continue.',
+      );
+    }
+    c.set('user', staffUser);
     await next();
   });
 

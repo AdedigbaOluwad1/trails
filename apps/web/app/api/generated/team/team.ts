@@ -26,6 +26,8 @@ import type {
 import type {
   Error,
   InviteStaff,
+  InvitedStaff,
+  PasswordReset,
   StaffMember,
   UpdateStaff
 } from '../model';
@@ -168,7 +170,7 @@ export const getPostApiV1TeamUrl = () => {
 /**
  * @summary Invite someone to the team
  */
-export const postApiV1Team = async (inviteStaff: InviteStaff, options?: Parameters<typeof apiFetch>[1]): Promise<StaffMember> => {
+export const postApiV1Team = async (inviteStaff: InviteStaff, options?: Parameters<typeof apiFetch>[1]): Promise<InvitedStaff> => {
 
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
@@ -184,7 +186,7 @@ export const postApiV1Team = async (inviteStaff: InviteStaff, options?: Paramete
     }
     return headers;
   };
-return apiFetch<StaffMember>(getPostApiV1TeamUrl(),
+return apiFetch<InvitedStaff>(getPostApiV1TeamUrl(),
   {
     ...options,
     method: 'POST',
@@ -241,6 +243,77 @@ export const usePostApiV1Team = <TError = ErrorType<Error>,
         TContext
       > => {
       return useMutation(getPostApiV1TeamMutationOptions(options), queryClient);
+    }
+    export const getPostApiV1TeamIdPasswordResetUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/team/${id}/password-reset`
+}
+
+/**
+ * @summary Give someone a new one-time password
+ */
+export const postApiV1TeamIdPasswordReset = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<PasswordReset> => {
+
+  return apiFetch<PasswordReset>(getPostApiV1TeamIdPasswordResetUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getPostApiV1TeamIdPasswordResetMutationKey = () => ['postApiV1TeamIdPasswordReset'] as const;
+
+export const getPostApiV1TeamIdPasswordResetMutationOptions = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiV1TeamIdPasswordReset>>, TError,PostApiV1TeamIdPasswordResetMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postApiV1TeamIdPasswordReset>>, TError,PostApiV1TeamIdPasswordResetMutationVariables, TContext> => {
+
+const mutationKey = getPostApiV1TeamIdPasswordResetMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postApiV1TeamIdPasswordReset>>, PostApiV1TeamIdPasswordResetMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  postApiV1TeamIdPasswordReset(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostApiV1TeamIdPasswordResetMutationResult = NonNullable<Awaited<ReturnType<typeof postApiV1TeamIdPasswordReset>>>
+
+    export type PostApiV1TeamIdPasswordResetMutationError = ErrorType<Error>
+    export type PostApiV1TeamIdPasswordResetMutationVariables = {id: string}
+
+    /** @summary Give someone a new one-time password */
+export const usePostApiV1TeamIdPasswordReset = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiV1TeamIdPasswordReset>>, TError,PostApiV1TeamIdPasswordResetMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postApiV1TeamIdPasswordReset>>,
+        TError,
+        PostApiV1TeamIdPasswordResetMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostApiV1TeamIdPasswordResetMutationOptions(options), queryClient);
     }
     export const getPatchApiV1TeamIdUrl = (id: string,) => {
 

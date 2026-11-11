@@ -311,6 +311,46 @@ type SafetyKey = 'auto_resolve_enabled' | 'auto_execute_enabled';
 
 const routes: Route[] = [
   {
+    method: 'POST',
+    pattern: /^\/auth\/password$/,
+    permission: 'any',
+    run: () => undefined,
+  },
+  {
+    method: 'POST',
+    pattern: /^\/team\/(?<id>[^/]+)\/password-reset$/,
+    permission: 'members.manage',
+    plane: 'workspace',
+    run: ({ params }) => {
+      const member = store.team.find((m) => m.id === params.id);
+      if (!member) fail(404, 'not_found', 'That person is not on the team.');
+      return { email: member.email, name: member.name, one_time_password: 'mock-pass-word-0000' };
+    },
+  },
+  {
+    method: 'POST',
+    pattern: /^\/platform\/tenants\/(?<id>[^/]+)\/admin-password-reset$/,
+    permission: 'platform.tenants.manage',
+    plane: 'platform',
+    run: ({ body }) => ({
+      email: String(body.email),
+      name: 'Workspace admin',
+      one_time_password: 'mock-pass-word-0000',
+    }),
+  },
+  {
+    method: 'POST',
+    pattern: /^\/auth\/login$/,
+    permission: 'any',
+    run: ({ email }) => ({ email, name: 'Platform admin', expires_at: Date.now() + 43_200_000 }),
+  },
+  {
+    method: 'POST',
+    pattern: /^\/auth\/logout$/,
+    permission: 'any',
+    run: () => undefined,
+  },
+  {
     method: 'GET',
     pattern: /^\/session$/,
     permission: 'any',
@@ -332,6 +372,7 @@ const routes: Route[] = [
             },
         permissions: MOCK_ROLE_PERMISSIONS[role],
         mfa_verified: true,
+        must_change_password: false,
         expires_at: Date.now() + (platform ? 3_600_000 : 8 * 3_600_000),
       };
     },
@@ -1076,7 +1117,7 @@ const routes: Route[] = [
         last_sign_in_at: null,
       };
       store.team.push(member);
-      return member;
+      return { ...member, one_time_password: 'mock-pass-word-0000' };
     },
   },
   {
@@ -1090,6 +1131,21 @@ const routes: Route[] = [
       Object.assign(member, body);
       return member;
     },
+  },
+  {
+    method: 'GET',
+    pattern: /^\/platform\/session$/,
+    permission: 'platform.health.view',
+    plane: 'platform',
+    run: ({ role, email }): Session => ({
+      plane: 'platform',
+      user: { id: `usr_${role}`, name: roleForIdentity(email).name, email, role },
+      workspace: null,
+      permissions: MOCK_ROLE_PERMISSIONS[role],
+      mfa_verified: true,
+      must_change_password: false,
+      expires_at: Date.now() + 900_000,
+    }),
   },
   {
     method: 'GET',
@@ -1140,7 +1196,14 @@ const routes: Route[] = [
         member_count: 1,
       };
       store.tenants.unshift(t);
-      return t;
+      return {
+        ...t,
+        first_admin: {
+          email: String(body.first_admin_email).toLowerCase(),
+          staff_id: String(100000 + store.counter),
+          one_time_password: 'mock-pass-word-0000',
+        },
+      };
     },
   },
   {

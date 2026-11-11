@@ -13,7 +13,6 @@ import {
   postApiV1ConfigAiProfilesNameTest,
   putApiV1Config,
 } from './generated/config/config';
-import { getApiV1DemoEval, postApiV1DemoSubmit } from './generated/demo/demo';
 import {
   getApiV1Disputes,
   getApiV1DisputesId,
@@ -55,7 +54,6 @@ export const keys = {
   investigations: (page: number, pageSize: number) =>
     ['audit', 'investigations', page, pageSize] as const,
   actions: (page: number, pageSize: number) => ['audit', 'actions', page, pageSize] as const,
-  eval: ['eval'] as const,
 };
 
 export function useProfiles() {
@@ -284,22 +282,6 @@ export function useAnalystActions(page = 1, pageSize = 25) {
     queryFn: () => getApiV1AuditActions({ page, pageSize }),
     placeholderData: keepPreviousData,
   });
-}
-
-export function useDemoSubmit() {
-  const client = useQueryClient();
-  return useMutation({
-    mutationFn: (body: { count?: number; all?: boolean }) => postApiV1DemoSubmit(body),
-    onSuccess: () => {
-      void client.invalidateQueries({ queryKey: ['disputes'] });
-      void client.invalidateQueries({ queryKey: keys.metrics });
-      void client.invalidateQueries({ queryKey: keys.eval });
-    },
-  });
-}
-
-export function useDemoEval(enabled: boolean) {
-  return useQuery({ queryKey: keys.eval, queryFn: () => getApiV1DemoEval(), enabled });
 }
 
 export function useSession() {

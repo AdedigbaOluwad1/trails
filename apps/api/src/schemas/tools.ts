@@ -200,7 +200,10 @@ export const updateToolBodySchema = z
   .openapi('PublishToolVersionBody');
 
 export const toolTestBodySchema = z
-  .object({ input: z.record(snakeKey, scalar) })
+  .object({
+    input: z.record(snakeKey, scalar).default({}),
+    sample_case: z.record(z.string(), scalar).default({}),
+  })
   .openapi('ToolTestBody');
 
 export const toolTestResultSchema = z

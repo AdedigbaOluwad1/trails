@@ -17,6 +17,7 @@ import { ErrorCard } from '~/components/ui/error-card';
 import { Field, Input } from '~/components/ui/field';
 import { PageHeader } from '~/components/ui/page-header';
 import { RelativeTime } from '~/components/ui/relative-time';
+import { OneTimePasswordDialog, type IssuedPassword } from '~/components/one-time-password-dialog';
 import { RolePill } from '~/components/ui/role-pill';
 import { SegmentedControl } from '~/components/ui/segmented-control';
 import { Select } from '~/components/ui/select';
@@ -24,6 +25,7 @@ import { SkeletonTableRows } from '~/components/ui/skeleton';
 import { ROLE_LABELS, ROLE_SUMMARIES } from '~/lib/labels';
 import { usePermissions } from '~/lib/use-permissions';
 import { cn } from '~/lib/cn';
+import { usePostApiV1TeamIdPasswordReset } from '~/api/generated/team/team';
 import { useChangeRole, useChangeStatus, useInviteStaff, useMe, useTeam } from '~/api/hooks';
 import type { StaffMember } from '~/api/types';
 import { ApiError } from '~/api/errors';
@@ -112,9 +114,11 @@ function RoleGuide() {
 function InviteDialog({
   open,
   onOpenChange,
+  onInvited,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onInvited: (issued: IssuedPassword) => void;
 }) {
   const invite = useInviteStaff();
   const [form, setForm] = useState({
@@ -137,9 +141,13 @@ function InviteDialog({
     setError(null);
     invite.mutate(form, {
       onSuccess: (member) => {
-        toast.success(
-          `${member.name} is invited. They can sign in with staff ID ${member.staff_id}.`,
-        );
+        toast.success(`${member.name} is invited.`);
+        onInvited({
+          title: `${member.name} is invited`,
+          name: member.name,
+          email: member.email,
+          password: member.one_time_password,
+        });
         close(false);
       },
       onError: (caught) => setError(errorText(caught)),
@@ -151,7 +159,7 @@ function InviteDialog({
       open={open}
       onOpenChange={close}
       title="Invite staff"
-      description="They can sign in with their staff ID and token as soon as you add them."
+      description="You get a one-time password for them to sign in with."
       actions={
         <>
           <Button variant="ghost" onClick={() => close(false)} disabled={invite.isPending}>
@@ -240,6 +248,9 @@ export default function Team() {
   const changeRole = useChangeRole();
   const changeStatus = useChangeStatus();
   const [inviting, setInviting] = useState(false);
+  const [issued, setIssued] = useState<IssuedPassword | null>(null);
+  const [resetting, setResetting] = useState<StaffMember | null>(null);
+  const reset = usePostApiV1TeamIdPasswordReset();
   const [suspending, setSuspending] = useState<StaffMember | null>(null);
 
   if (permissions.ready && !allowed) {
@@ -388,6 +399,11 @@ export default function Team() {
                           )}
                         </td>
                         <td className="px-3 text-right">
+                          {self ? null : (
+                            <Button size="sm" variant="ghost" onClick={() => setResetting(member)}>
+                              Reset password
+                            </Button>
+                          )}
                           {self ? null : member.status === 'suspended' ? (
                             <Button
                               size="sm"
@@ -415,7 +431,49 @@ export default function Team() {
         )}
       </div>
 
-      <InviteDialog open={inviting} onOpenChange={setInviting} />
+      <InviteDialog open={inviting} onOpenChange={setInviting} onInvited={setIssued} />
+      <OneTimePasswordDialog issued={issued} onClose={() => setIssued(null)} />
+
+      <Dialog
+        open={resetting !== null}
+        onOpenChange={(open) => !open && setResetting(null)}
+        size="sm"
+        title={`Reset ${resetting?.name ?? ''}'s password?`}
+        description="Their current password stops working. You get a one-time password to give them, and they choose their own when they sign in."
+        actions={
+          <>
+            <Button variant="ghost" onClick={() => setResetting(null)} disabled={reset.isPending}>
+              Cancel
+            </Button>
+            <Button
+              variant="primary"
+              loading={reset.isPending}
+              loadingLabel="Resetting…"
+              onClick={() => {
+                if (!resetting) return;
+                const member = resetting;
+                reset.mutate(
+                  { id: member.id },
+                  {
+                    onSuccess: (result) => {
+                      setResetting(null);
+                      setIssued({
+                        title: `New password for ${member.name}`,
+                        name: member.name,
+                        email: result.email,
+                        password: result.one_time_password,
+                      });
+                    },
+                    onError: (caught) => toast.error(errorText(caught)),
+                  },
+                );
+              }}
+            >
+              Reset password
+            </Button>
+          </>
+        }
+      />
 
       <Dialog
         open={suspending !== null}

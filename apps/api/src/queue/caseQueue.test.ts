@@ -9,6 +9,7 @@ import { generateSeed, seedDatabase } from '../seed';
 import { createCase } from '../services/cases';
 import { getCaseTrace } from '../services/caseTrace';
 import { importPack } from '../services/packs';
+import { fixtureFetch } from '../test/demoFetch';
 import { createFakeKv, createFakeR2, createTestDb } from '../test/db';
 import {
   createScriptedProvider,
@@ -99,6 +100,7 @@ function deps(entries: ScriptEntry[]): ConsumerDeps {
     db,
     config,
     now: () => NOW,
+    fetch: fixtureFetch(db, DEMO_SCOPE, () => NOW),
     getProvider: async (name) => ({ profile: { name, model: 'scripted' }, provider }),
   };
 }
@@ -150,14 +152,14 @@ describe('investigating a case from the queue', () => {
     expect(survived.created).toBe(true);
   });
 
-  it('runs the pinned case type and auto-resolves a confident decision', async () => {
+  it('runs the pinned case type and holds the action in shadow mode', async () => {
     const { created } = await newCase();
     const m = message({ workspaceId: DEMO_SCOPE.workspaceId, caseId: created.id });
     await handleQueue(batch(INVESTIGATION_QUEUE, m), env(), deps(script(0.96)));
     expect(m.ack).toHaveBeenCalled();
 
     const row = await getCaseById(db, DEMO_SCOPE, created.id);
-    expect(row).toMatchObject({ state: 'resolved', resolvedBy: 'agent' });
+    expect(row).toMatchObject({ state: 'awaiting_review', resolvedBy: null });
     const inv = await getLatestInvestigationForCase(db, DEMO_SCOPE, created.id);
     expect(inv).toMatchObject({
       caseId: created.id,
@@ -225,7 +227,7 @@ describe('investigating a case from the queue', () => {
     expect(inv?.status).toBe('failed');
 
     await handleQueue(batch(INVESTIGATION_QUEUE, msg()), env(), deps(script(0.96)));
-    expect((await getCaseById(db, DEMO_SCOPE, created.id))?.state).toBe('resolved');
+    expect((await getCaseById(db, DEMO_SCOPE, created.id))?.state).toBe('awaiting_review');
     const done = msg();
     await handleQueue(batch(INVESTIGATION_QUEUE, done), env(), deps([]));
     expect(done.ack).toHaveBeenCalled();

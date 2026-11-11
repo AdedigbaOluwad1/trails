@@ -5,7 +5,6 @@ export * from './case-types/case-types';
 export * from './cases/cases';
 export * from './config/config';
 export * from './connections/connections';
-export * from './demo/demo';
 export * from './disputes/disputes';
 export * from './insights/insights';
 export * from './intake/intake';

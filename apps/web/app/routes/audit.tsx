@@ -133,6 +133,8 @@ const ACCESS_LABELS: Record<AccessAction, string> = {
   suspended: 'Suspended',
   reinstated: 'Reinstated',
   first_sign_in: 'Signed in for the first time',
+  password_reset: 'Password reset',
+  password_changed: 'Changed their password',
 };
 
 export default function Audit() {

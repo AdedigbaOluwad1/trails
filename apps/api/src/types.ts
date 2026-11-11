@@ -12,6 +12,11 @@ export interface AuthUser {
   staffId?: string;
   authMode?: 'dev' | 'access';
   signedInAt?: number | null;
+  plane?: 'workspace' | 'platform';
+  mfaVerified?: boolean;
+  mustChangePassword?: boolean;
+  credentialHash?: string | null;
+  sessionExpiresAt?: number;
 }
 
 export type HonoEnv = {

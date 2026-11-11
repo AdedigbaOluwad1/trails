@@ -1,0 +1,80 @@
+import type { Db } from '../db/client';
+import type { Scope } from '../db/scope';
+import { getCaseAction, listEventsForActions, listWorkspaceActions } from '../db/repos/caseActions';
+import { getCaseById } from '../db/repos/cases';
+import { getCaseTypeVersionById } from '../db/repos/caseTypes';
+import { getLatestInvestigationForCase } from '../db/repos/investigations';
+import { HttpError } from '../errors';
+import { caseTypeDefinitionSchema } from '../schemas/caseTypes';
+import { presentAction } from './caseView';
+import { stateOf } from '../actions/transitions';
+
+type ApprovalState = 'awaiting_approval' | 'shadow' | 'all';
+
+async function actionKinds(db: Db, scope: Scope, caseId: string) {
+  const row = await getCaseById(db, scope, caseId);
+  const version = row ? await getCaseTypeVersionById(db, scope, row.caseTypeVersionId) : undefined;
+  const parsed = version
+    ? caseTypeDefinitionSchema.safeParse(JSON.parse(version.definitionJson))
+    : null;
+  return new Map(
+    (parsed?.success ? parsed.data.actions : []).map((action) => [action.key, action.kind]),
+  );
+}
+
+async function view(
+  db: Db,
+  scope: Scope,
+  action: Awaited<ReturnType<typeof getCaseAction>> & object,
+  events: Awaited<ReturnType<typeof listEventsForActions>>,
+  kinds: Map<string, 'external' | 'internal'>,
+) {
+  const investigation = await getLatestInvestigationForCase(db, scope, action.caseId);
+  return presentAction(
+    { action, events },
+    kinds.get(action.actionKey) ?? 'internal',
+    investigation?.reasoning ?? '',
+  );
+}
+
+export async function listApprovals(
+  db: Db,
+  scope: Scope,
+  query: { state: ApprovalState; page: number; page_size: number },
+) {
+  const all = await listWorkspaceActions(db, scope);
+  const events = await listEventsForActions(
+    db,
+    scope,
+    all.map((a) => a.id),
+  );
+  const matching = all.filter((action) => {
+    const state = stateOf(events.filter((e) => e.actionId === action.id));
+    return query.state === 'all' || state === query.state;
+  });
+  const slice = matching.slice((query.page - 1) * query.page_size, query.page * query.page_size);
+  const kindsByCase = new Map<string, Awaited<ReturnType<typeof actionKinds>>>();
+  const items = [];
+  for (const action of slice) {
+    if (!kindsByCase.has(action.caseId)) {
+      kindsByCase.set(action.caseId, await actionKinds(db, scope, action.caseId));
+    }
+    items.push(
+      await view(
+        db,
+        scope,
+        action,
+        events.filter((e) => e.actionId === action.id),
+        kindsByCase.get(action.caseId)!,
+      ),
+    );
+  }
+  return { items, total: matching.length, page: query.page, pageSize: query.page_size };
+}
+
+export async function getActionView(db: Db, scope: Scope, id: string) {
+  const action = await getCaseAction(db, scope, id);
+  if (!action) throw new HttpError(404, 'not_found', 'That action does not exist.');
+  const events = await listEventsForActions(db, scope, [id]);
+  return view(db, scope, action, events, await actionKinds(db, scope, action.caseId));
+}

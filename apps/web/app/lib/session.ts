@@ -13,6 +13,18 @@ export function setDevUser(identity: string) {
   }
 }
 
+const ADMIN_KEY = 'trails-admin-session';
+
+export function hasAdminSession(): boolean {
+  return typeof window !== 'undefined' && window.localStorage.getItem(ADMIN_KEY) === '1';
+}
+
+export function markAdminSession(on: boolean) {
+  if (typeof window === 'undefined') return;
+  if (on) window.localStorage.setItem(ADMIN_KEY, '1');
+  else window.localStorage.removeItem(ADMIN_KEY);
+}
+
 export function clearDevUser() {
   if (typeof window !== 'undefined') window.localStorage.removeItem(DEV_KEY);
 }

@@ -1,10 +1,5 @@
-import {
-  DEMO_WORKSPACE_ID,
-  ID_PREFIXES,
-  checkRoleChange,
-  type StaffRole,
-  type StaffStatus,
-} from '@trails/shared';
+import { ID_PREFIXES, checkRoleChange, type StaffRole, type StaffStatus } from '@trails/shared';
+import { generateOneTimePassword, hashPassword } from '../auth/password';
 import { runAtomically } from '../db/batch';
 import type { Db } from '../db/client';
 import type { Scope } from '../db/scope';
@@ -60,15 +55,18 @@ export async function inviteStaff(
     });
   }
 
+  const oneTimePassword = generateOneTimePassword();
   const row: StaffRow = {
     id: newId(ID_PREFIXES.staff, now),
-    workspaceId: DEMO_WORKSPACE_ID,
+    workspaceId: scope.workspaceId,
     staffId: body.staff_id,
     name: body.name,
     email: body.email,
     role: body.role,
     status: 'invited',
     invitedBy: actorEmail,
+    passwordHash: await hashPassword(oneTimePassword),
+    mustChangePassword: true,
     createdAt: now,
     lastSignInAt: null,
   };
@@ -87,7 +85,7 @@ export async function inviteStaff(
   } catch {
     throw new HttpError(409, 'duplicate', 'That person or staff ID is already on the team.');
   }
-  return toStaffMember(row);
+  return { ...toStaffMember(row), one_time_password: oneTimePassword };
 }
 
 async function loadTarget(db: Db, scope: Scope, id: string) {

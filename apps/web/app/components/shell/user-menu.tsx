@@ -43,6 +43,7 @@ interface PanelProps {
   preference: ThemePreference;
   onThemeChange: (theme: ThemePreference) => void;
   onSignOut: () => void;
+  onChangePassword?: () => void;
   now?: number;
   className?: string;
 }
@@ -52,6 +53,7 @@ export function UserMenuPanel({
   preference,
   onThemeChange,
   onSignOut,
+  onChangePassword,
   now,
   className,
 }: PanelProps) {
@@ -92,7 +94,13 @@ export function UserMenuPanel({
         />
       </div>
 
-      <div className="-mx-4 -mb-4 border-t border-border p-2">
+      <div className="-mx-4 -mb-4 flex flex-col border-t border-border p-2">
+        {onChangePassword ? (
+          <Button variant="ghost" className="w-full justify-start gap-3" onClick={onChangePassword}>
+            <AppIcon name="common.shield_check" size={20} />
+            Change password
+          </Button>
+        ) : null}
         <Button variant="ghost" className="w-full justify-start gap-3" onClick={onSignOut}>
           <AppIcon name="common.logout" size={20} />
           Sign out
@@ -105,9 +113,10 @@ export function UserMenuPanel({
 interface UserMenuProps {
   user: UserInfo;
   onSignOut: () => void;
+  onChangePassword?: () => void;
 }
 
-export function UserMenu({ user, onSignOut }: UserMenuProps) {
+export function UserMenu({ user, onSignOut, onChangePassword }: UserMenuProps) {
   const { preference, setPreference } = useTheme();
   return (
     <Popover
@@ -128,6 +137,7 @@ export function UserMenu({ user, onSignOut }: UserMenuProps) {
         preference={preference}
         onThemeChange={setPreference}
         onSignOut={onSignOut}
+        onChangePassword={onChangePassword}
       />
     </Popover>
   );

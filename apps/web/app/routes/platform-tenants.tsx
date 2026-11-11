@@ -5,6 +5,7 @@ import {
   getListTenantsQueryKey,
   useCreateTenant,
   useListTenants,
+  useResetTenantAdminPassword,
   useRestoreTenant,
   useSuspendTenant,
 } from '~/api/generated/platform/platform';
@@ -15,6 +16,7 @@ import { ReasonDialog } from '~/components/ui/reason-dialog';
 import { Banner } from '~/components/ui/banner';
 import { Button } from '~/components/ui/button';
 import { Dialog } from '~/components/ui/dialog';
+import { OneTimePasswordDialog, type IssuedPassword } from '~/components/one-time-password-dialog';
 import { EmptyState } from '~/components/ui/empty-state';
 import { ErrorCard } from '~/components/ui/error-card';
 import { Field, Input } from '~/components/ui/field';
@@ -39,7 +41,15 @@ function messageOf(error: unknown, fallback: string) {
   return error instanceof ApiError ? error.message : fallback;
 }
 
-function OnboardDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+function OnboardDialog({
+  open,
+  onClose,
+  onCreated,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onCreated: (issued: IssuedPassword) => void;
+}) {
   const client = useQueryClient();
   const create = useCreateTenant();
   const [form, setForm] = useState<TenantForm>(EMPTY_TENANT_FORM);
@@ -71,9 +81,15 @@ function OnboardDialog({ open, onClose }: { open: boolean; onClose: () => void }
         },
       },
       {
-        onSuccess: () => {
+        onSuccess: (tenant) => {
           void client.invalidateQueries({ queryKey: getListTenantsQueryKey() });
-          toast.success('Workspace created. The first admin has been invited.');
+          toast.success('Workspace created.');
+          onCreated({
+            title: `${tenant.name} is ready`,
+            name: form.adminName.trim(),
+            email: tenant.first_admin.email,
+            password: tenant.first_admin.one_time_password,
+          });
           close();
         },
         onError: (c) => setServerError(messageOf(c, 'The workspace could not be created.')),
@@ -88,7 +104,7 @@ function OnboardDialog({ open, onClose }: { open: boolean; onClose: () => void }
         if (!next) close();
       }}
       title="Onboard a workspace"
-      description="The first admin sets their own credentials. You never see them."
+      description="You get a one-time password for the first admin to sign in with."
       size="lg"
       actions={
         <>
@@ -212,6 +228,98 @@ function OnboardDialog({ open, onClose }: { open: boolean; onClose: () => void }
   );
 }
 
+function ResetAdminDialog({
+  tenant,
+  onClose,
+  onReset,
+}: {
+  tenant: Tenant | null;
+  onClose: () => void;
+  onReset: (issued: IssuedPassword) => void;
+}) {
+  const reset = useResetTenantAdminPassword();
+  const [email, setEmail] = useState('');
+  const [error, setError] = useState<string | null>(null);
+
+  const close = () => {
+    setEmail('');
+    setError(null);
+    onClose();
+  };
+
+  const submit = () => {
+    if (!tenant) return;
+    if (!email.trim()) {
+      setError("Enter the admin's email.");
+      return;
+    }
+    setError(null);
+    reset.mutate(
+      { id: tenant.id, data: { email: email.trim() } },
+      {
+        onSuccess: (result) => {
+          onReset({
+            title: `New password for ${result.name}`,
+            name: result.name,
+            email: result.email,
+            password: result.one_time_password,
+          });
+          close();
+        },
+        onError: (c) => setError(messageOf(c, 'The password could not be reset.')),
+      },
+    );
+  };
+
+  return (
+    <Dialog
+      open={tenant !== null}
+      onOpenChange={(next) => {
+        if (!next) close();
+      }}
+      title={`Reset an admin's password at ${tenant?.name ?? ''}`}
+      description="Their current password stops working. You get a one-time password for them, and they choose their own on sign-in."
+      size="sm"
+      actions={
+        <>
+          <Button variant="ghost" onClick={close}>
+            Cancel
+          </Button>
+          <Button
+            variant="primary"
+            loading={reset.isPending}
+            loadingLabel="Resetting…"
+            onClick={submit}
+          >
+            Reset password
+          </Button>
+        </>
+      }
+    >
+      <form
+        className="flex flex-col gap-4"
+        onSubmit={(event) => {
+          event.preventDefault();
+          submit();
+        }}
+      >
+        {error ? <Banner variant="danger">{error}</Banner> : null}
+        <Field label="Admin email">
+          {({ id }) => (
+            <Input
+              id={id}
+              type="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              autoFocus
+            />
+          )}
+        </Field>
+      </form>
+    </Dialog>
+  );
+}
+
 export default function PlatformTenants() {
   const client = useQueryClient();
   const permissions = usePermissions();
@@ -220,7 +328,9 @@ export default function PlatformTenants() {
   const suspend = useSuspendTenant();
   const restore = useRestoreTenant();
   const [onboarding, setOnboarding] = useState(false);
+  const [issued, setIssued] = useState<IssuedPassword | null>(null);
   const [suspending, setSuspending] = useState<Tenant | null>(null);
+  const [resettingFor, setResettingFor] = useState<Tenant | null>(null);
   const [error, setError] = useState<string | null>(null);
   const refresh = () => void client.invalidateQueries({ queryKey: getListTenantsQueryKey() });
 
@@ -334,6 +444,11 @@ export default function PlatformTenants() {
                     </td>
                     <td className="px-4 py-3 text-right">
                       {manage ? (
+                        <Button variant="ghost" size="sm" onClick={() => setResettingFor(tenant)}>
+                          Reset admin password
+                        </Button>
+                      ) : null}
+                      {manage ? (
                         tenant.status === 'active' ? (
                           <Button
                             variant="ghost"
@@ -377,7 +492,13 @@ export default function PlatformTenants() {
         </div>
       )}
 
-      <OnboardDialog open={onboarding} onClose={() => setOnboarding(false)} />
+      <OnboardDialog open={onboarding} onClose={() => setOnboarding(false)} onCreated={setIssued} />
+      <OneTimePasswordDialog issued={issued} onClose={() => setIssued(null)} />
+      <ResetAdminDialog
+        tenant={resettingFor}
+        onClose={() => setResettingFor(null)}
+        onReset={setIssued}
+      />
       <ReasonDialog
         open={suspending !== null}
         title={`Suspend ${suspending?.name ?? ''}?`}

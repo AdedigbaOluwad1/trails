@@ -19,10 +19,17 @@ export function applyMigrations(sqlite: Database.Database) {
   }
 }
 
+export function restoreFixtureWorkspace(sqlite: Database.Database) {
+  sqlite.exec(
+    `INSERT OR IGNORE INTO workspaces (id, name, slug, plan, region, status, auto_resolve_enabled, auto_execute_enabled, shadow_mode, created_at, updated_at) VALUES ('ws_demo', 'Demo bank', 'demo-bank', 'demo', 'ng', 'active', 0, 0, 1, 0, 0)`,
+  );
+}
+
 export function createTestDb() {
   const sqlite = new Database(':memory:');
   sqlite.pragma('foreign_keys = ON');
   applyMigrations(sqlite);
+  restoreFixtureWorkspace(sqlite);
   return { sqlite, db: drizzle(sqlite, { schema }) };
 }
 

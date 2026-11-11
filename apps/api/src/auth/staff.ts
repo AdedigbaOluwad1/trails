@@ -13,6 +13,7 @@ import {
   type StaffRow,
 } from '../db/repos/staff';
 import { HttpError } from '../errors';
+import { assertWorkspaceActive } from '../services/workspaceStatus';
 import type { AuthUser } from '../types';
 
 const SIGN_IN_REFRESH_MS = MS_PER_HOUR;
@@ -44,6 +45,8 @@ function toUser(row: StaffRow, mode: 'dev' | 'access', signedInAt: number | null
     staffId: row.staffId,
     authMode: mode,
     signedInAt,
+    mustChangePassword: row.mustChangePassword,
+    credentialHash: row.passwordHash,
   };
 }
 
@@ -58,6 +61,8 @@ async function bootstrapAdmin(db: Db, email: string, now: number): Promise<Staff
       role: 'admin',
       status: 'active',
       invitedBy: null,
+      passwordHash: null,
+      mustChangePassword: false,
       createdAt: now,
       lastSignInAt: now,
     };
@@ -123,6 +128,7 @@ export async function resolveStaff(
   }
 
   const scope = scopeFor(row.workspaceId);
+  await assertWorkspaceActive(db, row.workspaceId);
 
   if (row.status === 'invited') {
     await runAtomically(db, [

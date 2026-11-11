@@ -14,7 +14,7 @@ export interface CreateConnectionBody {
      * @minItems 1
      * @maxItems 20
      * @items.maxLength 253
-     * @items.pattern ^(?:[a-z0-9-]+\.)+[a-z]{2,}$
+     * @items.pattern ^(?:(?:[a-z0-9-]+\.)+[a-z]{2,}|localhost|127\.0\.0\.1)$
      */
   allowed_hosts: string[];
   auth_type: CreateConnectionBodyAuthType;

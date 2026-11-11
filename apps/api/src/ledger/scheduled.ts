@@ -4,12 +4,14 @@ import { scopeFor } from '../db/scope';
 import { workspaces } from '../db/schema';
 import type { AppEnv } from '../env';
 import { signerFromPrivateKey } from './keys';
+import { sendWebhookAnchors } from './anchors';
 import { sealWorkspace, DEFAULT_SEAL_MAX_AGE_MS, DEFAULT_SEAL_MAX_ENTRIES } from './sealer';
 import { importPrivateKey } from './signing';
 
 export interface SealerDeps {
   db?: Db;
   now?: () => number;
+  fetch?: typeof fetch;
 }
 
 function positiveInt(value: string | undefined, fallback: number): number {
@@ -53,6 +55,13 @@ export async function runSealer(env: AppEnv, deps: SealerDeps = {}) {
         anchorKinds: anchorKindsFrom(env.LEDGER_ANCHOR_KINDS),
       });
       totals.blocks += result.sealed.length;
+      await sendWebhookAnchors({
+        db,
+        scope: scopeFor(row.id),
+        masterKey: env.SECRETS_MASTER_KEY,
+        fetch: deps.fetch,
+        now: deps.now,
+      });
     } catch {
       totals.failed += 1;
       console.error(JSON.stringify({ level: 'error', msg: 'seal_failed', workspace_id: row.id }));

@@ -37,3 +37,9 @@ export const pageQuery = z.object({
   page: z.coerce.number().int().min(1).default(1),
   page_size: z.coerce.number().int().min(1).max(100).default(25),
 });
+
+const LOCAL_URL = /^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d{1,5})?(?:\/|$)/;
+
+export const secureUrl = z
+  .url()
+  .refine((value) => value.startsWith('https://') || LOCAL_URL.test(value), 'Use an https URL.');

@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { Outlet, redirect, useLocation, useNavigate } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { getSession } from '~/api/generated/session/session';
+import { adminLogout, getSession } from '~/api/generated/session/session';
 import { ApiError } from '~/api/errors';
 import { keys, useSession } from '~/api/hooks';
 import { Sidebar } from '~/components/shell/sidebar';
@@ -13,7 +13,7 @@ import { ErrorCard } from '~/components/ui/error-card';
 import { entryForPath, navFor } from '~/lib/nav';
 import { paths } from '~/lib/paths';
 import { queryClient } from '~/lib/query-client';
-import { ACCESS_LOGOUT_URL, clearDevUser, getDevUser } from '~/lib/session';
+import { ACCESS_LOGOUT_URL, clearDevUser, hasAdminSession, markAdminSession } from '~/lib/session';
 import { useTheme } from '~/lib/theme';
 
 export function meta() {
@@ -21,17 +21,18 @@ export function meta() {
 }
 
 export async function clientLoader() {
-  if (import.meta.env.DEV && !getDevUser()) return redirect(paths.login);
   try {
     const session = await queryClient.fetchQuery({
       queryKey: keys.session,
       queryFn: () => getSession(),
       staleTime: 30_000,
     });
+    if (session.must_change_password) return redirect(paths.changePassword);
     if (session.plane !== 'platform') return redirect(paths.dashboard);
   } catch (error) {
     if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
       clearDevUser();
+      markAdminSession(false);
       queryClient.clear();
       return redirect(`${paths.login}?notice=ended`);
     }
@@ -61,8 +62,14 @@ export default function PlatformShell() {
   }, [session.data, navigate]);
 
   const signOut = () => {
+    const password = hasAdminSession();
     clearDevUser();
+    markAdminSession(false);
     client.clear();
+    if (password) {
+      void adminLogout().finally(() => navigate(paths.login));
+      return;
+    }
     if (import.meta.env.DEV) {
       toast('You are signed out.');
       navigate(paths.login);
@@ -110,6 +117,7 @@ export default function PlatformShell() {
                 authMode: import.meta.env.DEV ? 'dev' : 'access',
               }}
               onSignOut={signOut}
+              onChangePassword={() => navigate(paths.changePassword)}
             />
           </div>
         </header>

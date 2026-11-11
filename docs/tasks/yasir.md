@@ -114,43 +114,43 @@ Task IDs match the overview in `docs/TASKS.md`. Dependencies named below may be 
 **Do:** `GET /v1/ledger/verify` over a range and `GET /v1/cases/{id}/proof` returning entries, proofs, block headers, signatures and public keys. No secrets in the bundle.
 **Done when:** the offline verifier from L04 agrees with the endpoint on a seeded case.
 
-### - [ ] L08 · Anchors · M
+### - [x] L08 · Anchors · M
 
 **Deps:** L06, I03
 **Do:** Webhook anchor (`ledger.sealed`), optional write-once R2 anchor if C01 allows, anchor attempts recorded as ledger entries. Scheduled verification that compares the database to recorded anchors and raises an alert on a break.
 **Done when:** a test rewrites the database and verification fails against the anchor a test endpoint received.
 
-### - [ ] X01 · Action definitions and params binding · M
+### - [x] X01 · Action definitions and params binding · M
 
 **Deps:** K08, C03
 **Do:** Action rows attached to case type outcomes. Params bind only from `case.*`, `tool.<name>.<path>`, constants and the action id. A test greps that no code path reads action params from `decision.*`.
 **Done when:** binding tests reject any attempt to bind money or account fields from a decision.
 
-### - [ ] X02 · Executor and state machine · L
+### - [x] X02 · Executor and state machine · L
 
 **Deps:** X01, L05
 **Do:** States `proposed`, `awaiting_approval`, `approved`, `sent`, `confirmed`, `rejected`, `failed`, `retrying`, `failed_final`, `shadow`. Each transition is an `action_events` row and a ledger entry with the payload hash. Idempotency on the action id. Internal actions (escalate, reject, close, assign, note) run automatically.
 **Done when:** tests cover every transition, double submission, retry without a second send, and refusal to create a second action for the same case and key.
 
-### - [ ] X03 · Safety controls · M
+### - [x] X03 · Safety controls · M
 
 **Deps:** X02
 **Do:** Per-action `max_amount_minor`, per-workspace daily total and count limit, shadow mode, kill switch, guardrails (no action without a valid decision, with a red required tool, in `recommend_only` or `shadow`, or above a cap without approval).
 **Done when:** tests prove caps force approval and cannot be turned off by a rule; shadow mode writes payloads and sends nothing.
 
-### - [ ] X04 · Approval queue API · M
+### - [x] X04 · Approval queue API · M
 
 **Deps:** X02, R03
 **Do:** List, approve and reject endpoints for analysts, reason required on reject and on decision override. `admin` does not approve by default.
 **Done when:** permission tests cover admin, analyst, support and platform operator.
 
-### - [ ] X05 · Delivery and confirmation · M
+### - [x] X05 · Delivery and confirmation · M
 
 **Deps:** X02, I03
 **Do:** Signed webhook delivery of an approved action with the action id as idempotency key, then a confirm-by-read step through the declared tool. If confirmation does not arrive by the deadline the case goes to `needs_review` with the action open.
 **Done when:** an integration test sends once under retries and closes only after the confirming read.
 
-### - [ ] R01 · Two guards and route groups · M
+### - [x] R01 · Two guards and route groups · M
 
 **Deps:** C04, K01
 **Do:** A platform guard and a workspace guard applied by route group. A workspace session is rejected on platform routes and the reverse. A route without a guard fails a test.
@@ -162,48 +162,48 @@ Task IDs match the overview in `docs/TASKS.md`. Dependencies named below may be 
 **Do:** Separate session type, short lifetime, MFA required for `platform_operator` and for `admin`.
 **Done when:** tests cover session separation and MFA enforcement.
 
-### - [ ] R03 · Permission enforcement and field-level views · M
+### - [x] R03 · Permission enforcement and field-level views · M
 
 **Deps:** C04, K01
 **Do:** Handlers check permissions, not role names. Case detail has its own response shape for `support` with status, deadline, outcome and message to the requester, and nothing else. Reveal of masked values is its own permission, needs a reason, and is logged.
 **Done when:** a test proves a `support` response contains no tool output, evidence or trace field.
 
-### - [ ] R04 · Aggregate metrics tables · M
+### - [x] R04 · Aggregate metrics tables · M
 
 **Deps:** K01
 **Do:** `platform_counters` written at event time: cases opened, investigations, tokens, cost, queue depth, error counts, latency percentiles, tool health counts by colour. Small-number bucketing.
 **Done when:** a test greps platform handlers and fails if they reference case, step, ledger or tool-response tables.
 
-### - [ ] R05 · Tenant onboarding and suspension · M
+### - [x] R05 · Tenant onboarding and suspension · M
 
 **Deps:** R01, R04
 **Do:** Platform endpoints to create a workspace, set plan and region, invite the first admin by email, list tenants with usage counts, and suspend or restore. Suspension blocks sign-in, new investigations and actions, and writes a ledger entry on the tenant side.
 **Done when:** the operator never sees the invited admin's credentials; suspension is visible in the tenant ledger.
 
-### - [ ] R06 · Break glass · S
+### - [x] R06 · Break glass · S
 
 **Deps:** R03, L05
 **Do:** Tenant admin grants time-boxed, read-only access to named cases for a named operator. Grant and each read are written to the tenant ledger and access log. No other route gives an operator tenant data.
 **Done when:** access expires on time; an ungranted read is rejected.
 
-### - [ ] R07 · Safety switches with two admins · S
+### - [x] R07 · Safety switches with two admins · S
 
 **Deps:** X03, R03
 **Do:** Enabling auto-resolve or auto-execution is proposed by one admin and confirmed by a different admin when the workspace has more than one. Role changes keep the no self-change and last-admin guards.
 **Done when:** tests cover single-admin workspaces, two-admin confirmation and the guards.
 
-### - [ ] I03 · Outbound webhooks · M
+### - [x] I03 · Outbound webhooks · M
 
 **Owner:** Yasir · **Deps:** K08, C02
 **Do:** Registered endpoints, HMAC signing, queue-based retry, at-least-once delivery with event id. Events: `case.decided`, `case.escalated`, `case.resolved`, `action.*`, `ledger.sealed`.
 **Done when:** signature verification and retry tests pass.
 
-### - [ ] Z02 · Tamper demo · S
+### - [x] Z02 · Tamper demo · S
 
 **Do:** A script that flips one field in the database and shows verify failing at that entry, then shows the anchor comparison catching a full rewrite.
 **Done when:** the demo runs in under a minute and prints the first broken entry.
 
-### - [ ] Z03 · Security and role tests sweep, backend half · M
+### - [x] Z03 · Security and role tests sweep, backend half · M
 
 **Do:** Cross-plane tests, support field-leak test, platform table-grep test, scope grep test, append-only grep over all ledger and action tables, prompt-injection fixture through the gateway and the composer.
 **Done when:** all pass in CI.

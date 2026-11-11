@@ -3,10 +3,13 @@ import { COMMON_ERRORS, errorResponse } from '../errors';
 import { requirePermission } from '../middleware/auth';
 import {
   inviteStaffBodySchema,
+  invitedStaffSchema,
+  passwordResetSchema,
   staffIdParam,
   staffMemberSchema,
   updateStaffBodySchema,
 } from '../schemas/team';
+import { resetStaffPassword } from '../services/passwords';
 import { changeRole, changeStatus, inviteStaff, listTeam } from '../services/team';
 import { createRouter } from './router';
 
@@ -42,8 +45,8 @@ const inviteRoute = createRoute({
   },
   responses: {
     201: {
-      description: 'The invited person',
-      content: { 'application/json': { schema: staffMemberSchema } },
+      description: 'The invited person and their one-time password, shown once',
+      content: { 'application/json': { schema: invitedStaffSchema } },
     },
     400: COMMON_ERRORS[400],
     409: errorResponse('That email or staff ID is already in use'),
@@ -73,12 +76,41 @@ const updateRoute = createRoute({
   },
 });
 
+const resetRoute = createRoute({
+  method: 'post',
+  path: '/team/{id}/password-reset',
+  tags: ['Team'],
+  summary: 'Give someone a new one-time password',
+  middleware: [requirePermission('team.manage')],
+  request: { params: staffIdParam },
+  responses: {
+    200: {
+      description: 'The new one-time password, shown once',
+      content: { 'application/json': { schema: passwordResetSchema } },
+    },
+    404: errorResponse('Not on the team'),
+    409: errorResponse('Not allowed: your own account'),
+    ...failures,
+  },
+});
+
 export const team = createRouter()
   .openapi(listRoute, async (c) => c.json(await listTeam(c.get('db'), c.get('scope')), 200))
   .openapi(inviteRoute, async (c) =>
     c.json(
       await inviteStaff(c.get('db'), c.get('scope'), c.get('user').email, c.req.valid('json')),
       201,
+    ),
+  )
+  .openapi(resetRoute, async (c) =>
+    c.json(
+      await resetStaffPassword(
+        c.get('db'),
+        c.get('scope'),
+        c.get('user').email,
+        c.req.valid('param').id,
+      ),
+      200,
     ),
   )
   .openapi(updateRoute, async (c) => {

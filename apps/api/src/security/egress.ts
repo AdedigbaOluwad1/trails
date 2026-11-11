@@ -87,8 +87,16 @@ function isPrivateIpv6(groups: number[]): boolean {
   );
 }
 
+let localEgress = false;
+const LOCAL_NAMES = new Set(['localhost', '127.0.0.1']);
+
+export function configureLocalEgress(env: { AUTH_MODE?: string; ALLOW_LOCAL_EGRESS?: string }) {
+  localEgress = env.AUTH_MODE === 'dev' && env.ALLOW_LOCAL_EGRESS === 'true';
+}
+
 export function isPrivateHost(rawHost: string): boolean {
   const host = rawHost.toLowerCase().replace(/\.$/, '');
+  if (localEgress && LOCAL_NAMES.has(host)) return false;
   if (host === '' || host === 'localhost') return true;
   if (PRIVATE_NAME_SUFFIXES.some((suffix) => host.endsWith(suffix))) return true;
   const v4 = ipv4Octets(host);
@@ -110,13 +118,14 @@ export function checkEgress(rawUrl: string, allowedHosts: readonly string[]): UR
   } catch {
     throw new EgressError('invalid_url', 'The address is not a valid URL.');
   }
-  if (url.protocol !== 'https:') {
+  const local = localEgress && LOCAL_NAMES.has(normaliseHost(url.hostname));
+  if (url.protocol !== 'https:' && !(local && url.protocol === 'http:')) {
     throw new EgressError('not_https', 'Only https addresses can be called.');
   }
   if (url.username !== '' || url.password !== '') {
     throw new EgressError('credentials_in_url', 'The address must not contain credentials.');
   }
-  if (url.port !== '' && url.port !== '443') {
+  if (!local && url.port !== '' && url.port !== '443') {
     throw new EgressError('port_not_allowed', 'Only the default https port can be called.');
   }
   const host = normaliseHost(url.hostname);

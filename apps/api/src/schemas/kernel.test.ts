@@ -337,11 +337,20 @@ describe('connection', () => {
   });
 
   it('rejects an IP address or a bare host in the allow-list', () => {
-    for (const host of ['10.0.0.1', 'localhost', 'https://api.example.com']) {
+    for (const host of ['10.0.0.1', 'intranet', 'https://api.example.com']) {
       expect(createConnectionBodySchema.safeParse({ ...base, allowed_hosts: [host] }).success).toBe(
         false,
       );
     }
+  });
+
+  it('accepts localhost and plain http only for the local machine', () => {
+    const local = { ...base, base_url: 'http://localhost:8790', allowed_hosts: ['localhost'] };
+    expect(createConnectionBodySchema.safeParse(local).success).toBe(true);
+    expect(
+      createConnectionBodySchema.safeParse({ ...local, base_url: 'http://api.example.com' })
+        .success,
+    ).toBe(false);
   });
 
   it('never exposes a secret field on the read shape', () => {
