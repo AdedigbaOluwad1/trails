@@ -3,6 +3,7 @@ import { deleteCookie, setCookie } from 'hono/cookie';
 import { SESSION_COOKIE, SESSION_TTL_MS } from '../auth/adminSession';
 import { COMMON_ERRORS, errorResponse } from '../errors';
 import { adminLogin } from '../services/adminLogin';
+import { MIN_PASSWORD_LENGTH, changeOwnPassword } from '../services/passwords';
 import { createRouter } from './router';
 
 const loginBody = z
@@ -12,6 +13,27 @@ const loginBody = z
 const loginResult = z
   .object({ email: z.string(), name: z.string(), expires_at: z.number().int() })
   .openapi('AdminLoginResult');
+
+const passwordBody = z
+  .object({
+    current_password: z.string().min(1).max(200),
+    new_password: z.string().min(MIN_PASSWORD_LENGTH).max(200),
+  })
+  .openapi('ChangePassword');
+
+const changePassword = createRoute({
+  method: 'post',
+  path: '/auth/password',
+  operationId: 'changePassword',
+  tags: ['Session'],
+  summary: 'Change your own password',
+  request: { body: { content: { 'application/json': { schema: passwordBody } }, required: true } },
+  responses: {
+    204: { description: 'Password changed' },
+    400: COMMON_ERRORS[400],
+    401: errorResponse('Your current password is wrong'),
+  },
+});
 
 const login = createRoute({
   method: 'post',
@@ -52,6 +74,10 @@ export const adminAuth = createRouter()
       maxAge: SESSION_TTL_MS / 1000,
     });
     return c.json({ email: session.email, name: session.name, expires_at: session.expiresAt }, 200);
+  })
+  .openapi(changePassword, async (c) => {
+    await changeOwnPassword(c.get('db'), c.get('user'), c.req.valid('json'));
+    return c.body(null, 204);
   })
   .openapi(logout, (c) => {
     deleteCookie(c, SESSION_COOKIE, { path: '/' });

@@ -16,6 +16,8 @@ const API_KEY_ROUTES = new Set(['POST /api/v1/cases']);
 
 const SESSION_PATH = '/api/v1/session';
 
+const PASSWORD_PATH = '/api/v1/auth/password';
+
 const PUBLIC_PATHS = new Set([
   '/api/v1/health',
   '/api/v1/openapi.json',
@@ -117,7 +119,7 @@ export const createAuth = (options: AuthOptions = {}) =>
       c.set('user', await resolveOperator(operatorInput));
       return next();
     }
-    if (c.req.path === SESSION_PATH) {
+    if (c.req.path === SESSION_PATH || c.req.path === PASSWORD_PATH) {
       const operator = await resolveOperator(operatorInput).catch(() => null);
       if (operator) {
         c.set('user', operator);
@@ -125,10 +127,26 @@ export const createAuth = (options: AuthOptions = {}) =>
       }
     }
 
-    c.set(
-      'user',
-      await resolveStaff(c.get('db'), identity, cookie ? 'access' : mode, c.env.ADMIN_EMAILS, now),
+    const staffUser = await resolveStaff(
+      c.get('db'),
+      identity,
+      cookie ? 'access' : mode,
+      c.env.ADMIN_EMAILS,
+      now,
     );
+    if (
+      cookie &&
+      staffUser.mustChangePassword &&
+      c.req.path !== SESSION_PATH &&
+      c.req.path !== PASSWORD_PATH
+    ) {
+      throw new HttpError(
+        403,
+        'password_change_required',
+        'Change the one-time password before you continue.',
+      );
+    }
+    c.set('user', staffUser);
     await next();
   });
 

@@ -157,6 +157,7 @@ export async function createTenant(deps: TenantDeps, input: CreateTenantInput) {
         status: 'invited',
         invitedBy: deps.operatorEmail,
         passwordHash,
+        mustChangePassword: true,
         createdAt: now,
         lastSignInAt: null,
       }),

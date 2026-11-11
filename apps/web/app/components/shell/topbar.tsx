@@ -17,6 +17,7 @@ interface TopbarProps {
   providerTest?: ProviderTestResult | null;
   user: UserInfo;
   onSignOut: () => void;
+  onChangePassword?: () => void;
   onSearch: () => void;
 }
 
@@ -28,6 +29,7 @@ export function Topbar({
   providerTest,
   user,
   onSignOut,
+  onChangePassword,
   onSearch,
 }: TopbarProps) {
   const { resolved, toggle } = useTheme();
@@ -59,7 +61,7 @@ export function Topbar({
         >
           <AppIcon name={resolved === 'dark' ? 'common.sun' : 'common.moon'} size={20} />
         </Button>
-        <UserMenu user={user} onSignOut={onSignOut} />
+        <UserMenu user={user} onSignOut={onSignOut} onChangePassword={onChangePassword} />
       </div>
     </header>
   );

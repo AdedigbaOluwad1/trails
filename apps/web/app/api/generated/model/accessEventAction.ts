@@ -14,4 +14,6 @@ export const AccessEventAction = {
   suspended: 'suspended',
   reinstated: 'reinstated',
   first_sign_in: 'first_sign_in',
+  password_reset: 'password_reset',
+  password_changed: 'password_changed',
 } as const;

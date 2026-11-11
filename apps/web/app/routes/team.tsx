@@ -25,6 +25,7 @@ import { SkeletonTableRows } from '~/components/ui/skeleton';
 import { ROLE_LABELS, ROLE_SUMMARIES } from '~/lib/labels';
 import { usePermissions } from '~/lib/use-permissions';
 import { cn } from '~/lib/cn';
+import { usePostApiV1TeamIdPasswordReset } from '~/api/generated/team/team';
 import { useChangeRole, useChangeStatus, useInviteStaff, useMe, useTeam } from '~/api/hooks';
 import type { StaffMember } from '~/api/types';
 import { ApiError } from '~/api/errors';
@@ -248,6 +249,8 @@ export default function Team() {
   const changeStatus = useChangeStatus();
   const [inviting, setInviting] = useState(false);
   const [issued, setIssued] = useState<IssuedPassword | null>(null);
+  const [resetting, setResetting] = useState<StaffMember | null>(null);
+  const reset = usePostApiV1TeamIdPasswordReset();
   const [suspending, setSuspending] = useState<StaffMember | null>(null);
 
   if (permissions.ready && !allowed) {
@@ -396,6 +399,11 @@ export default function Team() {
                           )}
                         </td>
                         <td className="px-3 text-right">
+                          {self ? null : (
+                            <Button size="sm" variant="ghost" onClick={() => setResetting(member)}>
+                              Reset password
+                            </Button>
+                          )}
                           {self ? null : member.status === 'suspended' ? (
                             <Button
                               size="sm"
@@ -425,6 +433,47 @@ export default function Team() {
 
       <InviteDialog open={inviting} onOpenChange={setInviting} onInvited={setIssued} />
       <OneTimePasswordDialog issued={issued} onClose={() => setIssued(null)} />
+
+      <Dialog
+        open={resetting !== null}
+        onOpenChange={(open) => !open && setResetting(null)}
+        size="sm"
+        title={`Reset ${resetting?.name ?? ''}'s password?`}
+        description="Their current password stops working. You get a one-time password to give them, and they choose their own when they sign in."
+        actions={
+          <>
+            <Button variant="ghost" onClick={() => setResetting(null)} disabled={reset.isPending}>
+              Cancel
+            </Button>
+            <Button
+              variant="primary"
+              loading={reset.isPending}
+              loadingLabel="Resetting…"
+              onClick={() => {
+                if (!resetting) return;
+                const member = resetting;
+                reset.mutate(
+                  { id: member.id },
+                  {
+                    onSuccess: (result) => {
+                      setResetting(null);
+                      setIssued({
+                        title: `New password for ${member.name}`,
+                        name: member.name,
+                        email: result.email,
+                        password: result.one_time_password,
+                      });
+                    },
+                    onError: (caught) => toast.error(errorText(caught)),
+                  },
+                );
+              }}
+            >
+              Reset password
+            </Button>
+          </>
+        }
+      />
 
       <Dialog
         open={suspending !== null}

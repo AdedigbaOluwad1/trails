@@ -312,6 +312,34 @@ type SafetyKey = 'auto_resolve_enabled' | 'auto_execute_enabled';
 const routes: Route[] = [
   {
     method: 'POST',
+    pattern: /^\/auth\/password$/,
+    permission: 'any',
+    run: () => undefined,
+  },
+  {
+    method: 'POST',
+    pattern: /^\/team\/(?<id>[^/]+)\/password-reset$/,
+    permission: 'members.manage',
+    plane: 'workspace',
+    run: ({ params }) => {
+      const member = store.team.find((m) => m.id === params.id);
+      if (!member) fail(404, 'not_found', 'That person is not on the team.');
+      return { email: member.email, name: member.name, one_time_password: 'mock-pass-word-0000' };
+    },
+  },
+  {
+    method: 'POST',
+    pattern: /^\/platform\/tenants\/(?<id>[^/]+)\/admin-password-reset$/,
+    permission: 'platform.tenants.manage',
+    plane: 'platform',
+    run: ({ body }) => ({
+      email: String(body.email),
+      name: 'Workspace admin',
+      one_time_password: 'mock-pass-word-0000',
+    }),
+  },
+  {
+    method: 'POST',
     pattern: /^\/auth\/login$/,
     permission: 'any',
     run: ({ email }) => ({ email, name: 'Platform admin', expires_at: Date.now() + 43_200_000 }),
@@ -344,6 +372,7 @@ const routes: Route[] = [
             },
         permissions: MOCK_ROLE_PERMISSIONS[role],
         mfa_verified: true,
+        must_change_password: false,
         expires_at: Date.now() + (platform ? 3_600_000 : 8 * 3_600_000),
       };
     },
@@ -1114,6 +1143,7 @@ const routes: Route[] = [
       workspace: null,
       permissions: MOCK_ROLE_PERMISSIONS[role],
       mfa_verified: true,
+      must_change_password: false,
       expires_at: Date.now() + 900_000,
     }),
   },

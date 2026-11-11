@@ -87,6 +87,10 @@ export const createdTenantSchema = tenantSchema
   })
   .openapi('CreatedTenant');
 
+export const resetTenantAdminBodySchema = z
+  .object({ email: z.email() })
+  .openapi('ResetTenantAdminBody');
+
 export const createTenantBodySchema = z
   .object({
     name: z.string().trim().min(2).max(100),

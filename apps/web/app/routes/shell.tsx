@@ -58,6 +58,7 @@ export async function clientLoader() {
       queryFn: () => getSession(),
       staleTime: 30_000,
     });
+    if (session.must_change_password) return redirect(paths.changePassword);
     if (session.plane === 'platform') return redirect(paths.platform);
   } catch (error) {
     if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
@@ -280,6 +281,7 @@ export default function Shell() {
             signedInAt: undefined,
           }}
           onSignOut={handleSignOut}
+          onChangePassword={hasAdminSession() ? () => navigate(paths.changePassword) : undefined}
           onSearch={() => setPaletteOpen(true)}
         />
         <main id="main" tabIndex={-1} className="min-h-0 flex-1 overflow-y-auto focus:outline-none">

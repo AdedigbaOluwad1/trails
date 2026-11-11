@@ -29,7 +29,12 @@ export const platformGuard = createMiddleware<HonoEnv>(async (c, next) => {
 });
 
 export const workspaceGuard = createMiddleware<HonoEnv>(async (c, next) => {
-  if (isPlatformPath(c.req.path) || c.req.path === '/api/v1/session') return next();
+  if (
+    isPlatformPath(c.req.path) ||
+    c.req.path === '/api/v1/session' ||
+    c.req.path === '/api/v1/auth/password'
+  )
+    return next();
   if (c.get('user')?.plane === 'platform') {
     throw new HttpError(403, 'wrong_plane', 'Platform sessions cannot use workspace routes.');
   }

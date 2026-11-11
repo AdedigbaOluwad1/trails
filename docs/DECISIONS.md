@@ -974,4 +974,7 @@ Pure functions in `apps/api/src/ledger`. No new dependency: SHA-256 and Ed25519 
 
 - `POST /auth/login` now looks up platform operators first, then staff, by email. Staff passwords are PBKDF2 hashes in `staff.password_hash`. The cookie names an email only; the middleware resolves it to a platform operator on `/platform` routes and to a staff member everywhere else, so one plane can never use the other's routes.
 - Creating a tenant (`POST /platform/tenants`) and inviting staff (`POST /team`) each generate a one-time password, return it once in the response, and store only the hash. The console shows it in a dialog. There is no way to read it again.
-- Not built yet: changing your own password, resetting a lost one, and forcing a change on first sign-in. Until then an admin who loses a password has to be removed and invited again.
+- Passwords are 10 characters or more. `POST /auth/password` changes your own (platform operators too) and records `password_changed` in the access log.
+- A one-time password sets `must_change_password`. While it is set, a password session gets 403 `password_change_required` on everything except `GET /session` and `POST /auth/password`, and the dashboard sends the person to `/change-password`. The flag is not applied to the dev header, which has no password.
+- Resets: an admin resets a teammate with `POST /team/{id}/password-reset` (not themselves), and the platform operator resets a workspace admin with `POST /platform/tenants/{id}/admin-password-reset`. Both issue a new one-time password and log `password_reset`.
+- Sessions are stateless cookies, so a reset or change does not end a session already open. It lasts at most 12 hours. Suspending the person does end it, because the account is checked on every request.

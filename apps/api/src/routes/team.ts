@@ -4,10 +4,12 @@ import { requirePermission } from '../middleware/auth';
 import {
   inviteStaffBodySchema,
   invitedStaffSchema,
+  passwordResetSchema,
   staffIdParam,
   staffMemberSchema,
   updateStaffBodySchema,
 } from '../schemas/team';
+import { resetStaffPassword } from '../services/passwords';
 import { changeRole, changeStatus, inviteStaff, listTeam } from '../services/team';
 import { createRouter } from './router';
 
@@ -74,12 +76,41 @@ const updateRoute = createRoute({
   },
 });
 
+const resetRoute = createRoute({
+  method: 'post',
+  path: '/team/{id}/password-reset',
+  tags: ['Team'],
+  summary: 'Give someone a new one-time password',
+  middleware: [requirePermission('team.manage')],
+  request: { params: staffIdParam },
+  responses: {
+    200: {
+      description: 'The new one-time password, shown once',
+      content: { 'application/json': { schema: passwordResetSchema } },
+    },
+    404: errorResponse('Not on the team'),
+    409: errorResponse('Not allowed: your own account'),
+    ...failures,
+  },
+});
+
 export const team = createRouter()
   .openapi(listRoute, async (c) => c.json(await listTeam(c.get('db'), c.get('scope')), 200))
   .openapi(inviteRoute, async (c) =>
     c.json(
       await inviteStaff(c.get('db'), c.get('scope'), c.get('user').email, c.req.valid('json')),
       201,
+    ),
+  )
+  .openapi(resetRoute, async (c) =>
+    c.json(
+      await resetStaffPassword(
+        c.get('db'),
+        c.get('scope'),
+        c.get('user').email,
+        c.req.valid('param').id,
+      ),
+      200,
     ),
   )
   .openapi(updateRoute, async (c) => {

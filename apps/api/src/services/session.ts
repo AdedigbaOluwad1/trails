@@ -46,7 +46,13 @@ export function sessionPermissions(role: StaffRole): SessionPermission[] {
 export async function buildSession(
   db: Db,
   scope: Scope,
-  user: { email: string; name?: string; staffId?: string; role: StaffRole },
+  user: {
+    email: string;
+    name?: string;
+    staffId?: string;
+    role: StaffRole;
+    mustChangePassword?: boolean;
+  },
   now: number,
 ) {
   const rows = await db
@@ -75,6 +81,7 @@ export async function buildSession(
       : null,
     permissions: sessionPermissions(user.role),
     mfa_verified: true,
+    must_change_password: user.mustChangePassword === true,
     expires_at: now + 60 * 60 * 1000,
   };
 }

@@ -14,6 +14,7 @@ export interface AuthUser {
   signedInAt?: number | null;
   plane?: 'workspace' | 'platform';
   mfaVerified?: boolean;
+  mustChangePassword?: boolean;
   sessionExpiresAt?: number;
 }
 

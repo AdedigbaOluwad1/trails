@@ -27,6 +27,7 @@ export async function clientLoader() {
       queryFn: () => getSession(),
       staleTime: 30_000,
     });
+    if (session.must_change_password) return redirect(paths.changePassword);
     if (session.plane !== 'platform') return redirect(paths.dashboard);
   } catch (error) {
     if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
@@ -116,6 +117,7 @@ export default function PlatformShell() {
                 authMode: import.meta.env.DEV ? 'dev' : 'access',
               }}
               onSignOut={signOut}
+              onChangePassword={() => navigate(paths.changePassword)}
             />
           </div>
         </header>

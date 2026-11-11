@@ -177,7 +177,7 @@ pnpm dev
 
 Open the dashboard, choose **Have a password? Sign in with your email**, and use `ADMIN_EMAIL` and `ADMIN_PASSWORD`. That opens the platform console at `/platform`.
 
-To onboard a client, create a workspace there and name its first admin. The console shows that admin's one-time password once. They sign in with their email and that password, then invite their own team from **Team**, which shows each person's one-time password the same way.
+To onboard a client, create a workspace there and name its first admin. The console shows that admin's one-time password once. They sign in with their email and that password, then invite their own team from **Team**, which shows each person's one-time password the same way. The first time anyone signs in with a one-time password they are asked to choose their own. Anyone can change theirs from the account menu. An admin can reset a teammate's from **Team**, and the platform admin can reset a workspace admin's from the tenant list.
 
 ### Walkthrough: from a new tenant to a proof
 

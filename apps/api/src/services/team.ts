@@ -66,6 +66,7 @@ export async function inviteStaff(
     status: 'invited',
     invitedBy: actorEmail,
     passwordHash: await hashPassword(oneTimePassword),
+    mustChangePassword: true,
     createdAt: now,
     lastSignInAt: null,
   };

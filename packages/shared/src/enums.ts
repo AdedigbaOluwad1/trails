@@ -153,6 +153,8 @@ export const ACCESS_ACTIONS = [
   'suspended',
   'reinstated',
   'first_sign_in',
+  'password_reset',
+  'password_changed',
 ] as const;
 export type AccessAction = (typeof ACCESS_ACTIONS)[number];
 

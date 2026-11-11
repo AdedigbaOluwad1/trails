@@ -45,6 +45,7 @@ function toUser(row: StaffRow, mode: 'dev' | 'access', signedInAt: number | null
     staffId: row.staffId,
     authMode: mode,
     signedInAt,
+    mustChangePassword: row.mustChangePassword,
   };
 }
 
@@ -60,6 +61,7 @@ async function bootstrapAdmin(db: Db, email: string, now: number): Promise<Staff
       status: 'active',
       invitedBy: null,
       passwordHash: null,
+      mustChangePassword: false,
       createdAt: now,
       lastSignInAt: now,
     };

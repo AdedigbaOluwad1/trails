@@ -35,6 +35,7 @@ export const session = createRouter().openapi(route, async (c) => {
         workspace: null,
         permissions: [...ROLE_PERMISSIONS.platform_operator],
         mfa_verified: user.mfaVerified === true,
+        must_change_password: false,
         expires_at: user.sessionExpiresAt ?? Date.now() + 60 * 60 * 1000,
       },
       200,

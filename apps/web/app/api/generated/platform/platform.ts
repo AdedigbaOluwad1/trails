@@ -30,8 +30,10 @@ import type {
   GetPlatformMetricsParams,
   ListTenantsParams,
   OperatorCaseView,
+  PasswordReset,
   PlatformHealth,
   PlatformMetrics,
+  ResetTenantAdminBody,
   Session,
   SuspendTenantBody,
   Tenant,
@@ -943,6 +945,96 @@ export const useSuspendTenant = <TError = ErrorType<Error>,
         TContext
       > => {
       return useMutation(getSuspendTenantMutationOptions(options), queryClient);
+    }
+    export const getResetTenantAdminPasswordUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/platform/tenants/${id}/admin-password-reset`
+}
+
+/**
+ * Requires platform.tenants.manage.
+ * @summary Give a workspace admin a new one-time password
+ */
+export const resetTenantAdminPassword = async (id: string,
+    resetTenantAdminBody: ResetTenantAdminBody, options?: Parameters<typeof apiFetch>[1]): Promise<PasswordReset> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return apiFetch<PasswordReset>(getResetTenantAdminPasswordUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(resetTenantAdminBody)
+  }
+);}
+
+
+
+
+
+export const getResetTenantAdminPasswordMutationKey = () => ['resetTenantAdminPassword'] as const;
+
+export const getResetTenantAdminPasswordMutationOptions = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resetTenantAdminPassword>>, TError,ResetTenantAdminPasswordMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof resetTenantAdminPassword>>, TError,ResetTenantAdminPasswordMutationVariables, TContext> => {
+
+const mutationKey = getResetTenantAdminPasswordMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof resetTenantAdminPassword>>, ResetTenantAdminPasswordMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  resetTenantAdminPassword(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ResetTenantAdminPasswordMutationResult = NonNullable<Awaited<ReturnType<typeof resetTenantAdminPassword>>>
+    export type ResetTenantAdminPasswordMutationBody = BodyType<ResetTenantAdminBody>
+    export type ResetTenantAdminPasswordMutationError = ErrorType<Error>
+    export type ResetTenantAdminPasswordMutationVariables = {id: string;data: BodyType<ResetTenantAdminBody>}
+
+    /**
+ * Requires platform.tenants.manage.
+ * @summary Give a workspace admin a new one-time password
+ */
+export const useResetTenantAdminPassword = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resetTenantAdminPassword>>, TError,ResetTenantAdminPasswordMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof resetTenantAdminPassword>>,
+        TError,
+        ResetTenantAdminPasswordMutationVariables,
+        TContext
+      > => {
+      return useMutation(getResetTenantAdminPasswordMutationOptions(options), queryClient);
     }
     export const getRestoreTenantUrl = (id: string,) => {
 

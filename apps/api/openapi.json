@@ -168,6 +168,9 @@
           "mfa_verified": {
             "type": "boolean"
           },
+          "must_change_password": {
+            "type": "boolean"
+          },
           "expires_at": {
             "type": "integer"
           }
@@ -178,6 +181,7 @@
           "workspace",
           "permissions",
           "mfa_verified",
+          "must_change_password",
           "expires_at"
         ]
       },
@@ -267,6 +271,25 @@
         "required": [
           "email",
           "password"
+        ]
+      },
+      "ChangePassword": {
+        "type": "object",
+        "properties": {
+          "current_password": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "new_password": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "current_password",
+          "new_password"
         ]
       },
       "DisputePage": {
@@ -1442,7 +1465,9 @@
               "role_changed",
               "suspended",
               "reinstated",
-              "first_sign_in"
+              "first_sign_in",
+              "password_reset",
+              "password_changed"
             ]
           },
           "target_email": {
@@ -2137,6 +2162,25 @@
           "email",
           "staff_id",
           "role"
+        ]
+      },
+      "PasswordReset": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "one_time_password": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "name",
+          "one_time_password"
         ]
       },
       "UpdateStaff": {
@@ -7219,6 +7263,18 @@
           "reason"
         ]
       },
+      "ResetTenantAdminBody": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email"
+          }
+        },
+        "required": [
+          "email"
+        ]
+      },
       "IntakeEndpointList": {
         "type": "object",
         "properties": {
@@ -7689,6 +7745,50 @@
           },
           "503": {
             "description": "Admin sign-in is not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/password": {
+      "post": {
+        "operationId": "changePassword",
+        "tags": [
+          "Session"
+        ],
+        "summary": "Change your own password",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePassword"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Password changed"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Your current password is wrong",
             "content": {
               "application/json": {
                 "schema": {
@@ -9336,6 +9436,88 @@
           },
           "409": {
             "description": "That email or staff ID is already in use",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/team/{id}/password-reset": {
+      "post": {
+        "tags": [
+          "Team"
+        ],
+        "summary": "Give someone a new one-time password",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "example": "usr_01J9Z"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The new one-time password, shown once",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasswordReset"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only admins manage the team",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not on the team",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Not allowed: your own account",
             "content": {
               "application/json": {
                 "schema": {
@@ -14061,6 +14243,92 @@
           },
           "409": {
             "description": "Conflict with the current state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/platform/tenants/{id}/admin-password-reset": {
+      "post": {
+        "operationId": "resetTenantAdminPassword",
+        "tags": [
+          "Platform"
+        ],
+        "summary": "Give a workspace admin a new one-time password",
+        "description": "Requires platform.tenants.manage.",
+        "x-task": "R05",
+        "x-permission": "platform.tenants.manage",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "example": "ws_01J9Z"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetTenantAdminBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Give a workspace admin a new one-time password",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasswordReset"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
             "content": {
               "application/json": {
                 "schema": {

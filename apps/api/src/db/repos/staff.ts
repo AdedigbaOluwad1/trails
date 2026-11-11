@@ -94,6 +94,19 @@ export function staffInsert(db: Db, scope: Scope, row: NewStaff) {
   return db.insert(staff).values({ ...row, workspaceId: scope.workspaceId });
 }
 
+export function staffPasswordUpdate(
+  db: Db,
+  scope: Scope,
+  id: string,
+  passwordHash: string,
+  mustChangePassword: boolean,
+) {
+  return db
+    .update(staff)
+    .set({ passwordHash, mustChangePassword })
+    .where(and(eq(staff.workspaceId, scope.workspaceId), eq(staff.id, id)));
+}
+
 export function staffRoleUpdate(db: Db, scope: Scope, id: string, role: StaffRole) {
   return db
     .update(staff)

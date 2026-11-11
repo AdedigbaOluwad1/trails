@@ -6,6 +6,7 @@ import { requirePlatformPermission, platformGuard } from '../middleware/planes';
 import { sessionSchema } from '../schemas/access';
 import {
   createTenantBodySchema,
+  resetTenantAdminBodySchema,
   createdTenantSchema,
   operatorCaseViewSchema,
   platformHealthSchema,
@@ -26,6 +27,8 @@ import {
   suspendTenant,
 } from '../services/tenants';
 import type { HonoEnv } from '../types';
+import { passwordResetSchema } from '../schemas/team';
+import { resetTenantAdminPassword } from '../services/passwords';
 import { createRouter } from './router';
 
 const validated = <S extends z.ZodType>(
@@ -158,6 +161,21 @@ const restoreRoute = define({
   errors: [404, 409],
 });
 
+const resetAdminRoute = define({
+  id: 'resetTenantAdminPassword',
+  method: 'post',
+  path: '/platform/tenants/{id}/admin-password-reset',
+  tag: 'Platform',
+  summary: 'Give a workspace admin a new one-time password',
+  task: 'R05',
+  permission: 'platform.tenants.manage',
+  middleware: [requirePlatformPermission('platform.tenants.manage')],
+  params: tenantId,
+  body: resetTenantAdminBodySchema,
+  ok: passwordResetSchema,
+  errors: [404],
+});
+
 const deps = (c: Context<HonoEnv>) => ({
   db: c.get('db'),
   operatorEmail: c.get('user').email,
@@ -228,6 +246,17 @@ platformRoutes
         deps(c),
         validated<typeof tenantId>(c, 'param').id,
         validated<typeof suspendTenantBodySchema>(c, 'json').reason,
+      ),
+      200,
+    ),
+  )
+  .openapi(resetAdminRoute, async (c) =>
+    c.json(
+      await resetTenantAdminPassword(
+        c.get('db'),
+        c.get('user').email,
+        validated<typeof tenantId>(c, 'param').id,
+        validated<typeof resetTenantAdminBodySchema>(c, 'json').email,
       ),
       200,
     ),

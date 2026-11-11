@@ -8,4 +8,5 @@ export const paths = {
   team: '/dashboard/team',
   settings: '/dashboard/settings',
   platform: '/platform',
+  changePassword: '/change-password',
 } as const;
