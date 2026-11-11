@@ -940,3 +940,10 @@ Pure functions in `apps/api/src/ledger`. No new dependency: SHA-256 and Ed25519 
 - **Anchors** (`ledger/anchors.ts`). The sealer already records a pending `webhook` anchor per block. `sendWebhookAnchors` sends each one as a `ledger.sealed` event carrying the block hash and Merkle root, then records a new anchor row (`confirmed` or `failed`, attempt plus one, the event id as reference) and an `anchor_attempt` ledger entry. Anchor rows are only ever inserted. The minute cron runs it after sealing.
 - **Comparison.** `compareWithAnchors` checks every confirmed block hash against what an outside source holds. A test rewrites a block and its local anchor row together and the comparison still fails, because the endpoint kept the original hash. The source is passed in: the real one is the receiver's own record, which the tamper demo reads from the test endpoint.
 - **Not done.** The optional write-once storage and public timestamp anchors, and a scheduled alert. Nothing is wired to page anyone yet.
+
+## D-107 Break-glass read (R06)
+
+- `GET /platform/break-glass/{grant_id}/cases/{case_id}` is the only route that gives an operator tenant data. It needs the platform plane and `platform.tenants.manage`. The logic sits in `services/breakGlassAccess.ts`, outside the files the platform grep test covers, so the platform handlers stay free of case tables.
+- A read is allowed when the grant names this operator, has not been revoked, is inside its window, and lists the case. A wrong operator or an unlisted case is a 404, so the answer does not confirm that a case exists. A revoked or expired grant is a 409.
+- The response is the case state and its intake, nothing else. Every read appends a `break_glass_read` entry to the tenant's ledger on that case, with the grant id and the operator.
+- The grant lookup by id crosses workspaces, because an operator has no workspace. It is named `getBreakGlassGrantAcrossWorkspaces` and is on the allow-list in `db/scope.test.ts`.

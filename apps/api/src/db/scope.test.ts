@@ -118,6 +118,7 @@ describe('workspace scope in repositories', () => {
     }
     expect(names.sort()).toEqual([
       'apiKeys.ts:findActiveApiKeyByHashAcrossWorkspaces',
+      'breakGlass.ts:getBreakGlassGrantAcrossWorkspaces',
       'intakeEndpoints.ts:getIntakeEndpointByIdAcrossWorkspaces',
       'platform.ts:countStaffByWorkspaceAcrossWorkspaces',
       'platform.ts:listDailyCountersAcrossWorkspaces',

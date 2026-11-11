@@ -6830,6 +6830,36 @@
           "red"
         ]
       },
+      "OperatorCaseView": {
+        "type": "object",
+        "properties": {
+          "grant_id": {
+            "type": "string"
+          },
+          "case_id": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "intake": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "read_logged_at": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 1767225600000
+          }
+        },
+        "required": [
+          "grant_id",
+          "case_id",
+          "state",
+          "intake",
+          "read_logged_at"
+        ]
+      },
       "PlatformHealth": {
         "type": "object",
         "properties": {
@@ -7658,36 +7688,6 @@
         },
         "required": [
           "input"
-        ]
-      },
-      "OperatorCaseView": {
-        "type": "object",
-        "properties": {
-          "grant_id": {
-            "type": "string"
-          },
-          "case_id": {
-            "type": "string"
-          },
-          "state": {
-            "type": "string"
-          },
-          "intake": {
-            "type": "object",
-            "additionalProperties": {}
-          },
-          "read_logged_at": {
-            "type": "integer",
-            "minimum": 0,
-            "example": 1767225600000
-          }
-        },
-        "required": [
-          "grant_id",
-          "case_id",
-          "state",
-          "intake",
-          "read_logged_at"
         ]
       }
     },
@@ -13643,6 +13643,92 @@
         }
       }
     },
+    "/api/v1/platform/break-glass/{grant_id}/cases/{case_id}": {
+      "get": {
+        "operationId": "readBreakGlassCase",
+        "tags": [
+          "Platform"
+        ],
+        "summary": "Read one named case under an active grant. Each read is logged to the tenant",
+        "description": "Requires platform.tenants.manage.",
+        "x-task": "R06",
+        "x-permission": "platform.tenants.manage",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "grant_id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "case_id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read one named case under an active grant. Each read is logged to the tenant",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperatorCaseView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict with the current state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/platform/health": {
       "get": {
         "operationId": "getPlatformHealth",
@@ -14653,92 +14739,6 @@
           },
           "429": {
             "description": "Too many requests",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/platform/break-glass/{grant_id}/cases/{case_id}": {
-      "get": {
-        "operationId": "readBreakGlassCase",
-        "tags": [
-          "Platform"
-        ],
-        "summary": "Read one named case under an active grant. Each read is logged to the tenant",
-        "description": "Contract only until R06 lands. Requires platform.tenants.manage.",
-        "x-task": "R06",
-        "x-permission": "platform.tenants.manage",
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "example": "bgg_01J9Z"
-            },
-            "required": true,
-            "name": "grant_id",
-            "in": "path"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "example": "cas_01J9Z"
-            },
-            "required": true,
-            "name": "case_id",
-            "in": "path"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Read one named case under an active grant. Each read is logged to the tenant",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OperatorCaseView"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict with the current state",
             "content": {
               "application/json": {
                 "schema": {

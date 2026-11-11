@@ -177,6 +177,127 @@ export function useGetPlatformSession<TData = Awaited<ReturnType<typeof getPlatf
 
 
 
+export const getReadBreakGlassCaseUrl = (grantId: string,
+    caseId: string,) => {
+
+
+
+
+  return `/api/v1/platform/break-glass/${grantId}/cases/${caseId}`
+}
+
+/**
+ * Requires platform.tenants.manage.
+ * @summary Read one named case under an active grant. Each read is logged to the tenant
+ */
+export const readBreakGlassCase = async (grantId: string,
+    caseId: string, options?: Parameters<typeof apiFetch>[1]): Promise<OperatorCaseView> => {
+
+  return apiFetch<OperatorCaseView>(getReadBreakGlassCaseUrl(grantId,caseId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getReadBreakGlassCaseQueryKey = (grantId: string,
+    caseId: string,) => {
+    return [
+    `/api/v1/platform/break-glass/${grantId}/cases/${caseId}`
+    ] as const;
+    }
+
+
+export const getReadBreakGlassCaseQueryOptions = <TData = Awaited<ReturnType<typeof readBreakGlassCase>>, TError = ErrorType<Error>>(grantId: string,
+    caseId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readBreakGlassCase>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getReadBreakGlassCaseQueryKey(grantId,caseId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof readBreakGlassCase>>> = ({ signal }) => readBreakGlassCase(grantId,caseId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: grantId !== null && grantId !== undefined && caseId !== null && caseId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readBreakGlassCase>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ReadBreakGlassCaseQueryResult = NonNullable<Awaited<ReturnType<typeof readBreakGlassCase>>>
+export type ReadBreakGlassCaseQueryError = ErrorType<Error>
+
+
+/**
+ * Requires platform.tenants.manage.
+ * @summary Read one named case under an active grant. Each read is logged to the tenant
+ */
+export function useReadBreakGlassCase<TData = Awaited<ReturnType<typeof readBreakGlassCase>>, TError = ErrorType<Error>>(
+ grantId: string,
+    caseId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof readBreakGlassCase>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof readBreakGlassCase>>,
+          TError,
+          Awaited<ReturnType<typeof readBreakGlassCase>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Requires platform.tenants.manage.
+ * @summary Read one named case under an active grant. Each read is logged to the tenant
+ */
+export function useReadBreakGlassCase<TData = Awaited<ReturnType<typeof readBreakGlassCase>>, TError = ErrorType<Error>>(
+ grantId: string,
+    caseId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readBreakGlassCase>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof readBreakGlassCase>>,
+          TError,
+          Awaited<ReturnType<typeof readBreakGlassCase>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Requires platform.tenants.manage.
+ * @summary Read one named case under an active grant. Each read is logged to the tenant
+ */
+export function useReadBreakGlassCase<TData = Awaited<ReturnType<typeof readBreakGlassCase>>, TError = ErrorType<Error>>(
+ grantId: string,
+    caseId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readBreakGlassCase>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Requires platform.tenants.manage.
+ * @summary Read one named case under an active grant. Each read is logged to the tenant
+ */
+export function useReadBreakGlassCase<TData = Awaited<ReturnType<typeof readBreakGlassCase>>, TError = ErrorType<Error>>(
+ grantId: string,
+    caseId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readBreakGlassCase>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getReadBreakGlassCaseQueryOptions(grantId,caseId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 export const getGetPlatformHealthUrl = () => {
 
 
@@ -897,124 +1018,3 @@ export const useRestoreTenant = <TError = ErrorType<Error>,
       > => {
       return useMutation(getRestoreTenantMutationOptions(options), queryClient);
     }
-    export const getReadBreakGlassCaseUrl = (grantId: string,
-    caseId: string,) => {
-
-
-
-
-  return `/api/v1/platform/break-glass/${grantId}/cases/${caseId}`
-}
-
-/**
- * Contract only until R06 lands. Requires platform.tenants.manage.
- * @summary Read one named case under an active grant. Each read is logged to the tenant
- */
-export const readBreakGlassCase = async (grantId: string,
-    caseId: string, options?: Parameters<typeof apiFetch>[1]): Promise<OperatorCaseView> => {
-
-  return apiFetch<OperatorCaseView>(getReadBreakGlassCaseUrl(grantId,caseId),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-);}
-
-
-
-
-
-export const getReadBreakGlassCaseQueryKey = (grantId: string,
-    caseId: string,) => {
-    return [
-    `/api/v1/platform/break-glass/${grantId}/cases/${caseId}`
-    ] as const;
-    }
-
-
-export const getReadBreakGlassCaseQueryOptions = <TData = Awaited<ReturnType<typeof readBreakGlassCase>>, TError = ErrorType<Error>>(grantId: string,
-    caseId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readBreakGlassCase>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getReadBreakGlassCaseQueryKey(grantId,caseId);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof readBreakGlassCase>>> = ({ signal }) => readBreakGlassCase(grantId,caseId, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: grantId !== null && grantId !== undefined && caseId !== null && caseId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readBreakGlassCase>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type ReadBreakGlassCaseQueryResult = NonNullable<Awaited<ReturnType<typeof readBreakGlassCase>>>
-export type ReadBreakGlassCaseQueryError = ErrorType<Error>
-
-
-/**
- * Contract only until R06 lands. Requires platform.tenants.manage.
- * @summary Read one named case under an active grant. Each read is logged to the tenant
- */
-export function useReadBreakGlassCase<TData = Awaited<ReturnType<typeof readBreakGlassCase>>, TError = ErrorType<Error>>(
- grantId: string,
-    caseId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof readBreakGlassCase>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof readBreakGlassCase>>,
-          TError,
-          Awaited<ReturnType<typeof readBreakGlassCase>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * Contract only until R06 lands. Requires platform.tenants.manage.
- * @summary Read one named case under an active grant. Each read is logged to the tenant
- */
-export function useReadBreakGlassCase<TData = Awaited<ReturnType<typeof readBreakGlassCase>>, TError = ErrorType<Error>>(
- grantId: string,
-    caseId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readBreakGlassCase>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof readBreakGlassCase>>,
-          TError,
-          Awaited<ReturnType<typeof readBreakGlassCase>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * Contract only until R06 lands. Requires platform.tenants.manage.
- * @summary Read one named case under an active grant. Each read is logged to the tenant
- */
-export function useReadBreakGlassCase<TData = Awaited<ReturnType<typeof readBreakGlassCase>>, TError = ErrorType<Error>>(
- grantId: string,
-    caseId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readBreakGlassCase>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * Contract only until R06 lands. Requires platform.tenants.manage.
- * @summary Read one named case under an active grant. Each read is logged to the tenant
- */
-export function useReadBreakGlassCase<TData = Awaited<ReturnType<typeof readBreakGlassCase>>, TError = ErrorType<Error>>(
- grantId: string,
-    caseId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readBreakGlassCase>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getReadBreakGlassCaseQueryOptions(grantId,caseId,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-

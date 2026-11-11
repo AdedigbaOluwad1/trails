@@ -33,3 +33,8 @@ export async function revokeBreakGlassGrant(db: Db, scope: Scope, id: string, re
     .set({ revokedAt })
     .where(and(eq(breakGlassGrants.workspaceId, scope.workspaceId), eq(breakGlassGrants.id, id)));
 }
+
+export async function getBreakGlassGrantAcrossWorkspaces(db: Db, id: string) {
+  const rows = await db.select().from(breakGlassGrants).where(eq(breakGlassGrants.id, id)).limit(1);
+  return rows[0];
+}

@@ -180,7 +180,7 @@ Task IDs match the overview in `docs/TASKS.md`. Dependencies named below may be 
 **Do:** Platform endpoints to create a workspace, set plan and region, invite the first admin by email, list tenants with usage counts, and suspend or restore. Suspension blocks sign-in, new investigations and actions, and writes a ledger entry on the tenant side.
 **Done when:** the operator never sees the invited admin's credentials; suspension is visible in the tenant ledger.
 
-### - [ ] R06 · Break glass · S
+### - [x] R06 · Break glass · S
 
 **Deps:** R03, L05
 **Do:** Tenant admin grants time-boxed, read-only access to named cases for a named operator. Grant and each read are written to the tenant ledger and access log. No other route gives an operator tenant data.
@@ -203,7 +203,7 @@ Task IDs match the overview in `docs/TASKS.md`. Dependencies named below may be 
 **Do:** A script that flips one field in the database and shows verify failing at that entry, then shows the anchor comparison catching a full rewrite.
 **Done when:** the demo runs in under a minute and prints the first broken entry.
 
-### - [ ] Z03 · Security and role tests sweep, backend half · M
+### - [x] Z03 · Security and role tests sweep, backend half · M
 
 **Do:** Cross-plane tests, support field-leak test, platform table-grep test, scope grep test, append-only grep over all ledger and action tables, prompt-injection fixture through the gateway and the composer.
 **Done when:** all pass in CI.

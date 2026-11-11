@@ -1,4 +1,4 @@
-import type { z } from '@hono/zod-openapi';
+import { z } from '@hono/zod-openapi';
 import { permissionsOf } from '@trails/shared';
 import type { Context } from 'hono';
 import { define } from '../contracts/define';
@@ -6,6 +6,7 @@ import { requirePlatformPermission, platformGuard } from '../middleware/planes';
 import { sessionSchema } from '../schemas/access';
 import {
   createTenantBodySchema,
+  operatorCaseViewSchema,
   platformHealthSchema,
   platformMetricsQuerySchema,
   platformMetricsSchema,
@@ -14,6 +15,7 @@ import {
   tenantSchema,
 } from '../schemas/platform';
 import { idPathParam, pageQuery } from '../schemas/primitives';
+import { readCaseUnderGrant } from '../services/breakGlassAccess';
 import { getPlatformHealth, getPlatformMetrics } from '../services/platformMetrics';
 import {
   createTenant,
@@ -43,6 +45,20 @@ const sessionRoute = define({
   permission: 'authenticated',
   middleware: [],
   ok: sessionSchema,
+});
+
+const breakGlassReadRoute = define({
+  id: 'readBreakGlassCase',
+  method: 'get',
+  path: '/platform/break-glass/{grant_id}/cases/{case_id}',
+  tag: 'Platform',
+  summary: 'Read one named case under an active grant. Each read is logged to the tenant',
+  task: 'R06',
+  permission: 'platform.tenants.manage',
+  middleware: [requirePlatformPermission('platform.tenants.manage')],
+  params: z.object({ grant_id: z.string().min(1).max(64), case_id: z.string().min(1).max(64) }),
+  ok: operatorCaseViewSchema,
+  errors: [404, 409],
 });
 
 const healthRoute = define({
@@ -167,6 +183,20 @@ platformRoutes
         mfa_verified: user.mfaVerified === true,
         expires_at: user.sessionExpiresAt ?? Date.now(),
       },
+      200,
+    );
+  })
+  .openapi(breakGlassReadRoute, async (c) => {
+    const params = validated<z.ZodObject<{ grant_id: z.ZodString; case_id: z.ZodString }>>(
+      c,
+      'param',
+    );
+    return c.json(
+      await readCaseUnderGrant(c.get('db'), {
+        grantId: params.grant_id,
+        caseId: params.case_id,
+        operator: c.get('user').email,
+      }),
       200,
     );
   })
