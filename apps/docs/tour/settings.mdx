@@ -1,0 +1,121 @@
+---
+title: 'Settings tour'
+description: 'The four tabs of Settings: model, API keys, webhooks and break glass.'
+---
+
+**Settings** holds what a workspace connects to the outside. Each tab shows only if you hold its permission. An admin sees all four.
+
+| Tab         | Permission             | Role  |
+| ----------- | ---------------------- | ----- |
+| Model       | `model_profile.manage` | Admin |
+| API keys    | `api_keys.manage`      | Admin |
+| Webhooks    | `webhooks.manage`      | Admin |
+| Break glass | `break_glass.grant`    | Admin |
+
+## Model
+
+<Frame>
+  <img
+    className="block dark:hidden"
+    src="/images/admin-run/settings-model-light.png"
+    alt="The Model tab listing two model profiles with a radio button on the hosted one."
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/admin-run/settings-model-dark.png"
+    alt="The Model tab listing two model profiles with a radio button on the hosted one."
+  />
+</Frame>
+
+A list of the model profiles your trails host offers. Each row shows the profile name, the model and either **Hosted** or **Stays on your infrastructure**. Choosing a hosted profile asks you to confirm first. See [Choose the model](/admins/choose-the-model).
+
+The **test connection** control is not on this tab. It is in the model pill at the top of every page.
+
+<Frame>
+  <img
+    className="block dark:hidden"
+    src="/images/admin-run/model-pill-popover-light.png"
+    alt="The model pill opened to show the profiles, a Test connection button and an Open settings link."
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/admin-run/model-pill-popover-dark.png"
+    alt="The model pill opened to show the profiles, a Test connection button and an Open settings link."
+  />
+</Frame>
+
+## API keys
+
+<Frame>
+  <img
+    className="block dark:hidden"
+    src="/images/admin-run/settings-api-keys-light.png"
+    alt="The API keys tab with a name field, Create key button and one existing key."
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/admin-run/settings-api-keys-dark.png"
+    alt="The API keys tab with a name field, Create key button and one existing key."
+  />
+</Frame>
+
+A **New key name** field with **Create key**, then a list. Each row shows the name, the first characters of the key, when it was last used (or **Never used**) and **Revoke**. See [API keys and webhooks](/admins/api-keys-and-webhooks).
+
+## Webhooks
+
+<Frame>
+  <img
+    className="block dark:hidden"
+    src="/images/admin-run/settings-webhooks-light.png"
+    alt="The Webhooks tab with one endpoint marked Active and a failed last delivery."
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/admin-run/settings-webhooks-dark.png"
+    alt="The Webhooks tab with one endpoint marked Active and a failed last delivery."
+  />
+</Frame>
+
+**Add webhook** opens a dialog.
+
+<Frame>
+  <img
+    className="block dark:hidden"
+    src="/images/admin-run/settings-webhook-dialog-light.png"
+    alt="The Add webhook dialog with a name, an address and a list of events."
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/admin-run/settings-webhook-dialog-dark.png"
+    alt="The Add webhook dialog with a name, an address and a list of events."
+  />
+</Frame>
+
+Each row shows the name, address, **Active** or **Paused**, a **Last delivery failed** flag when it applies, the events and the buttons **Deliveries**, **Pause** or **Resume**, and **Delete**.
+
+## Break glass
+
+<Frame>
+  <img
+    className="block dark:hidden"
+    src="/images/admin-run/settings-break-glass-light.png"
+    alt="The Break glass tab with fields for operator email, minutes, case ids and a reason."
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/admin-run/settings-break-glass-dark.png"
+    alt="The Break glass tab with fields for operator email, minutes, case ids and a reason."
+  />
+</Frame>
+
+A form to let a platform operator read named cases for a short time, and a list of grants. See [Break-glass access](/admins/break-glass-access).
+
+## States
+
+- **Loading.** Each tab shows placeholders.
+- **Empty.** The break glass list says **No grants. Platform operators cannot read any of your cases.**
+- **Error.** A card with the message and **Try again**.
+
+## Keyboard
+
+The tabs are a tab list. Left and right arrow keys move between tabs, and Tab moves into the content. Dialogs close with Escape.

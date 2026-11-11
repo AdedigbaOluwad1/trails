@@ -1,0 +1,91 @@
+---
+title: API keys and the direct API
+description: Create an API key and open a case from your own system.
+---
+
+**Goal:** create cases from your code.
+
+**Who can do it:** an admin creates the key. Any system with the key can send cases.
+
+**Before you start:** a case type exists and you know its intake fields.
+
+<Steps>
+  <Step title="Create the key">
+    Open **Settings**, choose **API keys**, name the key and create it. The secret starts with `trk_live_` and is shown once. trails keeps only a hash, so a lost key cannot be recovered. Revoke it and make another.
+  </Step>
+  <Step title="Store it as a secret">
+    Put it in your secret manager and read it into the environment. Never commit it.
+  </Step>
+  <Step title="Send a case">
+    ```bash
+    curl -i -X POST "$TRAILS_HOST/api/v1/cases" \
+      -H "Authorization: Bearer $TRAILS_KEY" \
+      -H "Content-Type: application/json" \
+      -H "Idempotency-Key: dispute-8841" \
+      -d '{
+        "case_type": "failed-withdrawal",
+        "external_ref": "dispute-8841",
+        "intake": {
+          "transaction_id": "txn_1001",
+          "customer_id": "cus_001",
+          "amount_minor": 4000000,
+          "reason_code": "failed_transfer",
+          "customer_notes": "Money left my account but never arrived."
+        }
+      }'
+    ```
+  </Step>
+  <Step title="Read the response">
+    ```json
+    { "id": "cas_...", "state": "queued", "due_at": 1783000000000, "created": true }
+    ```
+  </Step>
+</Steps>
+
+## The request
+
+| Part              | Notes                                                                  |
+| ----------------- | ---------------------------------------------------------------------- |
+| `Authorization`   | `Bearer trk_live_...`                                                  |
+| `Idempotency-Key` | Required, 8 to 120 characters                                          |
+| `case_type`       | The key of a case type in the workspace                                |
+| `external_ref`    | Optional. Your reference, shown as the case name. Up to 120 characters |
+| `intake`          | The case type's fields                                                 |
+
+Fields of the built-in `failed-withdrawal` case type:
+
+| Field            | Type                                                                           | Notes                                            |
+| ---------------- | ------------------------------------------------------------------------------ | ------------------------------------------------ |
+| `transaction_id` | text                                                                           | Letters, digits, `_` and `-`, 1 to 64 characters |
+| `customer_id`    | text                                                                           |                                                  |
+| `amount_minor`   | integer                                                                        | Kobo                                             |
+| `reason_code`    | one of `unauthorised`, `duplicate`, `failed_transfer`, `not_received`, `other` |                                                  |
+| `customer_notes` | text, optional                                                                 | Up to 2000 characters. Treated as untrusted text |
+
+Your case types define their own fields. Open the case type under **Case types** to see them.
+
+## What an API key cannot do
+
+<Warning>
+  A key creates cases and nothing else. It cannot read a case, list cases or call any other route.
+  To see the case, sign in to the dashboard.
+</Warning>
+
+## What you should see
+
+`201` with `"created": true` for a new case, `200` with `"created": false` for a replay. The case shows under **Cases** with your `external_ref`.
+
+## If it fails
+
+See [Idempotency, errors and limits](/connect/idempotency-errors-and-limits) for each code. A `400 invalid_intake` carries `details.problems`, a list of `{ field, message }`.
+
+```json
+{
+  "error": {
+    "code": "invalid_intake",
+    "message": "...",
+    "details": { "problems": [{ "field": "amount_minor", "message": "..." }] },
+    "request_id": "..."
+  }
+}
+```

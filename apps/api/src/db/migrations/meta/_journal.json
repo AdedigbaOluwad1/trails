@@ -99,6 +99,13 @@
       "when": 1794380400000,
       "tag": "0013_staff_must_change_password",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "6",
+      "when": 1794380500000,
+      "tag": "0014_mfa_factors",
+      "breakpoints": true
     }
   ]
 }

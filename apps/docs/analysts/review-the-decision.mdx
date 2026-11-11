@@ -1,0 +1,60 @@
+---
+title: Review the decision
+description: Decide whether to trust what the agent concluded by checking its evidence.
+---
+
+## Goal
+
+Know, before you approve anything, whether the agent's decision stands up.
+
+## Who can do this
+
+Anyone with `cases.view_content`: analysts and admins.
+
+## Before you start
+
+Open a case that has a decision. A case still in **Queued** or **Investigating** does not have one yet.
+
+## Steps
+
+<Steps>
+  <Step title="Read the outcome and confidence">
+    On the **Decision** tab the outcome comes first, for example `reverse debit`, with a percentage.
+    A low number means the agent was unsure. The pill beside it says whether the case **Resolves
+    automatically** or **Needs a person**.
+  </Step>
+  <Step title="Read the summary and Why">
+    The summary is the agent's account in plain language. **Why** lists the policy reasons that set
+    the handling. **Flags** such as `fraud_suspected` push a case to a person regardless of
+    confidence.
+  </Step>
+  <Step title="Check the evidence">
+    Each evidence row is a claim the agent made, for example "The debit was posted twice", with the
+    source it used. A row that says **Verified against the stored result** was matched against what
+    the tool actually returned. A claim that cannot be matched is flagged, and a banner at the top
+    says "Some evidence could not be verified".
+  </Step>
+  <Step title="Compare with the intake">
+    Open the **Intake** tab and check that the amount and customer details match what the agent
+    reasoned from. Amounts here are in kobo: `9200000` is ₦92,000.00.
+  </Step>
+  <Step title="Look at the trace if something feels off">
+    The **Trace** tab shows each step. See [read the trace and
+    audit](/analysts/read-the-trace-and-audit).
+  </Step>
+</Steps>
+
+## What you should see
+
+You should be able to say in one sentence why the case should or should not go ahead. If you can, approve the action, override, or escalate.
+
+<Warning>
+  The agent's confidence is advice. The handling is set by your rules, not by the agent. A confident
+  decision can still need a person, and trails will not resolve it alone.
+</Warning>
+
+## If it fails
+
+- **No decision.** The page says "There is no decision for this case." Check for a failure banner.
+- **Still working.** The page says "The agent is still working on this case." Reload later.
+- **Evidence could not be verified.** Do not rely on the decision. Override or escalate.

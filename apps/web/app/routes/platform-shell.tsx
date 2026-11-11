@@ -27,6 +27,7 @@ export async function clientLoader() {
       queryFn: () => getSession(),
       staleTime: 30_000,
     });
+    if (!session.mfa_verified) return redirect(paths.mfa);
     if (session.must_change_password) return redirect(paths.changePassword);
     if (session.plane !== 'platform') return redirect(paths.dashboard);
   } catch (error) {

@@ -1,0 +1,111 @@
+---
+title: Self-hosting
+description: Run trails on your machine, then deploy it to your own Cloudflare account.
+---
+
+trails is one Cloudflare Worker that serves the API, the queue consumer and the dashboard. It stores data in D1, KV and, optionally, R2.
+
+**Who can do it:** an engineer with a Cloudflare account and, for deploys, access to the GitHub repository settings.
+
+**Before you start:** Node.js 20 or newer, pnpm 11, and a model: a local server such as Ollama, or an OpenAI-compatible hosted endpoint. Every variable is described in the [Environment reference](/run/environment-reference).
+
+## Run locally
+
+<Steps>
+  <Step title="Install">
+    ```bash
+    pnpm install
+    ```
+  </Step>
+  <Step title="Create the env files">
+    ```bash
+    cp apps/api/.dev.vars.example apps/api/.dev.vars
+    cp apps/web/.env.example apps/web/.env
+    ```
+
+    Fill in `apps/api/.dev.vars`. A working local setup sets `AUTH_MODE=dev`, `INVESTIGATE_INLINE=true`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, two random strings of 32 or more characters for `SESSION_SECRET` and `SECRETS_MASTER_KEY`, and a model in `AI_PROFILES`.
+
+  </Step>
+  <Step title="Choose a model">
+    Use a local model through Ollama with an `onprem` profile, or a hosted model through an AI gateway with a `hosted` profile and its key in `AI_KEY_HOSTED`. Set `AI_ACTIVE_PROFILE` to the one you want.
+  </Step>
+  <Step title="Create the database">
+    ```bash
+    pnpm db:reset:local
+    ```
+
+    This clears the local database and applies migrations. It adds no data.
+
+  </Step>
+  <Step title="Start">
+    ```bash
+    pnpm dev
+    ```
+
+    The dashboard is at `http://localhost:5173` and the API at `http://localhost:8787/api/v1`.
+
+  </Step>
+  <Step title="Sign in as the platform admin">
+    Choose **Have a password? Sign in with your email** and use `ADMIN_EMAIL` and `ADMIN_PASSWORD`. You land in the platform console. Create a workspace there. See [Create and manage workspaces](/platform/manage-tenants).
+  </Step>
+</Steps>
+
+<Frame>
+  <img
+    className="block dark:hidden"
+    src="/images/start-and-connect/sign-in-password-light.png"
+    alt="The sign-in page with email and password fields"
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/start-and-connect/sign-in-password-dark.png"
+    alt="The sign-in page with email and password fields, dark theme"
+  />
+</Frame>
+
+Check the API is up:
+
+```bash
+curl http://localhost:8787/api/v1/health
+```
+
+## Deploy to Cloudflare
+
+Every push to `main` runs the checks, and if they pass, deploys. Pull requests only run the checks. On each deploy the workflow builds the dashboard with offline icons, creates any missing D1, KV, R2 and queue resources, applies migrations, deploys the Worker and uploads secrets.
+
+<Steps>
+  <Step title="Create a Cloudflare API token">
+    Give it edit access to Workers Scripts, D1, Workers KV Storage, Workers R2 Storage and Queues, scoped to your account. Add Workers AI if the same token runs the model.
+  </Step>
+  <Step title="Add repository secrets">
+    In GitHub open Settings, Secrets and variables, Actions. Add `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `SESSION_SECRET`, `SECRETS_MASTER_KEY`, `LEDGER_SIGNING_KEY`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` and `AI_KEY_HOSTED`. `AI_GATEWAY_AUTH_TOKEN` is optional.
+  </Step>
+  <Step title="Create the ledger signing key">
+    ```bash
+    node scripts/ledger-keygen.mjs
+    ```
+
+    Store the private key as `LEDGER_SIGNING_KEY` and keep the printed key id. An auditor should expect it first.
+
+  </Step>
+  <Step title="Add repository variables">
+    Set `ADMIN_EMAILS`, and once Cloudflare Access is set up, `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD`. `AI_MODEL`, `AI_TIMEOUT_MS` and `WORKER_NAME` are optional.
+  </Step>
+  <Step title="Push to main">
+    Watch the workflow in GitHub Actions.
+  </Step>
+</Steps>
+
+<Warning>Merging to `main` triggers a deploy. Add the secrets first, or the deploy fails.</Warning>
+
+Do not change `SECRETS_MASTER_KEY` after deploying. Saved credentials and second-factor keys are encrypted with it and cannot be read afterwards.
+
+R2 is optional. It stores copies of case files. If it is not enabled on your account, the deploy continues without it.
+
+## What you should see
+
+The workflow ends green. Your Worker address serves the sign-in page, and `/api/v1/health` answers.
+
+## If it fails
+
+See [Troubleshooting and FAQ](/run/troubleshooting-and-faq).

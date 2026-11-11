@@ -94,7 +94,7 @@ export function Sidebar({
         {collapsed ? (
           <BrandMark size={32} className="text-accent" />
         ) : (
-          <TrailLogo className="h-10" />
+          <TrailLogo className="h-7" />
         )}
       </div>
       <nav aria-label="Primary" className="flex flex-1 flex-col gap-1 px-3 py-2">

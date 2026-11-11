@@ -1,0 +1,95 @@
+---
+title: 'Safety tour'
+description: 'Every switch, limit and state on the Safety page.'
+---
+
+The **Safety** page decides how much trails may do without a person. It is in the sidebar for people who can manage safety (admins).
+
+<Frame>
+  <img
+    className="block dark:hidden"
+    src="/images/admin-run/safety-light.png"
+    alt="The Safety page with a pending request, four switches and the daily limits below."
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/admin-run/safety-dark.png"
+    alt="The Safety page with a pending request, four switches and the daily limits below."
+  />
+</Frame>
+
+## What is on the page
+
+| Area                           | What it does                                                                                                                                                          |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Waiting for a second admin** | Lists requests to turn on auto-resolve or auto-execution that another admin has not confirmed yet. Shows who asked and when. It only appears while a request is open. |
+| **Shadow mode**                | A switch. While on, trails records every action as if it was sent, and sends nothing.                                                                                 |
+| **Auto-resolve**               | A **Turn on…** button while off. When on, the case can close without a person when the rules say so.                                                                  |
+| **Auto-execution**             | A **Turn on…** button while off. When on, actions that need no approval are sent without a person.                                                                    |
+| **Kill switch**                | A switch with a confirm dialog called **Turn on the kill switch?**                                                                                                    |
+| **Daily limits**               | The largest amount and the number of actions trails may send in one day.                                                                                              |
+
+<Warning>
+  In this version the kill switch is saved and written to the ledger, but investigations and
+  outgoing actions do not check it. Do not rely on it as an emergency stop. To pause actions use
+  [shadow mode](/admins/safety-limits-and-shadow-mode). To stop new cases, revoke the API keys and
+  pause the intake endpoints.
+</Warning>
+
+## The turn-on dialog
+
+Turning on auto-resolve or auto-execution opens a dialog first.
+
+<Frame>
+  <img
+    className="block dark:hidden"
+    src="/images/admin-run/safety-enable-dialog-light.png"
+    alt="The dialog for turning on auto-execution, with a shadow log, a checkbox and a reason box."
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/admin-run/safety-enable-dialog-dark.png"
+    alt="The dialog for turning on auto-execution, with a shadow log, a checkbox and a reason box."
+  />
+</Frame>
+
+- **Replay of recent cases.** How today's rules would have decided recent cases. With no decided cases it says so.
+- **Shadow log.** The latest actions recorded in shadow mode. You need the permission to decide actions to see it. An admin without it sees a warning instead.
+- **I have looked at the replay and the shadow log above.** You must tick it.
+- **Reason.** At least 10 and at most 500 characters. It is written to the ledger.
+- **Propose to another admin** when your workspace has more than one active admin. Otherwise the button turns the switch on directly.
+
+## Daily limits
+
+<Frame>
+  <img
+    className="block dark:hidden"
+    src="/images/admin-run/safety-limits-light.png"
+    alt="The Daily limits card with an amount cap in naira, an actions per day field and a Save limits button."
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/admin-run/safety-limits-dark.png"
+    alt="The Daily limits card with an amount cap in naira, an actions per day field and a Save limits button."
+  />
+</Frame>
+
+| Field               | Meaning                                       |
+| ------------------- | --------------------------------------------- |
+| **Amount cap**      | In naira. Stored in kobo. Blank means no cap. |
+| **Actions per day** | A whole number. Blank means no cap.           |
+
+**Save limits** saves both. A saved change takes effect at once and is written to the ledger.
+
+## States
+
+- **Loading.** The cards show placeholders until the settings arrive.
+- **Error.** A card with the message and a **Try again** button.
+- **No open request.** The **Waiting for a second admin** card is hidden.
+- **Not allowed.** People without safety permission do not see **Safety** in the sidebar. Opening the address shows a message that you do not have access.
+
+## Keyboard
+
+Tab moves through the switches, buttons and fields. Space toggles a switch. Enter activates a button. Escape closes a dialog. The dialogs trap focus until you close them.
+
+Next: [Safety limits and shadow mode](/admins/safety-limits-and-shadow-mode).

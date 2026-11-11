@@ -1,0 +1,127 @@
+---
+title: 'Write and publish rules'
+description: 'Write rules in the expression editor, replay recent cases, then publish a version.'
+---
+
+**Goal.** Decide, with fixed rules, which cases a person must look at and which may resolve themselves.
+
+**Who can do it.** Roles with `case_types.manage` and `settings.edit`: admins.
+
+**Before you start.** A case type with at least one auto-eligible outcome if you want any case to resolve itself. See [edit a case type](/admins/edit-case-type).
+
+## How rules work
+
+The agent proposes an outcome and a confidence. The rules, not the model, decide what happens. Rules run from the top. The first one that matches picks **Send to a person** or **Resolve automatically**. If none match, the **Default** applies, which is a person unless you changed it.
+
+Some guardrails override any rule and force a person: invalid evidence, an outcome that is not auto-eligible, a workspace in recommend-only or shadow mode, and a failing required tool.
+
+## Add a rule
+
+<Steps>
+  <Step title="Open the Rules tab">
+    In the case type editor, select **Rules**.
+<Frame>
+  <img className="block dark:hidden" src="/images/admin-build/editor-rules-tall-light.png" alt="Four rules, each with an id, a condition, an action and a reason code" />
+  <img className="hidden dark:block" src="/images/admin-build/editor-rules-tall-dark.png" alt="Four rules, each with an id, a condition, an action and a reason code" />
+</Frame>
+  </Step>
+  <Step title="Add it">Select **Add rule**. A new card appears at the bottom.</Step>
+  <Step title="Name it">Enter a **Rule id** (lowercase letters, digits and underscores, unique) and an optional **Description**.</Step>
+  <Step title="Build the condition">
+    Under **When**, choose a fact, an operator and a value. Facts:
+    - `case.<field>`, such as `case.amount_minor`.
+    - `decision.confidence` and `decision.outcome`.
+    - `evidence.count`.
+    - A tool field, written `tool.<name>.<path>`.
+
+    Operators: **is**, **is not**, **is greater than**, **is at least**, **is less than**, **is at most**, **is one of** (1 to 50 values, comma separated).
+
+  </Step>
+  <Step title="Combine conditions">
+    Use **All of these** or **Any of these** to group up to 20 conditions, and **Not** to flip one. Money is kobo, so 50,000 naira is `5000000`.
+  </Step>
+  <Step title="Choose the result">
+    Under **Then**, pick **Send to a person** or **Resolve automatically**, and enter a **Reason code** that appears on the case, such as `above_value_cap`.
+  </Step>
+  <Step title="Order the rules">
+    Use **Move up** and **Move down**. Put specific rules before general ones. **Delete** removes a rule. A case type holds at most 50.
+  </Step>
+</Steps>
+
+### What you should see
+
+The rule card with no red text, and **Review and publish** enabled. A rule with a bad fact name or an empty value is marked in red and blocks publishing.
+
+### Example
+
+A rule that sends large amounts to a person: **When** `case.amount_minor` **is greater than** `5000000`, **Then** **Send to a person**, reason `above_value_cap`.
+
+A rule that resolves small, confident cases: **All of these** `decision.confidence` **is at least** `0.9` and `case.amount_minor` **is at most** `500000`, **Then** **Resolve automatically**, reason `small_and_confident`. Put it after your safety rules, and make sure the proposed outcome is auto-eligible, otherwise the guardrail still sends it to a person.
+
+## Simulate before you publish
+
+<Steps>
+  <Step title="Open the review">
+    With a changed rule, select **Review and publish**.
+    <Frame>
+      <img
+        className="block dark:hidden"
+        src="/images/admin-build/editor-draft-changed-light.png"
+        alt="The editor with a changed rule and Review and publish enabled"
+      />
+      <img
+        className="hidden dark:block"
+        src="/images/admin-build/editor-draft-changed-dark.png"
+        alt="The editor with a changed rule and Review and publish enabled"
+      />
+    </Frame>
+  </Step>
+  <Step title="Wait for the replay">
+    trails replays recent cases (up to 100 by default) through the draft and compares each result
+    with what was decided.
+  </Step>
+  <Step title="Read the result">
+    "No recent case would change" means publishing is safe for those cases. Otherwise it says "N of
+    M recent cases would be decided differently" and lists each with its **Now** and **After**
+    result.
+    <Frame>
+      <img
+        className="block dark:hidden"
+        src="/images/admin-build/publish-dialog-light.png"
+        alt="The publish dialog saying No recent case would change"
+      />
+      <img
+        className="hidden dark:block"
+        src="/images/admin-build/publish-dialog-dark.png"
+        alt="The publish dialog saying No recent case would change"
+      />
+    </Frame>
+  </Step>
+  <Step title="Publish or cancel">
+    Add a **Note** and select **Publish**, or press **Esc** to go back and keep editing.
+  </Step>
+</Steps>
+
+If the replay fails, publishing is still possible, but you have no preview. Check the message, then decide.
+
+Replay uses cases that already have a decision. A workspace with none shows "No recent case would change" whatever you change.
+
+## Versions
+
+Each publish makes a new version and never edits an old one. A case keeps the version it was decided under, so changing a rule does not change history. The **Versions** tab lists who published each one. To go back, edit the draft to match the older rules and publish again.
+
+## If it fails
+
+| What you see                                    | What to do                                                                                                                               |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Red text under a condition                      | Check the fact name and the value type.                                                                                                  |
+| A rule never matches                            | Rules run in order. An earlier rule may catch the case. Move yours up.                                                                   |
+| An automatic rule still sends cases to a person | The outcome is not auto-eligible, the workspace is in shadow or recommend-only mode, evidence is invalid, or a required tool is failing. |
+| Cannot add a rule                               | The limit is 50 rules.                                                                                                                   |
+| Simulation shows an error                       | You can still publish. Retry if you want the preview.                                                                                    |
+
+## Next
+
+- [Edit a case type](/admins/edit-case-type)
+- [Safety limits and shadow mode](/admins/safety-limits-and-shadow-mode)
+- [Review the decision](/analysts/review-the-decision)

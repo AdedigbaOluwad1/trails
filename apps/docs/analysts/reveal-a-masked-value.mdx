@@ -1,0 +1,55 @@
+---
+title: Reveal a masked value
+description: See one masked intake field in full, with the reason recorded in the ledger.
+---
+
+## Goal
+
+Read the full value of a field that trails shows masked, such as an account number shown as `****4821`.
+
+## Who can do this
+
+`values.reveal`: analysts and admins. Support staff cannot.
+
+## Before you start
+
+- The field must be one of the case's intake fields. Values returned by tools are stored masked and cannot be revealed.
+- You need an API session or key that carries the permission. The dashboard has no reveal button.
+
+## Steps
+
+<Steps>
+  <Step title="Choose the field">
+    On the case's **Intake** tab, note the field name, for example `account_number`.
+  </Step>
+  <Step title="Send the request">
+    ```bash
+    curl -X POST "$TRAILS_URL/api/v1/cases/$CASE_ID/reveal" \
+      -H "Authorization: Bearer $TRAILS_API_KEY" \
+      -H "Content-Type: application/json" \
+      -d '{"field":"account_number","reason":"Customer asked me to confirm the account"}'
+    ```
+  </Step>
+  <Step title="Read the response">
+    ```json
+    {"field":"account_number","value":"0123456789","logged_at":1760000000000}
+    ```
+  </Step>
+</Steps>
+
+## What you should see
+
+The value, and a new `access` entry in the case's ledger with your name, the field and your reason. `logged_at` is a time in milliseconds.
+
+## If it fails
+
+| Status     | Cause                                      |
+| ---------- | ------------------------------------------ |
+| 401 or 403 | Your session or key lacks `values.reveal`. |
+| 404        | The case or the field does not exist.      |
+| 400        | The reason is missing.                     |
+
+<Warning>
+  Every reveal is permanent in the ledger. Give a real reason, and do not paste the value into chat
+  or tickets.
+</Warning>

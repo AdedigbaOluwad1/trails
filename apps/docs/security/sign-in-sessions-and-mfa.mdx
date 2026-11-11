@@ -1,0 +1,35 @@
+---
+title: 'Sign-in, sessions and MFA'
+description: 'How staff sign in, how long sessions last and how the second factor works.'
+---
+
+## Two planes
+
+Platform operators run trails and sign in at the platform. Workspace staff sign in to their own workspace. The two never share a session, and operators cannot read case content.
+
+## Passwords
+
+- At least 10 characters, stored as a PBKDF2 hash with 100,000 iterations.
+- A new or reset person gets a one-time password and must choose their own before using trails.
+- Choosing or changing a password ends every other session for that person.
+- A suspended person is signed out and refused until reinstated.
+
+## Sessions
+
+- A signed cookie called `trails_session`. It is HttpOnly and SameSite Lax, and Secure except on a development host.
+- Workspace sessions last 12 hours. Operator password sessions last 15 minutes.
+- When a session ends for a reason such as a reset, the next request returns `session_ended`.
+
+## Second factor
+
+TOTP, as in RFC 6238: SHA-1, six digits, 30 seconds, one step either side. It is required for operators and workspace admins who sign in with a password when MFA is on. The secret is sealed with the host's master key. A code works once. Five wrong codes lock that account for 15 minutes. Until MFA is complete the only routes that work are the session check and the two MFA routes.
+
+There are no recovery codes. See [Set up MFA](/admins/set-up-mfa) for what to do when a device is lost.
+
+## Single sign-on
+
+On a production host staff can sign in through your identity provider in front of trails instead of a password. The password route above applies where it is turned on.
+
+## Keys
+
+API keys open cases and nothing else, and are stored as SHA-256 hashes. Webhook secrets and connection secrets are shown once and then sealed with a per-workspace key.

@@ -1,0 +1,41 @@
+---
+title: 'Set up MFA'
+description: 'Add an authenticator app as a second factor for admin sign-in.'
+---
+
+**Goal.** Require a one-time code, as well as a password, for admins.
+
+**Who is asked.** Platform operators and workspace admins who sign in with a password, when MFA is required. It is required on production hosts. On a development host it is off unless the host sets `REQUIRE_MFA=true`.
+
+**Before you start.** An authenticator app that supports time-based codes (TOTP), such as any standard one.
+
+<Steps>
+  <Step title="Sign in with your password">
+    trails takes you to the **Set up your second factor** page.
+  </Step>
+  <Step title="Add the key to your app">
+    The page shows a key once. There is no QR code. In your authenticator app choose to add an
+    account by key, and type the key in. Codes use SHA-1, six digits and a 30 second period.
+  </Step>
+  <Step title="Enter a code">Type the six-digit code your app shows and choose **Continue**.</Step>
+</Steps>
+
+**What you should see.** You land on your home page. On later sign-ins the page says **Enter your code** and asks only for the code.
+
+Until you finish, every page except the MFA page returns "MFA required".
+
+## If it fails
+
+| You see                              | Meaning                                     | What to do                                                                               |
+| ------------------------------------ | ------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `invalid_code`                       | The code is wrong or from an old time step. | Check the clock on your phone and try the next code. The window is one step either side. |
+| `too_many_attempts`                  | Five wrong codes in a row.                  | Wait 15 minutes.                                                                         |
+| You reloaded setup before confirming | The key changed.                            | Delete the old entry in your app and use the new key.                                    |
+| `409` on setup                       | You are already enrolled.                   | Use **Enter your code**.                                                                 |
+| A code is rejected twice             | A code works once.                          | Wait for the next one.                                                                   |
+
+## If you lose your authenticator
+
+There are no recovery codes and no reset button in this version. Whoever runs your trails host has to remove your row from the `mfa_factors` table. After that you set up again at next sign-in. Plan for this: enrol a second device for an admin you trust, and keep the host operator's contact in your runbook.
+
+See [Sign-in, sessions and MFA](/security/sign-in-sessions-and-mfa).

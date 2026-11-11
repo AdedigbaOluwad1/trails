@@ -1,0 +1,129 @@
+---
+title: Outbound webhooks
+description: Receive case, action and ledger events from trails and verify their signature.
+---
+
+**Goal:** have trails post events to your system and check that they are genuine.
+
+**Who can do it:** an admin adds the endpoint. Your engineers build the receiver.
+
+**Before you start:** an HTTPS URL that your receiver listens on. trails refuses private addresses, URLs with credentials in them and non-standard ports. Plain `http` is allowed only for localhost in a development setup.
+
+<Steps>
+  <Step title="Add the endpoint">
+    Open **Settings** and add a webhook endpoint with your URL. Copy the signing secret. It is shown
+    once.
+  </Step>
+  <Step title="Build the receiver">
+    Read the raw body, check the signature, then parse the JSON and answer `2xx` quickly.
+  </Step>
+  <Step title="Check deliveries">
+    The endpoint's delivery list shows each attempt with its event, attempt number, HTTP status and
+    time.
+  </Step>
+</Steps>
+
+## Events
+
+| Event             | Sent when                           |
+| ----------------- | ----------------------------------- |
+| `case.decided`    | The investigator reached an outcome |
+| `case.escalated`  | A case was escalated                |
+| `case.resolved`   | A case was resolved                 |
+| `action.proposed` | An action was proposed              |
+| `action.approved` | An action was approved              |
+| `action.sent`     | An action was sent to your system   |
+| `ledger.sealed`   | A ledger block was sealed           |
+
+## The request
+
+```json
+{
+  "id": "evt_...",
+  "type": "case.decided",
+  "data": {
+    "case_id": "cas_...",
+    "outcome": "...",
+    "confidence": 0.92,
+    "disposition": "needs_review"
+  }
+}
+```
+
+| Event            | Fields in `data` besides `case_id`                                             |
+| ---------------- | ------------------------------------------------------------------------------ |
+| `case.decided`   | `outcome`, `confidence`, `disposition`                                         |
+| `case.escalated` | `reason`                                                                       |
+| `case.resolved`  | `resolved_by`                                                                  |
+| `action.*`       | `action_id`, `action_key`, `state`, `payload_hash`                             |
+| `ledger.sealed`  | `block_id`, `block_no`, `head_hash`, `merkle_root`, `entry_count`, `sealed_at` |
+
+Headers:
+
+| Header               | Value                                             |
+| -------------------- | ------------------------------------------------- |
+| `x-trails-event`     | The event type                                    |
+| `x-trails-event-id`  | The event id                                      |
+| `idempotency-key`    | The same event id. Use it to ignore repeats       |
+| `x-trails-signature` | `sha256=` and the hex HMAC-SHA256 of the raw body |
+
+## Verify the signature
+
+This receiver was run against a signed sample and rejected a wrong signature with `401`.
+
+```js
+import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createServer } from 'node:http';
+
+const secret = process.env.WEBHOOK_SECRET;
+
+createServer((req, res) => {
+  const chunks = [];
+  req.on('data', (c) => chunks.push(c));
+  req.on('end', () => {
+    const raw = Buffer.concat(chunks);
+    const expected = 'sha256=' + createHmac('sha256', secret).update(raw).digest('hex');
+    const given = String(req.headers['x-trails-signature'] ?? '');
+    const ok =
+      given.length === expected.length &&
+      timingSafeEqual(Buffer.from(given), Buffer.from(expected));
+    if (!ok) {
+      res.writeHead(401).end();
+      return;
+    }
+    const event = JSON.parse(raw.toString('utf8'));
+    console.log(req.headers['x-trails-event'], event.data.case_id);
+    res.writeHead(200).end();
+  });
+}).listen(3000);
+```
+
+<Warning>Compute the signature over the raw bytes, not over re-serialised JSON.</Warning>
+
+## Delivery and retries
+
+- The call times out after 8 seconds. Redirects are not followed.
+- A delivery that does not return `2xx` is tried up to 3 times straight away, with no waiting between attempts. It then shows as failed.
+- Treat events as at-least-once. Deduplicate on `idempotency-key`.
+
+## Action deliveries
+
+An action sent to your system goes to the endpoint named in the action definition. It uses the event type `action.approved`, the action id as the event id, and a body of `action_id`, `action_key`, `case_id`, `outcome`, `params` and `payload_hash`. Delivery is tried three times. The action moves `failed`, `retrying`, then `failed_final`. `failed_final` carries `retries_exhausted`, or `endpoint_unavailable` if the endpoint is missing or inactive. After `sent`, an optional read check confirms the change and the case resolves.
+
+## What you should see
+
+Your receiver logs the event and returns `200`. The delivery list shows status `200`.
+
+## If it fails
+
+| Symptom                       | Cause                                                                                 |
+| ----------------------------- | ------------------------------------------------------------------------------------- |
+| Delivery shows no HTTP status | trails could not reach the URL: DNS, TLS, a private address or a blocked port         |
+| Status `401` in the list      | Your receiver rejected the signature. Check the secret and that you hash the raw body |
+| Repeated deliveries           | Your receiver was slow or returned non-`2xx`. Answer fast and deduplicate             |
+| Endpoint shows disabled       | An admin disabled it, or it was removed                                               |
+
+<Note>
+  In a local development build, deliveries have failed with a network error. Test against a deployed
+  host.
+</Note>

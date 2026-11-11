@@ -85,7 +85,7 @@ export function OtpInput({
             'tabular h-12 w-11 rounded-md border bg-surface text-center text-h2 text-text transition-[border-color,box-shadow] duration-fast ease-standard focus-visible:ring-3 focus-visible:outline-none disabled:bg-surface-2 disabled:text-text-3',
             invalid
               ? 'border-danger focus-visible:ring-danger/25'
-              : 'border-control-border hover:border-text-3 focus-visible:border-focus focus-visible:ring-focus/25',
+              : 'border-control-border hover:border-text-3 focus-visible:border-accent focus-visible:ring-accent/25',
           )}
         />
       ))}

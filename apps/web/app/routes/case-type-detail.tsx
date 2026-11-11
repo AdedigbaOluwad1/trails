@@ -260,7 +260,7 @@ export default function CaseTypeDetail() {
               {draft.intake.fields.map((field, i) => (
                 <li
                   key={i}
-                  className="grid grid-cols-[1fr_1fr_9rem_auto] items-end gap-3 max-md:grid-cols-1"
+                  className="grid grid-cols-[1fr_1fr_9rem_auto] items-start gap-3 max-md:grid-cols-1"
                 >
                   <Field label="Key" error={errors[`intake.${i}.key`]}>
                     {({ id: fid, describedBy, invalid }) => (
@@ -303,6 +303,7 @@ export default function CaseTypeDetail() {
                   </Field>
                   <Button
                     variant="ghost"
+                    className="mt-5.5 max-md:mt-0"
                     onClick={() =>
                       set({
                         intake: {
@@ -426,7 +427,7 @@ export default function CaseTypeDetail() {
               {draft.outcomes.map((outcome, i) => (
                 <li
                   key={i}
-                  className="grid grid-cols-[1fr_1fr_auto_auto] items-end gap-3 max-md:grid-cols-1"
+                  className="grid grid-cols-[1fr_1fr_auto_auto] items-start gap-3 max-md:grid-cols-1"
                 >
                   <Field label="Key" error={errors[`outcomes.${i}.key`]}>
                     {({ id: fid, describedBy, invalid }) => (
@@ -451,7 +452,7 @@ export default function CaseTypeDetail() {
                       />
                     )}
                   </Field>
-                  <label className="flex h-9 items-center gap-2 text-small">
+                  <label className="mt-5.5 flex h-9 items-center gap-2 text-small max-md:mt-0">
                     <Checkbox
                       checked={outcome.auto_eligible}
                       onChange={(e) => setOutcome(i, { auto_eligible: e.target.checked })}
@@ -460,6 +461,7 @@ export default function CaseTypeDetail() {
                   </label>
                   <Button
                     variant="ghost"
+                    className="mt-5.5 max-md:mt-0"
                     onClick={() => set({ outcomes: draft.outcomes.filter((_, n) => n !== i) })}
                   >
                     Remove

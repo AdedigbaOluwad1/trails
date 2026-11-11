@@ -1,0 +1,121 @@
+---
+title: 'Create a tool'
+description: 'Define a read-only call, say which fields the model may see, and mask sensitive values.'
+---
+
+**Goal.** Give the agent a new lookup against one of your systems.
+
+**Who can do it.** Roles with `tools.manage` and `settings.edit`: admins.
+
+**Before you start.**
+
+- A [connection](/admins/connect-a-system) to the system.
+- The path of a `GET` endpoint on it, and a real response with sensitive values removed.
+- Which values come from the case, which from the model, and which are fixed.
+
+Tools are read-only. Only `GET` is supported, and the response is capped in size.
+
+## Create it in the form
+
+<Steps>
+  <Step title="Open the form">
+    Choose **Tools** in the sidebar, then **New tool**.
+<Frame>
+  <img className="block dark:hidden" src="/images/admin-build/tool-new-top-light.png" alt="The top of the New tool form" />
+  <img className="hidden dark:block" src="/images/admin-build/tool-new-top-dark.png" alt="The top of the New tool form" />
+</Frame>
+  </Step>
+  <Step title="Basics">
+    Enter a **Name** in lowercase letters and underscores, such as `get_kyc_status`. Pick the **Connection**. Write a **Description** of 10 to 600 characters that tells the model when to use it. Enter the **Path**, using `{input_name}` for values that vary, for example `/customers/{customer_id}/kyc`.
+<Frame>
+  <img className="block dark:hidden" src="/images/admin-build/tool-form-basics-light.png" alt="The Basics section filled in for a KYC status tool" />
+  <img className="hidden dark:block" src="/images/admin-build/tool-form-basics-dark.png" alt="The Basics section filled in for a KYC status tool" />
+</Frame>
+  </Step>
+  <Step title="Inputs">
+    Select **Add input** for each placeholder. Give it a **Name** matching the placeholder, a **Type** (`string`, `integer`, `number` or `boolean`) and where **Value comes from**:
+    - **A case field.** Enter a field such as `case.customer_id`. The agent never chooses it.
+    - **A fixed value.** The same every time.
+    - **The model.** The agent picks it. For text, list **Allowed values** separated by commas so the model cannot invent one.
+
+    Enter a **Probe value** for each input. The scheduled check uses it.
+
+<Frame>
+  <img className="block dark:hidden" src="/images/admin-build/tool-form-inputs-light.png" alt="An input that comes from a case field" />
+  <img className="hidden dark:block" src="/images/admin-build/tool-form-inputs-dark.png" alt="An input that comes from a case field" />
+</Frame>
+<Frame>
+  <img className="block dark:hidden" src="/images/admin-build/tool-form-inputs-model-light.png" alt="An input that the model chooses, with an allowed values list" />
+  <img className="hidden dark:block" src="/images/admin-build/tool-form-inputs-model-dark.png" alt="An input that the model chooses, with an allowed values list" />
+</Frame>
+  </Step>
+  <Step title="Response">
+    Paste a **Sample response**, a JSON object with sensitive values removed. Then add a row for each field the model may see: its **Path** (for example `status`), a **Meaning**, and a **Mask**. At least one field is required, and nothing else in the response reaches the model.
+<Frame>
+  <img className="block dark:hidden" src="/images/admin-build/tool-form-response-light.png" alt="The Response section with a sample, a status field and a masked email field" />
+  <img className="hidden dark:block" src="/images/admin-build/tool-form-response-dark.png" alt="The Response section with a sample, a status field and a masked email field" />
+</Frame>
+    Masks: `none`, `email`, `phone`, `account`, `last4`, `name`, `full`. Pick the narrowest one that still lets the model reason. A person can reveal a masked value on the case page when they have the permission.
+  </Step>
+  <Step title="Limits and checks">
+    Leave the defaults or set **Timeout** (100 to 30000 ms, default 8000), **Calls per minute** (1 to 600, default 60) and **Check every** (60 to 86400 seconds, default 300).
+<Frame>
+  <img className="block dark:hidden" src="/images/admin-build/tool-form-limits-light.png" alt="The Limits and checks section with timeout, calls per minute and check interval" />
+  <img className="hidden dark:block" src="/images/admin-build/tool-form-limits-dark.png" alt="The Limits and checks section with timeout, calls per minute and check interval" />
+</Frame>
+  </Step>
+  <Step title="Save">Select **Create tool**. You land on the tool's page.</Step>
+</Steps>
+
+## What you should see
+
+The new tool in the list with the **Not checked** health label. After the first scheduled check or a successful [Try it](/admins/test-and-monitor-tools) it shows a latency and, if all is well, **Healthy**.
+
+## Import from a curl command
+
+The API can build a draft from a curl command. The web form has no button for this yet.
+
+```bash
+curl -X POST https://<your host>/api/v1/tools/import-curl \
+  -H "Authorization: Bearer $TRAILS_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "curl": "curl https://api.bank.example/v1/customers/cus_001/kyc",
+    "connection": "core-banking",
+    "sample_input": { "customer_id": "cus_001" }
+  }'
+```
+
+trails reads the command, turns the sample values into `{input}` placeholders, calls the URL once, and returns a draft definition, suggested masks and warnings. Rules:
+
+- Only `GET` is accepted.
+- Headers in the command are not copied. The connection supplies the credential.
+- The URL must sit on the connection's host and base path.
+- Suggested masks cover emails, phones, accounts (`last4`) and names. Review each one.
+
+Nothing is saved. Take the draft and create the tool with the form, or post it to `/api/v1/tools`.
+
+## Change a tool later
+
+Open the tool and select **Publish new version**. The form opens with the current values. The name cannot change. Saving creates a new version and keeps the old one. See [the Tools tour](/tour/tools).
+
+## If it fails
+
+| What you see                              | What to do                                                                                                    |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Name error                                | Lowercase letters and underscores only.                                                                       |
+| Description error                         | Use between 10 and 600 characters.                                                                            |
+| "Allowed values" required                 | An input the model fills as text needs a comma separated list.                                                |
+| Case field error                          | It must look like `case.customer_id`.                                                                         |
+| "Add at least one field"                  | List a response field with its path.                                                                          |
+| The tool is created but shows **Failing** | Open **Probe history** for the error code, then see [test and monitor tools](/admins/test-and-monitor-tools). |
+
+## What the form cannot do
+
+The form has no place for query string parameters, a pattern for model strings, a cache time, a response size limit or a field type. Set those by posting the definition to the API, or ask an engineer. Tools created in the form call the path as written.
+
+## Next
+
+- [Test and monitor tools](/admins/test-and-monitor-tools)
+- [Edit a case type](/admins/edit-case-type) to attach the tool
+- [Data handling](/security/data-handling)

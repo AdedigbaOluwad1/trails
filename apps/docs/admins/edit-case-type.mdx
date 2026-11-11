@@ -1,0 +1,174 @@
+---
+title: 'Edit a case type'
+description: 'Change a case type in the six-tab editor, keep a draft and publish a new version.'
+---
+
+**Goal.** Change how a case type investigates and decides.
+
+**Who can do it.** Roles with `case_types.manage` and `settings.edit`: admins.
+
+**Before you start.** An existing case type. Pick a quiet moment: new cases use a new version the moment you publish.
+
+## How editing works
+
+Every change is a **draft**. The header says "Version N is live. Changes below are a draft until you publish."
+
+- **Discard changes** resets the draft to the published version.
+- **Review and publish** is enabled once something has changed and nothing is invalid.
+- A published version never changes. Each case keeps the version it was decided under.
+- The draft exists only in your browser tab. Reloading loses it, so publish or finish in one sitting.
+
+## The six tabs
+
+<Steps>
+  <Step title="Basics">
+    <Frame>
+      <img
+        className="block dark:hidden"
+        src="/images/admin-build/editor-basics-light.png"
+        alt="The Basics tab with name, instructions and resolution window"
+      />
+      <img
+        className="hidden dark:block"
+        src="/images/admin-build/editor-basics-dark.png"
+        alt="The Basics tab with name, instructions and resolution window"
+      />
+    </Frame>
+    Change the **Name**, the **Instructions** (10 to 8000 characters) and the **Resolution window**.
+    The key is fixed.
+  </Step>
+  <Step title="Intake">
+    <Frame>
+      <img
+        className="block dark:hidden"
+        src="/images/admin-build/editor-intake-light.png"
+        alt="The Intake tab with keys, labels, types and three checkboxes per field"
+      />
+      <img
+        className="hidden dark:block"
+        src="/images/admin-build/editor-intake-dark.png"
+        alt="The Intake tab with keys, labels, types and three checkboxes per field"
+      />
+    </Frame>
+    Edit each field's **Key**, **Label** and **Type**, and tick **Required**, **Sensitive** or
+    **Free text from the requester**. **Sensitive** values are masked by default. **Free text**
+    values are wrapped as untrusted text for the model. **Remove** deletes a field and **Add field**
+    adds one.
+  </Step>
+  <Step title="Tools">
+    <Frame>
+      <img
+        className="block dark:hidden"
+        src="/images/admin-build/editor-tools-light.png"
+        alt="The Tools tab with a checkbox and Required box per tool"
+      />
+      <img
+        className="hidden dark:block"
+        src="/images/admin-build/editor-tools-dark.png"
+        alt="The Tools tab with a checkbox and Required box per tool"
+      />
+    </Frame>
+    Tick the tools the agent may use. **Required** means the case cannot resolve itself if that tool
+    is failing.
+  </Step>
+  <Step title="Outcomes">
+    <Frame>
+      <img
+        className="block dark:hidden"
+        src="/images/admin-build/editor-outcomes-light.png"
+        alt="The Outcomes tab with key, label and auto-eligible per outcome"
+      />
+      <img
+        className="hidden dark:block"
+        src="/images/admin-build/editor-outcomes-dark.png"
+        alt="The Outcomes tab with key, label and auto-eligible per outcome"
+      />
+    </Frame>
+    Each outcome has a **Key**, a **Label** and **Auto-eligible**. Only auto-eligible outcomes can
+    be applied without a person. At least two outcomes are needed. Actions already attached to
+    outcomes are kept as they are.
+  </Step>
+  <Step title="Rules">
+    <Frame>
+      <img
+        className="block dark:hidden"
+        src="/images/admin-build/editor-rules-light.png"
+        alt="The Rules tab with ordered rules"
+      />
+      <img
+        className="hidden dark:block"
+        src="/images/admin-build/editor-rules-dark.png"
+        alt="The Rules tab with ordered rules"
+      />
+    </Frame>
+    Rules decide between a person and automatic resolution. See [write and publish
+    rules](/admins/write-and-publish-rules).
+  </Step>
+  <Step title="Versions">
+    <Frame>
+      <img
+        className="block dark:hidden"
+        src="/images/admin-build/editor-versions-light.png"
+        alt="The Versions tab with version numbers, publisher and time"
+      />
+      <img
+        className="hidden dark:block"
+        src="/images/admin-build/editor-versions-dark.png"
+        alt="The Versions tab with version numbers, publisher and time"
+      />
+    </Frame>
+    A read-only list of published versions, who published each and when.
+  </Step>
+</Steps>
+
+## Publish
+
+<Steps>
+  <Step title="Review and publish">Select **Review and publish**.</Step>
+  <Step title="Read the replay">
+    If rules changed, trails replays recent cases through the draft. See [write and publish
+    rules](/admins/write-and-publish-rules).
+  </Step>
+  <Step title="Add a note">
+    Add an optional **Note** of up to 300 characters, saved with the version.
+  </Step>
+  <Step title="Publish">Select **Publish**. The header now reads "Version N+1 is live."</Step>
+</Steps>
+
+## Discard a draft
+
+Select **Discard changes**. Every tab returns to the live version.
+
+<Frame>
+  <img
+    className="block dark:hidden"
+    src="/images/admin-build/editor-discarded-light.png"
+    alt="The editor after discarding, with Review and publish disabled again"
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/admin-build/editor-discarded-dark.png"
+    alt="The editor after discarding, with Review and publish disabled again"
+  />
+</Frame>
+
+## If it fails
+
+| What you see                                     | What to do                                                                                                                               |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| A red banner "This draft can't be published yet" | Read the list under it and fix each item.                                                                                                |
+| **Review and publish** is disabled               | Nothing has changed, or something is invalid.                                                                                            |
+| "List the allowed values." on an enum field      | The editor has no input for the values of an enum field. Remove the change, or ask an engineer to publish the case type through the API. |
+| The key cannot change                            | Keys are permanent. Create a new case type.                                                                                              |
+| Publishing is refused with `key_mismatch`        | The draft key differs from the published key. Discard and start again.                                                                   |
+| Changes disappeared                              | The tab was reloaded. Drafts live only in memory.                                                                                        |
+
+## What the editor does not cover
+
+The editor does not edit actions, the amount and reference field settings, or the values of an enum field. Existing ones are kept when you publish. Change them through the API.
+
+## Next
+
+- [Write and publish rules](/admins/write-and-publish-rules)
+- [Case types tour](/tour/case-types)
+- [Safety limits and shadow mode](/admins/safety-limits-and-shadow-mode)

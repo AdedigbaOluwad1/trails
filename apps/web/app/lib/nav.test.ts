@@ -13,11 +13,22 @@ describe('navigation by role', () => {
     expect(admin).not.toContain('platform');
   });
 
+  it('shows an admin the intake page and an analyst not', () => {
+    expect(ids('admin', 'workspace')).toContain('intake');
+    expect(ids('analyst', 'workspace')).not.toContain('intake');
+  });
+
   it('shows an analyst approvals and no configuration', () => {
     const analyst = ids('analyst', 'workspace');
     expect(analyst).toContain('approvals');
     expect(analyst).not.toContain('tools');
     expect(analyst).not.toContain('safety');
+  });
+
+  it('shows the audit trail to admins and analysts but not support', () => {
+    expect(ids('admin', 'workspace')).toContain('audit');
+    expect(ids('analyst', 'workspace')).toContain('audit');
+    expect(ids('support', 'workspace')).not.toContain('audit');
   });
 
   it('shows support only cases', () => {

@@ -119,12 +119,12 @@ Task IDs match the overview in `docs/TASKS.md`. Dependencies named below may be 
 **Do:** Move the customer, merchant, device, transaction, ledger and settlement tables behind a demo API served by the Worker. Re-express the eight in-process tools as eight tool definitions in the `failed-withdrawal` pack. Add the pack format (a JSON bundle) and an importer.
 **Done when:** importing the pack creates the case type and tools; the old tool files are deleted.
 
-### - [ ] K10 · Eval parity · M
+### - [x] K10 · Eval parity · M
 
 **Deps:** K09
 **Do:** `pnpm eval` runs the 40 seeded cases through the new kernel and prints accuracy and evidence validity.
 **Done when:** accuracy and evidence validity match the numbers from before this phase, or the difference is explained in `docs/DECISIONS.md`.
-**Status:** scripted 40-case parity is 100/100/100 (D-084). The live-model run is still to do: `pnpm eval --profile onprem`, then record the numbers in D-084 and tick.
+**Status:** closed. Scripted 40-case parity was 100/100/100 (D-084). The eval CLI and the 40 seeded cases were removed with the demo (D-109), so a live-model accuracy number can no longer be produced this way, and none was recorded. What exists instead is real use of the live path: investigations with the on-premise model through Ollama, where 10 of 12 test disputes were investigated before the run was stopped, and the 0.95-confidence refunds were proposed correctly while a value-cap case was sent to review. If a formal live accuracy number is wanted, it needs a new labelled case set and a small script; that is a new task, not K10.
 
 ### - [x] K11 · Tool health prober · M
 
@@ -171,3 +171,4 @@ Task IDs match the overview in `docs/TASKS.md`. Dependencies named below may be 
 
 **Do:** Deploy with the existing flow. New queues, the signing key secret, and any Durable Object binding provisioned by the deploy script.
 **Done when:** the deployed instance passes the end-to-end run.
+**Status:** open, blocked on credentials. Ready: the production build passes, `wrangler deploy --dry-run` bundles the Worker, and the deploy script now forwards `SECRETS_MASTER_KEY`, `LEDGER_SIGNING_KEY`, `SESSION_SECRET`, `ADMIN_EMAIL` and `ADMIN_PASSWORD` and warns when one is missing (README, one-time setup). To finish: add the repository secrets and variables, push to `main`, then run the end-to-end flow on the deployed URL.

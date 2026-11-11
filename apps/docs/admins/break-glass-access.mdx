@@ -1,0 +1,54 @@
+---
+title: 'Give a platform operator temporary access'
+description: 'Let a trails operator read named cases for a limited time, and revoke it early.'
+---
+
+**Goal.** Get support on a specific case without opening your workspace.
+
+**Who can do it.** Roles with `break_glass.grant`: admins.
+
+**Why it exists.** Platform operators cannot read case content. Break glass is the one exception, and it is yours to grant. Every read is written to your ledger.
+
+**Before you start.** The operator's email, the case ids and a reason.
+
+<Steps>
+  <Step title="Open the tab">Choose **Settings**, then **Break glass**.</Step>
+  <Step title="Fill in the form">
+    <Frame>
+      <img
+        className="block dark:hidden"
+        src="/images/admin-run/settings-break-glass-light.png"
+        alt="The break glass form."
+      />
+      <img
+        className="hidden dark:block"
+        src="/images/admin-run/settings-break-glass-dark.png"
+        alt="The break glass form."
+      />
+    </Frame>
+    Enter **Operator email**, **Minutes** (5 to 240), **Case ids** separated by commas or spaces,
+    and a **Reason** of at least 10 characters.
+  </Step>
+  <Step title="Grant access">
+    Choose **Grant access**. It starts at once. No second admin is needed.
+  </Step>
+</Steps>
+
+**What you should see.** A row in the list with the operator, cases, expiry and a status: pending, active, expired or revoked. Each time the operator reads a case, a `break_glass_read` entry is added to your ledger.
+
+## Revoke early
+
+Choose **Revoke** on the row. The operator can no longer read, and a read attempt returns "not active".
+
+## If it fails
+
+| You see                     | Meaning                                                                |
+| --------------------------- | ---------------------------------------------------------------------- |
+| Not found                   | The operator email is wrong, or the case is not in the grant.          |
+| Not active                  | The grant expired or was revoked. Make a new one.                      |
+| **Grant access** greyed out | A field is empty, minutes are outside 5 to 240 or the reason is short. |
+
+<Warning>
+  The **reads** counter on the list does not update yet. Count reads from the ledger entries. The
+  operator sees the case intake without masking, so grant the shortest time and the fewest cases.
+</Warning>

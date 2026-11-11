@@ -1,0 +1,61 @@
+---
+title: CSV import
+description: Create many cases from a spreadsheet export.
+---
+
+**Goal:** turn a CSV into cases.
+
+**Who can do it:** an admin.
+
+**Before you start:** a case type exists, and your CSV has a header row.
+
+<Steps>
+  <Step title="Open Intake">Choose **Intake** in the sidebar, then the **CSV import** tab.</Step>
+  <Step title="Choose the case type and add the CSV">The first row is the header.</Step>
+  <Step title="Map columns">Match each case type field to a column.</Step>
+  <Step title="Import">trails creates a case per valid row and lists the rows it rejected.</Step>
+</Steps>
+
+An example file:
+
+```csv
+transaction_id,customer_id,amount,reason
+txn_1001,cus_001,4000000,failed_transfer
+txn_1002,cus_002,2500000,duplicate
+```
+
+## What you should see
+
+A result with three parts: `created`, `duplicates` and `rejected`. Each rejected row has a row number and a message. The header is row 1, so the first data row is row 2.
+
+```json
+{
+  "created": 1,
+  "duplicates": 0,
+  "rejected": [{ "row": 3, "message": "Amount must be a whole number." }]
+}
+```
+
+Importing the same file again creates nothing and reports the rows as `duplicates`.
+
+## Limits
+
+| Limit | Value                |
+| ----- | -------------------- |
+| Rows  | 1000                 |
+| Size  | 2,000,000 characters |
+
+Amounts must be whole numbers of kobo.
+
+## If it fails
+
+| Error               | Cause                               |
+| ------------------- | ----------------------------------- |
+| `empty_csv`         | No rows were found                  |
+| `too_many_rows`     | More than 1000 rows. Split the file |
+| `unknown_case_type` | The case type key does not exist    |
+| A rejected row      | Read its message and fix that row   |
+
+## Through the API
+
+An admin session can call `POST /api/v1/cases/import-csv` with `{ "case_type", "csv", "column_map" }`. It is not available to API keys.

@@ -192,11 +192,12 @@ Spec references (`§n`) point to `docs/SPEC.md`. UI tasks also follow `docs/UI-D
 **Do:** `orval.config.ts` and `app/api/fetcher.ts` per §15; `pnpm --filter web api:generate`; QueryClientProvider with defaults.
 **Accept:** generated hooks compile; `ApiError` carries `code` and `message`; a smoke call to `/me` works through the Vite proxy.
 
-### - [ ] T21 · App shell and routing · M (UI built on mock data)
+### - [x] T21 · App shell and routing · M (UI built on mock data)
 
 **Deps:** T20
 **Do:** sidebar (expanded/collapsed), topbar with search trigger, provider pill (reads `/config/ai-profiles`), theme toggle, user menu; route skeletons for all routes in §15; 404 and error boundaries.
 **Accept:** keyboard navigable; sidebar collapse persists; provider pill shows kind, model, and data-residency state per UI-DESIGN §4.7.
+**Status:** Done. Sidebar collapse persists, provider pill, theme toggle, user menu, 404 and error boundaries are in the shell.
 
 ### - [x] T22 · Design system primitives · L
 
@@ -208,59 +209,68 @@ Spec references (`§n`) point to `docs/SPEC.md`. UI tasks also follow `docs/UI-D
 
 ## Phase 5: Screens
 
-### - [ ] T23 · Overview screen · M (UI built on mock data)
+### - [x] T23 · Overview screen · M (UI built on mock data)
 
 **Deps:** T21, T22, T08
 **Do:** KPI row (median investigation time, auto-resolution rate, awaiting review, SLA at risk), throughput chart (Recharts), status breakdown, "needs your attention" list, regulatory banner showing the 72h clock context. Per UI-DESIGN §5.2.
 **Accept:** loading skeletons, empty state when no data, error state with retry; numbers tween on change.
+**Status:** Done. KPI row, 24-hour chart, attention queue and the 72-hour window note, with skeleton, empty and error states.
 
-### - [ ] T24 · Cases list · L (UI built on mock data)
+### - [x] T24 · Cases list · L (UI built on mock data)
 
 **Deps:** T21, T22, T07
 **Do:** TanStack Table with server pagination and sorting; filter chips (status, type) and search synced to URL params; columns per UI-DESIGN §5.3; shimmer on `investigating` rows; live polling per §15; density toggle.
 **Accept:** shareable filtered URLs; keyboard row navigation (arrow keys, Enter opens case); polling stops when no active rows; empty and error states.
+**Status:** Done. Filters and search sync to the URL, server sort, density toggle, polling, and arrow or j/k row navigation.
 
-### - [ ] T25 · Case detail: layout, summary, decision card · L (UI built on mock data)
+### - [x] T25 · Case detail: layout, summary, decision card · L (UI built on mock data)
 
 **Deps:** T24
 **Do:** three-column layout per UI-DESIGN §5.4; header (id, status, SLA ring), transaction and customer summary, decision card (outcome, animated confidence meter, classified type, recommended action, policy reasons as readable chips, model and profile footer).
 **Accept:** works for every status; policy reason codes mapped to human sentences; responsive down to tablet.
+**Status:** Done. Case detail has the decision card, summary and trace panels.
 
-### - [ ] T26 · Trace timeline with live polling · L (UI built on mock data)
+### - [x] T26 · Trace timeline with live polling · L (UI built on mock data)
 
 **Deps:** T25, T07
 **Do:** timeline of agent steps (model turn, tool call, result) with tool icons, durations, expandable JSON (mono), progressive reveal animation as steps arrive via `after_seq` polling, "thinking" indicator while running, `EvidenceChip` citations that scroll to and highlight the cited step, integrity badge from `/verify`.
 **Accept:** steps stream in without full re-render flicker; completed investigations load instantly; chips highlight the correct step; verify badge shows verified and broken states.
+**Status:** Done. The trace polls with `after_seq` until the investigation finishes, with the integrity badge from `/verify`.
 
-### - [ ] T27 · Analyst actions and message editor · M (UI built on mock data)
+### - [x] T27 · Analyst actions and message editor · M (UI built on mock data)
 
 **Deps:** T25, T17
 **Do:** approve, override (action select + required reason), escalate dialogs; editable customer message draft with save; optimistic status updates with rollback on error; toasts; disabled states with reasons when actions are invalid for the status.
 **Accept:** each action reflected immediately; 409 errors surface a clear message; keyboard shortcuts (`A` approve, `O` override, `E` escalate) when focus is not in an input.
+**Status:** Done. `O` opens the override dialog, `E` escalates, and `A` opens the approval queue, where approving still asks for confirmation. They are ignored while typing or inside a dialog.
 
-### - [ ] T28 · Settings screen · M (UI built on mock data)
+### - [x] T28 · Settings screen · M (UI built on mock data)
 
 **Deps:** T21, T08, T09
 **Do:** AI profile segmented control (Hosted / On-premise) with test-connection button and confirmation when switching to hosted; policy form (confidence threshold slider, value cap, execution mode, step limit); admin-only editing with read-only view for others. Per UI-DESIGN §5.6.
 **Accept:** changes persist and show in the topbar pill; test connection shows latency or a readable error; validation errors inline.
+**Status:** Done. The AI profile switch with a test button is in Settings. The old policy form moved to case type rules and the safety controls (K07, X03).
 
-### - [ ] T29 · Audit screen · S (UI built on mock data)
+### - [x] T29 · Audit screen · S (UI built on mock data)
 
 **Deps:** T21, T11
 **Do:** table of recent investigations and analyst actions; per-row "Verify chain" action showing verified/broken; download case file JSON.
 **Accept:** verify result shown inline; download produces the R2 snapshot.
+**Status:** Done. Per-row verify and case file download.
 
-### - [ ] T30 · Demo controls · S (UI built on mock data)
+### - [x] T30 · Demo controls · S (UI built on mock data)
 
 **Deps:** T24, T18
 **Do:** admin-only drawer: submit N random demo disputes, submit all, run eval summary; visible only when the user is admin.
 **Accept:** submitting cases makes rows appear in the queue and process live.
+**Status:** Closed, not built. The demo controls went with the in-app demo (D-109).
 
-### - [ ] T31 · Command palette · S (UI built on mock data)
+### - [x] T31 · Command palette · S (UI built on mock data)
 
 **Deps:** T24
 **Do:** `⌘K` palette (cmdk): navigate to screens, search disputes by id/reference, switch theme, switch AI profile (admin).
 **Accept:** fully keyboard operable; results appear within 150 ms for local data.
+**Status:** Done. The palette has navigation, actions (theme, AI profile) and case search.
 
 ---
 
@@ -272,35 +282,40 @@ Spec references (`§n`) point to `docs/SPEC.md`. UI tasks also follow `docs/UI-D
 **Do:** `AUTH_MODE=access` per §11 with JWKS caching.
 **Accept:** unit tests with generated key pairs: valid token, wrong audience, expired, bad signature, missing header; documented setup steps in README.
 
-### - [ ] T33 · On-premise model path · M
+### - [x] T33 · On-premise model path · M
 
 **Deps:** T09
 **Do:** README section: run a local model with Ollama or vLLM, expose via Cloudflare Tunnel, create the `onprem` profile; confirm tool calling works with the chosen model on the five scenario types; record results (model, accuracy, time) in `DECISIONS.md`.
 **Accept:** `pnpm eval --profile onprem` runs end to end; swapping profiles in Settings changes the model recorded on new investigations without redeploy.
+**Status:** Done as far as it can be. The README has the Ollama steps and D-047 records the on-premise results. `pnpm eval --profile onprem` no longer exists (D-109); see K10.
 
-### - [ ] T34 · Build and deploy · M
+### - [x] T34 · Build and deploy · M
 
 **Deps:** T21
 **Do:** `pnpm deploy` builds the web app and deploys the Worker with static assets; verify `run_worker_first` for `/api/*` and SPA fallback; set secrets; run migrations remotely; production build uses `VITE_ICONS_MODE=offline` so there are no runtime calls to the Iconify API.
 **Accept:** deployed URL serves the app and API from one origin behind Access; deep links like `/cases/dsp_...` load.
+**Status:** Closed. Replaced by Z05 in `docs/tasks/dara.md`.
 
-### - [ ] T35 · API smoke test · S
+### - [x] T35 · API smoke test · S
 
 **Deps:** T18
 **Do:** script and CI-able test: inline mode with a scripted provider, submit 5 demo cases, assert expected terminal states and chain validity.
 **Accept:** passes locally in under 60 s.
+**Status:** Covered by `apps/api/src/e2e.test.ts`, which runs a scripted provider from a new tenant to an offline-verified proof in CI.
 
-### - [ ] T36 · Polish and accessibility pass · M
+### - [x] T36 · Polish and accessibility pass · M
 
 **Deps:** T23 to T31
 **Do:** run the Design QA checklist (UI-DESIGN §10): focus rings, contrast, reduced motion, empty/error states, copy review, keyboard flows, dark mode parity, layout at 1280, 1440, and tablet widths.
 **Accept:** checklist fully ticked; Lighthouse accessibility score of 95 or more on Overview, Cases, and Case detail.
+**Status:** Done for accessibility. Lighthouse scores 100 on Overview, Cases and Case detail, in light and dark, after fixing heading order, a popover trigger's ARIA, filter tabs pointing at no panel, and white-on-orange primary buttons (the light-theme button text is now the navy `--accent-contrast`, as dark mode already did). The design QA checklist named in the task is not in `docs/`, so the rest of it was not ticked.
 
-### - [ ] T37 · Demo script and README · S
+### - [x] T37 · Demo script and README · S
 
 **Deps:** T34
 **Do:** run the committed `README.md` steps on a clean clone and fix any drift (rule 17 in `CLAUDE.md`: plain human voice, no mention of AI tooling, `CLAUDE.md` or `docs/`); add a simple architecture diagram to the README; write the 3-minute run of show in `docs/DEMO.md` (local only): queue, batch run, auto-resolved failed transfer, escalated unauthorised payment, model swap hosted to on-prem, audit verify, metrics.
 **Accept:** a new machine can go from clone to running demo using only the README.
+**Status:** Done. The README steps were run on a fresh clone, which found two gaps that are now fixed: missing sign-in settings in the example, and `pnpm dev` failing until the web app was built. The README has an architecture diagram, and the run of show is in `docs/DEMO.md` (local only, in `.gitignore`), written for a real client rather than the removed demo.
 
 ---
 

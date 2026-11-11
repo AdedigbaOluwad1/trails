@@ -67,56 +67,58 @@ export function ProviderPill({
   );
 
   return (
-    <Popover
-      trigger={<span className="inline-flex">{<Tooltip content={copy.tip}>{pill}</Tooltip>}</span>}
-    >
-      <div className="flex flex-col gap-3">
-        <h3 className="text-h3">AI model</h3>
-        <ul className="flex flex-col gap-1">
-          {profiles.map((profile) => (
-            <li
-              key={profile.name}
-              className={cn(
-                'flex items-center justify-between gap-3 rounded-md px-3 py-2 text-small',
-                profile.name === active.name ? 'bg-surface-2' : 'text-text-2',
+    <Tooltip content={copy.tip}>
+      <span className="inline-flex">
+        <Popover trigger={pill}>
+          <div className="flex flex-col gap-3">
+            <h2 className="text-h3">AI model</h2>
+            <ul className="flex flex-col gap-1">
+              {profiles.map((profile) => (
+                <li
+                  key={profile.name}
+                  className={cn(
+                    'flex items-center justify-between gap-3 rounded-md px-3 py-2 text-small',
+                    profile.name === active.name ? 'bg-surface-2' : 'text-text-2',
+                  )}
+                >
+                  <span className="flex items-center gap-2">
+                    <AppIcon
+                      name={profile.kind === 'onprem' ? 'provider.onprem' : 'provider.hosted'}
+                      size={16}
+                      className={COPY[profile.kind].tone}
+                    />
+                    {COPY[profile.kind].label} · {profile.model}
+                  </span>
+                  {profile.name === active.name ? <AppIcon name="common.check" size={16} /> : null}
+                </li>
+              ))}
+            </ul>
+            {testResult ? (
+              <p
+                role="status"
+                className={cn('text-small', testResult.ok ? 'text-success' : 'text-danger')}
+              >
+                {testResult.ok ? `Connected · ${testResult.latency} ms` : testResult.error}
+              </p>
+            ) : null}
+            <div className="flex items-center justify-between">
+              {onTest ? (
+                <Button size="sm" loading={testing} loadingLabel="Testing…" onClick={onTest}>
+                  Test connection
+                </Button>
+              ) : (
+                <span />
               )}
-            >
-              <span className="flex items-center gap-2">
-                <AppIcon
-                  name={profile.kind === 'onprem' ? 'provider.onprem' : 'provider.hosted'}
-                  size={16}
-                  className={COPY[profile.kind].tone}
-                />
-                {COPY[profile.kind].label} · {profile.model}
-              </span>
-              {profile.name === active.name ? <AppIcon name="common.check" size={16} /> : null}
-            </li>
-          ))}
-        </ul>
-        {testResult ? (
-          <p
-            role="status"
-            className={cn('text-small', testResult.ok ? 'text-success' : 'text-danger')}
-          >
-            {testResult.ok ? `Connected · ${testResult.latency} ms` : testResult.error}
-          </p>
-        ) : null}
-        <div className="flex items-center justify-between">
-          {onTest ? (
-            <Button size="sm" loading={testing} loadingLabel="Testing…" onClick={onTest}>
-              Test connection
-            </Button>
-          ) : (
-            <span />
-          )}
-          <Link
-            to={paths.settings}
-            className="rounded-sm text-small text-accent-text underline underline-offset-4"
-          >
-            Open settings
-          </Link>
-        </div>
-      </div>
-    </Popover>
+              <Link
+                to={paths.settings}
+                className="rounded-sm text-small text-accent-text underline underline-offset-4"
+              >
+                Open settings
+              </Link>
+            </div>
+          </div>
+        </Popover>
+      </span>
+    </Tooltip>
   );
 }

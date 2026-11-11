@@ -83,20 +83,26 @@ export default function Approvals() {
         title="Approvals"
         subtitle="Actions the agent wants to send outside. Nothing leaves until a person approves it."
       />
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <Tabs value={view} onValueChange={(value) => setParams({ view: value }, { replace: true })}>
-          <TabsList label="Approval views">
-            {VIEWS.map((v) => (
-              <TabsTrigger key={v.value} value={v.value}>
-                {v.label}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
-        <p className="flex items-center gap-1 text-small text-text-3">
-          With a card focused: <Kbd>A</Kbd> approve <Kbd>R</Kbd> reject
-        </p>
-      </div>
+      <Tabs
+        value={view}
+        onValueChange={(value) => setParams({ view: value }, { replace: true })}
+        className="mb-4"
+      >
+        <TabsList
+          label="Approval views"
+          trailing={
+            <p className="flex items-center gap-1 text-small text-text-3">
+              With a card focused: <Kbd>A</Kbd> approve <Kbd>R</Kbd> reject
+            </p>
+          }
+        >
+          {VIEWS.map((v) => (
+            <TabsTrigger key={v.value} value={v.value}>
+              {v.label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
       {view === 'shadow' ? (
         <Banner variant="info" className="mb-4">
           Shadow actions show what would have been sent. They are recorded, never sent, and cannot

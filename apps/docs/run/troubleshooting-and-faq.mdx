@@ -1,0 +1,124 @@
+---
+title: Troubleshooting and FAQ
+description: Symptoms, causes and fixes for the problems people hit most.
+---
+
+## Cases
+
+<AccordionGroup>
+  <Accordion title="A case shows Failed">
+    The investigation could not finish. The usual cause is the model: the provider returned an error
+    such as a quota limit (HTTP 429), or a local model timed out. Check the model pill in the top
+    bar and use **Test connection** in it. Raise `timeout_ms` on a slow local model, or switch
+    profile in **Settings**.
+  </Accordion>
+  <Accordion title="A case stays Queued">
+    The investigator has not picked it up. Check platform health for queue depth. Locally, make sure
+    `INVESTIGATE_INLINE=true` or that the queue consumer is running.
+  </Accordion>
+  <Accordion title="I cannot find a case by searching in the command palette">
+    The palette's Cases group searches older data. Use the search box on the **Cases** page.
+  </Accordion>
+  <Accordion title="The case page shows only status">
+    Support users see status and deadlines. Evidence needs the analyst or admin role.
+  </Accordion>
+</AccordionGroup>
+
+## Sending cases
+
+<AccordionGroup>
+  <Accordion title="401 when sending a case">
+    Missing or wrong key. Keys start with `trk_live_` and go in `Authorization: Bearer`. A revoked
+    key fails the same way.
+  </Accordion>
+  <Accordion title="I created a case but my key cannot read it">
+    By design. A key only creates cases. Read it in the dashboard.
+  </Accordion>
+  <Accordion title="409 idempotency_conflict">
+    You reused an idempotency key with a different body. Use a new key for a new case.
+  </Accordion>
+  <Accordion title="Provider webhook returns 401 bad_signature">
+    The signature must be `sha256=` plus 64 hex characters, computed over the exact raw body with
+    the endpoint secret. Re-serialised JSON changes the bytes.
+  </Accordion>
+  <Accordion title="Provider webhook returns 202">
+    The event did not match the endpoint's filter. Nothing was created.
+  </Accordion>
+  <Accordion title="CSV rows are rejected">
+    Read each row's message. Row numbers count the header as row 1. Amounts must be whole kobo.
+  </Accordion>
+</AccordionGroup>
+
+## Sign-in and access
+
+<AccordionGroup>
+  <Accordion title="I lost my authenticator">
+    There are no recovery codes. Ask an admin to reset your access, or for an admin, a platform
+    operator.
+  </Accordion>
+  <Accordion title="A page is missing from the sidebar">
+    Your role does not include it. See [Roles and permissions](/start/roles-and-permissions).
+  </Accordion>
+  <Accordion title="I was signed out of the platform console">
+    Operator sessions last 15 minutes.
+  </Accordion>
+  <Accordion title="403 workspace_suspended">
+    An operator suspended the workspace. Ask them to restore it.
+  </Accordion>
+  <Accordion title="Too many attempts">
+    Several wrong authenticator codes lock sign-in for a while. Wait, then try again.
+  </Accordion>
+</AccordionGroup>
+
+## Webhooks out
+
+<AccordionGroup>
+  <Accordion title="No deliveries arrive">
+    The URL must be HTTPS on a standard port and public. trails refuses private addresses,
+    credentials in the URL and redirects. Check that the endpoint is active.
+  </Accordion>
+  <Accordion title="Deliveries show errors">
+    The call times out after 8 seconds and is tried three times with no pause. Return `2xx` fast,
+    then work in the background.
+  </Accordion>
+</AccordionGroup>
+
+## Running it
+
+<AccordionGroup>
+  <Accordion title="Saved credentials stopped working">
+    `SECRETS_MASTER_KEY` changed. Enter the credentials again, and keep the key stable.
+  </Accordion>
+  <Accordion title="Ledger blocks are unsigned">
+    `LEDGER_SIGNING_KEY` is not set. The ledger is still linked but cannot be checked by signature.
+  </Accordion>
+  <Accordion title="The deploy failed on permissions">
+    Add the permission the error names to the Cloudflare API token.
+  </Accordion>
+  <Accordion title="Overview or Insights show zeros">
+    Those figures need resolved cases. A workspace with none shows zeros.
+  </Accordion>
+</AccordionGroup>
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Can I open a case from the dashboard?">
+    Not yet. Use the API, a provider webhook or a CSV.
+  </Accordion>
+  <Accordion title="Does the model decide the outcome?">
+    No. The model proposes. A fixed rule engine decides what happens.
+  </Accordion>
+  <Accordion title="Can the model take actions on its own?">
+    Only if an admin turns on automatic execution, which needs a second admin to approve. Shadow
+    mode and a kill switch are under **Safety**.
+  </Accordion>
+  <Accordion title="Where does customer data go?">
+    With an on-premise model it stays inside your infrastructure. With a hosted model, masked case
+    data is sent to the provider through the AI gateway. The top bar shows which you are using.
+  </Accordion>
+  <Accordion title="Can operators read our cases?">
+    No, unless an admin grants a time-limited, logged break-glass read. See [What operators can
+    see](/platform/what-operators-can-see).
+  </Accordion>
+</AccordionGroup>

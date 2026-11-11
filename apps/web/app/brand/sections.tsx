@@ -1,7 +1,7 @@
 import { useEffect, useState, type ComponentProps, type ReactNode } from 'react';
 import { AppIcon } from '~/components/app-icon';
 import { AppLoading } from '~/components/app-loading';
-import { AccessWordmark, Lockup, Wordmark, type MarkProps } from '~/components/brand-mark';
+import { Lockup, Wordmark, type MarkProps } from '~/components/brand-mark';
 import { Button } from '~/components/ui/button';
 import { StageProgress } from '~/components/ui/stage-progress';
 import { DesignSection, Specimen } from '~/design/specimen';
@@ -70,11 +70,11 @@ export function WordmarkSection() {
     <DesignSection
       id="wordmark"
       title="Wordmark and lockups"
-      description="Nunito 800, lowercase and upright, the closest stock face to the weight and roundness of the Access lettering. The logo file carries it as outlines. The byline uses the official Access wordmark, sized to the “by” beside it."
+      description="Nunito 800, lowercase and upright, a rounded, heavy stock face. The logo file carries it as outlines."
     >
       <Specimen
         title="Rounded options"
-        description="Access's own lettering is custom: wide, round-bowled and slanted. These are the closest stock fonts."
+        description="Candidate stock fonts for the wordmark."
         bodyClassName="w-full"
       >
         <LightDark>
@@ -94,12 +94,11 @@ export function WordmarkSection() {
       <Specimen title="Horizontal lockup" bodyClassName="w-full">
         <LightDark>
           <SelectedLockup size={32} />
-          <SelectedLockup size={32} byline={<AccessWordmark />} />
         </LightDark>
       </Specimen>
       <Specimen title="Stacked lockup" bodyClassName="w-full">
         <LightDark>
-          <SelectedLockup size={36} layout="stacked" byline={<AccessWordmark />} />
+          <SelectedLockup size={36} layout="stacked" />
         </LightDark>
       </Specimen>
       <Specimen title="Wordmark alone" bodyClassName="w-full">
@@ -150,8 +149,8 @@ export function SizesSection() {
           </div>
         </div>
         <Caption>
-          The mark is orange and standalone, with no container, the way Access's own diamond is.
-          Ink, navy on orange and orange on navy are the one-colour versions.
+          The mark is orange and standalone, with no container. Ink, navy on orange and orange on
+          navy are the one-colour versions.
         </Caption>
       </Specimen>
     </DesignSection>

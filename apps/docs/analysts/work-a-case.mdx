@@ -1,0 +1,80 @@
+---
+title: Work a case from start to finish
+description: Pick a case that needs review, understand it, decide, and close it out.
+---
+
+## Goal
+
+Take one case from "Needs review" to a finished decision.
+
+## Who can do this
+
+| Permission                                                      | Roles          |
+| --------------------------------------------------------------- | -------------- |
+| `cases.view_content` to read the decision                       | Analyst, admin |
+| `decisions.override`, `cases.escalate`, `actions.decide` to act | Analyst, admin |
+
+Support staff can read status and add notes but cannot decide. See [roles and permissions](/start/roles-and-permissions).
+
+## Before you start
+
+- You are signed in with an analyst or admin account. See [sign in, sessions and MFA](/security/sign-in-sessions-and-mfa).
+- At least one case is in **Needs review**.
+
+## Steps
+
+<Steps>
+  <Step title="Open the queue">
+    Select **Cases** in the sidebar, then the **Needs review** tab. Cases closest to their deadline are the ones to take first. Look at the **Due** column and the **Waiting on** column, which says "An action to approve" when a decision is also waiting in Approvals.
+  </Step>
+  <Step title="Open the case">
+    Select the case reference. You land on the **Decision** tab.
+
+    <Frame caption="A case that needs review.">
+
+  <img className="block dark:hidden" src="/images/analysts/case-decision-pending-light.png" alt="The decision tab with the outcome, confidence, reasons and evidence" />
+  <img className="hidden dark:block" src="/images/analysts/case-decision-pending-dark.png" alt="The decision tab with the outcome, confidence, reasons and evidence" />
+</Frame>
+  </Step>
+  <Step title="Read the decision">
+    Read the outcome, the confidence, the summary and **Why**. Then check the evidence. The steps are in [review the decision](/analysts/review-the-decision).
+  </Step>
+  <Step title="Check what the agent wants to do">
+    Open the **Actions** tab. If an action is waiting you will see its state and an **Open in approvals** link.
+  </Step>
+  <Step title="Choose one path">
+    - You agree and the action is right: go to [approve or reject an action](/analysts/approve-or-reject-an-action).
+    - You disagree with the outcome: [override the decision](/analysts/override-note-escalate#override-a-decision).
+    - You need someone more senior: [escalate](/analysts/override-note-escalate#escalate-a-case).
+    - You want to leave a trail for the next person: [add a note](/analysts/override-note-escalate#add-a-note).
+  </Step>
+  <Step title="Confirm the result">
+    Return to **Cases**. A case whose actions have all been confirmed moves to **Resolved**. An escalated case moves to **Escalated**.
+  </Step>
+</Steps>
+
+## What you should see
+
+After you approve an action, it moves from **Waiting for approval** to **Approved**, then **Sent**, then **Confirmed by the bank**. When every action on the case is confirmed, the case shows **Resolved**.
+
+## If it fails
+
+| What you see                                                    | What to do                                                                                                                                             |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| The case is **Failed** with a banner "The investigation failed" | Read the reason in the banner. An analyst or admin can start a new attempt with `POST /api/v1/cases/{id}/retry`. The dashboard has no button for this. |
+| The case is **Investigating** for a long time                   | The agent is still working. Reload after a minute. If it becomes **Failed**, see above.                                                                |
+| You see "Some evidence could not be verified"                   | Do not approve on the strength of the decision. Check the intake and the trace, then override or escalate.                                             |
+| The case is **Queued**                                          | It is waiting for the agent. No action needed.                                                                                                         |
+
+<Frame caption="A failed case.">
+  <img
+    className="block dark:hidden"
+    src="/images/analysts/case-failed-light.png"
+    alt="A failed case with the investigation failed banner"
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/analysts/case-failed-dark.png"
+    alt="A failed case with the investigation failed banner"
+  />
+</Frame>

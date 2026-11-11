@@ -220,6 +220,7 @@ export const packSummarySchema = z
     name: z.string(),
     description: z.string(),
     tool_count: z.number().int(),
+    connection_key: kebabKey.nullable(),
     imported: z.boolean(),
   })
   .openapi('PackSummary');

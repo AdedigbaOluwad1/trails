@@ -1,0 +1,103 @@
+---
+title: 'Set safety limits and shadow mode'
+description: 'Cap what trails may send in a day, record actions without sending, and turn on auto-resolve with a second admin.'
+---
+
+**Goal.** Keep a person in control while you build trust in trails.
+
+**Who can do it.** Roles with `safety.manage`: admins.
+
+**Before you start.** Know the largest amount you are happy to send in a day. For turning on auto-resolve or auto-execution you also need a second active admin.
+
+## Set the daily limits
+
+<Steps>
+  <Step title="Open Safety">Choose **Safety** in the sidebar.</Step>
+  <Step title="Enter the limits">
+    In **Daily limits**, enter **Amount cap** in naira and **Actions per day**. Leave a field blank
+    for no cap.
+  </Step>
+  <Step title="Save">Choose **Save limits**.</Step>
+</Steps>
+
+<Frame>
+  <img
+    className="block dark:hidden"
+    src="/images/admin-run/safety-limits-light.png"
+    alt="The Daily limits card with both fields filled in."
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/admin-run/safety-limits-dark.png"
+    alt="The Daily limits card with both fields filled in."
+  />
+</Frame>
+
+**What you should see.** A confirmation, and the numbers stay in the fields after a reload. A **config_change** entry appears in the [ledger](/tour/ledger). The cap is stored in kobo, so 50,000 naira is saved as 5000000 kobo.
+
+When a case would go over a limit, the action waits for approval instead of being sent.
+
+## Record without sending (shadow mode)
+
+<Steps>
+  <Step title="Open Safety">Choose **Safety**.</Step>
+  <Step title="Turn on shadow mode">Switch **Shadow mode** on. It applies at once.</Step>
+</Steps>
+
+**What you should see.** Actions are saved with the exact payload and marked **Shadow: not sent**. Nothing leaves trails. Analysts see them in [Approvals](/analysts/approve-or-reject-an-action). Switch it off the same way.
+
+## Turn on auto-resolve or auto-execution
+
+Turning these on needs two admins. Turning them off needs one.
+
+<Steps>
+  <Step title="Choose Turn on…">
+    Choose **Turn on…** beside **Auto-resolve** or **Auto-execution**.
+  </Step>
+  <Step title="Read the replay and the shadow log">
+    <Frame>
+      <img
+        className="block dark:hidden"
+        src="/images/admin-run/safety-enable-dialog-light.png"
+        alt="The turn-on dialog showing a replay, the shadow log, a checkbox and a reason box."
+      />
+      <img
+        className="hidden dark:block"
+        src="/images/admin-run/safety-enable-dialog-dark.png"
+        alt="The turn-on dialog showing a replay, the shadow log, a checkbox and a reason box."
+      />
+    </Frame>
+  </Step>
+  <Step title="Confirm you looked, and give a reason">
+    Tick the box and write a reason of at least 10 characters.
+  </Step>
+  <Step title="Propose">
+    Choose **Propose to another admin**. With one active admin the button turns the switch on
+    directly.
+  </Step>
+  <Step title="Second admin confirms">
+    A different admin opens **Safety**, finds the request under **Waiting for a second admin** and
+    chooses **Confirm** or **Decline**. You can **Withdraw** your own request.
+  </Step>
+</Steps>
+
+**What you should see.** After confirmation the switch shows **On**. Both admins' names and the reason are in the ledger.
+
+## How trails decides an action
+
+trails sends an action automatically only when all of these hold: auto-execution is on, the rules said auto-resolve, the evidence is valid, no required tool is red, the action does not need approval, and it stays under the per-action, daily amount and daily count caps. Otherwise it waits for a person, and the approval screen says which reason applied.
+
+## If it fails
+
+| You see                           | Meaning                                                   | What to do                                        |
+| --------------------------------- | --------------------------------------------------------- | ------------------------------------------------- |
+| `same_admin`                      | You tried to confirm your own request.                    | Ask another admin.                                |
+| `proposal_pending`                | A request for that switch is already open.                | Confirm, decline or withdraw it first.            |
+| `no_change`                       | The switch is already in that state.                      | Nothing to do.                                    |
+| The Turn-on button stays disabled | The box is unticked or the reason is under 10 characters. | Complete both.                                    |
+| No shadow log in the dialog       | You lack the permission to decide actions.                | Ask an analyst to review the shadow log with you. |
+
+<Warning>
+  The kill switch is not an emergency stop in this version. It is saved and logged, but
+  investigations and actions do not check it.
+</Warning>

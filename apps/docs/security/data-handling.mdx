@@ -1,0 +1,40 @@
+---
+title: 'Data handling'
+description: 'What the model sees, what is masked, what is logged and where tenants are kept apart.'
+---
+
+## What the model sees
+
+- **Masked tool output.** Account numbers show as `****4821`. Names show as a first name and last initial. Emails and phone numbers are masked.
+- **Free text is untrusted.** Customer notes, merchant names and counterparty names go into the prompt inside `<untrusted>` tags, and tag breakouts are stripped. The model is told never to follow instructions inside them.
+- **Sensitive intake fields** are left out of the prompt.
+- The model does not choose the outcome. Rules decide, and the model's output is checked before use.
+
+## Revealing a value
+
+An analyst with `values.reveal` can reveal one masked intake field after giving a reason. The reveal is written to the ledger.
+
+## Where data goes
+
+| Setting          | Data leaves your infrastructure?                           |
+| ---------------- | ---------------------------------------------------------- |
+| On-premise model | No.                                                        |
+| Hosted model     | Yes, masked, to the model provider through the AI gateway. |
+
+Outbound calls to your tools use https only, refuse private address ranges, accept only hosts on the allow-list and do not follow redirects.
+
+## What is logged
+
+Request logs hold method, path, status, duration and request id. Prompts, tool outputs and request bodies are not logged.
+
+## Keeping workspaces apart
+
+Every database read for a workspace is scoped to it in code. Platform routes read only counters, and counts below 5 are hidden. The one exception is [break glass](/admins/break-glass-access), which an admin grants for named cases for a short time.
+
+## Secrets
+
+Connection secrets, MFA secrets and signing secrets are sealed with keys held by the host. API keys are stored hashed. See [Self-hosting](/run/self-hosting).
+
+## Money
+
+Amounts are integer kobo in the API and shown as naira in the app.

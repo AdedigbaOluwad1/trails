@@ -1,0 +1,60 @@
+---
+title: 'Audit tour'
+description: 'The three tabs of the Audit page: investigations, analyst actions and access changes.'
+---
+
+**Audit** collects who did what. Admins and analysts see it.
+
+<Frame>
+  <img
+    className="block dark:hidden"
+    src="/images/admin-run/audit-access-light.png"
+    alt="The Audit page on the Access changes tab, listing invites, role changes and sign-ins."
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/admin-run/audit-access-dark.png"
+    alt="The Audit page on the Access changes tab, listing invites, role changes and sign-ins."
+  />
+</Frame>
+
+## Tabs
+
+| Tab                 | Lists                                                                                                                  |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| **Investigations**  | Each investigation: id, case, model, whether it ran on-premise or hosted, step count, duration and an integrity check. |
+| **Analyst actions** | Who did what on which case, the reason and when.                                                                       |
+| **Access changes**  | Invites, role changes, suspensions, reinstatements, first sign-ins and password changes.                               |
+
+Each tab shows a count. Pagination at the bottom offers 25, 50 or 100 rows.
+
+<Frame>
+  <img
+    className="block dark:hidden"
+    src="/images/admin-run/audit-investigations-light.png"
+    alt="The Investigations tab showing its empty state."
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/admin-run/audit-investigations-dark.png"
+    alt="The Investigations tab showing its empty state."
+  />
+</Frame>
+
+<Warning>
+  In this version the **Investigations** and **Analyst actions** tabs read an older record than the
+  Cases page and can show nothing while cases exist. **Access changes** is complete. For case
+  activity use the case trace and the [ledger](/tour/ledger).
+</Warning>
+
+## States
+
+- **Loading.** Row placeholders.
+- **Empty.** Each tab has its own message.
+- **Error.** **Couldn't load** with a **Try again** button.
+
+## Keyboard
+
+The tabs move with the arrow keys. The page size menu and the page buttons are reachable with Tab.
+
+See [Audit and access logs](/security/audit-and-access-logs).

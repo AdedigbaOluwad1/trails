@@ -1,0 +1,77 @@
+---
+title: Create and manage workspaces
+description: Onboard a workspace, reset its admin's password, suspend and restore it.
+---
+
+**Goal:** give an organisation a workspace and look after it.
+
+**Who can do it:** a platform operator.
+
+## Create a workspace
+
+<Steps>
+  <Step title="Open Tenants">Choose **Tenants** in the sidebar, then create a workspace.</Step>
+  <Step title="Fill in the form">
+    Give the workspace name, an address (lowercase, with hyphens), a plan (`pilot`, `standard` or
+    `enterprise`), a region (`ng`, `gh`, `ke` or `za`) and the first admin's name and email.
+  </Step>
+  <Step title="Copy the one-time password">
+    It is shown once. Pass it to the admin by a channel you trust. They must choose a new password
+    on first sign-in.
+  </Step>
+</Steps>
+
+<Frame>
+  <img
+    className="block dark:hidden"
+    src="/images/start-and-connect/platform-onboard-light.png"
+    alt="The onboard workspace form"
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/start-and-connect/platform-onboard-dark.png"
+    alt="The onboard workspace form in the dark theme"
+  />
+</Frame>
+
+## The tenants table
+
+Columns: Workspace, Plan, Status, Cases, Investigations, Tokens, Members and Tools. Counts below the threshold read "Under 10".
+
+<Frame>
+  <img
+    className="block dark:hidden"
+    src="/images/start-and-connect/platform-tenants-light.png"
+    alt="The tenants table with row actions"
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/start-and-connect/platform-tenants-dark.png"
+    alt="The tenants table in the dark theme"
+  />
+</Frame>
+
+## Reset an admin's password
+
+Choose **Reset admin password** on the row and give the admin's email. A new one-time password is shown once. Use it when an admin is locked out. There are no recovery codes, so a lost authenticator needs separate handling.
+
+## Suspend and restore
+
+Choose **Suspend** on the row and give a reason of at least 10 characters. While suspended, the workspace's people and API calls are refused with `403 suspended` or `workspace_suspended`. Choose **Restore** to reverse it. Both actions are recorded.
+
+## What you should see
+
+A new workspace shows as active in the table. A suspended one shows its status and a restore action.
+
+## If it fails
+
+| Problem                                    | Fix                                       |
+| ------------------------------------------ | ----------------------------------------- |
+| Address already used                       | Choose another address                    |
+| Suspend refused                            | The reason must be at least 10 characters |
+| Admin cannot sign in                       | Reset their password and pass the new one |
+| Customer systems get `workspace_suspended` | The workspace is suspended. Restore it    |
+
+## API
+
+`POST /api/v1/platform/tenants`, `GET /api/v1/platform/tenants/{id}`, and `POST` to `.../suspend`, `.../restore` and `.../admin-password-reset`.

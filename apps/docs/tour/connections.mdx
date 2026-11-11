@@ -1,0 +1,122 @@
+---
+title: 'Connections'
+description: 'Every part of the Connections page: cards, test, secrets and allowed hosts.'
+---
+
+A connection is a host that tools may call, together with the credential trails uses for it. Tools refer to a connection by name and never hold a secret themselves.
+
+**Who sees it.** Admins. The Tools, Connections, Intake and Case types entries appear in the sidebar only for roles with `tools.manage`, `connections.manage`, `api_keys.manage` and `case_types.manage`. Saving changes needs `settings.edit`. Analysts and viewers do not see these pages. See [roles and permissions](/start/roles-and-permissions).
+
+## The page
+
+Open **Connections** in the sidebar. Each connection is a card.
+
+<Frame>
+  <img
+    className="block dark:hidden"
+    src="/images/admin-build/connection-card-light.png"
+    alt="A connection card with base URL, authentication, secret status, allowed hosts and tool count"
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/admin-build/connection-card-dark.png"
+    alt="A connection card with base URL, authentication, secret status, allowed hosts and tool count"
+  />
+</Frame>
+
+| Part                                | What it shows                                                                           |
+| ----------------------------------- | --------------------------------------------------------------------------------------- |
+| **Name and base URL**               | The name tools use, and the address calls start from.                                   |
+| **Test**                            | Calls the base URL once and reports the result.                                         |
+| **Rotate secret** or **Set secret** | Appears only when authentication is not `None`.                                         |
+| **Authentication**                  | `No authentication`, `Bearer token`, `API key in a header (name)` or `Basic`.           |
+| **Secret**                          | `Set`, with when it was last updated, or "Not set. Tools on this connection will fail." |
+| **Allowed hosts**                   | The hostnames calls may reach. **Edit** changes the list in place.                      |
+| **Used by**                         | How many tools use the connection.                                                      |
+
+A secret is write-only. Nothing in the page, the API or the logs can show it again.
+
+### Test result
+
+Select **Test**. trails sends one GET to the base URL with the stored credential. It does not follow redirects and gives up after 5 seconds.
+
+<Frame>
+  <img
+    className="block dark:hidden"
+    src="/images/admin-build/connection-test-failed-light.png"
+    alt="A connection card showing the test message Could not reach the host"
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/admin-build/connection-test-failed-dark.png"
+    alt="A connection card showing the test message Could not reach the host"
+  />
+</Frame>
+
+| Message                                    | Cause                                                               |
+| ------------------------------------------ | ------------------------------------------------------------------- |
+| "Reached the host in N ms."                | The host answered.                                                  |
+| "The host rejected the stored credential." | The host answered 401 or 403. Rotate the secret.                    |
+| "The host answered with N."                | The host answered with a 5xx status.                                |
+| "Timed out."                               | No answer within 5 seconds.                                         |
+| "Could not reach the host."                | The address is wrong, the host is down, or the host is not allowed. |
+
+### Add a connection
+
+**Add connection** opens the dialog. The steps are in [connect a system](/admins/connect-a-system).
+
+<Frame>
+  <img
+    className="block dark:hidden"
+    src="/images/admin-build/connection-add-light.png"
+    alt="The Add a connection dialog with API key authentication selected"
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/admin-build/connection-add-dark.png"
+    alt="The Add a connection dialog with API key authentication selected"
+  />
+</Frame>
+
+### Rotate or set a secret
+
+<Frame>
+  <img
+    className="block dark:hidden"
+    src="/images/admin-build/connection-rotate-light.png"
+    alt="The Rotate the secret dialog with one New secret field"
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/admin-build/connection-rotate-dark.png"
+    alt="The Rotate the secret dialog with one New secret field"
+  />
+</Frame>
+
+Enter the new value and select **Save secret**. The old one is replaced at once.
+
+## States
+
+- **Loading.** Skeleton cards.
+- **Empty.** "No connections yet. Add the host your tools will call before you create a tool." with an **Add connection** button.
+- **Error.** A card with the message and **Retry**.
+- **Secret missing.** The Secret row says tools on the connection will fail until you set one.
+
+## Limits that always apply
+
+- Calls use `https`. Plain `http` is allowed only for localhost when the server runs in development mode.
+- The URL cannot contain a username or password, and only the default port is used.
+- Private and local addresses are refused.
+- The host must be on the allowed list.
+- Redirects are never followed.
+
+A connection cannot be deleted from the page, and you cannot change its name or base URL. You can change the allowed hosts and, for header authentication, the header name.
+
+## Keyboard access
+
+All controls are buttons or links in tab order. Dialogs trap focus, close with **Esc** and return focus to the button that opened them.
+
+## Next
+
+- [Connect a system](/admins/connect-a-system)
+- [Create a tool](/admins/create-a-tool)

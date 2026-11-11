@@ -58,6 +58,7 @@ export async function clientLoader() {
       queryFn: () => getSession(),
       staleTime: 30_000,
     });
+    if (!session.mfa_verified) return redirect(paths.mfa);
     if (session.must_change_password) return redirect(paths.changePassword);
     if (session.plane === 'platform') return redirect(paths.platform);
   } catch (error) {
@@ -71,13 +72,6 @@ export async function clientLoader() {
   }
   return null;
 }
-
-const DEV_ITEMS: SidebarItem[] = import.meta.env.DEV
-  ? [
-      { id: 'design', label: 'Design system', icon: 'common.sparkle', to: '/design' },
-      { id: 'brand', label: 'Brand', icon: 'common.shield_check', to: '/brand' },
-    ]
-  : [];
 
 function activeIdFor(pathname: string) {
   const parts = pathname.split('/').filter(Boolean);
@@ -174,8 +168,6 @@ export default function Shell() {
     [granted, waiting],
   );
 
-  const footerItems = useMemo<SidebarItem[]>(() => [...DEV_ITEMS], []);
-
   const paletteItems = useMemo<PaletteItem[]>(
     () => [
       ...navFor('workspace', granted).map<PaletteItem>((entry) => ({
@@ -258,7 +250,6 @@ export default function Shell() {
       </a>
       <Sidebar
         items={items}
-        footerItems={footerItems}
         activeId={activeIdFor(location.pathname)}
         collapsed={collapsed}
         onToggle={toggleCollapsed}

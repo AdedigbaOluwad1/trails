@@ -1,0 +1,92 @@
+---
+title: 'Create API keys and webhooks'
+description: 'Create and revoke API keys, and add, pause and inspect outbound webhooks.'
+---
+
+**Goal.** Let your systems open cases, and let trails tell your systems what happened.
+
+**Who can do it.** Keys: `api_keys.manage`. Webhooks: `webhooks.manage`. Both belong to admins.
+
+## Create an API key
+
+<Steps>
+  <Step title="Open the tab">Choose **Settings**, then **API keys**.</Step>
+  <Step title="Name it">
+    <Frame>
+      <img
+        className="block dark:hidden"
+        src="/images/admin-run/settings-api-keys-light.png"
+        alt="The API keys tab."
+      />
+      <img
+        className="hidden dark:block"
+        src="/images/admin-run/settings-api-keys-dark.png"
+        alt="The API keys tab."
+      />
+    </Frame>
+    Type a name of at least 2 characters, for example `Docs example core banking`.
+  </Step>
+  <Step title="Create">
+    Choose **Create key**. The secret starts with `trk_live_` and is shown once.
+  </Step>
+  <Step title="Store it">
+    Copy it into your secret store. trails keeps only a hash, so a lost key cannot be recovered.
+  </Step>
+</Steps>
+
+**What you should see.** The key in the list with its first characters, and **Never used** until the first call. A key can do one thing: `POST /api/v1/cases`. See [Direct API](/connect/api-keys-and-direct-api).
+
+**Revoke.** Choose **Revoke** on the row. Calls with that key fail at once.
+
+## Add a webhook
+
+<Steps>
+  <Step title="Open the tab">Choose **Settings**, then **Webhooks**, then **Add webhook**.</Step>
+  <Step title="Fill in the form">
+    <Frame>
+      <img
+        className="block dark:hidden"
+        src="/images/admin-run/settings-webhook-dialog-light.png"
+        alt="The Add webhook dialog."
+      />
+      <img
+        className="hidden dark:block"
+        src="/images/admin-run/settings-webhook-dialog-dark.png"
+        alt="The Add webhook dialog."
+      />
+    </Frame>
+    Give it a name and an `https` address, and choose events: `case.decided`, `case.escalated`,
+    `case.resolved`, `action.proposed`, `action.approved`, `action.sent`, `ledger.sealed`.
+  </Step>
+  <Step title="Save the signing secret">The secret starts with `whsec_` and is shown once.</Step>
+</Steps>
+
+**What you should see.** The endpoint as **Active**.
+
+### Check a delivery
+
+Each delivery carries the headers `x-trails-event`, `x-trails-event-id`, `x-trails-signature` and `idempotency-key`. Verify the signature with the secret before you act on the body, and use the event id to ignore repeats. trails tries three times.
+
+<Frame>
+  <img
+    className="block dark:hidden"
+    src="/images/admin-run/settings-webhooks-light.png"
+    alt="The Webhooks tab with an endpoint that shows Last delivery failed."
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/admin-run/settings-webhooks-dark.png"
+    alt="The Webhooks tab with an endpoint that shows Last delivery failed."
+  />
+</Frame>
+
+Choose **Deliveries** on a row to see the event, HTTP status and attempt number. **Pause** stops sending and **Resume** starts again. **Delete** removes the endpoint.
+
+## If it fails
+
+| You see                      | What to do                                                                                                                                   |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Last delivery failed**     | Open **Deliveries**, read the status, fix your endpoint, then send the event again from the case if needed.                                  |
+| The address is refused       | Only `https` addresses are allowed. Private and local addresses are blocked unless the host runs in development with local egress turned on. |
+| **Create key** is greyed out | The name is under 2 characters.                                                                                                              |
+| Your system gets `401`       | The key was revoked, mistyped or is not the `Authorization: Bearer` header.                                                                  |

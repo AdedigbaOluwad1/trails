@@ -78,7 +78,7 @@ export function ErrorCard({
           <AppIcon name="trace.error" size={centered ? 24 : 20} />
         </span>
         <div className={cn('flex min-w-0 flex-col gap-1', centered && 'items-center')}>
-          <h3 className="text-h3">{title}</h3>
+          <h2 className="text-h3">{title}</h2>
           <p className={cn('text-small text-text-2', centered && 'max-w-sm')}>{message}</p>
           {code ? <span className="text-caption text-text-3">Error code: {code}</span> : null}
         </div>

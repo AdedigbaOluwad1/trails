@@ -34,16 +34,27 @@ async function sign(secret: string, payload: string) {
 export const credentialFingerprint = async (passwordHash: string) =>
   (await sha256Hex(passwordHash)).slice(0, 16);
 
+export interface IssueOptions {
+  mfa: boolean;
+  ttlMs: number;
+}
+
 export async function issueSession(
   secret: string,
   email: string,
   passwordHash: string,
   now: number,
+  options: IssueOptions = { mfa: true, ttlMs: SESSION_TTL_MS },
 ) {
-  const expiresAt = now + SESSION_TTL_MS;
+  const expiresAt = now + options.ttlMs;
   const payload = toBase64Url(
     encoder.encode(
-      JSON.stringify({ e: email, x: expiresAt, v: await credentialFingerprint(passwordHash) }),
+      JSON.stringify({
+        e: email,
+        x: expiresAt,
+        v: await credentialFingerprint(passwordHash),
+        m: options.mfa ? 1 : 0,
+      }),
     ),
   );
   const signature = toBase64Url(await sign(secret, payload));
@@ -60,6 +71,7 @@ export async function readSession(secret: string, token: string | undefined, now
       e?: unknown;
       x?: unknown;
       v?: unknown;
+      m?: unknown;
     };
     if (
       typeof body.e !== 'string' ||
@@ -69,7 +81,7 @@ export async function readSession(secret: string, token: string | undefined, now
     ) {
       return null;
     }
-    return { email: body.e, expiresAt: body.x, fingerprint: body.v };
+    return { email: body.e, expiresAt: body.x, fingerprint: body.v, mfa: body.m === 1 };
   } catch {
     return null;
   }

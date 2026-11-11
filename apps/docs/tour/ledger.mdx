@@ -1,0 +1,44 @@
+---
+title: 'Ledger tour'
+description: 'The verification card, sealed blocks, anchors and proof download on the Ledger page.'
+---
+
+The **Ledger** page shows the tamper-evident record of everything trails did. Admins and analysts see it. Read [Signed ledger and proofs](/security/signed-ledger-and-proofs) for how it works.
+
+<Frame>
+  <img
+    className="block dark:hidden"
+    src="/images/admin-run/ledger-light.png"
+    alt="The Ledger page with verification, last sealed block, anchors and proof bundle cards."
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/admin-run/ledger-dark.png"
+    alt="The Ledger page with verification, last sealed block, anchors and proof bundle cards."
+  />
+</Frame>
+
+## Cards
+
+| Card                  | Shows                                                                                                                                                                                 |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Verification**      | **Status**, **Last verified**, **Latest entry** number, **Head hash** (last characters) and **Not yet sealed** entry count.                                                           |
+| **Last sealed block** | Number, entry count, time and signature key of the newest block. Before the first block it says **Nothing has been sealed yet.**                                                      |
+| **Anchors**           | Where each block hash was published outside trails: webhook, write-once storage or public timestamp, each pending, sent, confirmed or failed. Empty: **No anchor has been sent yet.** |
+| **Proof bundle**      | A **Case id** field and **Download**. Saves `proof-<case id>.json`.                                                                                                                   |
+| **Blocks**            | A table of sealed blocks.                                                                                                                                                             |
+
+## Verify now
+
+**Verify now** checks the chains again. It needs `ledger.verify` (admin and analyst). The result replaces the **Verification** card. When a check fails a banner names the first broken entry and a reason such as `entry_hash_mismatch` or `signature_invalid`.
+
+## States
+
+- **Loading.** Placeholders in each card.
+- **Not yet sealed.** Normal on a new workspace, or when no signing key is set on the host.
+- **Broken.** A red banner with the reason. Do not dismiss it. See [Audit and access logs](/security/audit-and-access-logs).
+- **Error.** A card with **Try again**.
+
+## Keyboard
+
+**Verify now**, **Download** and the case id field are reachable with Tab. Enter in the case id field starts the download.

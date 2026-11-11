@@ -2,11 +2,16 @@ import { eq } from 'drizzle-orm';
 import type { Db } from '../db/client';
 import { platformOperators } from '../db/schema';
 import { hashPassword, verifyPassword } from '../auth/password';
-import { issueSession } from '../auth/adminSession';
+import { SESSION_TTL_MS, issueSession } from '../auth/adminSession';
+import { PLATFORM_SESSION_MS } from '../auth/platform';
+import { mfaRequired } from '../auth/mfa';
+import { mfaEnrolled } from './mfa';
 import { findStaffByEmailAcrossWorkspaces } from '../db/repos/staff';
 import { HttpError } from '../errors';
 
 export interface AdminLoginEnv {
+  AUTH_MODE?: string;
+  REQUIRE_MFA?: string;
   ADMIN_EMAIL?: string;
   ADMIN_PASSWORD?: string;
   SESSION_SECRET?: string;
@@ -72,6 +77,15 @@ export async function adminLogin(
   if (!account || !active || !account.passwordHash || !matches) {
     throw new HttpError(401, 'invalid_credentials', 'Email or password is wrong.');
   }
-  const session = await issueSession(env.SESSION_SECRET, email, account.passwordHash, now);
-  return { ...session, name: account.name, email };
+  const needsMfa = mfaRequired(env) && (operator !== undefined || member?.role === 'admin');
+  const mfa: 'none' | 'enroll' | 'verify' = !needsMfa
+    ? 'none'
+    : (await mfaEnrolled(db, email))
+      ? 'verify'
+      : 'enroll';
+  const session = await issueSession(env.SESSION_SECRET, email, account.passwordHash, now, {
+    mfa: !needsMfa,
+    ttlMs: operator ? PLATFORM_SESSION_MS : SESSION_TTL_MS,
+  });
+  return { ...session, name: account.name, email, mfa };
 }

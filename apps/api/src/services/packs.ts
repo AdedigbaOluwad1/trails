@@ -22,6 +22,7 @@ export async function listAllPacks(deps: PackServiceDeps) {
       name: pack.name,
       description: pack.description,
       tool_count: pack.tools.length,
+      connection_key: pack.connection?.key ?? null,
       imported: Boolean(await getCaseTypeByKey(deps.db, deps.scope, pack.key)),
     });
   }

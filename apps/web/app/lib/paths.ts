@@ -2,6 +2,10 @@ export const paths = {
   login: '/',
   dashboard: '/dashboard',
   cases: '/dashboard/cases',
+  intake: '/dashboard/intake',
+  caseTypes: '/dashboard/case-types',
+  caseType: (id: string) => `/dashboard/case-types/${id}`,
+  connections: '/dashboard/connections',
   case: (id: string) => `/dashboard/cases/${id}`,
   insights: '/dashboard/insights',
   audit: '/dashboard/audit',
@@ -9,4 +13,5 @@ export const paths = {
   settings: '/dashboard/settings',
   platform: '/platform',
   changePassword: '/change-password',
+  mfa: '/mfa',
 } as const;

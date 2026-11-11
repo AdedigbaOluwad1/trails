@@ -1,0 +1,118 @@
+---
+title: 'Test and monitor tools'
+description: 'Try a tool with real inputs, read the probe history and respond to drift or failures.'
+---
+
+**Goal.** Know that a tool works before the agent depends on it, and notice when it stops working.
+
+**Who can do it.** Roles with `tools.manage` and `settings.edit`: admins. Testing is rate limited.
+
+**Before you start.** A tool, and values for its inputs.
+
+## Try a tool
+
+<Steps>
+  <Step title="Open the tool">Choose **Tools**, then select the tool.</Step>
+  <Step title="Open Try it">
+    Select the **Try it** tab.
+    <Frame>
+      <img
+        className="block dark:hidden"
+        src="/images/admin-build/tool-try-it-light.png"
+        alt="The Try it tab with input fields and the result panel"
+      />
+      <img
+        className="hidden dark:block"
+        src="/images/admin-build/tool-try-it-dark.png"
+        alt="The Try it tab with input fields and the result panel"
+      />
+    </Frame>
+  </Step>
+  <Step title="Fill every input">Enter a value for each field. All fields are required.</Step>
+  <Step title="Run">
+    Select **Run**. The call goes through the same gateway the agent uses: same credential, same
+    allowed hosts, same limits.
+  </Step>
+</Steps>
+
+### What you should see
+
+The status code, latency, response size and the **masked** response, exactly what the model would receive. A drift note appears if the response differs from the sample. An error shows its code instead.
+
+### Known limit of Try it
+
+Try it lists every input as a field, including inputs that come from the case. For those, the call is rejected with "customer_id is filled from the case and cannot be set." Tools whose paths or queries read the case this way cannot be tested from this tab. Test such a tool by running a real case through it, then read **Probe history**. Tools whose inputs all come from the model or are fixed work normally.
+
+## Read the probe history
+
+Open **Probe history**.
+
+<Frame>
+  <img
+    className="block dark:hidden"
+    src="/images/admin-build/tool-history-light.png"
+    alt="Recent checks with result, latency, source and error"
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/admin-build/tool-history-dark.png"
+    alt="Recent checks with result, latency, source and error"
+  />
+</Frame>
+
+Each row is one call:
+
+| Column  | Meaning                                                                        |
+| ------- | ------------------------------------------------------------------------------ |
+| Result  | **Passed**, **Drifted** or **Failed**.                                         |
+| Latency | Round trip in milliseconds.                                                    |
+| Source  | `probe` for a scheduled check, `investigation` for a call made on a real case. |
+| Error   | The code when it failed.                                                       |
+
+Scheduled checks run only for tools that have a check defined, which every tool made in the form has. Tools imported from a pack have none, so their history fills only from real investigations.
+
+## How health changes
+
+- Three failures in a row turn the tool red. The agent will not rely on it, and a case that requires it goes to a person.
+- Three clean checks turn it green again.
+- Latency above 75% of the timeout turns it amber.
+- Drift turns it amber and shows the banner on the tool page.
+
+<Frame>
+  <img
+    className="block dark:hidden"
+    src="/images/admin-build/tool-drift-light.png"
+    alt="A drift banner above the tool tabs"
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/admin-build/tool-drift-dark.png"
+    alt="A drift banner above the tool tabs"
+  />
+</Frame>
+
+## Respond to a problem
+
+| Error code               | What it means                                              | What to do                                            |
+| ------------------------ | ---------------------------------------------------------- | ----------------------------------------------------- |
+| `credential_unavailable` | No secret is stored.                                       | Set it on the [connection](/admins/connect-a-system). |
+| `host_refused`           | The host is not on the allowed list.                       | Add it to **Allowed hosts**.                          |
+| `upstream_rejected`      | The system answered 401 or 403.                            | Rotate the secret.                                    |
+| `not_found`              | The path answered 404.                                     | Fix the path or the input value.                      |
+| `upstream_error`         | The system answered 5xx. Calls retry on 429 and 5xx first. | Check the system.                                     |
+| `timeout`                | No answer in time.                                         | Raise **Timeout** or check the system.                |
+| `rate_limited`           | The tool's calls per minute are used up.                   | Wait, or raise **Calls per minute**.                  |
+| `circuit_open`           | The tool is paused after repeated failures.                | Fix the cause. It reopens after clean checks.         |
+| `redirect_refused`       | The system redirected. Redirects are never followed.       | Use the final URL in the path.                        |
+| `response_too_large`     | The response is over the size cap.                         | Ask the system owner for a narrower call.             |
+| `invalid_response`       | The response is not valid JSON or lacks a listed field.    | Update the sample and fields.                         |
+| `network_error`          | The host could not be reached.                             | Check the base URL and the host.                      |
+| `invalid_input`          | An input failed validation.                                | Check the type and allowed values.                    |
+
+When **Drifted**: compare the sample with a live response. If the system changed on purpose, open **Publish new version**, paste the new sample and adjust the fields. If not, ask the system owner.
+
+## Next
+
+- [Create a tool](/admins/create-a-tool)
+- [The Tools tour](/tour/tools)
+- [Troubleshooting](/run/troubleshooting-and-faq)

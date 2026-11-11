@@ -1,0 +1,84 @@
+---
+title: Approvals
+description: The queue of actions the agent wants to send outside. Nothing leaves until a person approves it.
+---
+
+**Approvals** is where a person says yes or no to an action before it is sent to your systems. The agent proposes, for example, posting a reversal. It cannot send anything until you approve it.
+
+It is open to people who can decide actions: analysts, and admins. The sidebar item carries a count of actions waiting for you, and the count refreshes every 15 seconds.
+
+<Frame caption="Actions waiting for you.">
+  <img
+    className="block dark:hidden"
+    src="/images/analysts/approvals-waiting-light.png"
+    alt="The approvals queue with a post reversal action and its exact payload"
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/analysts/approvals-waiting-dark.png"
+    alt="The approvals queue with a post reversal action and its exact payload"
+  />
+</Frame>
+
+## The three views
+
+| View                | What it shows                                                                                                             |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| **Waiting for you** | Actions that need a decision now.                                                                                         |
+| **Shadow log**      | Actions the agent would have proposed while shadow mode is on. They are recorded and never sent. They cannot be approved. |
+| **All**             | Every action, in every state, newest first.                                                                               |
+
+The view you pick is kept in the address as `view`, and the list refreshes by itself every 15 seconds.
+
+<Frame caption="The shadow log.">
+  <img
+    className="block dark:hidden"
+    src="/images/analysts/approvals-shadow-light.png"
+    alt="The shadow log view with a banner explaining shadow actions"
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/analysts/approvals-shadow-dark.png"
+    alt="The shadow log view with a banner explaining shadow actions"
+  />
+</Frame>
+
+## Reading a card
+
+Each card shows:
+
+- The action name and the amount in naira.
+- A state pill and, for shadow actions, a **Shadow: not sent** badge.
+- A link to the case it belongs to, and when it was proposed.
+- A short summary of the evidence behind it.
+- **Exactly what will be sent**, the payload as it will leave trails, with a short fingerprint of it. The payload amount is in kobo.
+
+## Action states
+
+| State                 | Meaning                                          |
+| --------------------- | ------------------------------------------------ |
+| Proposed              | Created, not yet open for a decision.            |
+| Waiting for approval  | A person has to decide.                          |
+| Approved              | A person approved it and it is about to be sent. |
+| Rejected              | A person said no. Nothing was sent.              |
+| Shadow                | Recorded only.                                   |
+| Sent                  | Delivered to your system.                        |
+| Confirmed by the bank | trails checked and saw the change happened.      |
+| Failed                | A delivery attempt failed.                       |
+| Retrying              | trails is trying again.                          |
+| Failed for good       | Every attempt failed. A person has to follow up. |
+
+## Approve or reject
+
+Only actions in **Waiting for you** have **Approve** and **Reject** buttons. The steps are in [approve or reject an action](/analysts/approve-or-reject-an-action).
+
+## Keyboard
+
+Tab to a card and press `A` to approve or `R` to reject. The card must be focused, not a button inside it. In the approve dialog the **Approve and send** button is focused for you, so Enter confirms. Escape closes any dialog.
+
+## When something is off
+
+- While loading you see a placeholder card.
+- With nothing to show you see "Nothing is waiting for you" or "Nothing to show".
+- If the queue cannot load you see an error card with **Try again**.
+- If an approval fails, for example because another person decided first, the dialog shows the reason and the list refreshes.

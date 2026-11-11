@@ -207,6 +207,11 @@ describe('when R2 is not enabled on the account', () => {
         ACCESS_AUD: 'aud',
         ADMIN_EMAILS: 'boss@bank.example',
         AI_KEY_HOSTED: 'k',
+        SECRETS_MASTER_KEY: 'master-key-of-at-least-thirty-two-characters',
+        LEDGER_SIGNING_KEY: 'ledger-key',
+        SESSION_SECRET: 'session-secret-of-at-least-thirty-two-characters',
+        ADMIN_EMAIL: 'admin@bank.example',
+        ADMIN_PASSWORD: 'first-password',
       },
       baseConfigPath: BASE_PATH,
       outDir,
@@ -295,6 +300,11 @@ describe('prepareDeploy', () => {
     ACCESS_AUD: 'aud',
     ADMIN_EMAILS: 'boss@bank.example',
     AI_KEY_HOSTED: 'workers-ai-key',
+    SECRETS_MASTER_KEY: 'master-key-of-at-least-thirty-two-characters',
+    LEDGER_SIGNING_KEY: 'ledger-key',
+    SESSION_SECRET: 'session-secret-of-at-least-thirty-two-characters',
+    ADMIN_EMAIL: 'admin@bank.example',
+    ADMIN_PASSWORD: 'first-password',
   };
 
   function run(extra: Record<string, string | undefined> = {}, fake = createFakeCloudflare()) {
@@ -318,6 +328,11 @@ describe('prepareDeploy', () => {
     expect(logs).toContain('Created D1 database trails-db');
     expect(JSON.parse(readFileSync(result.secretsPath!, 'utf8'))).toEqual({
       AI_KEY_HOSTED: 'workers-ai-key',
+      SECRETS_MASTER_KEY: 'master-key-of-at-least-thirty-two-characters',
+      LEDGER_SIGNING_KEY: 'ledger-key',
+      SESSION_SECRET: 'session-secret-of-at-least-thirty-two-characters',
+      ADMIN_EMAIL: 'admin@bank.example',
+      ADMIN_PASSWORD: 'first-password',
     });
     expect(statSync(result.secretsPath!).mode & 0o077).toBe(0);
     expect(readFileSync(result.configPath, 'utf8')).not.toContain('workers-ai-key');
@@ -347,18 +362,39 @@ describe('prepareDeploy', () => {
     expect(config.vars.ACCESS_AUD).toBe('');
   });
 
-  it('warns about a missing AI key and writes no secrets file', async () => {
+  it('warns about a missing AI key', async () => {
     const { result } = await run({ AI_KEY_HOSTED: undefined });
     expect(result.warnings.some((w) => w.includes('AI_KEY_HOSTED'))).toBe(true);
+  });
+
+  it.each([
+    ['SECRETS_MASTER_KEY', 'SECRETS_MASTER_KEY'],
+    ['LEDGER_SIGNING_KEY', 'LEDGER_SIGNING_KEY'],
+    ['SESSION_SECRET', 'SESSION_SECRET'],
+    ['ADMIN_EMAIL', 'ADMIN_EMAIL'],
+    ['ADMIN_PASSWORD', 'ADMIN_PASSWORD'],
+  ])('warns when %s is missing', async (name, mention) => {
+    const { result } = await run({ [name]: undefined });
+    expect(result.warnings.some((w) => w.includes(mention))).toBe(true);
+  });
+
+  it('writes no secrets file when there are no secrets', async () => {
+    const { result } = await run({
+      AI_KEY_HOSTED: undefined,
+      SECRETS_MASTER_KEY: undefined,
+      LEDGER_SIGNING_KEY: undefined,
+      SESSION_SECRET: undefined,
+      ADMIN_EMAIL: undefined,
+      ADMIN_PASSWORD: undefined,
+    });
     expect(result.secretsPath).toBeNull();
   });
 
   it('passes the optional gateway token along as a secret', async () => {
     const { result } = await run({ AI_GATEWAY_AUTH_TOKEN: 'gw' });
-    expect(Object.keys(JSON.parse(readFileSync(result.secretsPath!, 'utf8'))).sort()).toEqual([
+    expect(Object.keys(JSON.parse(readFileSync(result.secretsPath!, 'utf8')))).toContain(
       'AI_GATEWAY_AUTH_TOKEN',
-      'AI_KEY_HOSTED',
-    ]);
+    );
   });
 
   it('refuses to run without credentials', async () => {

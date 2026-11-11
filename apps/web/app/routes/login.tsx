@@ -12,8 +12,6 @@ import { Button } from '~/components/ui/button';
 import { Field, Input } from '~/components/ui/field';
 import { paths } from '~/lib/paths';
 import { queryClient } from '~/lib/query-client';
-import { MOCK_IDENTITIES } from '~/mocks/roles';
-import { ROLE_LABELS } from '~/lib/labels';
 import {
   clearDevUser,
   getDevUser,
@@ -110,9 +108,13 @@ export default function Login() {
     setError(null);
     try {
       clearDevUser();
-      await adminLogin({ email: adminEmail.trim(), password: adminPassword });
+      const result = await adminLogin({ email: adminEmail.trim(), password: adminPassword });
       markAdminSession(true);
       queryClient.clear();
+      if (result.mfa !== 'none') {
+        navigate(paths.mfa);
+        return;
+      }
       const current = await getSession();
       navigate(current.plane === 'platform' ? paths.platform : paths.dashboard);
     } catch (caught) {
@@ -261,20 +263,6 @@ export default function Login() {
                   Sign in
                 </Button>
               </form>
-            ) : import.meta.env.VITE_MOCK === '1' ? (
-              <ul className="flex flex-col gap-2" aria-label="Mock sessions">
-                {MOCK_IDENTITIES.map((entry) => (
-                  <li key={entry.identity}>
-                    <a
-                      href={`/?as=${encodeURIComponent(entry.identity)}`}
-                      className="flex h-12 items-center justify-between rounded-md border border-border bg-surface px-4 text-small hover:border-border-strong"
-                    >
-                      <span className="font-medium">{entry.name}</span>
-                      <span className="text-text-2">{ROLE_LABELS[entry.role]}</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
             ) : import.meta.env.DEV ? (
               <form
                 className="flex flex-col gap-5"

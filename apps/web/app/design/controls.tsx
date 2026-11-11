@@ -102,7 +102,7 @@ export function Controls() {
               id={id}
               aria-describedby={describedBy}
               defaultValue="dsp_01J8K2M4"
-              className="border-focus ring-3 ring-focus/25"
+              className="border-accent ring-3 ring-accent/25"
             />
           )}
         </Field>

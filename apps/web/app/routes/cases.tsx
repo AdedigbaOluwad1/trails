@@ -79,34 +79,37 @@ export default function Cases() {
             : 'Status and deadlines, so you can answer customers.'
         }
       />
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <Tabs
-          value={tab.value}
-          onValueChange={(value) => update({ state: value === 'all' ? null : value, page: null })}
+      <Tabs
+        value={tab.value}
+        onValueChange={(value) => update({ state: value === 'all' ? null : value, page: null })}
+        className="mb-4"
+      >
+        <TabsList
+          label="Filter cases by state"
+          trailing={
+            <div className="relative w-72">
+              <AppIcon
+                name="common.search"
+                size={16}
+                className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-text-3"
+              />
+              <Input
+                aria-label="Search cases"
+                placeholder="Search by reference or id"
+                className="pl-9"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
+          }
         >
-          <TabsList label="Filter cases by state">
-            {TABS.map((t) => (
-              <TabsTrigger key={t.value} value={t.value}>
-                {t.label}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
-        <div className="relative w-72">
-          <AppIcon
-            name="common.search"
-            size={16}
-            className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-text-3"
-          />
-          <Input
-            aria-label="Search cases"
-            placeholder="Search by reference or id"
-            className="pl-9"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </div>
-      </div>
+          {TABS.map((t) => (
+            <TabsTrigger key={t.value} value={t.value} filterOnly>
+              {t.label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
 
       {cases.isError ? (
         <ErrorCard

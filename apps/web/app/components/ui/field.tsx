@@ -17,7 +17,7 @@ export function Input({ invalid, className, ...props }: ComponentProps<'input'> 
         'h-9',
         invalid
           ? 'border-danger focus-visible:ring-danger/25'
-          : 'border-control-border hover:border-text-3 focus-visible:border-focus focus-visible:ring-focus/25',
+          : 'border-control-border hover:border-text-3 focus-visible:border-accent focus-visible:ring-accent/25',
         className,
       )}
       {...props}
@@ -38,7 +38,7 @@ export function Textarea({
         'min-h-24 py-2',
         invalid
           ? 'border-danger focus-visible:ring-danger/25'
-          : 'border-control-border hover:border-text-3 focus-visible:border-focus focus-visible:ring-focus/25',
+          : 'border-control-border hover:border-text-3 focus-visible:border-accent focus-visible:ring-accent/25',
         className,
       )}
       {...props}

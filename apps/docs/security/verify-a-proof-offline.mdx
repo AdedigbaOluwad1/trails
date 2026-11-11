@@ -1,0 +1,78 @@
+---
+title: 'Verify a proof offline'
+description: 'Check a downloaded proof bundle on your own machine with no connection to trails.'
+---
+
+**Goal.** Let an auditor check a case record without trusting trails.
+
+**Who can do it.** Anyone with the bundle and Node 20 or later. Downloading the bundle needs `proof.download` (admin and analyst).
+
+**Before you start.** Get `scripts/verify-ledger.mjs` from the trails repository. It uses only built-in Node modules and makes no network calls.
+
+<Steps>
+  <Step title="Download the bundle">
+    On **Ledger**, enter the case id under **Proof bundle** and choose **Download**. You get `proof-<case id>.json`.
+  </Step>
+  <Step title="Run the verifier">
+    ```bash
+    node scripts/verify-ledger.mjs proof-cas_01M75VK1TGTPP6D47KDZR6KE0A.json
+    ```
+  </Step>
+  <Step title="Read the result">
+    The exit code is 0 for verified, 1 for failed and 2 when the file or command cannot be read.
+  </Step>
+</Steps>
+
+## What you should see
+
+```text
+Case cas_01M75VK1TGTPP6D47KDZR6KE0A in workspace ws_01M75SAW1JH3GCN5PRMZVV5E2H
+VERIFIED
+  entries checked: 14
+  sealed in a signed block: 0
+  not yet sealed: 14
+  blocks checked: 0
+  anchors in the bundle checked: 0
+  your own anchors checked: 0
+  Entries that are not yet sealed are linked by hash but carry no signature.
+```
+
+This output came from a real bundle on a workspace whose host has no signing key yet, so no block exists. On a host with a key, entries move to **sealed in a signed block** and the block and signature counts rise.
+
+## Options
+
+| Option                | Use                                                                                                                                    |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `--root-key <key_id>` | Fail unless the first signing key in the bundle has this id. Get the id from your trails host through a channel other than the bundle. |
+| `--anchors <file>`    | A JSON array of `{ "block_no": number, "hash": string }` you collected yourself, for example from `ledger.sealed` webhooks.            |
+| `--json`              | Print the result as JSON with `ok`, `entries_checked`, `sealed_entries`, `unsealed_entries`, `blocks_checked` and `first_break`.       |
+
+<Warning>
+  The first signing key in a bundle is the root of trust. If you do not pass `--root-key` with an id
+  you got from outside the bundle, someone could swap the keys and the check would still pass.
+</Warning>
+
+## A failure looks like this
+
+After changing one hash in a copy of the bundle:
+
+```text
+FAILED
+  reason: entry_hash_mismatch
+  detail: The stored hash does not match the entry.
+  case entry: 4
+  workspace entry: 7
+  entry id: lgr_01M75VM02TFPGDQ34QVHF2JKPR
+```
+
+## If it fails
+
+| Result                                             | Meaning                                                  |
+| -------------------------------------------------- | -------------------------------------------------------- |
+| Exit 1, `entry_hash_mismatch`                      | An entry changed after it was written.                   |
+| Exit 1, `signature_invalid` or `key_chain_invalid` | A block or key was not signed as the bundle claims.      |
+| Exit 1, `anchor_mismatch`                          | A block hash differs from what an anchor received.       |
+| Exit 2                                             | The file is missing, not JSON or not a version 1 bundle. |
+| `bundle_malformed`                                 | The bundle is incomplete. Download it again.             |
+
+A single bundle cannot reveal that the newest entries were removed. Use anchors for that.

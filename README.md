@@ -15,6 +15,36 @@ The AI layer is not tied to one model. It talks to any OpenAI-compatible endpoin
 5. Where an outcome needs something done, such as a reversal, trails produces an action. A person approves it (or, if the business allows, it runs automatically inside strict limits) and it is delivered to the business's own system by signed webhook. A read tool then confirms the change.
 6. Every step is written to a hash-linked, signed ledger whose heads are sent outside the system, so tampering is detectable and an auditor can check a case offline.
 
+```mermaid
+flowchart LR
+  subgraph Client["The business"]
+    SYS["Its own systems<br/>(read APIs, action webhook)"]
+  end
+  subgraph Trails["trails (one Cloudflare Worker)"]
+    API["API and dashboard host"]
+    Q["Investigation queue"]
+    AGENT["Agent loop and rules"]
+    GW["Tool gateway<br/>read only, masked"]
+    LEDGER["Ledger and sealer"]
+  end
+  DB[("D1, KV, R2")]
+  MODEL["Model<br/>hosted or on-premise"]
+  OPS["Platform operator"]
+  STAFF["Workspace staff"]
+
+  SYS -- "case (API key, webhook)" --> API
+  API --> Q --> AGENT
+  AGENT --> GW -- "GET only" --> SYS
+  AGENT <--> MODEL
+  AGENT --> LEDGER
+  API <--> DB
+  LEDGER --> DB
+  STAFF -- "review and approve" --> API
+  API -- "signed action" --> SYS
+  OPS -- "tenants, health" --> API
+  LEDGER -- "block hashes" --> ANCHOR["External anchor"]
+```
+
 Rules that always apply:
 
 - Tools can only read. The model cannot trigger an action.
@@ -73,6 +103,10 @@ packages/shared/  Enums, constants and money helpers shared by both apps
 | [`docs/TASKS.md`](docs/TASKS.md)                   | Task map. Each person's tasks are in `docs/tasks/`    |
 | [`docs/DECISIONS.md`](docs/DECISIONS.md)           | Deliberate choices and deviations, with reasons       |
 
+## Product documentation
+
+The product documentation for customers lives in `apps/docs` and is built with Mintlify. It has guides and an API reference generated from `openapi.json`. Run `pnpm docs:dev` to preview it locally. After changing an API route, run `pnpm openapi:export` and `pnpm docs:sync` so the reference stays current. To publish it, connect the repository in the Mintlify dashboard and set the docs directory to `apps/docs`.
+
 ## Contributing
 
 Branches, commit messages, pull requests and formatting are in [`CONTRIBUTING.md`](CONTRIBUTING.md). Read it before your first commit.
@@ -84,8 +118,6 @@ The interface is built from one design system, documented as a gallery inside th
 - Colours, type, radius and motion live in `apps/web/app/styles/tokens.css` as CSS variables. Components use the semantic names only.
 - Type is Figtree for the interface, Geist Mono for IDs and hashes, and Nunito for the wordmark.
 - Every screen has loading, empty and error states, and every control works from the keyboard.
-
-trails is a prototype. The Access name and wordmark shown in the interface belong to Access Bank, and nothing here is an official Access Bank product.
 
 ## Requirements
 
@@ -118,6 +150,11 @@ AUTH_MODE=dev
 ADMIN_EMAILS=dev@local
 INVESTIGATE_INLINE=true
 
+ADMIN_EMAIL=admin@trails.local
+ADMIN_PASSWORD=choose-a-password
+SESSION_SECRET=any-random-text-of-at-least-32-characters
+SECRETS_MASTER_KEY=any-other-random-text-of-at-least-32-characters
+
 AI_ACTIVE_PROFILE=onprem
 AI_PROFILES='[{"name":"hosted","label":"Hosted","kind":"hosted","base_url":"https://gateway.ai.cloudflare.com/v1/<ACCOUNT_ID>/<GATEWAY_ID>/compat","model":"<provider>/<model>"},{"name":"onprem","label":"On-premise","kind":"onprem","base_url":"http://localhost:11434/v1","model":"<ollama-model>","extra_body":{"reasoning_effort":"none"},"timeout_ms":180000}]'
 
@@ -129,7 +166,6 @@ AI_KEY_ONPREM=
 
 ```bash
 VITE_ICONS_MODE=api
-VITE_MOCK=0
 ```
 
 Every variable is described in the table further down.
@@ -183,7 +219,7 @@ To onboard a client, create a workspace there and name its first admin. The cons
 
 The whole path is also written as a test, `apps/api/src/e2e.test.ts`, which you can run with `pnpm --filter api exec vitest run src/e2e.test.ts`. By hand, it goes like this:
 
-1. A platform operator creates a workspace and names its first admin (`POST /platform/tenants`). The admin signs in with their own identity.
+1. A platform operator creates a workspace and names its first admin (`POST /platform/tenants`). The response holds a one-time password. The admin signs in with their email and that password, then chooses their own.
 2. The admin turns shadow mode off (`PATCH /settings/safety`) and imports a pack (`POST /packs/payment-not-credited/import`). That creates the tools and the case type.
 3. The admin adds two webhook endpoints under Settings: one called `core_banking` that receives approved actions, and one that receives `ledger.sealed` events for anchoring.
 4. The admin creates an intake endpoint that maps the provider payload to the case fields. The provider posts a signed payload to it and a case is created.
@@ -193,17 +229,7 @@ The whole path is also written as a test, `apps/api/src/e2e.test.ts`, which you 
 8. Download the proof for the case (`GET /cases/{id}/proof`) and check it offline with `node scripts/verify-ledger.mjs bundle.json`.
 9. Change one stored value and `GET /ledger/verify` fails at that entry.
 
-### Look around without the API
-
-To explore every screen on built-in sample data, with no API or database running, set `VITE_MOCK=1` in `apps/web/.env` and start only the dashboard:
-
-```bash
-pnpm --filter web dev
-```
-
-The sign-in screen then offers five people: two admins, an analyst, a support agent and a platform operator. Each sees only the pages their role allows. Changes you make last until you reload. On the Ledger page, a button breaks the sample ledger so you can see how a failed verification looks.
-
-To start over, stop the app and run `pnpm db:reset:local`. It clears the local database, applies the migrations and seeds it again.
+To start over, stop the app and run `pnpm db:reset:local`. It clears the local database and applies the migrations.
 
 ## Environment variables
 
@@ -234,7 +260,6 @@ To start over, stop the app and run `pnpm db:reset:local`. It clears the local d
 | Name              | Required | Description                                                                                                                                  |
 | ----------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | `VITE_ICONS_MODE` | No       | `api` loads icons from the public Iconify API (local development). `offline` bundles them into the build (production and on-premise builds). |
-| `VITE_MOCK`       | No       | `1` runs the dashboard on built-in sample data with no API. Leave at `0` for real use.                                                       |
 
 ## Commands
 
@@ -251,6 +276,8 @@ To start over, stop the app and run `pnpm db:reset:local`. It clears the local d
 | `pnpm --filter web api:generate` | Regenerates the typed API client from `openapi.json`                      |
 | `pnpm --filter web icons:check`  | Confirms every icon name used in the app exists                           |
 | `pnpm --filter web icons:build`  | Builds the offline icon bundle                                            |
+| `pnpm docs:dev`                  | Previews the product documentation site (see Product documentation)       |
+| `pnpm docs:sync`                 | Copies `openapi.json` into the documentation site                         |
 | `pnpm tamper-demo`               | Changes a stored value and shows the ledger check and the anchor catch it |
 | `pnpm run deploy`                | Builds the dashboard and deploys everything (see Deploying)               |
 
@@ -282,6 +309,11 @@ It never loads demo data. That is a separate, manual step (see below).
 | `CLOUDFLARE_ACCOUNT_ID` | Your account ID. It is on the right of the Workers overview page.                                           |
 | `AI_KEY_HOSTED`         | A token that can run Workers AI models. It can be the same token as above if you gave it Workers AI access. |
 | `AI_GATEWAY_AUTH_TOKEN` | Optional. Only if you send AI traffic through an authenticated AI Gateway.                                  |
+| `SECRETS_MASTER_KEY`    | At least 32 random characters. Encrypts saved credentials and second-factor keys. Do not change it later.   |
+| `LEDGER_SIGNING_KEY`    | Signs ledger blocks. Create one with `node scripts/ledger-keygen.mjs`.                                      |
+| `SESSION_SECRET`        | At least 32 random characters. Signs the sign-in cookie.                                                    |
+| `ADMIN_EMAIL`           | The platform admin's email. Created on the first sign-in.                                                   |
+| `ADMIN_PASSWORD`        | The platform admin's first password. The admin is asked for an authenticator code after it.                 |
 
 **3. Add repository variables** (same page, Variables tab):
 

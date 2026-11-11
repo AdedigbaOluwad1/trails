@@ -1,0 +1,84 @@
+---
+title: 'Team tour'
+description: 'The roles, people table, invite dialog and per-person actions on the Team page.'
+---
+
+**Team** lists everyone who can sign in to the workspace. Admins see it.
+
+<Frame>
+  <img
+    className="block dark:hidden"
+    src="/images/admin-run/team-light.png"
+    alt="The Team page with three role cards above a table of five people."
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/admin-run/team-dark.png"
+    alt="The Team page with three role cards above a table of five people."
+  />
+</Frame>
+
+## Role cards
+
+Three cards describe what each role can do: **Admin**, **Analyst** and **Viewer**. A tick means the role can do it. A struck-through line means it cannot.
+
+<Note>
+  The cards still list **Use demo tools** for admins. That line is old wording and does not match a
+  control you can use. See [Roles and sign-in](/start/roles-and-permissions) for the real list.
+</Note>
+
+## The people table
+
+| Column           | Shows                                                                                     |
+| ---------------- | ----------------------------------------------------------------------------------------- |
+| **Person**       | Name and work email. You see a **You** tag on your own row.                               |
+| **Staff ID**     | The 4 to 8 digit staff number.                                                            |
+| **Role**         | A menu to change it. Your own row shows a label, because you cannot change your own role. |
+| **Status**       | **Active**, **Invited** or **Suspended**.                                                 |
+| **Last sign-in** | A relative time, or **Not yet**.                                                          |
+| Actions          | **Reset password** and **Suspend** or **Reinstate**. Not shown for your own row.          |
+
+## Invite staff
+
+<Frame>
+  <img
+    className="block dark:hidden"
+    src="/images/admin-run/team-invite-dialog-light.png"
+    alt="The Invite staff dialog with full name, work email, staff ID and a role selector."
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/admin-run/team-invite-dialog-dark.png"
+    alt="The Invite staff dialog with full name, work email, staff ID and a role selector."
+  />
+</Frame>
+
+The dialog asks for **Full name**, **Work email**, **Staff ID** and **Role**. After **Invite**, a second dialog shows a one-time password once. See [Manage your team](/admins/manage-your-team).
+
+## Reset password
+
+<Frame>
+  <img
+    className="block dark:hidden"
+    src="/images/admin-run/team-reset-dialog-light.png"
+    alt="The confirm dialog for resetting someone's password."
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/admin-run/team-reset-dialog-dark.png"
+    alt="The confirm dialog for resetting someone's password."
+  />
+</Frame>
+
+A confirm dialog. Confirming signs the person out everywhere and shows a new one-time password once.
+
+## States
+
+- **Loading.** Row placeholders.
+- **Empty.** **No one on the team yet.**
+- **Error.** A card with **Try again**.
+- **Not allowed.** People without `members.manage` see a message that they do not have access.
+
+## Keyboard
+
+The role menu opens with Enter or Space and moves with the arrow keys. Escape closes dialogs. The one-time password dialog keeps focus on its copy button.

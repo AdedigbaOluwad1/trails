@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../app';
+import { totpCode, totpStep } from '../auth/totp';
 import { platformOperators } from '../db/schema';
 import type { AppEnv } from '../env';
 import { createFakeKv, createFakeR2, createTestDb } from '../test/db';
@@ -17,6 +18,7 @@ const env = (extra: Partial<AppEnv> = {}) =>
     EVIDENCE: createFakeR2().bucket,
     AI_PROFILES: '[]',
     SESSION_SECRET: SECRET,
+    REQUIRE_MFA: 'false',
     ...ADMIN,
     ...extra,
   }) as unknown as AppEnv;
@@ -366,5 +368,142 @@ describe('changing and resetting passwords', () => {
     expect(
       (await login({ email: 'admin@trails.local', password: 'operator new password' })).status,
     ).toBe(200);
+  });
+});
+
+describe('second factor', () => {
+  const withMfa = () =>
+    env({
+      REQUIRE_MFA: 'true',
+      SECRETS_MASTER_KEY: 'a-master-key-that-is-at-least-32-chars-long',
+    });
+  const send = (path: string, init: RequestInit = {}) =>
+    createApp({ db }).request(`/api/v1${path}`, init, kvEnv);
+  let kvEnv: AppEnv;
+  const post = (path: string, cookie: string, body?: unknown) =>
+    send(path, {
+      method: 'POST',
+      headers: { cookie, 'content-type': 'application/json' },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  const loginMfa = (email: string, password: string) =>
+    send('/auth/login', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    });
+  const codeFor = async (secret: string, offset = 0) =>
+    totpCode(secret, totpStep(Date.now()) + offset);
+  const asJson = async <T>(res: Response) => (await res.json()) as T;
+
+  beforeEach(() => {
+    kvEnv = withMfa();
+  });
+
+  async function enrolOperator() {
+    const first = await loginMfa('admin@trails.local', ADMIN.ADMIN_PASSWORD);
+    const cookie = cookieOf(first);
+    const { secret } = await asJson<{ secret: string }>(await post('/auth/mfa/setup', cookie));
+    const done = await post('/auth/mfa/verify', cookie, { code: await codeFor(secret) });
+    return { first, cookie, secret, done };
+  }
+
+  it('holds an operator to the second factor, then opens the console for a short session', async () => {
+    const first = await loginMfa('admin@trails.local', ADMIN.ADMIN_PASSWORD);
+    expect((await asJson<{ mfa: string }>(first.clone())).mfa).toBe('enroll');
+    const cookie = cookieOf(first);
+    const maxAge = Number(/Max-Age=(\d+)/.exec(first.headers.get('set-cookie') ?? '')?.[1]);
+    expect(maxAge).toBeLessThanOrEqual(15 * 60);
+
+    const blocked = await send('/platform/tenants', { headers: { cookie } });
+    expect(blocked.status).toBe(401);
+    expect((await asJson<{ error: { code: string } }>(blocked)).error.code).toBe('mfa_required');
+    expect(await asJson(await send('/session', { headers: { cookie } }))).toMatchObject({
+      plane: 'platform',
+      mfa_verified: false,
+      mfa_enrolled: false,
+    });
+
+    const { secret } = await asJson<{ secret: string }>(await post('/auth/mfa/setup', cookie));
+    expect((await post('/auth/mfa/verify', cookie, { code: '000000' })).status).toBe(401);
+    const done = await post('/auth/mfa/verify', cookie, { code: await codeFor(secret) });
+    expect(done.status).toBe(204);
+    const open = { cookie: cookieOf(done) };
+    expect((await send('/platform/tenants', { headers: open })).status).toBe(200);
+    expect(await asJson(await send('/session', { headers: open }))).toMatchObject({
+      mfa_verified: true,
+      mfa_enrolled: true,
+    });
+  });
+
+  it('asks an enrolled operator for the code on the next sign-in and refuses a replayed one', async () => {
+    const { secret } = await enrolOperator();
+    const again = await loginMfa('admin@trails.local', ADMIN.ADMIN_PASSWORD);
+    expect((await asJson<{ mfa: string }>(again.clone())).mfa).toBe('verify');
+    const cookie = cookieOf(again);
+    expect((await send('/platform/tenants', { headers: { cookie } })).status).toBe(401);
+
+    const used = await codeFor(secret);
+    expect((await post('/auth/mfa/verify', cookie, { code: used })).status).toBe(401);
+    const next = await post('/auth/mfa/verify', cookie, { code: await codeFor(secret, 1) });
+    expect(next.status).toBe(204);
+    expect((await post('/auth/mfa/setup', cookieOf(next))).status).toBe(409);
+  });
+
+  it('locks the code check after five wrong tries', async () => {
+    const first = await loginMfa('admin@trails.local', ADMIN.ADMIN_PASSWORD);
+    const cookie = cookieOf(first);
+    const { secret } = await asJson<{ secret: string }>(await post('/auth/mfa/setup', cookie));
+    for (let i = 0; i < 5; i++) {
+      expect((await post('/auth/mfa/verify', cookie, { code: '000000' })).status).toBe(401);
+    }
+    expect((await post('/auth/mfa/verify', cookie, { code: await codeFor(secret) })).status).toBe(
+      429,
+    );
+  });
+
+  it('requires it of a workspace admin but not of an analyst', async () => {
+    const { done } = await enrolOperator();
+    const made = await asJson<{ first_admin: { one_time_password: string } }>(
+      await post('/platform/tenants', cookieOf(done), {
+        name: 'Acme Bank',
+        slug: 'acme-bank',
+        plan: 'pilot',
+        region: 'ng',
+        first_admin_email: 'ada@acme.example',
+        first_admin_name: 'Ada Obi',
+      }),
+    );
+    const otp = made.first_admin.one_time_password;
+    const first = await loginMfa('ada@acme.example', otp);
+    expect((await asJson<{ mfa: string }>(first.clone())).mfa).toBe('enroll');
+    const ada = cookieOf(first);
+    expect((await send('/team', { headers: { cookie: ada } })).status).toBe(401);
+    expect((await send('/platform/tenants', { headers: { cookie: ada } })).status).toBe(403);
+
+    const { secret } = await asJson<{ secret: string }>(await post('/auth/mfa/setup', ada));
+    const verified = await post('/auth/mfa/verify', ada, { code: await codeFor(secret) });
+    expect(verified.status).toBe(204);
+    const changed = await post('/auth/password', cookieOf(verified), {
+      current_password: otp,
+      new_password: 'a long new password',
+    });
+    expect(changed.status).toBe(204);
+    const adaOpen = cookieOf(changed);
+    expect((await send('/team', { headers: { cookie: adaOpen } })).status).toBe(200);
+
+    const invited = await asJson<{ one_time_password: string }>(
+      await post('/team', adaOpen, {
+        name: 'Tunde Bello',
+        email: 'tunde@acme.example',
+        staff_id: '555123',
+        role: 'analyst',
+      }),
+    );
+    const tunde = await loginMfa('tunde@acme.example', invited.one_time_password);
+    expect((await asJson<{ mfa: string }>(tunde.clone())).mfa).toBe('none');
+    expect(
+      await asJson(await send('/session', { headers: { cookie: cookieOf(tunde) } })),
+    ).toMatchObject({ plane: 'workspace', mfa_verified: true });
   });
 });

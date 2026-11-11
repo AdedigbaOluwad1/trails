@@ -28,6 +28,8 @@ import type {
   AdminLoginResult,
   ChangePassword,
   Error,
+  MfaCode,
+  MfaSetup,
   Session,
   WorkspaceMetrics
 } from '../model';
@@ -328,6 +330,162 @@ export const useChangePassword = <TError = ErrorType<Error>,
         TContext
       > => {
       return useMutation(getChangePasswordMutationOptions(options), queryClient);
+    }
+    export const getSetupMfaUrl = () => {
+
+
+
+
+  return `/api/v1/auth/mfa/setup`
+}
+
+/**
+ * @summary Start setting up an authenticator app
+ */
+export const setupMfa = async ( options?: Parameters<typeof apiFetch>[1]): Promise<MfaSetup> => {
+
+  return apiFetch<MfaSetup>(getSetupMfaUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getSetupMfaMutationKey = () => ['setupMfa'] as const;
+
+export const getSetupMfaMutationOptions = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setupMfa>>, TError,void, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof setupMfa>>, TError,void, TContext> => {
+
+const mutationKey = getSetupMfaMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof setupMfa>>, void> = () => {
+
+
+          return  setupMfa(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SetupMfaMutationResult = NonNullable<Awaited<ReturnType<typeof setupMfa>>>
+
+    export type SetupMfaMutationError = ErrorType<Error>
+
+
+    /** @summary Start setting up an authenticator app */
+export const useSetupMfa = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setupMfa>>, TError,void, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof setupMfa>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getSetupMfaMutationOptions(options), queryClient);
+    }
+    export const getVerifyMfaUrl = () => {
+
+
+
+
+  return `/api/v1/auth/mfa/verify`
+}
+
+/**
+ * @summary Confirm an authenticator code and finish signing in
+ */
+export const verifyMfa = async (mfaCode: MfaCode, options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return apiFetch<void>(getVerifyMfaUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(mfaCode)
+  }
+);}
+
+
+
+
+
+export const getVerifyMfaMutationKey = () => ['verifyMfa'] as const;
+
+export const getVerifyMfaMutationOptions = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyMfa>>, TError,VerifyMfaMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof verifyMfa>>, TError,VerifyMfaMutationVariables, TContext> => {
+
+const mutationKey = getVerifyMfaMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof verifyMfa>>, VerifyMfaMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  verifyMfa(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type VerifyMfaMutationResult = NonNullable<Awaited<ReturnType<typeof verifyMfa>>>
+    export type VerifyMfaMutationBody = BodyType<MfaCode>
+    export type VerifyMfaMutationError = ErrorType<Error>
+    export type VerifyMfaMutationVariables = {data: BodyType<MfaCode>}
+
+    /** @summary Confirm an authenticator code and finish signing in */
+export const useVerifyMfa = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyMfa>>, TError,VerifyMfaMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof verifyMfa>>,
+        TError,
+        VerifyMfaMutationVariables,
+        TContext
+      > => {
+      return useMutation(getVerifyMfaMutationOptions(options), queryClient);
     }
     export const getAdminLogoutUrl = () => {
 
