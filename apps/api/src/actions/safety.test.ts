@@ -5,6 +5,7 @@ const base: SafetyInput = {
   workspace: {
     status: 'active',
     shadowMode: false,
+    killSwitch: false,
     autoExecuteEnabled: true,
     dailyAmountCapMinor: 1_000_000,
     dailyActionLimit: 5,
@@ -28,6 +29,12 @@ describe('action safety', () => {
 
   it('writes the payload and sends nothing in shadow mode', () => {
     expect(run({}, { shadowMode: true }).mode).toBe('shadow');
+  });
+
+  it('holds every action for a person while the kill switch is on', () => {
+    const verdict = run({}, { killSwitch: true });
+    expect(verdict.mode).toBe('approval');
+    expect(verdict.reasons).toContain('kill_switch');
   });
 
   it('blocks a suspended workspace', () => {

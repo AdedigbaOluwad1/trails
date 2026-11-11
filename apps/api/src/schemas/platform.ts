@@ -156,3 +156,4 @@ export const operatorCaseViewSchema = z
     read_logged_at: epochMs,
   })
   .openapi('OperatorCaseView');
+    masked_fields: z.array(z.string()),

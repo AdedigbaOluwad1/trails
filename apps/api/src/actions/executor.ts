@@ -188,6 +188,14 @@ export async function approveAction(deps: ExecutorDeps, id: string, actor: strin
   if (state !== 'awaiting_approval') {
     throw new HttpError(409, 'invalid_state', `An action in ${state} cannot be approved.`);
   }
+  const { definition } = await definitionOf(deps, action);
+  if (definition.kind === 'external' && (await loadWorkspace(deps)).killSwitch) {
+    throw new HttpError(
+      409,
+      'kill_switch',
+      'The kill switch is on, so outgoing actions are held. Turn it off to send this one.',
+    );
+  }
   await transitionAction(deps, action, 'approved', actor, { reason: note });
   await execute(deps, action);
   await settleCase(deps, action.caseId);

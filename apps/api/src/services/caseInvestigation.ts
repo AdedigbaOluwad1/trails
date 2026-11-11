@@ -12,6 +12,7 @@ import type { Db } from '../db/client';
 import { newId } from '../db/ids';
 import type { Scope } from '../db/scope';
 import { getCaseById, updateCase } from '../db/repos/cases';
+import { getWorkspace } from '../db/repos/workspaces';
 import {
   getLatestInvestigationForCase,
   insertInvestigation,
@@ -37,7 +38,7 @@ export interface CaseInvestigationDeps {
 }
 
 export type CaseInvestigationOutcome =
-  | { outcome: 'skipped'; reason: 'not_found' | 'not_open' }
+  | { outcome: 'skipped'; reason: 'not_found' | 'not_open' | 'kill_switch' }
   | {
       outcome: 'resolved' | 'needs_review';
       investigationId: string;
@@ -57,6 +58,9 @@ export async function investigateCase(
   const row = await getCaseById(db, scope, caseId);
   if (!row) return { outcome: 'skipped', reason: 'not_found' };
   if (!OPEN_STATES.includes(row.state)) return { outcome: 'skipped', reason: 'not_open' };
+  if ((await getWorkspace(db, scope))?.killSwitch) {
+    return { outcome: 'skipped', reason: 'kill_switch' };
+  }
 
   await updateCase(db, scope, caseId, { state: 'investigating' }, now());
   try {

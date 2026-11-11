@@ -208,6 +208,7 @@ function http(method: string, path: string, as: string, payload?: unknown, fetch
 }
 
 const json = async (res: Response) => JSON.parse(await res.text());
+const ADMIN = '810001';
 const ANALYST = '810002';
 const SUPPORT = '810003';
 
@@ -266,6 +267,44 @@ describe('approval queue', () => {
       reason: 'Customer withdrew the claim',
     });
     expect((await json(res)).state).toBe('rejected');
+  });
+});
+
+describe('admins cannot decide', () => {
+  it('refuses an admin on approve, reject, override and reveal, and lets an analyst through', async () => {
+    open();
+    const { caseId, action } = await investigated();
+    const sent = fakeFetch();
+    expect((await http('POST', `/actions/${action.id}/approve`, ADMIN, {}, sent.fn)).status).toBe(
+      403,
+    );
+    expect(
+      (
+        await http('POST', `/actions/${action.id}/reject`, ADMIN, {
+          reason: 'An admin cannot reject this',
+        })
+      ).status,
+    ).toBe(403);
+    expect(
+      (
+        await http('POST', `/cases/${caseId}/override`, ADMIN, {
+          outcome: 'reverse_debit',
+          reason: 'An admin cannot override this',
+        })
+      ).status,
+    ).toBe(403);
+    expect(
+      (
+        await http('POST', `/cases/${caseId}/reveal`, ADMIN, {
+          field: 'customer_id',
+          reason: 'An admin cannot reveal this',
+        })
+      ).status,
+    ).toBe(403);
+    expect(sent.calls).toHaveLength(0);
+    expect((await http('POST', `/actions/${action.id}/approve`, ANALYST, {}, sent.fn)).status).toBe(
+      200,
+    );
   });
 });
 

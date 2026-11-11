@@ -50,6 +50,9 @@ describe('GET /session', () => {
     });
     expect(body.permissions).toContain('safety.manage');
     expect(body.permissions).toContain('case_types.manage');
+    expect(body.permissions).not.toContain('actions.decide');
+    expect(body.permissions).not.toContain('decisions.override');
+    expect(body.permissions).not.toContain('values.reveal');
     expect(body.permissions.some((p: string) => p.startsWith('platform.'))).toBe(false);
   });
 

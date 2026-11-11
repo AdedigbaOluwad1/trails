@@ -235,6 +235,36 @@ describe('action executor', () => {
     expect(new Set(transitions.map((e) => e.payloadHash)).size).toBe(5);
   });
 
+  it('holds an action for approval while the kill switch is on and refuses to send it', async () => {
+    open();
+    const { action } = await investigated();
+    sqlite.prepare(`update workspaces set kill_switch = 1 where id = 'ws_demo'`).run();
+    expect(await states(action.id)).toEqual(['proposed', 'awaiting_approval']);
+    const sent = fakeFetch();
+    await expect(
+      approveAction(executor(sent.fn), action.id, 'tunde@bank.example'),
+    ).rejects.toMatchObject({ status: 409, code: 'kill_switch' });
+    expect(sent.calls).toHaveLength(0);
+    expect(await states(action.id)).toEqual(['proposed', 'awaiting_approval']);
+
+    sqlite.prepare(`update workspaces set kill_switch = 0 where id = 'ws_demo'`).run();
+    await approveAction(executor(sent.fn), action.id, 'tunde@bank.example');
+    expect(sent.calls).toHaveLength(1);
+  });
+
+  it('starts no investigation while the kill switch is on and leaves the case queued', async () => {
+    open();
+    sqlite.prepare(`update workspaces set kill_switch = 1 where id = 'ws_demo'`).run();
+    const made = await createCase(
+      { db, scope: DEMO_SCOPE, now: () => NOW },
+      { caseType: 'payment-not-credited', intake, idempotencyKey: 'held-case' },
+    );
+    const m = message({ workspaceId: DEMO_SCOPE.workspaceId, caseId: made.id });
+    await handleQueue(batch(INVESTIGATION_QUEUE, m), env(), deps(script(0.96)));
+    expect((await getCaseById(db, DEMO_SCOPE, made.id))?.state).toBe('queued');
+    expect(await getLatestInvestigationForCase(db, DEMO_SCOPE, made.id)).toBeUndefined();
+  });
+
   it('refuses a second approval and a second action for the same case and key', async () => {
     open();
     const { caseId, action } = await investigated();

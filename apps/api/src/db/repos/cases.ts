@@ -21,6 +21,15 @@ export async function getCaseByIdempotencyKey(db: Db, scope: Scope, key: string)
 
 export type CasePatch = Partial<Pick<CaseRow, 'state' | 'resolvedBy' | 'resolvedAt'>>;
 
+export async function listQueuedCaseIds(db: Db, scope: Scope) {
+  const rows = await db
+    .select({ id: cases.id })
+    .from(cases)
+    .where(and(eq(cases.workspaceId, scope.workspaceId), eq(cases.state, 'queued')))
+    .orderBy(cases.createdAt);
+  return rows.map((row) => row.id);
+}
+
 export async function getCaseById(db: Db, scope: Scope, id: string) {
   const rows = await db
     .select()

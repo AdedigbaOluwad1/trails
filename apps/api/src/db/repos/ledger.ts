@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, gte, inArray } from 'drizzle-orm';
+import { and, asc, count, desc, eq, gte, inArray, sql } from 'drizzle-orm';
 import type { Db } from '../client';
 import type { Scope } from '../scope';
 import { ledgerAnchors, ledgerBlocks, ledgerEntries } from '../schema';
@@ -84,6 +84,27 @@ export async function listEntriesByKind(
       ),
     )
     .orderBy(asc(ledgerEntries.wsSeq));
+}
+
+export async function countBreakGlassReads(db: Db, scope: Scope, grantIds: string[]) {
+  const counts = new Map<string, number>();
+  if (grantIds.length === 0) return counts;
+  const rows = await db
+    .select({
+      grantId: sql<string>`json_extract(${ledgerEntries.inputJson}, '$.grant_id')`,
+      total: sql<number>`count(*)`,
+    })
+    .from(ledgerEntries)
+    .where(
+      and(
+        eq(ledgerEntries.workspaceId, scope.workspaceId),
+        eq(ledgerEntries.kind, 'break_glass_read'),
+        inArray(sql`json_extract(${ledgerEntries.inputJson}, '$.grant_id')`, grantIds),
+      ),
+    )
+    .groupBy(sql`json_extract(${ledgerEntries.inputJson}, '$.grant_id')`);
+  for (const row of rows) counts.set(row.grantId, Number(row.total));
+  return counts;
 }
 
 export async function getLastBlock(db: Db, scope: Scope) {

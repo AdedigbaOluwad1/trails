@@ -4364,9 +4364,21 @@
       "SimulationResult": {
         "type": "object",
         "properties": {
+          "considered": {
+            "type": "integer",
+            "minimum": 0
+          },
           "compared": {
             "type": "integer",
             "minimum": 0
+          },
+          "skipped": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "limit": {
+            "type": "integer",
+            "exclusiveMinimum": 0
           },
           "flipped": {
             "type": "integer",
@@ -4413,7 +4425,10 @@
           }
         },
         "required": [
+          "considered",
           "compared",
+          "skipped",
+          "limit",
           "flipped",
           "to_auto_resolve",
           "to_needs_review",

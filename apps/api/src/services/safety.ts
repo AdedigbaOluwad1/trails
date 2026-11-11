@@ -3,6 +3,7 @@ import { runAtomically } from '../db/batch';
 import type { Db } from '../db/client';
 import { newId } from '../db/ids';
 import type { Scope } from '../db/scope';
+import { listQueuedCaseIds } from '../db/repos/cases';
 import { countActiveAdmins } from '../db/repos/staff';
 import {
   getSafetyProposal,
@@ -24,6 +25,7 @@ export interface SafetyDeps {
   db: Db;
   scope: Scope;
   actor: string;
+  enqueue?: (caseId: string) => Promise<void>;
   now?: () => number;
 }
 
@@ -108,7 +110,19 @@ export async function updateSafetySettings(
       { now: deps.now },
     );
   }
+  if (before.killSwitch && body.kill_switch === false) await resumeQueuedCases(deps);
   return getSafetySettings(db, scope);
+}
+
+async function resumeQueuedCases(deps: SafetyDeps) {
+  if (!deps.enqueue) return;
+  for (const id of await listQueuedCaseIds(deps.db, deps.scope)) {
+    try {
+      await deps.enqueue(id);
+    } catch {
+      console.error(JSON.stringify({ level: 'error', msg: 'enqueue_case_failed', case_id: id }));
+    }
+  }
 }
 
 async function applyProposal(

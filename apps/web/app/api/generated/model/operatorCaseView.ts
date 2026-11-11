@@ -11,6 +11,7 @@ export interface OperatorCaseView {
   case_id: string;
   state: string;
   intake: OperatorCaseViewIntake;
+  masked_fields: string[];
   /** @minimum 0 */
   read_logged_at: number;
 }
