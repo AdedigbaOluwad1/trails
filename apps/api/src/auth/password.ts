@@ -41,3 +41,11 @@ export async function verifyPassword(password: string, stored: string | null | u
   const derived = await derive(password, fromHex(salt), Number(iterations));
   return timingSafeEqual(derived, fromHex(hash));
 }
+
+const PASSWORD_ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789';
+
+export function generateOneTimePassword() {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  const chars = Array.from(bytes, (byte) => PASSWORD_ALPHABET[byte % PASSWORD_ALPHABET.length]);
+  return [0, 4, 8, 12].map((start) => chars.slice(start, start + 4).join('')).join('-');
+}

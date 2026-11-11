@@ -20,7 +20,7 @@ import { useTheme } from '~/lib/theme';
 import { TYPE_ICONS, TYPE_LABELS } from '~/lib/labels';
 import { formatNaira } from '@trails/shared';
 import { shortId } from '~/lib/format';
-import { getSession } from '~/api/generated/session/session';
+import { adminLogout, getSession } from '~/api/generated/session/session';
 import { useListApprovals } from '~/api/generated/approvals/approvals';
 import {
   keys,
@@ -31,7 +31,13 @@ import {
   useTestProfile,
 } from '~/api/hooks';
 import { queryClient } from '~/lib/query-client';
-import { ACCESS_LOGOUT_URL, clearDevUser, getDevUser } from '~/lib/session';
+import {
+  ACCESS_LOGOUT_URL,
+  clearDevUser,
+  getDevUser,
+  hasAdminSession,
+  markAdminSession,
+} from '~/lib/session';
 import { usePermissions } from '~/lib/use-permissions';
 import { allowedAt, entryForPath, navFor } from '~/lib/nav';
 import { Forbidden } from '~/components/forbidden';
@@ -45,7 +51,7 @@ export function noticeFor(error: ApiError) {
 }
 
 export async function clientLoader() {
-  if (import.meta.env.DEV && !getDevUser()) return redirect(paths.login);
+  if (import.meta.env.DEV && !getDevUser() && !hasAdminSession()) return redirect(paths.login);
   try {
     const session = await queryClient.fetchQuery({
       queryKey: keys.session,
@@ -56,6 +62,7 @@ export async function clientLoader() {
   } catch (error) {
     if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
       clearDevUser();
+      markAdminSession(false);
       queryClient.clear();
       return redirect(`${paths.login}?notice=${noticeFor(error)}`);
     }
@@ -122,14 +129,21 @@ export default function Shell() {
     const error = session.error;
     if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
       clearDevUser();
+      markAdminSession(false);
       client.clear();
       navigate(`${paths.login}?notice=${noticeFor(error)}`, { replace: true });
     }
   }, [session.error, client, navigate]);
 
   const handleSignOut = useCallback(() => {
+    const password = hasAdminSession();
     clearDevUser();
+    markAdminSession(false);
     client.clear();
+    if (password) {
+      void adminLogout().finally(() => navigate(paths.login));
+      return;
+    }
     if (import.meta.env.DEV) {
       toast('You are signed out.');
       navigate(paths.login);

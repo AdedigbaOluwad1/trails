@@ -8,6 +8,7 @@ const SECRET = 'a-session-secret-that-is-long-enough-123';
 const ADMIN = { ADMIN_EMAIL: 'Admin@Trails.Local', ADMIN_PASSWORD: 'correct horse battery' };
 
 let db: ReturnType<typeof createTestDb>['db'];
+let sqlite: ReturnType<typeof createTestDb>['sqlite'];
 
 const env = (extra: Partial<AppEnv> = {}) =>
   ({
@@ -30,7 +31,7 @@ const login = (body: unknown, e: AppEnv = env()) =>
 const cookieOf = (res: Response) => (res.headers.get('set-cookie') ?? '').split(';')[0] ?? '';
 
 beforeEach(() => {
-  ({ db } = createTestDb());
+  ({ db, sqlite } = createTestDb());
 });
 
 describe('POST /auth/login', () => {
@@ -96,5 +97,107 @@ describe('POST /auth/login', () => {
       createApp({ db }).request('/api/v1/platform/tenants', { headers }, env());
     expect((await open({ cookie: forged })).status).toBe(401);
     expect((await open({})).status).toBe(401);
+  });
+});
+
+const sqliteHash = (email: string) =>
+  (
+    sqlite.prepare('select password_hash as h from staff where email = ?').get(email) as {
+      h: string;
+    }
+  ).h;
+
+describe('tenant admins and invited staff', () => {
+  const send = (path: string, init: RequestInit, e: AppEnv = env()) =>
+    createApp({ db }).request(`/api/v1${path}`, init, e);
+
+  async function operatorCookie() {
+    const res = await login({ email: 'admin@trails.local', password: ADMIN.ADMIN_PASSWORD });
+    return cookieOf(res);
+  }
+
+  async function createTenant(cookie: string) {
+    const res = await send('/platform/tenants', {
+      method: 'POST',
+      headers: { cookie, 'content-type': 'application/json' },
+      body: JSON.stringify({
+        name: 'Acme Bank',
+        slug: 'acme-bank',
+        plan: 'pilot',
+        region: 'ng',
+        first_admin_email: 'Ada@Acme.Example',
+        first_admin_name: 'Ada Obi',
+      }),
+    });
+    expect(res.status).toBe(201);
+    return (await res.json()) as {
+      id: string;
+      first_admin: { email: string; staff_id: string; one_time_password: string };
+    };
+  }
+
+  it('gives the first admin a one-time password that signs them into their workspace only', async () => {
+    const tenant = await createTenant(await operatorCookie());
+    expect(tenant.first_admin.email).toBe('ada@acme.example');
+    expect(tenant.first_admin.one_time_password).toMatch(/^[a-z2-9]{4}(-[a-z2-9]{4}){3}$/);
+
+    const res = await login({
+      email: 'ada@acme.example',
+      password: tenant.first_admin.one_time_password,
+    });
+    expect(res.status).toBe(200);
+    const headers = { cookie: cookieOf(res) };
+
+    const session = await send('/session', { headers });
+    expect(await session.json()).toMatchObject({
+      plane: 'workspace',
+      user: { email: 'ada@acme.example', role: 'admin' },
+      workspace: { id: tenant.id },
+    });
+    expect((await send('/platform/tenants', { headers })).status).toBe(403);
+    expect((await send('/team', { headers })).status).toBe(200);
+  });
+
+  it('does not store the one-time password and rejects a wrong one', async () => {
+    const tenant = await createTenant(await operatorCookie());
+    const stored = sqliteHash(tenant.first_admin.email);
+    expect(stored).not.toContain(tenant.first_admin.one_time_password);
+    const bad = await login({ email: 'ada@acme.example', password: 'nope-nope-nope-nope' });
+    expect(bad.status).toBe(401);
+  });
+
+  it('lets an admin invite someone with their own one-time password, and stops a suspended member', async () => {
+    const tenant = await createTenant(await operatorCookie());
+    const adminLogin = await login({
+      email: 'ada@acme.example',
+      password: tenant.first_admin.one_time_password,
+    });
+    const cookie = cookieOf(adminLogin);
+    const invited = await send('/team', {
+      method: 'POST',
+      headers: { cookie, 'content-type': 'application/json' },
+      body: JSON.stringify({
+        name: 'Tunde Bello',
+        email: 'tunde@acme.example',
+        staff_id: '555123',
+        role: 'analyst',
+      }),
+    });
+    expect(invited.status).toBe(201);
+    const member = (await invited.json()) as { id: string; one_time_password: string };
+    expect(member.one_time_password).toBeTruthy();
+
+    const own = await login({ email: 'tunde@acme.example', password: member.one_time_password });
+    expect(own.status).toBe(200);
+    const roster = await send('/team', { headers: { cookie: cookieOf(own) } });
+    expect(roster.status).toBe(403);
+
+    await send(`/team/${member.id}`, {
+      method: 'PATCH',
+      headers: { cookie, 'content-type': 'application/json' },
+      body: JSON.stringify({ status: 'suspended' }),
+    });
+    const again = await login({ email: 'tunde@acme.example', password: member.one_time_password });
+    expect(again.status).toBe(401);
   });
 });

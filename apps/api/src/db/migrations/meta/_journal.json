@@ -85,6 +85,13 @@
       "when": 1794380200000,
       "tag": "0011_remove_demo_workspace",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1794380300000,
+      "tag": "0012_staff_password",
+      "breakpoints": true
     }
   ]
 }

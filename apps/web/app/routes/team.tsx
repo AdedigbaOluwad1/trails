@@ -17,6 +17,7 @@ import { ErrorCard } from '~/components/ui/error-card';
 import { Field, Input } from '~/components/ui/field';
 import { PageHeader } from '~/components/ui/page-header';
 import { RelativeTime } from '~/components/ui/relative-time';
+import { OneTimePasswordDialog, type IssuedPassword } from '~/components/one-time-password-dialog';
 import { RolePill } from '~/components/ui/role-pill';
 import { SegmentedControl } from '~/components/ui/segmented-control';
 import { Select } from '~/components/ui/select';
@@ -112,9 +113,11 @@ function RoleGuide() {
 function InviteDialog({
   open,
   onOpenChange,
+  onInvited,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onInvited: (issued: IssuedPassword) => void;
 }) {
   const invite = useInviteStaff();
   const [form, setForm] = useState({
@@ -137,9 +140,13 @@ function InviteDialog({
     setError(null);
     invite.mutate(form, {
       onSuccess: (member) => {
-        toast.success(
-          `${member.name} is invited. They can sign in with staff ID ${member.staff_id}.`,
-        );
+        toast.success(`${member.name} is invited.`);
+        onInvited({
+          title: `${member.name} is invited`,
+          name: member.name,
+          email: member.email,
+          password: member.one_time_password,
+        });
         close(false);
       },
       onError: (caught) => setError(errorText(caught)),
@@ -151,7 +158,7 @@ function InviteDialog({
       open={open}
       onOpenChange={close}
       title="Invite staff"
-      description="They can sign in with their staff ID and token as soon as you add them."
+      description="You get a one-time password for them to sign in with."
       actions={
         <>
           <Button variant="ghost" onClick={() => close(false)} disabled={invite.isPending}>
@@ -240,6 +247,7 @@ export default function Team() {
   const changeRole = useChangeRole();
   const changeStatus = useChangeStatus();
   const [inviting, setInviting] = useState(false);
+  const [issued, setIssued] = useState<IssuedPassword | null>(null);
   const [suspending, setSuspending] = useState<StaffMember | null>(null);
 
   if (permissions.ready && !allowed) {
@@ -415,7 +423,8 @@ export default function Team() {
         )}
       </div>
 
-      <InviteDialog open={inviting} onOpenChange={setInviting} />
+      <InviteDialog open={inviting} onOpenChange={setInviting} onInvited={setIssued} />
+      <OneTimePasswordDialog issued={issued} onClose={() => setIssued(null)} />
 
       <Dialog
         open={suspending !== null}

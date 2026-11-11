@@ -49,7 +49,7 @@ export async function clientLoader({
   if (hasAdminSession() && !notice) {
     try {
       const current = await getSession();
-      if (current.plane === 'platform') return redirect(paths.platform);
+      return redirect(current.plane === 'platform' ? paths.platform : destination);
     } catch {
       markAdminSession(false);
     }
@@ -97,7 +97,7 @@ export default function Login() {
   const [staffId, setStaffId] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [view, setView] = useState<'staff' | 'admin'>('staff');
+  const [view, setView] = useState<'staff' | 'password'>('staff');
   const [adminEmail, setAdminEmail] = useState('');
   const [adminPassword, setAdminPassword] = useState('');
 
@@ -113,7 +113,8 @@ export default function Login() {
       await adminLogin({ email: adminEmail.trim(), password: adminPassword });
       markAdminSession(true);
       queryClient.clear();
-      navigate(paths.platform);
+      const current = await getSession();
+      navigate(current.plane === 'platform' ? paths.platform : paths.dashboard);
     } catch (caught) {
       setError(
         caught instanceof ApiError && caught.code !== 'internal_error'
@@ -200,10 +201,12 @@ export default function Login() {
 
           <div className="flex flex-col gap-6">
             <div className="flex flex-col gap-1">
-              <h1 className="text-h1">{view === 'admin' ? 'Admin sign in' : 'Sign in'}</h1>
+              <h1 className="text-h1">
+                {view === 'password' ? 'Sign in with a password' : 'Sign in'}
+              </h1>
               <p className="text-body text-text-2">
-                {view === 'admin'
-                  ? 'For platform administrators. Use the email and password set for this deployment.'
+                {view === 'password'
+                  ? 'Use your work email and the password you were given.'
                   : import.meta.env.DEV
                     ? 'Use your staff ID to sign in.'
                     : 'You sign in through your bank single sign-on. We then check your access here.'}
@@ -213,7 +216,7 @@ export default function Login() {
             {notice && !error ? <Banner variant="warning">{notice}</Banner> : null}
             {error ? <Banner variant="danger">{error}</Banner> : null}
 
-            {view === 'admin' ? (
+            {view === 'password' ? (
               <form
                 className="flex flex-col gap-5"
                 onSubmit={(event) => {
@@ -320,27 +323,13 @@ export default function Login() {
             className="self-start"
             onClick={() => {
               setError(null);
-              setView(view === 'admin' ? 'staff' : 'admin');
+              setView(view === 'password' ? 'staff' : 'password');
             }}
           >
-            {view === 'admin' ? 'Back to staff sign in' : 'Platform admin? Sign in with a password'}
+            {view === 'password'
+              ? 'Back to staff sign in'
+              : 'Have a password? Sign in with your email'}
           </Button>
-
-          {view === 'staff' && import.meta.env.DEV && import.meta.env.VITE_MOCK !== '1' ? (
-            <div className="rounded-lg border border-dashed border-border-strong p-4 text-small text-text-2">
-              <p className="mb-1 text-caption text-text-3">Local development only</p>
-              <p>
-                Staff IDs in the seeded team: <span className="font-mono text-text">100001</span>{' '}
-                dev admin, <span className="font-mono text-text">100482</span> admin,{' '}
-                <span className="font-mono text-text">100731</span> analyst,{' '}
-                <span className="font-mono text-text">100905</span> viewer,{' '}
-                <span className="font-mono text-text">100346</span> invited (activates on first
-                sign-in), <span className="font-mono text-text">100288</span> suspended. Run{' '}
-                <span className="font-mono text-text">pnpm db:reset:local</span> if they are
-                missing.
-              </p>
-            </div>
-          ) : null}
 
           <p className="text-caption text-text-3">
             Need access? Ask your administrator. Activity is logged.

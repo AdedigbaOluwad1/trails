@@ -125,7 +125,10 @@ export const createAuth = (options: AuthOptions = {}) =>
       }
     }
 
-    c.set('user', await resolveStaff(c.get('db'), identity, mode, c.env.ADMIN_EMAILS, now));
+    c.set(
+      'user',
+      await resolveStaff(c.get('db'), identity, cookie ? 'access' : mode, c.env.ADMIN_EMAILS, now),
+    );
     await next();
   });
 

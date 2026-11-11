@@ -77,6 +77,16 @@ export const tenantPageSchema = z
   })
   .openapi('TenantPage');
 
+export const createdTenantSchema = tenantSchema
+  .extend({
+    first_admin: z.object({
+      email: z.string(),
+      staff_id: z.string(),
+      one_time_password: z.string(),
+    }),
+  })
+  .openapi('CreatedTenant');
+
 export const createTenantBodySchema = z
   .object({
     name: z.string().trim().min(2).max(100),

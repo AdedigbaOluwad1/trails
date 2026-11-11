@@ -2088,6 +2088,24 @@
           "last_sign_in_at"
         ]
       },
+      "InvitedStaff": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/StaffMember"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "one_time_password": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "one_time_password"
+            ]
+          }
+        ]
+      },
       "InviteStaff": {
         "type": "object",
         "properties": {
@@ -7106,6 +7124,40 @@
           "below_threshold"
         ]
       },
+      "CreatedTenant": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Tenant"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "first_admin": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string"
+                  },
+                  "staff_id": {
+                    "type": "string"
+                  },
+                  "one_time_password": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "email",
+                  "staff_id",
+                  "one_time_password"
+                ]
+              }
+            },
+            "required": [
+              "first_admin"
+            ]
+          }
+        ]
+      },
       "CreateTenantBody": {
         "type": "object",
         "properties": {
@@ -7593,7 +7645,7 @@
         "tags": [
           "Session"
         ],
-        "summary": "Sign in as a platform admin with an email and password",
+        "summary": "Sign in with an email and password",
         "requestBody": {
           "required": true,
           "content": {
@@ -9243,11 +9295,11 @@
         },
         "responses": {
           "201": {
-            "description": "The invited person",
+            "description": "The invited person and their one-time password, shown once",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StaffMember"
+                  "$ref": "#/components/schemas/InvitedStaff"
                 }
               }
             }
@@ -13810,7 +13862,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Tenant"
+                  "$ref": "#/components/schemas/CreatedTenant"
                 }
               }
             }

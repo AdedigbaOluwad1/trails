@@ -15,6 +15,7 @@ import { ReasonDialog } from '~/components/ui/reason-dialog';
 import { Banner } from '~/components/ui/banner';
 import { Button } from '~/components/ui/button';
 import { Dialog } from '~/components/ui/dialog';
+import { OneTimePasswordDialog, type IssuedPassword } from '~/components/one-time-password-dialog';
 import { EmptyState } from '~/components/ui/empty-state';
 import { ErrorCard } from '~/components/ui/error-card';
 import { Field, Input } from '~/components/ui/field';
@@ -39,7 +40,15 @@ function messageOf(error: unknown, fallback: string) {
   return error instanceof ApiError ? error.message : fallback;
 }
 
-function OnboardDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+function OnboardDialog({
+  open,
+  onClose,
+  onCreated,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onCreated: (issued: IssuedPassword) => void;
+}) {
   const client = useQueryClient();
   const create = useCreateTenant();
   const [form, setForm] = useState<TenantForm>(EMPTY_TENANT_FORM);
@@ -71,9 +80,15 @@ function OnboardDialog({ open, onClose }: { open: boolean; onClose: () => void }
         },
       },
       {
-        onSuccess: () => {
+        onSuccess: (tenant) => {
           void client.invalidateQueries({ queryKey: getListTenantsQueryKey() });
-          toast.success('Workspace created. The first admin has been invited.');
+          toast.success('Workspace created.');
+          onCreated({
+            title: `${tenant.name} is ready`,
+            name: form.adminName.trim(),
+            email: tenant.first_admin.email,
+            password: tenant.first_admin.one_time_password,
+          });
           close();
         },
         onError: (c) => setServerError(messageOf(c, 'The workspace could not be created.')),
@@ -88,7 +103,7 @@ function OnboardDialog({ open, onClose }: { open: boolean; onClose: () => void }
         if (!next) close();
       }}
       title="Onboard a workspace"
-      description="The first admin sets their own credentials. You never see them."
+      description="You get a one-time password for the first admin to sign in with."
       size="lg"
       actions={
         <>
@@ -220,6 +235,7 @@ export default function PlatformTenants() {
   const suspend = useSuspendTenant();
   const restore = useRestoreTenant();
   const [onboarding, setOnboarding] = useState(false);
+  const [issued, setIssued] = useState<IssuedPassword | null>(null);
   const [suspending, setSuspending] = useState<Tenant | null>(null);
   const [error, setError] = useState<string | null>(null);
   const refresh = () => void client.invalidateQueries({ queryKey: getListTenantsQueryKey() });
@@ -377,7 +393,8 @@ export default function PlatformTenants() {
         </div>
       )}
 
-      <OnboardDialog open={onboarding} onClose={() => setOnboarding(false)} />
+      <OnboardDialog open={onboarding} onClose={() => setOnboarding(false)} onCreated={setIssued} />
+      <OneTimePasswordDialog issued={issued} onClose={() => setIssued(null)} />
       <ReasonDialog
         open={suspending !== null}
         title={`Suspend ${suspending?.name ?? ''}?`}

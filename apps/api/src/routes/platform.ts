@@ -6,6 +6,7 @@ import { requirePlatformPermission, platformGuard } from '../middleware/planes';
 import { sessionSchema } from '../schemas/access';
 import {
   createTenantBodySchema,
+  createdTenantSchema,
   operatorCaseViewSchema,
   platformHealthSchema,
   platformMetricsQuerySchema,
@@ -109,7 +110,7 @@ const createRoute = define({
   permission: 'platform.tenants.manage',
   middleware: [requirePlatformPermission('platform.tenants.manage')],
   body: createTenantBodySchema,
-  ok: tenantSchema,
+  ok: createdTenantSchema,
   status: 201,
   errors: [409],
 });

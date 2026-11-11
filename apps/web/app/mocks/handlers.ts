@@ -1088,7 +1088,7 @@ const routes: Route[] = [
         last_sign_in_at: null,
       };
       store.team.push(member);
-      return member;
+      return { ...member, one_time_password: 'mock-pass-word-0000' };
     },
   },
   {
@@ -1166,7 +1166,14 @@ const routes: Route[] = [
         member_count: 1,
       };
       store.tenants.unshift(t);
-      return t;
+      return {
+        ...t,
+        first_admin: {
+          email: String(body.first_admin_email).toLowerCase(),
+          staff_id: String(100000 + store.counter),
+          one_time_password: 'mock-pass-word-0000',
+        },
+      };
     },
   },
   {

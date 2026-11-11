@@ -3,6 +3,7 @@ import type { Db } from '../db/client';
 import { platformOperators } from '../db/schema';
 import { hashPassword, verifyPassword } from '../auth/password';
 import { issueSession } from '../auth/adminSession';
+import { findStaffByEmailAcrossWorkspaces } from '../db/repos/staff';
 import { HttpError } from '../errors';
 
 export interface AdminLoginEnv {
@@ -64,10 +65,13 @@ export async function adminLogin(
   await seedAdmin(db, env, now);
   const email = credentials.email.trim().toLowerCase();
   const operator = await operatorByEmail(db, email);
-  const matches = await verifyPassword(credentials.password, operator?.passwordHash ?? DUMMY_HASH);
-  if (!operator || operator.status !== 'active' || !operator.passwordHash || !matches) {
+  const member = operator ? undefined : await findStaffByEmailAcrossWorkspaces(db, email);
+  const account = operator ?? member;
+  const matches = await verifyPassword(credentials.password, account?.passwordHash ?? DUMMY_HASH);
+  const active = operator ? operator.status === 'active' : member?.status !== 'suspended';
+  if (!account || !active || !account.passwordHash || !matches) {
     throw new HttpError(401, 'invalid_credentials', 'Email or password is wrong.');
   }
   const session = await issueSession(env.SESSION_SECRET, email, now);
-  return { ...session, name: operator.name, email };
+  return { ...session, name: account.name, email };
 }

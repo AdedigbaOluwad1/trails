@@ -59,6 +59,7 @@ async function bootstrapAdmin(db: Db, email: string, now: number): Promise<Staff
       role: 'admin',
       status: 'active',
       invitedBy: null,
+      passwordHash: null,
       createdAt: now,
       lastSignInAt: now,
     };

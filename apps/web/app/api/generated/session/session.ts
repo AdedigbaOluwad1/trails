@@ -167,7 +167,7 @@ export const getAdminLoginUrl = () => {
 }
 
 /**
- * @summary Sign in as a platform admin with an email and password
+ * @summary Sign in with an email and password
  */
 export const adminLogin = async (adminLoginBody: AdminLogin, options?: Parameters<typeof apiFetch>[1]): Promise<AdminLoginResult> => {
 
@@ -232,7 +232,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type AdminLoginMutationError = ErrorType<Error>
     export type AdminLoginMutationVariables = {data: BodyType<AdminLogin>}
 
-    /** @summary Sign in as a platform admin with an email and password */
+    /** @summary Sign in with an email and password */
 export const useAdminLogin = <TError = ErrorType<Error>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminLogin>>, TError,AdminLoginMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<

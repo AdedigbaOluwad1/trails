@@ -175,7 +175,9 @@ pnpm dev
 - Dashboard: http://localhost:5173
 - API: http://localhost:8787/api/v1 (health check at `/api/v1/health`)
 
-Open the dashboard, choose **Platform admin? Sign in with a password**, and use `ADMIN_EMAIL` and `ADMIN_PASSWORD`. That opens the platform console at `/platform`, where you create tenants and name their first admins.
+Open the dashboard, choose **Have a password? Sign in with your email**, and use `ADMIN_EMAIL` and `ADMIN_PASSWORD`. That opens the platform console at `/platform`.
+
+To onboard a client, create a workspace there and name its first admin. The console shows that admin's one-time password once. They sign in with their email and that password, then invite their own team from **Team**, which shows each person's one-time password the same way.
 
 ### Walkthrough: from a new tenant to a proof
 

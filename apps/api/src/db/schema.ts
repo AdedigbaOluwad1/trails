@@ -274,6 +274,7 @@ export const staff = sqliteTable(
     role: text('role', { enum: STAFF_ROLES }).notNull(),
     status: text('status', { enum: STAFF_STATUSES }).notNull(),
     invitedBy: text('invited_by'),
+    passwordHash: text('password_hash'),
     createdAt: integer('created_at').notNull(),
     lastSignInAt: integer('last_sign_in_at'),
   },

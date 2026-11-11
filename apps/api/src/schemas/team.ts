@@ -16,6 +16,10 @@ export const staffMemberSchema = z
   })
   .openapi('StaffMember');
 
+export const invitedStaffSchema = staffMemberSchema
+  .extend({ one_time_password: z.string() })
+  .openapi('InvitedStaff');
+
 export const inviteStaffBodySchema = z
   .object({
     name: z.string().trim().min(2, 'Enter the person’s full name.').max(100),

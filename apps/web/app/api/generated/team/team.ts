@@ -26,6 +26,7 @@ import type {
 import type {
   Error,
   InviteStaff,
+  InvitedStaff,
   StaffMember,
   UpdateStaff
 } from '../model';
@@ -168,7 +169,7 @@ export const getPostApiV1TeamUrl = () => {
 /**
  * @summary Invite someone to the team
  */
-export const postApiV1Team = async (inviteStaff: InviteStaff, options?: Parameters<typeof apiFetch>[1]): Promise<StaffMember> => {
+export const postApiV1Team = async (inviteStaff: InviteStaff, options?: Parameters<typeof apiFetch>[1]): Promise<InvitedStaff> => {
 
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
@@ -184,7 +185,7 @@ export const postApiV1Team = async (inviteStaff: InviteStaff, options?: Paramete
     }
     return headers;
   };
-return apiFetch<StaffMember>(getPostApiV1TeamUrl(),
+return apiFetch<InvitedStaff>(getPostApiV1TeamUrl(),
   {
     ...options,
     method: 'POST',

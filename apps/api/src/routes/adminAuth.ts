@@ -18,7 +18,7 @@ const login = createRoute({
   path: '/auth/login',
   operationId: 'adminLogin',
   tags: ['Session'],
-  summary: 'Sign in as a platform admin with an email and password',
+  summary: 'Sign in with an email and password',
   request: { body: { content: { 'application/json': { schema: loginBody } }, required: true } },
   responses: {
     200: {

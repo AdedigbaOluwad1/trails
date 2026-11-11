@@ -969,3 +969,9 @@ Pure functions in `apps/api/src/ledger`. No new dependency: SHA-256 and Ed25519 
 - A successful login sets an HttpOnly, SameSite=Lax cookie signed with `SESSION_SECRET` (HMAC-SHA256, 12 hours). The cookie wins over the dev header and Access, and counts as the second factor, since the password is the factor.
 - Wrong email and wrong password give the same 401, and a dummy hash is checked for unknown emails so the timing matches.
 - The cookie only ever names a platform operator, so it opens `/platform` and the session, never a tenant's cases.
+
+## D-111 Password sign-in for tenant staff
+
+- `POST /auth/login` now looks up platform operators first, then staff, by email. Staff passwords are PBKDF2 hashes in `staff.password_hash`. The cookie names an email only; the middleware resolves it to a platform operator on `/platform` routes and to a staff member everywhere else, so one plane can never use the other's routes.
+- Creating a tenant (`POST /platform/tenants`) and inviting staff (`POST /team`) each generate a one-time password, return it once in the response, and store only the hash. The console shows it in a dialog. There is no way to read it again.
+- Not built yet: changing your own password, resetting a lost one, and forcing a change on first sign-in. Until then an admin who loses a password has to be removed and invited again.

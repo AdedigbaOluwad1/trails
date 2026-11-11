@@ -1,4 +1,5 @@
 import { ID_PREFIXES } from '@trails/shared';
+import { generateOneTimePassword, hashPassword } from '../auth/password';
 import { runAtomically } from '../db/batch';
 import type { Db } from '../db/client';
 import { isUniqueViolation } from '../db/errors';
@@ -134,6 +135,8 @@ export async function createTenant(deps: TenantDeps, input: CreateTenantInput) {
   const workspaceId = newId(ID_PREFIXES.workspace, now);
   const staffRowId = newId(ID_PREFIXES.staff, now);
   const tokenHash = await sha256Hex(randomToken());
+  const oneTimePassword = generateOneTimePassword();
+  const passwordHash = await hashPassword(oneTimePassword);
   try {
     await runAtomically(deps.db, [
       workspaceInsert(deps.db, {
@@ -153,6 +156,7 @@ export async function createTenant(deps: TenantDeps, input: CreateTenantInput) {
         role: 'admin',
         status: 'invited',
         invitedBy: deps.operatorEmail,
+        passwordHash,
         createdAt: now,
         lastSignInAt: null,
       }),
@@ -172,7 +176,10 @@ export async function createTenant(deps: TenantDeps, input: CreateTenantInput) {
     }
     throw error;
   }
-  return getTenant(deps.db, workspaceId);
+  return {
+    ...(await getTenant(deps.db, workspaceId)),
+    first_admin: { email, staff_id: staffId, one_time_password: oneTimePassword },
+  };
 }
 
 async function transition(

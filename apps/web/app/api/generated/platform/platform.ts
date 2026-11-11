@@ -25,6 +25,7 @@ import type {
 
 import type {
   CreateTenantBody,
+  CreatedTenant,
   Error,
   GetPlatformMetricsParams,
   ListTenantsParams,
@@ -663,7 +664,7 @@ export const getCreateTenantUrl = () => {
  * Requires platform.tenants.manage.
  * @summary Create a workspace and invite its first admin
  */
-export const createTenant = async (createTenantBody: CreateTenantBody, options?: Parameters<typeof apiFetch>[1]): Promise<Tenant> => {
+export const createTenant = async (createTenantBody: CreateTenantBody, options?: Parameters<typeof apiFetch>[1]): Promise<CreatedTenant> => {
 
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
@@ -679,7 +680,7 @@ export const createTenant = async (createTenantBody: CreateTenantBody, options?:
     }
     return headers;
   };
-return apiFetch<Tenant>(getCreateTenantUrl(),
+return apiFetch<CreatedTenant>(getCreateTenantUrl(),
   {
     ...options,
     method: 'POST',

@@ -3,6 +3,7 @@ import { COMMON_ERRORS, errorResponse } from '../errors';
 import { requirePermission } from '../middleware/auth';
 import {
   inviteStaffBodySchema,
+  invitedStaffSchema,
   staffIdParam,
   staffMemberSchema,
   updateStaffBodySchema,
@@ -42,8 +43,8 @@ const inviteRoute = createRoute({
   },
   responses: {
     201: {
-      description: 'The invited person',
-      content: { 'application/json': { schema: staffMemberSchema } },
+      description: 'The invited person and their one-time password, shown once',
+      content: { 'application/json': { schema: invitedStaffSchema } },
     },
     400: COMMON_ERRORS[400],
     409: errorResponse('That email or staff ID is already in use'),
