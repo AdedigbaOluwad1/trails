@@ -274,7 +274,34 @@ export const failedWithdrawalCaseType = {
     { key: 'manual_review', label: 'Manual review', auto_eligible: false },
   ],
   fallback_outcome: 'manual_review',
-  actions: [],
+  actions: [
+    {
+      key: 'post_reversal',
+      kind: 'external',
+      on_outcome: 'reverse_debit',
+      description: 'Return the money through the core banking system.',
+      delivery: { type: 'webhook', endpoint: 'core_banking' },
+      params: {
+        transaction_id: { from: 'case.transaction_id' },
+        amount_minor: { from: 'case.amount_minor' },
+        reference: { from: 'action.id' },
+      },
+      requires_approval: true,
+    },
+    {
+      key: 'post_refund',
+      kind: 'external',
+      on_outcome: 'refund_duplicate',
+      description: 'Return the money through the core banking system.',
+      delivery: { type: 'webhook', endpoint: 'core_banking' },
+      params: {
+        transaction_id: { from: 'case.transaction_id' },
+        amount_minor: { from: 'case.amount_minor' },
+        reference: { from: 'action.id' },
+      },
+      requires_approval: true,
+    },
+  ],
   rules: [
     {
       id: 'fraud_flag',

@@ -21,6 +21,7 @@ import {
 } from '../db/repos/investigations';
 import { listSteps } from '../db/repos/steps';
 import type { LLMProvider } from '../ai/provider';
+import { proposeActions } from '../actions/executor';
 import { pinCaseTypeForInvestigation } from './caseTypes';
 
 export interface CaseInvestigationDeps {
@@ -118,6 +119,30 @@ export async function investigateCase(
       evidenceValid: evidence.valid,
       finishedAt: now(),
     });
+
+    if (pinned.definition.actions.some((a) => a.on_outcome === decision.outcome)) {
+      await proposeActions(
+        { db, scope, masterKey: deps.masterKey, fetch: deps.fetch, now },
+        {
+          caseId,
+          investigationId: run.investigationId,
+          outcome: decision.outcome,
+          definition: pinned.definition,
+          facts,
+          steps,
+          disposition: policy.disposition,
+          evidenceValid: evidence.valid,
+          requiredToolRed: requiredTools.some((t) => t.health === 'red'),
+          amountMinor: row.amountMinor,
+        },
+      );
+      const settled = await getCaseById(db, scope, caseId);
+      return {
+        outcome: settled?.state === 'resolved' ? 'resolved' : 'needs_review',
+        investigationId: run.investigationId,
+        disposition: policy.disposition,
+      };
+    }
 
     const resolvedNow = policy.disposition === 'auto_resolve';
     await updateCase(

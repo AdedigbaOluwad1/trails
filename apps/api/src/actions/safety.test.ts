@@ -1,0 +1,51 @@
+import { describe, expect, it } from 'vitest';
+import { evaluateSafety, type SafetyInput } from './safety';
+
+const base: SafetyInput = {
+  workspace: {
+    status: 'active',
+    shadowMode: false,
+    autoExecuteEnabled: true,
+    dailyAmountCapMinor: 1_000_000,
+    dailyActionLimit: 5,
+  },
+  disposition: 'auto_resolve',
+  evidenceValid: true,
+  requiredToolRed: false,
+  requiresApproval: false,
+  amountMinor: 200_000,
+  maxAmountMinor: 500_000,
+  usedToday: { count: 0, total: 0 },
+};
+
+const run = (patch: Partial<SafetyInput> = {}, workspace: Partial<SafetyInput['workspace']> = {}) =>
+  evaluateSafety({ ...base, ...patch, workspace: { ...base.workspace, ...workspace } });
+
+describe('action safety', () => {
+  it('lets a clean action run on its own', () => {
+    expect(run()).toEqual({ mode: 'auto', reasons: [] });
+  });
+
+  it('writes the payload and sends nothing in shadow mode', () => {
+    expect(run({}, { shadowMode: true }).mode).toBe('shadow');
+  });
+
+  it('blocks a suspended workspace', () => {
+    expect(run({}, { status: 'suspended' }).mode).toBe('blocked');
+  });
+
+  it.each([
+    ['auto execution off', {}, { autoExecuteEnabled: false }, 'auto_execute_off'],
+    ['a review disposition', { disposition: 'needs_review' as const }, {}, 'policy_needs_review'],
+    ['invalid evidence', { evidenceValid: false }, {}, 'evidence_invalid'],
+    ['a red required tool', { requiredToolRed: true }, {}, 'required_tool_red'],
+    ['an action that asks for approval', { requiresApproval: true }, {}, 'requires_approval'],
+    ['an amount above the action cap', { amountMinor: 600_000 }, {}, 'above_action_cap'],
+    ['the daily count limit', { usedToday: { count: 5, total: 0 } }, {}, 'daily_count_limit'],
+    ['the daily amount cap', { usedToday: { count: 1, total: 900_000 } }, {}, 'daily_amount_cap'],
+  ])('forces approval for %s', (_name, patch, workspace, reason) => {
+    const verdict = run(patch, workspace);
+    expect(verdict.mode).toBe('approval');
+    expect(verdict.reasons).toContain(reason);
+  });
+});
