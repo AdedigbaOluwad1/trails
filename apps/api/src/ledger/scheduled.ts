@@ -11,6 +11,7 @@ import { importPrivateKey } from './signing';
 export interface SealerDeps {
   db?: Db;
   now?: () => number;
+  fetch?: typeof fetch;
 }
 
 function positiveInt(value: string | undefined, fallback: number): number {
@@ -58,6 +59,7 @@ export async function runSealer(env: AppEnv, deps: SealerDeps = {}) {
         db,
         scope: scopeFor(row.id),
         masterKey: env.SECRETS_MASTER_KEY,
+        fetch: deps.fetch,
         now: deps.now,
       });
     } catch {

@@ -183,6 +183,20 @@ pnpm dev
 3. Watch the cases move from Queued to Investigating to Resolved or Needs review.
 4. Open a case to see the reasoning trace, the cited evidence and the draft customer message.
 
+### Walkthrough: from a new tenant to a proof
+
+The whole path is also written as a test, `apps/api/src/e2e.test.ts`, which you can run with `pnpm --filter api exec vitest run src/e2e.test.ts`. By hand, it goes like this:
+
+1. A platform operator creates a workspace and names its first admin (`POST /platform/tenants`). The admin signs in with their own identity.
+2. The admin turns shadow mode off (`PATCH /settings/safety`) and imports a pack (`POST /packs/payment-not-credited/import`). That creates the tools and the case type.
+3. The admin adds two webhook endpoints under Settings: one called `core_banking` that receives approved actions, and one that receives `ledger.sealed` events for anchoring.
+4. The admin creates an intake endpoint that maps the provider payload to the case fields. The provider posts a signed payload to it and a case is created.
+5. The agent investigates, cites its evidence and proposes an outcome. The rules decide whether it can go ahead, and the action waits in the approval queue (`GET /approvals`).
+6. An analyst approves the action. It is delivered to `core_banking` with the action id as the idempotency key, and the case closes once the delivery is confirmed.
+7. The sealer signs a block and sends its hash to the anchor endpoint.
+8. Download the proof for the case (`GET /cases/{id}/proof`) and check it offline with `node scripts/verify-ledger.mjs bundle.json`.
+9. Change one stored value and `GET /ledger/verify` fails at that entry.
+
 ### Look around without the API
 
 To explore every screen on built-in sample data, with no API or database running, set `VITE_MOCK=1` in `apps/web/.env` and start only the dashboard:
