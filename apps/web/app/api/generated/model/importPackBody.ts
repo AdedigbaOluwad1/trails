@@ -5,7 +5,9 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { ImportPackBodyConnectionMap } from './importPackBodyConnectionMap';
+import type { ImportPackBodyProbeSample } from './importPackBodyProbeSample';
 
 export interface ImportPackBody {
   connection_map?: ImportPackBodyConnectionMap;
+  probe_sample?: ImportPackBodyProbeSample;
 }

@@ -1,6 +1,10 @@
 import type { ToolDefinition, ToolInput, ToolResponseField } from '~/api/generated/model';
 
 export type InputSource = 'model' | 'case' | 'const';
+export type QuerySource = 'case' | 'const' | 'input';
+export type FieldKind = NonNullable<ToolResponseField['kind']>;
+type Scalar = string | number | boolean | null;
+type QueryMap = NonNullable<ToolDefinition['request']['query']>;
 
 export interface InputRow {
   name: string;
@@ -10,13 +14,22 @@ export interface InputRow {
   bindValue: string;
   enumValues: string;
   pattern: string;
-  probe: string;
+  maxLength: string;
+}
+
+export interface QueryRow {
+  name: string;
+  source: QuerySource;
+  value: string;
+  constKind: 'string' | 'number' | 'boolean';
 }
 
 export interface FieldRow {
   path: string;
   meaning: string;
   mask: NonNullable<ToolResponseField['mask']>;
+  kind: FieldKind | 'none';
+  enum?: Scalar[];
 }
 
 export interface ToolForm {
@@ -24,20 +37,39 @@ export interface ToolForm {
   description: string;
   connection: string;
   path: string;
+  query: QueryRow[];
   inputs: InputRow[];
   example: string;
   fields: FieldRow[];
+  maxBytes: string;
+  cacheSeconds: string;
   timeoutMs: string;
   perMinute: string;
   probeIntervalSeconds: string;
+  probe: Record<string, string>;
+}
+
+export interface ProbeName {
+  name: string;
+  type: ToolInput['type'];
 }
 
 export type FormErrors = Record<string, string>;
+
+export const FIELD_KINDS: FieldKind[] = [
+  'text',
+  'number',
+  'boolean',
+  'money_minor',
+  'timestamp',
+  'identifier',
+];
 
 const NAME = /^[a-z][a-z0-9_]{1,63}$/;
 const PATH = /^\/[A-Za-z0-9._~\-/{}]*$/;
 const FIELD_PATH = /^[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+|\[\d+\])*$/;
 const CASE_FACT = /^case\.[a-z][a-z0-9_.]*$/;
+const QUERY_NAME = /^[A-Za-z0-9_.-]{1,40}$/;
 
 export function emptyForm(): ToolForm {
   return {
@@ -45,50 +77,108 @@ export function emptyForm(): ToolForm {
     description: '',
     connection: '',
     path: '/',
+    query: [],
     inputs: [],
     example: '{\n  "data": {}\n}',
-    fields: [{ path: '', meaning: '', mask: 'none' }],
+    fields: [{ path: '', meaning: '', mask: 'none', kind: 'none' }],
+    maxBytes: '65536',
+    cacheSeconds: '0',
     timeoutMs: '8000',
     perMinute: '60',
     probeIntervalSeconds: '300',
+    probe: {},
   };
 }
 
+export function probeNamesOf(form: Pick<ToolForm, 'inputs' | 'query'>): ProbeName[] {
+  const found = new Map<string, ToolInput['type']>();
+  const add = (name: string, type: ToolInput['type']) => {
+    if (/^[a-z][a-z0-9_]*$/.test(name) && !found.has(name)) found.set(name, type);
+  };
+  for (const row of form.inputs) {
+    if (!NAME.test(row.name)) continue;
+    if (row.source === 'model') add(row.name, row.type);
+    else if (row.source === 'case' && CASE_FACT.test(row.bindValue)) {
+      add(row.bindValue.replace(/^case\./, ''), row.type);
+    }
+  }
+  for (const row of form.query) {
+    if (row.source === 'case' && CASE_FACT.test(row.value)) {
+      add(row.value.replace(/^case\./, ''), 'string');
+    }
+  }
+  return [...found].map(([name, type]) => ({ name, type }));
+}
+
+function constKindOf(value: unknown): QueryRow['constKind'] {
+  return typeof value === 'number' ? 'number' : typeof value === 'boolean' ? 'boolean' : 'string';
+}
+
 export function formFromDefinition(def: ToolDefinition): ToolForm {
+  const query: QueryRow[] = Object.entries(def.request.query ?? {}).map(([name, binding]) =>
+    'from' in binding
+      ? { name, source: 'case', value: binding.from, constKind: 'string' }
+      : 'input' in binding
+        ? { name, source: 'input', value: binding.input, constKind: 'string' }
+        : {
+            name,
+            source: 'const',
+            value: String(binding.const),
+            constKind: constKindOf(binding.const),
+          },
+  );
+  const inputs: InputRow[] = Object.entries(def.inputs).map(([name, input]) => ({
+    name,
+    type: input.type,
+    description: input.description ?? '',
+    source: input.bind ? ('from' in input.bind ? 'case' : 'const') : 'model',
+    bindValue: input.bind
+      ? 'from' in input.bind
+        ? input.bind.from
+        : String(input.bind.const)
+      : '',
+    enumValues: input.enum?.map(String).join(', ') ?? '',
+    pattern: input.pattern ?? '',
+    maxLength: input.max_length === undefined ? '' : String(input.max_length),
+  }));
+  const probe = Object.fromEntries(
+    Object.entries(def.health?.probe_input ?? {}).map(([name, value]) => [name, String(value)]),
+  );
   return {
     name: def.name,
     description: def.description,
     connection: def.connection,
     path: def.request.path,
-    inputs: Object.entries(def.inputs).map(([name, input]) => ({
-      name,
-      type: input.type,
-      description: input.description ?? '',
-      source: input.bind ? ('from' in input.bind ? 'case' : 'const') : 'model',
-      bindValue: input.bind
-        ? 'from' in input.bind
-          ? input.bind.from
-          : String(input.bind.const)
-        : '',
-      enumValues: input.enum?.map(String).join(', ') ?? '',
-      pattern: input.pattern ?? '',
-      probe: String(def.health?.probe_input[name] ?? ''),
-    })),
+    query,
+    inputs,
     example: JSON.stringify(def.response.example, null, 2),
     fields: def.response.fields.map((f) => ({
       path: f.path,
       meaning: f.meaning,
       mask: f.mask ?? 'none',
+      kind: f.kind ?? 'none',
+      ...(f.enum ? { enum: f.enum } : {}),
     })),
+    maxBytes: String(def.response.max_bytes ?? 65_536),
+    cacheSeconds: String(def.response.cache_seconds ?? 0),
     timeoutMs: String(def.limits?.timeout_ms ?? 8000),
     perMinute: String(def.limits?.per_minute ?? 60),
     probeIntervalSeconds: String(def.health?.interval_seconds ?? 300),
+    probe,
   };
 }
 
 function numberIn(raw: string, min: number, max: number) {
   const value = Number(raw);
-  return Number.isInteger(value) && value >= min && value <= max ? value : null;
+  return raw.trim() !== '' && Number.isInteger(value) && value >= min && value <= max
+    ? value
+    : null;
+}
+
+function scalarFor(raw: string, type: ToolInput['type']): Scalar {
+  if (type === 'integer' || type === 'number') return Number(raw);
+  if (type === 'boolean') return raw === 'true';
+  return raw;
 }
 
 export function buildDefinition(form: ToolForm): {
@@ -133,21 +223,30 @@ export function buildDefinition(form: ToolForm): {
         errors[`${key}.bind`] = 'Enter the fixed value.';
         return;
       }
-      input.bind = {
-        const:
-          row.type === 'integer' || row.type === 'number'
-            ? Number(row.bindValue)
-            : row.type === 'boolean'
-              ? row.bindValue === 'true'
-              : row.bindValue,
-      };
+      input.bind = { const: scalarFor(row.bindValue, row.type) };
     } else {
       const values = row.enumValues
         .split(',')
         .map((v) => v.trim())
         .filter(Boolean);
-      if (values.length > 0) input.enum = values;
-      if (row.pattern.trim()) input.pattern = row.pattern.trim();
+      if (values.length > 0) input.enum = values.map((v) => scalarFor(v, row.type));
+      if (row.pattern.trim()) {
+        try {
+          new RegExp(`^(?:${row.pattern.trim()})$`, 'u');
+          input.pattern = row.pattern.trim();
+        } catch {
+          errors[`${key}.pattern`] = 'That is not a valid pattern.';
+          return;
+        }
+      }
+      if (row.maxLength.trim() !== '') {
+        const length = numberIn(row.maxLength, 1, 500);
+        if (length === null) {
+          errors[`${key}.maxLength`] = 'Between 1 and 500.';
+          return;
+        }
+        input.max_length = length;
+      }
       if (row.type === 'string' && !input.enum && !input.pattern) {
         errors[`${key}.enum`] =
           'The model supplies this text, so list the allowed values or give a pattern.';
@@ -163,6 +262,48 @@ export function buildDefinition(form: ToolForm): {
       errors.path = `The path uses {${name}} but there is no input with that name.`;
     }
   }
+
+  const query: QueryMap = {};
+  const queryNames = new Set<string>();
+  form.query.forEach((row, index) => {
+    const key = `query.${index}`;
+    if (!QUERY_NAME.test(row.name)) {
+      errors[`${key}.name`] = 'Use letters, digits, dots, dashes and underscores, up to 40.';
+      return;
+    }
+    if (queryNames.has(row.name)) {
+      errors[`${key}.name`] = 'Parameter names must be unique.';
+      return;
+    }
+    queryNames.add(row.name);
+    if (row.source === 'case') {
+      if (!CASE_FACT.test(row.value)) {
+        errors[`${key}.value`] = 'Use a case field such as case.customer_id.';
+        return;
+      }
+      query[row.name] = { from: row.value };
+    } else if (row.source === 'input') {
+      if (!inputs[row.value]) {
+        errors[`${key}.value`] = 'Name one of the inputs above.';
+        return;
+      }
+      query[row.name] = { input: row.value };
+    } else {
+      if (row.value === '') {
+        errors[`${key}.value`] = 'Enter the fixed value.';
+        return;
+      }
+      const numeric =
+        row.constKind === 'number' && row.value.trim() !== '' && !Number.isNaN(Number(row.value));
+      query[row.name] = {
+        const: numeric
+          ? Number(row.value)
+          : row.constKind === 'boolean' && (row.value === 'true' || row.value === 'false')
+            ? row.value === 'true'
+            : row.value,
+      };
+    }
+  });
 
   let example: Record<string, unknown> = {};
   try {
@@ -189,6 +330,8 @@ export function buildDefinition(form: ToolForm): {
     }
     const field: ToolResponseField = { path: row.path, meaning: row.meaning.trim() };
     if (row.mask !== 'none') field.mask = row.mask;
+    if (row.kind !== 'none') field.kind = row.kind;
+    if (row.enum) field.enum = row.enum;
     fields.push(field);
   });
   if (form.fields.length === 0) errors.fields = 'List at least one field the model may see.';
@@ -199,25 +342,28 @@ export function buildDefinition(form: ToolForm): {
   if (perMinute === null) errors.perMinute = 'Between 1 and 600.';
   const interval = numberIn(form.probeIntervalSeconds, 60, 86_400);
   if (interval === null) errors.probeIntervalSeconds = 'Between 60 and 86400.';
+  const maxBytes = numberIn(form.maxBytes, 1024, 1_048_576);
+  if (maxBytes === null) errors.maxBytes = 'Between 1024 and 1048576.';
+  const cache = numberIn(form.cacheSeconds, 0, 3600);
+  if (cache === null) errors.cacheSeconds = 'Between 0 and 3600.';
 
   if (
     Object.keys(errors).length > 0 ||
     timeout === null ||
     perMinute === null ||
-    interval === null
+    interval === null ||
+    maxBytes === null ||
+    cache === null
   ) {
     return { definition: null, errors };
   }
 
-  const probe: Record<string, string | number | boolean> = {};
-  for (const row of form.inputs) {
-    if (!inputs[row.name]) continue;
-    probe[row.name] =
-      row.type === 'integer' || row.type === 'number'
-        ? Number(row.probe)
-        : row.type === 'boolean'
-          ? row.probe === 'true'
-          : row.probe;
+  const names = probeNamesOf(form);
+  const complete = names.every((item) => (form.probe[item.name] ?? '').trim() !== '');
+  const probe: Record<string, Scalar> = {};
+  if (complete) {
+    for (const item of names)
+      probe[item.name] = scalarFor(form.probe[item.name]!.trim(), item.type);
   }
 
   return {
@@ -226,11 +372,15 @@ export function buildDefinition(form: ToolForm): {
       name: form.name,
       description,
       connection: form.connection,
-      request: { method: 'GET', path: form.path },
+      request: {
+        method: 'GET',
+        path: form.path,
+        ...(Object.keys(query).length > 0 ? { query } : {}),
+      },
       inputs,
-      response: { example, fields, max_bytes: 65_536, cache_seconds: 0 },
+      response: { example, fields, max_bytes: maxBytes, cache_seconds: cache },
       limits: { timeout_ms: timeout, per_minute: perMinute },
-      health: { probe_input: probe, interval_seconds: interval },
+      ...(complete ? { health: { probe_input: probe, interval_seconds: interval } } : {}),
     },
   };
 }

@@ -7,6 +7,7 @@ import {
   createToolBodySchema,
   importCurlBodySchema,
   importCurlResultSchema,
+  toolCheckResultSchema,
   toolTestBodySchema,
   toolTestResultSchema,
   toolDetailSchema,
@@ -14,6 +15,7 @@ import {
   toolVersionSchema,
   updateToolBodySchema,
 } from '../schemas/tools';
+import { probeOneTool } from '../health/probe';
 import { importFromCurl, testTool } from '../services/curlImport';
 import {
   createTool,
@@ -138,6 +140,23 @@ const testRoute = createRoute({
   },
 });
 
+const checkRoute = createRoute({
+  method: 'post',
+  path: '/tools/{id}/check',
+  operationId: 'checkTool',
+  tags: ['Tools'],
+  summary: 'Run the health check for one tool now',
+  middleware: write,
+  request: { params: toolId },
+  responses: {
+    200: json('The check result', toolCheckResultSchema),
+    401: COMMON_ERRORS[401],
+    403: forbidden,
+    404: notFound,
+    409: errorResponse('The tool has no check values'),
+  },
+});
+
 function withoutNulls(record: Record<string, string | number | boolean | null>) {
   return Object.fromEntries(
     Object.entries(record).filter(
@@ -170,6 +189,9 @@ export const tools = createRouter()
       }),
       200,
     ),
+  )
+  .openapi(checkRoute, async (c) =>
+    c.json(await probeOneTool(gateway(c), c.req.valid('param').id), 200),
   )
   .openapi(testRoute, async (c) =>
     c.json(

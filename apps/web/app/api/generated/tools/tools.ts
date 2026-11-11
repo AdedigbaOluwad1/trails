@@ -29,6 +29,7 @@ import type {
   ImportCurlBody,
   ImportCurlResult,
   PublishToolVersionBody,
+  ToolCheckResult,
   ToolDetail,
   ToolList,
   ToolTestBody,
@@ -147,6 +148,77 @@ export const useImportToolFromCurl = <TError = ErrorType<Error>,
         TContext
       > => {
       return useMutation(getImportToolFromCurlMutationOptions(options), queryClient);
+    }
+    export const getCheckToolUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/tools/${id}/check`
+}
+
+/**
+ * @summary Run the health check for one tool now
+ */
+export const checkTool = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<ToolCheckResult> => {
+
+  return apiFetch<ToolCheckResult>(getCheckToolUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getCheckToolMutationKey = () => ['checkTool'] as const;
+
+export const getCheckToolMutationOptions = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof checkTool>>, TError,CheckToolMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof checkTool>>, TError,CheckToolMutationVariables, TContext> => {
+
+const mutationKey = getCheckToolMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof checkTool>>, CheckToolMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  checkTool(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CheckToolMutationResult = NonNullable<Awaited<ReturnType<typeof checkTool>>>
+
+    export type CheckToolMutationError = ErrorType<Error>
+    export type CheckToolMutationVariables = {id: string}
+
+    /** @summary Run the health check for one tool now */
+export const useCheckTool = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof checkTool>>, TError,CheckToolMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof checkTool>>,
+        TError,
+        CheckToolMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCheckToolMutationOptions(options), queryClient);
     }
     export const getTestToolUrl = (id: string,) => {
 

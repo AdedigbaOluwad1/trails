@@ -65,7 +65,12 @@ export const packs = createRouter()
   .openapi(listRoute, async (c) => c.json({ items: await listAllPacks(deps(c)) }, 200))
   .openapi(importRoute, async (c) =>
     c.json(
-      await importPack(deps(c), c.req.valid('param').key, c.req.valid('json').connection_map),
+      await importPack(
+        deps(c),
+        c.req.valid('param').key,
+        c.req.valid('json').connection_map,
+        c.req.valid('json').probe_sample,
+      ),
       201,
     ),
   );
