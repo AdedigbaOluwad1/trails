@@ -299,6 +299,7 @@ export * from './toolSummary';
 export * from './toolSummaryStatus';
 export * from './toolTestBody';
 export * from './toolTestBodyInput';
+export * from './toolTestBodySampleCase';
 export * from './toolTestResult';
 export * from './toolTestResultDriftItem';
 export * from './toolVersion';

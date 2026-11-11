@@ -2354,7 +2354,7 @@
             "items": {
               "type": "string",
               "maxLength": 253,
-              "pattern": "^(?:[a-z0-9-]+\\.)+[a-z]{2,}$"
+              "pattern": "^(?:(?:[a-z0-9-]+\\.)+[a-z]{2,}|localhost|127\\.0\\.0\\.1)$"
             },
             "minItems": 1,
             "maxItems": 20
@@ -2430,7 +2430,7 @@
             "items": {
               "type": "string",
               "maxLength": 253,
-              "pattern": "^(?:[a-z0-9-]+\\.)+[a-z]{2,}$"
+              "pattern": "^(?:(?:[a-z0-9-]+\\.)+[a-z]{2,}|localhost|127\\.0\\.0\\.1)$"
             },
             "minItems": 1,
             "maxItems": 20
@@ -2469,7 +2469,7 @@
             "items": {
               "type": "string",
               "maxLength": 253,
-              "pattern": "^(?:[a-z0-9-]+\\.)+[a-z]{2,}$"
+              "pattern": "^(?:(?:[a-z0-9-]+\\.)+[a-z]{2,}|localhost|127\\.0\\.0\\.1)$"
             },
             "minItems": 1,
             "maxItems": 20
@@ -3044,12 +3044,30 @@
                   "type": "null"
                 }
               ]
-            }
+            },
+            "default": {}
+          },
+          "sample_case": {
+            "type": "object",
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "default": {}
           }
-        },
-        "required": [
-          "input"
-        ]
+        }
       },
       "ToolList": {
         "type": "object",

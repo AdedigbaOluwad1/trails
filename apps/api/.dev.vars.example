@@ -7,13 +7,16 @@ AUTH_MODE=dev
 ADMIN_EMAILS=dev@local
 
 # Platform operators, comma separated. In dev, send x-dev-user plus x-platform-mfa: 000000 on /platform routes.
-PLATFORM_OPERATORS=ops@local
+PLATFORM_OPERATORS=super@trails.local
 # Set to true only when the Access policy requires MFA. Needed for /platform in access mode.
 PLATFORM_MFA_ENFORCED_BY_ACCESS=
 
 # Only used when AUTH_MODE=access. ADMIN_EMAILS then names who becomes the first admin while the team is empty.
 ACCESS_TEAM_DOMAIN=
 ACCESS_AUD=
+
+# Dev only. Lets tools and webhooks reach http://localhost and 127.0.0.1, so a client running on this machine can be onboarded. Ignored unless AUTH_MODE=dev.
+ALLOW_LOCAL_EGRESS=true
 
 # true: run investigations inside the Worker. false: send them through Cloudflare Queues.
 INVESTIGATE_INLINE=true

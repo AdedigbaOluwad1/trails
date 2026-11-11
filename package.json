@@ -11,6 +11,7 @@
   },
   "scripts": {
     "dev": "turbo run dev",
+    "onboard:paystack": "pnpm --filter paystack onboard",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "lint": "eslint .",
@@ -18,7 +19,6 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "db:migrate:local": "pnpm --filter api db:migrate:local",
-    "db:seed": "pnpm --filter api db:seed",
     "db:reset:local": "pnpm --filter api db:reset:local",
     "openapi:export": "pnpm --filter api openapi:export",
     "tamper-demo": "pnpm --filter api exec tsx ../../scripts/tamper-demo.ts",

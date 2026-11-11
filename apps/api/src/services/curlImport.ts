@@ -258,6 +258,7 @@ export async function testTool(
   deps: CurlImportDeps,
   toolId: string,
   input: Record<string, string | number | boolean>,
+  sampleCase: Record<string, string | number | boolean> = {},
 ) {
   const tool = (await listTools(deps.db, deps.scope)).find((t) => t.id === toolId);
   if (!tool) throw new HttpError(404, 'not_found', 'That tool does not exist.');
@@ -269,7 +270,7 @@ export async function testTool(
     version: target.version,
     connection: target.connection,
     modelArguments: input,
-    facts: {},
+    facts: sampleCase,
   });
   if (record.error?.code === 'rate_limited') {
     throw new HttpError(

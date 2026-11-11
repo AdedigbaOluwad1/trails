@@ -173,7 +173,12 @@ export const tools = createRouter()
   )
   .openapi(testRoute, async (c) =>
     c.json(
-      await testTool(gateway(c), c.req.valid('param').id, withoutNulls(c.req.valid('json').input)),
+      await testTool(
+        gateway(c),
+        c.req.valid('param').id,
+        withoutNulls(c.req.valid('json').input),
+        withoutNulls(c.req.valid('json').sample_case),
+      ),
       200,
     ),
   )

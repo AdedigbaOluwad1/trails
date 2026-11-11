@@ -161,11 +161,10 @@ Any other OpenAI-compatible endpoint also works. Add it as a profile with its ow
 ### 4. Set up the local database
 
 ```bash
-pnpm db:migrate:local
-pnpm db:seed
+pnpm db:reset:local
 ```
 
-The seed script creates synthetic customers, merchants, transactions and 40 demo disputes. No real data is involved.
+This clears the local database and applies the migrations. It adds no data. The platform operator is whoever `PLATFORM_OPERATORS` names in `apps/api/.dev.vars`; sign in as that person to create tenants.
 
 ### 5. Start the app
 
@@ -174,14 +173,17 @@ pnpm dev
 ```
 
 - Dashboard: http://localhost:5173
+- Paystack simulator: http://localhost:8790
 - API: http://localhost:8787/api/v1 (health check at `/api/v1/health`)
 
-### 6. Try it
+### 6. Try it with a simulated client
 
-1. Open Settings and press Test connection on the active AI profile.
-2. Sign in with a staff ID from the seeded team (the sign-in screen lists them; `100001` is an admin). Then go to Cases and use Submit demo cases.
-3. Watch the cases move from Queued to Investigating to Resolved or Needs review.
-4. Open a case to see the reasoning trace, the cited evidence and the draft customer message.
+`pnpm dev` also starts a small Paystack simulator on http://localhost:8790. It stands in for a client: it has its own customers, transactions and failed payments, and Trails reaches it only over HTTP, the same way it reaches any client.
+
+1. Run `pnpm onboard:paystack`. It signs in as the platform operator, creates the Paystack workspace and its admin, adds the connection, the investigation tools, the case type, the action webhook and the intake endpoint, then makes Paystack send its 12 disputes.
+2. Sign in at http://localhost:5173/login?as=super@trails.local and open `/platform` to oversee tenants.
+3. Sign in at http://localhost:5173/login?as=admin@paystack.test to work the cases as Paystack's admin.
+4. Watch the cases move from Queued to Investigating to Resolved or Needs review, and approve the refunds. The approved action is delivered to the simulator, which shows the money returned on http://localhost:8790.
 
 ### Walkthrough: from a new tenant to a proof
 
@@ -247,9 +249,8 @@ To start over, stop the app and run `pnpm db:reset:local`. It clears the local d
 | `pnpm test`                      | Runs the unit and route tests                                             |
 | `pnpm db:migrate:local`          | Applies database migrations to the local database                         |
 | `pnpm --filter api db:generate`  | Generates a new migration after you change `schema.ts`                    |
-| `pnpm db:seed`                   | Seeds synthetic data and demo disputes                                    |
-| `pnpm db:reset:local`            | Clears the local database, migrates it and seeds it again                 |
-| `pnpm --filter api db:seed:sql`  | Writes the seed as SQL for a remote database, without the demo team       |
+| `pnpm db:reset:local`            | Clears the local database and migrates it                                 |
+| `pnpm onboard:paystack`          | Onboards the simulated Paystack client and sends it disputes              |
 | `pnpm openapi:export`            | Writes `apps/api/openapi.json`                                            |
 | `pnpm --filter web api:generate` | Regenerates the typed API client from `openapi.json`                      |
 | `pnpm --filter web icons:check`  | Confirms every icon name used in the app exists                           |
@@ -317,30 +318,6 @@ People sign in through Cloudflare Access. The Worker checks the signed token Acc
 Roles: an admin can do everything, an analyst can act on cases, and a viewer can read cases and the audit log. Admins cannot change or suspend themselves, and the last active admin cannot be removed. Suspending someone blocks their next request. Every change is written to the access log in Audit.
 
 If someone gets through Access but is not on the team, they see a message asking them to contact an admin. Service tokens are not supported for the dashboard API because they carry no email.
-
-### Loading demo data (optional, manual)
-
-Deploys never touch your data. To load the synthetic demo cases into the deployed database, run this once from your machine, with the token and account ID in your environment:
-
-```bash
-export CLOUDFLARE_API_TOKEN=...   # the token from step 1
-export CLOUDFLARE_ACCOUNT_ID=...
-pnpm --filter api deploy:prepare
-pnpm --filter api db:seed:sql
-pnpm --filter api exec wrangler d1 execute DB --remote --config wrangler.deploy.json --file .wrangler/seed.sql
-```
-
-The `deploy:prepare` step is needed even if the workflow already deployed the app. The workflow generates `wrangler.deploy.json` on its own runner, so it does not exist on your machine, and the database ID in `wrangler.jsonc` is only a placeholder. Running `deploy:prepare` writes the real ID into a local `wrangler.deploy.json`.
-
-This adds fake customers, merchants, transactions and demo cases on top of whatever is there, so use it on a fresh database only. It does not add any staff, so it never gets in the way of setting up your real first admin. (Add `--with-team` to `db:seed:sql` if you want the demo team too, but only on a throwaway database.) There is no in-app reset. To start over, delete the D1 database in the Cloudflare dashboard and push again.
-
-### Deploying by hand
-
-`pnpm run deploy` does the same as the workflow from your machine. It needs the same values in your environment as the table above (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` and so on). Note the `run`: plain `pnpm deploy` is a different, built-in pnpm command.
-
-### Rolling back
-
-Each deploy is a version in Cloudflare. In the dashboard open the Worker, Deployments, and roll back to an earlier version. Database migrations are not rolled back.
 
 ## Running a model on-premise
 

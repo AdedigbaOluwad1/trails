@@ -1,6 +1,6 @@
 import { z } from '@hono/zod-openapi';
 import { WEBHOOK_STATUSES } from '@trails/shared';
-import { epochMs, minorUnits, reasonText, snakeKey } from './primitives';
+import { epochMs, minorUnits, reasonText, secureUrl, snakeKey } from './primitives';
 
 export const SAFETY_SWITCHES = [
   'auto_resolve_enabled',
@@ -95,7 +95,7 @@ export const webhookEndpointSchema = z
 export const createWebhookBodySchema = z
   .object({
     name: z.string().trim().min(2).max(80),
-    url: z.url().refine((value) => value.startsWith('https://'), 'Use an https URL.'),
+    url: secureUrl,
     events: z.array(z.enum(WEBHOOK_EVENTS)).min(1),
   })
   .openapi('CreateWebhookBody');

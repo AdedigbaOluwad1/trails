@@ -1,11 +1,14 @@
 import { z } from '@hono/zod-openapi';
 import { CONNECTION_AUTH_TYPES } from '@trails/shared';
-import { epochMs, kebabKey } from './primitives';
+import { epochMs, kebabKey, secureUrl } from './primitives';
 
 const hostname = z
   .string()
   .toLowerCase()
-  .regex(/^(?:[a-z0-9-]+\.)+[a-z]{2,}$/, 'Enter a host name such as api.example.com.')
+  .regex(
+    /^(?:(?:[a-z0-9-]+\.)+[a-z]{2,}|localhost|127\.0\.0\.1)$/,
+    'Enter a host name such as api.example.com.',
+  )
   .max(253);
 
 const secretValue = z.string().min(1).max(4096);
@@ -29,7 +32,7 @@ export const connectionSchema = z
 export const createConnectionBodySchema = z
   .object({
     name: kebabKey,
-    base_url: z.url().refine((value) => value.startsWith('https://'), 'Use an https URL.'),
+    base_url: secureUrl,
     allowed_hosts: z.array(hostname).min(1).max(20),
     auth_type: z.enum(CONNECTION_AUTH_TYPES),
     auth_header_name: z

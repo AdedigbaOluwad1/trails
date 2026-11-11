@@ -9,10 +9,8 @@
     "test": "vitest run --passWithNoTests",
     "db:generate": "drizzle-kit generate",
     "db:migrate:local": "wrangler d1 migrations apply DB --local",
-    "db:seed": "tsx src/seed/run.ts",
     "openapi:export": "tsx src/scripts/export-openapi.ts",
-    "db:seed:sql": "tsx src/seed/export-sql.ts",
-    "db:reset:local": "rm -rf .wrangler/state && pnpm db:migrate:local && pnpm db:seed",
+    "db:reset:local": "rm -rf .wrangler/state && pnpm db:migrate:local",
     "deploy:prepare": "tsx src/scripts/prepare-deploy.ts",
     "deploy:release": "wrangler d1 migrations apply DB --remote --config wrangler.deploy.json && wrangler deploy --config wrangler.deploy.json && ([ ! -f secrets.deploy.json ] || wrangler secret bulk secrets.deploy.json --config wrangler.deploy.json); status=$?; rm -f secrets.deploy.json; exit $status"
   },
