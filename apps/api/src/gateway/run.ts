@@ -1,4 +1,4 @@
-import { canonicalJson, sha256Hex } from '../agent/audit';
+import { canonicalJson, sha256Hex } from '../ledger/canonical';
 import { untrusted } from './mask';
 import type { Db } from '../db/client';
 import type { Scope } from '../db/scope';

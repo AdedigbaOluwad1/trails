@@ -35,7 +35,8 @@ import {
   listStaff,
   staffRoleUpdate,
 } from './repos/staff';
-import { getLastStep, insertStep, listSteps } from './repos/steps';
+import { insertLedgerEntry } from './repos/ledger';
+import { getLastStep, listSteps } from './repos/steps';
 import { DEMO_SCOPE, scopeFor } from './scope';
 
 const srcDir = join(import.meta.dirname, '..');
@@ -183,15 +184,16 @@ describe('two workspaces never see each other', () => {
   });
 
   it('stamps inserted rows with the scope, whatever the caller passes', async () => {
-    await insertStep(db, other, {
+    await insertLedgerEntry(db, other, {
       id: 'stp_x',
       investigationId: 'inv_2',
-      seq: 2,
+      wsSeq: 2,
       kind: 'system',
-      inputJson: '{}',
-      outputJson: '{}',
-      latencyMs: 0,
+      inputHash: 'i',
+      outputHash: 'o',
+      payloadHash: 'p',
       prevHash: 'p',
+      wsPrevHash: 'p',
       hash: 'h',
       createdAt: 1,
       workspaceId: 'ws_demo',

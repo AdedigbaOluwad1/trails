@@ -1,6 +1,6 @@
 import { DEMO_SCOPE } from '../db/scope';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { appendStep } from '../agent/audit';
+import { appendStep } from '../ledger/writer';
 import { createApp } from '../app';
 import type { AppEnv } from '../env';
 import { analystActions } from '../db/schema';
@@ -400,7 +400,11 @@ describe('GET /disputes/{id}/verify', () => {
         output: { n },
       });
     }
-    sqlite.prepare(`update agent_steps set output_json = '{"n":42}' where seq = 2`).run();
+    sqlite
+      .prepare(
+        `update ledger_entries set output_json = '{"n":42}' where ws_seq = (select min(ws_seq) + 1 from ledger_entries where investigation_id = 'inv_chain')`,
+      )
+      .run();
     expect(await json(await get('/disputes/dsp_1/verify'))).toEqual({
       valid: false,
       checked: 2,

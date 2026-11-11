@@ -2,7 +2,14 @@ import { DEMO_SCOPE } from '../scope';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { newId } from '../ids';
 import { createTestDb } from '../../test/db';
-import { addDispute, addInvestigation, addTransaction, seedBase, T0 } from '../../test/fixtures';
+import {
+  addDispute,
+  addInvestigation,
+  addStep,
+  addTransaction,
+  seedBase,
+  T0,
+} from '../../test/fixtures';
 import { demoCases } from '../schema';
 import { insertAction, listActionsForDispute } from './actions';
 import { listDemoCases, listUnconsumedDemoCases, markDemoCaseConsumed } from './demoCases';
@@ -19,7 +26,7 @@ import {
   countSla,
   throughputByHour,
 } from './metrics';
-import { getLastStep, insertStep, listSteps } from './steps';
+import { getLastStep, listSteps } from './steps';
 import { findSimilarTransactions, getTransactionByReference } from './transactions';
 
 let db: ReturnType<typeof createTestDb>['db'];
@@ -138,17 +145,7 @@ describe('investigations and steps repos', () => {
   it('reads steps incrementally after a sequence number', async () => {
     addInvestigation(db, 'inv_1', 'dsp_1');
     for (const seq of [1, 2, 3]) {
-      await insertStep(db, DEMO_SCOPE, {
-        id: `stp_${seq}`,
-        investigationId: 'inv_1',
-        seq,
-        kind: 'system',
-        inputJson: '{}',
-        outputJson: '{}',
-        prevHash: 'p',
-        hash: `h${seq}`,
-        createdAt: T0 + seq,
-      });
+      addStep(db, 'inv_1', seq, { kind: 'system', toolName: null });
     }
     expect((await listSteps(db, DEMO_SCOPE, 'inv_1')).map((s) => s.seq)).toEqual([1, 2, 3]);
     expect((await listSteps(db, DEMO_SCOPE, 'inv_1', 2)).map((s) => s.seq)).toEqual([3]);

@@ -37,7 +37,13 @@ describe('audit tables are append-only', () => {
     const steps = await import('./db/repos/steps');
     const actions = await import('./db/repos/actions');
     const events = await import('./db/repos/accessEvents');
-    const names = [...Object.keys(steps), ...Object.keys(actions), ...Object.keys(events)];
+    const ledger = await import('./db/repos/ledger');
+    const names = [
+      ...Object.keys(steps),
+      ...Object.keys(actions),
+      ...Object.keys(events),
+      ...Object.keys(ledger),
+    ];
     expect(names.filter((n) => /update|delete|remove|upsert/i.test(n))).toEqual([]);
   });
 });

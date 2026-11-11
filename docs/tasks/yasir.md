@@ -96,7 +96,7 @@ Task IDs match the overview in `docs/TASKS.md`. Dependencies named below may be 
 **Do:** A standalone script under `scripts/` with no network access and no dependency on the API that takes a proof bundle and checks entries, both chains, inclusion proofs, block links, signatures and keys. Prints the first break.
 **Done when:** it passes a good bundle and fails a bundle with one flipped bit, one removed entry and one swapped case.
 
-### - [ ] L05 · Ledger writer · L
+### - [x] L05 · Ledger writer · L
 
 **Deps:** L01, C02, K01
 **Do:** The only code that creates ledger entries. Callers pass facts. The writer assigns seq, ws_seq, timestamps and hashes, serialises appends per workspace using the approach from C01, and rejects backward timestamps. Replace `appendStep`. Analyst actions move onto the ledger.

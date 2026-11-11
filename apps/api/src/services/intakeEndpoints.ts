@@ -1,5 +1,5 @@
 import { ID_PREFIXES } from '@trails/shared';
-import { canonicalJson, sha256Hex } from '../agent/audit';
+import { canonicalJson, sha256Hex } from '../ledger/canonical';
 import type { CaseTypeDefinitionData } from '../agent/composer';
 import type { Db } from '../db/client';
 import { isUniqueViolation } from '../db/errors';

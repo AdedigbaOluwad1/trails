@@ -7,7 +7,7 @@ import { listLedgerEntries } from '../db/repos/transactions';
 import { generateSeed, seedDatabase } from '../seed';
 import type { SeedData } from '../seed/context';
 import { createFakeR2, createTestDb } from '../test/db';
-import { appendStep } from './audit';
+import { appendStep } from '../ledger/writer';
 import { caseFileKey, writeCaseFile } from './caseFile';
 import { ExecutionError, executeResolution } from './executor';
 

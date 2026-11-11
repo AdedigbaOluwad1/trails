@@ -1,10 +1,12 @@
+import { desc, eq } from 'drizzle-orm';
 import {
-  agentSteps,
   customers,
   disputes,
   investigations,
+  ledgerEntries,
   merchants,
   transactions,
+  workspaces,
 } from '../db/schema';
 
 type Db = ReturnType<typeof import('./db').createTestDb>['db'];
@@ -86,26 +88,62 @@ export function addInvestigation(
     .run();
 }
 
+export function addWorkspace(db: Db, id: string) {
+  db.insert(workspaces)
+    .values({ id, name: id, slug: id, createdAt: T0, updatedAt: T0 })
+    .onConflictDoNothing()
+    .run();
+}
+
+export interface StepOverrides {
+  id?: string;
+  workspaceId?: string;
+  kind?: 'model' | 'tool' | 'system';
+  toolName?: string | null;
+  inputJson?: string;
+  outputJson?: string;
+  latencyMs?: number;
+  prevHash?: string;
+  hash?: string;
+  createdAt?: number;
+}
+
+const STEP_KINDS = { model: 'model', tool: 'tool_result', system: 'system' } as const;
+
 export function addStep(
   db: Db,
   investigationId: string,
   seq: number,
-  overrides: Partial<typeof agentSteps.$inferInsert> = {},
+  overrides: StepOverrides = {},
 ) {
-  db.insert(agentSteps)
+  const workspaceId = overrides.workspaceId ?? 'ws_demo';
+  addWorkspace(db, workspaceId);
+  const last = db
+    .select({ wsSeq: ledgerEntries.wsSeq })
+    .from(ledgerEntries)
+    .where(eq(ledgerEntries.workspaceId, workspaceId))
+    .orderBy(desc(ledgerEntries.wsSeq))
+    .limit(1)
+    .all()[0];
+  const kind = overrides.kind ?? 'tool';
+  db.insert(ledgerEntries)
     .values({
-      id: `stp_${investigationId}_${seq}`,
+      id: overrides.id ?? `stp_${investigationId}_${seq}`,
+      workspaceId,
       investigationId,
-      seq,
-      kind: 'tool',
-      toolName: 'get_ledger_entries',
-      inputJson: '{"transaction_id":"txn_1"}',
-      outputJson: '{"ok":true,"data":[{"id":"led_1"}]}',
-      latencyMs: 12,
-      prevHash: 'p'.repeat(64),
-      hash: `h${seq}`,
-      createdAt: T0 + seq,
-      ...overrides,
+      wsSeq: (last?.wsSeq ?? 0) + 1,
+      kind: STEP_KINDS[kind],
+      tool: overrides.toolName === undefined ? 'get_ledger_entries' : overrides.toolName,
+      inputJson: overrides.inputJson ?? '{"transaction_id":"txn_1"}',
+      outputJson: overrides.outputJson ?? '{"ok":true,"data":[{"id":"led_1"}]}',
+      inputHash: 'i'.repeat(64),
+      outputHash: 'o'.repeat(64),
+      payloadHash: 'p'.repeat(64),
+      prevHash: '0'.repeat(64),
+      wsPrevHash: overrides.prevHash ?? 'p'.repeat(64),
+      hash: overrides.hash ?? `h${seq}`,
+      latencyMs: overrides.latencyMs ?? 12,
+      createdAt: overrides.createdAt ?? T0 + seq,
     })
     .run();
 }

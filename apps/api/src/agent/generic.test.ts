@@ -9,7 +9,7 @@ import { createTool } from '../services/tools';
 import { generateSeed, seedDatabase } from '../seed';
 import { createTestDb } from '../test/db';
 import { createScriptedProvider, stepIdsFrom, toolTurn } from '../test/fakeProvider';
-import { verifyChain } from './audit';
+import { verifyInvestigationChain as verifyChain } from '../ledger/investigation';
 import { buildDecisionSpec } from './caseTypeDecision';
 import { composeSystemPrompt, composeUserMessage } from './composer';
 import { createGatewayRuntime, resolveCaseTools } from './gatewayRuntime';

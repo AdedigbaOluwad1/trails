@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { DEMO_SCOPE } from '../db/scope';
 import { disputes } from '../db/schema';
 import { listSteps } from '../db/repos/steps';
-import { verifyChain } from '../agent/audit';
+import { verifyInvestigationChain as verifyChain } from '../ledger/investigation';
 import { buildDecisionSpec } from '../agent/caseTypeDecision';
 import { composeSystemPrompt, composeUserMessage } from '../agent/composer';
 import { createGatewayRuntime, resolveCaseTools } from '../agent/gatewayRuntime';
