@@ -237,12 +237,12 @@ Spec references (`§n`) point to `docs/SPEC.md`. UI tasks also follow `docs/UI-D
 **Accept:** steps stream in without full re-render flicker; completed investigations load instantly; chips highlight the correct step; verify badge shows verified and broken states.
 **Status:** Done. The trace polls with `after_seq` until the investigation finishes, with the integrity badge from `/verify`.
 
-### - [ ] T27 · Analyst actions and message editor · M (UI built on mock data)
+### - [x] T27 · Analyst actions and message editor · M (UI built on mock data)
 
 **Deps:** T25, T17
 **Do:** approve, override (action select + required reason), escalate dialogs; editable customer message draft with save; optimistic status updates with rollback on error; toasts; disabled states with reasons when actions are invalid for the status.
 **Accept:** each action reflected immediately; 409 errors surface a clear message; keyboard shortcuts (`A` approve, `O` override, `E` escalate) when focus is not in an input.
-**Status:** Open. Approve, override and escalate dialogs exist, but the `A`, `O` and `E` keyboard shortcuts were never built.
+**Status:** Done. `O` opens the override dialog, `E` escalates, and `A` opens the approval queue, where approving still asks for confirmation. They are ignored while typing or inside a dialog.
 
 ### - [x] T28 · Settings screen · M (UI built on mock data)
 

@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { useCallback, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import {
@@ -28,7 +28,9 @@ import { SkeletonCard } from '~/components/ui/skeleton';
 import { StatusPill } from '~/components/ui/status-pill';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '~/components/ui/tabs';
 import { cn } from '~/lib/cn';
+import { useCaseShortcuts, type CaseShortcut } from '~/lib/case-shortcuts';
 import { shortId } from '~/lib/format';
+import { Kbd } from '~/components/ui/kbd';
 import { usePermissions } from '~/lib/use-permissions';
 
 export function meta() {
@@ -128,6 +130,24 @@ function FullCase({ view }: { view: CaseDetail }) {
     setError(null);
   };
   const outcomeValid = /^[a-z][a-z0-9_]{1,63}$/.test(outcome);
+  const navigate = useNavigate();
+  const canOverride = permissions.has('decisions.override') && decision !== null;
+  const canEscalate = permissions.has('cases.escalate');
+  const canApprove =
+    permissions.has('actions.decide') &&
+    view.actions.some((action) => action.state === 'awaiting_approval');
+  const onShortcut = useCallback(
+    (shortcut: CaseShortcut) => {
+      if (shortcut === 'override') setDialog('override');
+      else if (shortcut === 'escalate') setDialog('escalate');
+      else navigate('/dashboard/approvals');
+    },
+    [navigate],
+  );
+  useCaseShortcuts(
+    { approve: canApprove, override: canOverride, escalate: canEscalate },
+    onShortcut,
+  );
 
   return (
     <>
@@ -137,13 +157,22 @@ function FullCase({ view }: { view: CaseDetail }) {
         actions={
           <>
             {permissions.has('cases.escalate') ? (
-              <Button variant="secondary" onClick={() => setDialog('escalate')}>
-                Escalate
+              <Button
+                variant="secondary"
+                aria-keyshortcuts="E"
+                onClick={() => setDialog('escalate')}
+              >
+                Escalate <Kbd>E</Kbd>
               </Button>
             ) : null}
             {permissions.has('decisions.override') ? (
-              <Button variant="primary" onClick={() => setDialog('override')} disabled={!decision}>
-                Override decision
+              <Button
+                variant="primary"
+                aria-keyshortcuts="O"
+                onClick={() => setDialog('override')}
+                disabled={!decision}
+              >
+                Override decision <Kbd>O</Kbd>
               </Button>
             ) : null}
           </>
@@ -288,7 +317,7 @@ function FullCase({ view }: { view: CaseDetail }) {
                         to="/dashboard/approvals"
                         className={buttonStyles({ variant: 'secondary', size: 'sm' })}
                       >
-                        Open in approvals
+                        Open in approvals <Kbd>A</Kbd>
                       </Link>
                     ) : null}
                     <RelativeTime at={action.updated_at} className="ml-auto text-text-3" />
