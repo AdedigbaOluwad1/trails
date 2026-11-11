@@ -2,14 +2,20 @@ import { createRoute, z } from '@hono/zod-openapi';
 import type { Context } from 'hono';
 import { COMMON_ERRORS, errorResponse } from '../errors';
 import { requirePermission } from '../middleware/auth';
+import { createDemoBank, createDemoFetch } from '../demoBank/app';
 import { idPathParam } from '../schemas/primitives';
 import {
   createToolBodySchema,
+  importCurlBodySchema,
+  importCurlResultSchema,
+  toolTestBodySchema,
+  toolTestResultSchema,
   toolDetailSchema,
   toolSummarySchema,
   toolVersionSchema,
   updateToolBodySchema,
 } from '../schemas/tools';
+import { importFromCurl, testTool } from '../services/curlImport';
 import {
   createTool,
   getToolDetail,
@@ -99,11 +105,79 @@ const publishRoute = createRoute({
   },
 });
 
+const importRoute = createRoute({
+  method: 'post',
+  path: '/tools/import-curl',
+  operationId: 'importToolFromCurl',
+  tags: ['Tools'],
+  summary: 'Draft a tool from a cURL command and a sample call',
+  middleware: write,
+  request: { body: body(importCurlBodySchema) },
+  responses: {
+    200: json('A draft tool with suggested masks', importCurlResultSchema),
+    400: COMMON_ERRORS[400],
+    401: COMMON_ERRORS[401],
+    403: forbidden,
+    404: notFound,
+  },
+});
+
+const testRoute = createRoute({
+  method: 'post',
+  path: '/tools/{id}/test',
+  operationId: 'testTool',
+  tags: ['Tools'],
+  summary: 'Run a tool once with a sample input',
+  middleware: write,
+  request: { params: toolId, body: body(toolTestBodySchema) },
+  responses: {
+    200: json('The masked result', toolTestResultSchema),
+    401: COMMON_ERRORS[401],
+    403: forbidden,
+    404: notFound,
+    429: errorResponse('Too many test calls'),
+  },
+});
+
+function withoutNulls(record: Record<string, string | number | boolean | null>) {
+  return Object.fromEntries(
+    Object.entries(record).filter(
+      (entry): entry is [string, string | number | boolean] => entry[1] !== null,
+    ),
+  );
+}
+
+function gateway(c: Context<HonoEnv>) {
+  const db = c.get('db');
+  const scope = c.get('scope');
+  return {
+    db,
+    scope,
+    masterKey: c.env.SECRETS_MASTER_KEY,
+    fetch: createDemoFetch(createDemoBank({ db, scope }), c.get('fetchFn')),
+  };
+}
+
 function deps(c: Context<HonoEnv>): ToolServiceDeps {
   return { db: c.get('db'), scope: c.get('scope'), actor: c.get('user').email };
 }
 
 export const tools = createRouter()
+  .openapi(importRoute, async (c) =>
+    c.json(
+      await importFromCurl(gateway(c), {
+        ...c.req.valid('json'),
+        sample_input: withoutNulls(c.req.valid('json').sample_input),
+      }),
+      200,
+    ),
+  )
+  .openapi(testRoute, async (c) =>
+    c.json(
+      await testTool(gateway(c), c.req.valid('param').id, withoutNulls(c.req.valid('json').input)),
+      200,
+    ),
+  )
   .openapi(listRoute, async (c) => c.json({ items: await listAllTools(deps(c)) }, 200))
   .openapi(createRouteDef, async (c) =>
     c.json(await createTool(deps(c), c.req.valid('json').definition), 201),

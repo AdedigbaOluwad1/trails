@@ -947,3 +947,11 @@ Pure functions in `apps/api/src/ledger`. No new dependency: SHA-256 and Ed25519 
 - A read is allowed when the grant names this operator, has not been revoked, is inside its window, and lists the case. A wrong operator or an unlisted case is a 404, so the answer does not confirm that a case exists. A revoked or expired grant is a 409.
 - The response is the case state and its intake, nothing else. Every read appends a `break_glass_read` entry to the tenant's ledger on that case, with the grant id and the operator.
 - The grant lookup by id crosses workspaces, because an operator has no workspace. It is named `getBreakGlassGrantAcrossWorkspaces` and is on the allow-list in `db/scope.test.ts`.
+
+## D-108 Authoring helpers (K13)
+
+- `POST /tools/import-curl` reads a cURL command and a connection name, and returns a draft tool. Only `GET` is accepted, because tools only read. Headers are dropped with a warning, since credentials come from the connection. The URL must be on the connection host and under its base path.
+- Sample values the caller supplies are found in the path and the query. A path segment that equals one becomes `{name}` and an input; a query value that equals one becomes an input binding; every other query value stays a constant. Inputs are typed from the sample, and a text input gets a safe pattern, so the draft passes the same schema as a hand-made tool.
+- The draft makes one real call through the gateway with the sample input, so the egress rules, the timeout and the size limit apply. The response becomes the example, and up to forty fields (four levels deep) become the response mapping, with a kind guessed from the name and type. Masks are suggested by name: email, phone, account or card number, and person name, and are applied to the draft only.
+- `POST /tools/{id}/test` runs a published tool once with the given input and returns the masked result, the latency and any shape drift. It uses the tool's own rate limit and answers 429 when that is reached.
+- Both need `settings.edit` until the role table is replaced by R03.

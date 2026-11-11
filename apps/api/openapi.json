@@ -2797,227 +2797,54 @@
           "error"
         ]
       },
-      "ToolList": {
+      "ImportCurlResult": {
         "type": "object",
         "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ToolSummary"
-            }
-          }
-        },
-        "required": [
-          "items"
-        ]
-      },
-      "ToolSummary": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
+          "draft": {
+            "$ref": "#/components/schemas/ToolDefinition"
           },
-          "name": {
-            "type": "string",
-            "pattern": "^[a-z][a-z0-9_]{1,63}$"
-          },
-          "description": {
-            "type": "string"
-          },
-          "connection": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "active",
-              "archived"
-            ]
-          },
-          "current_version": {
-            "type": "integer"
-          },
-          "current_version_id": {
-            "type": "string"
-          },
-          "health": {
-            "$ref": "#/components/schemas/ToolHealth"
-          },
-          "updated_at": {
-            "type": "integer",
-            "minimum": 0,
-            "example": 1767225600000
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "description",
-          "connection",
-          "status",
-          "current_version",
-          "current_version_id",
-          "health",
-          "updated_at"
-        ]
-      },
-      "ToolHealth": {
-        "type": "object",
-        "properties": {
-          "state": {
-            "type": "string",
-            "enum": [
-              "unknown",
-              "green",
-              "amber",
-              "red"
-            ]
-          },
-          "latency_ms": {
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "last_checked_at": {
-            "type": [
-              "integer",
-              "null"
-            ],
-            "minimum": 0,
-            "example": 1767225600000
-          },
-          "consecutive_failures": {
-            "type": "integer",
-            "minimum": 0
-          },
-          "consecutive_passes": {
-            "type": "integer",
-            "minimum": 0
-          },
-          "drift": {
-            "type": "boolean"
-          },
-          "drift_detail": {
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "state",
-          "latency_ms",
-          "last_checked_at",
-          "consecutive_failures",
-          "consecutive_passes",
-          "drift",
-          "drift_detail"
-        ]
-      },
-      "ToolDetail": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string",
-            "pattern": "^[a-z][a-z0-9_]{1,63}$"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "active",
-              "archived"
-            ]
-          },
-          "current": {
-            "$ref": "#/components/schemas/ToolVersion"
-          },
-          "versions": {
+          "suggested_masks": {
             "type": "array",
             "items": {
               "type": "object",
               "properties": {
-                "id": {
+                "path": {
                   "type": "string"
                 },
-                "version": {
-                  "type": "integer"
+                "mask": {
+                  "type": "string",
+                  "enum": [
+                    "none",
+                    "email",
+                    "phone",
+                    "account",
+                    "last4",
+                    "name",
+                    "full"
+                  ]
                 },
-                "created_by": {
+                "reason": {
                   "type": "string"
-                },
-                "created_at": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "example": 1767225600000
                 }
               },
               "required": [
-                "id",
-                "version",
-                "created_by",
-                "created_at"
+                "path",
+                "mask",
+                "reason"
               ]
             }
           },
-          "health": {
-            "$ref": "#/components/schemas/ToolHealth"
-          },
-          "recent_checks": {
+          "warnings": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/ToolCheck"
-            },
-            "maxItems": 100
+              "type": "string"
+            }
           }
         },
         "required": [
-          "id",
-          "name",
-          "status",
-          "current",
-          "versions",
-          "health",
-          "recent_checks"
-        ]
-      },
-      "ToolVersion": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "version": {
-            "type": "integer",
-            "exclusiveMinimum": 0
-          },
-          "definition": {
-            "$ref": "#/components/schemas/ToolDefinition"
-          },
-          "definition_hash": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{64}$",
-            "example": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-          },
-          "created_by": {
-            "type": "string"
-          },
-          "created_at": {
-            "type": "integer",
-            "minimum": 0,
-            "example": 1767225600000
-          }
-        },
-        "required": [
-          "id",
-          "version",
-          "definition",
-          "definition_hash",
-          "created_by",
-          "created_at"
+          "draft",
+          "suggested_masks",
+          "warnings"
         ]
       },
       "ToolDefinition": {
@@ -3378,6 +3205,347 @@
         "required": [
           "path",
           "meaning"
+        ]
+      },
+      "ImportCurlBody": {
+        "type": "object",
+        "properties": {
+          "curl": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 4000
+          },
+          "connection": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sample_input": {
+            "type": "object",
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "default": {}
+          }
+        },
+        "required": [
+          "curl",
+          "connection"
+        ]
+      },
+      "ToolTestResult": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "latency_ms": {
+            "type": "integer"
+          },
+          "bytes": {
+            "type": "integer"
+          },
+          "masked_response": {},
+          "drift": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "problem": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "problem"
+              ]
+            }
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "ok",
+          "status",
+          "latency_ms",
+          "bytes",
+          "drift",
+          "error"
+        ]
+      },
+      "ToolTestBody": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "type": "object",
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "input"
+        ]
+      },
+      "ToolList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ToolSummary"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "ToolSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,63}$"
+          },
+          "description": {
+            "type": "string"
+          },
+          "connection": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "archived"
+            ]
+          },
+          "current_version": {
+            "type": "integer"
+          },
+          "current_version_id": {
+            "type": "string"
+          },
+          "health": {
+            "$ref": "#/components/schemas/ToolHealth"
+          },
+          "updated_at": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 1767225600000
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "connection",
+          "status",
+          "current_version",
+          "current_version_id",
+          "health",
+          "updated_at"
+        ]
+      },
+      "ToolHealth": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "unknown",
+              "green",
+              "amber",
+              "red"
+            ]
+          },
+          "latency_ms": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "last_checked_at": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "example": 1767225600000
+          },
+          "consecutive_failures": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "consecutive_passes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "drift": {
+            "type": "boolean"
+          },
+          "drift_detail": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "state",
+          "latency_ms",
+          "last_checked_at",
+          "consecutive_failures",
+          "consecutive_passes",
+          "drift",
+          "drift_detail"
+        ]
+      },
+      "ToolDetail": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,63}$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "archived"
+            ]
+          },
+          "current": {
+            "$ref": "#/components/schemas/ToolVersion"
+          },
+          "versions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "integer"
+                },
+                "created_by": {
+                  "type": "string"
+                },
+                "created_at": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "example": 1767225600000
+                }
+              },
+              "required": [
+                "id",
+                "version",
+                "created_by",
+                "created_at"
+              ]
+            }
+          },
+          "health": {
+            "$ref": "#/components/schemas/ToolHealth"
+          },
+          "recent_checks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ToolCheck"
+            },
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "status",
+          "current",
+          "versions",
+          "health",
+          "recent_checks"
+        ]
+      },
+      "ToolVersion": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
+          "definition": {
+            "$ref": "#/components/schemas/ToolDefinition"
+          },
+          "definition_hash": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "example": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "created_by": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 1767225600000
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "definition",
+          "definition_hash",
+          "created_by",
+          "created_at"
         ]
       },
       "ToolCheck": {
@@ -7521,174 +7689,6 @@
         "required": [
           "ignored"
         ]
-      },
-      "ImportCurlResult": {
-        "type": "object",
-        "properties": {
-          "draft": {
-            "$ref": "#/components/schemas/ToolDefinition"
-          },
-          "suggested_masks": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "path": {
-                  "type": "string"
-                },
-                "mask": {
-                  "type": "string",
-                  "enum": [
-                    "none",
-                    "email",
-                    "phone",
-                    "account",
-                    "last4",
-                    "name",
-                    "full"
-                  ]
-                },
-                "reason": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "path",
-                "mask",
-                "reason"
-              ]
-            }
-          },
-          "warnings": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        },
-        "required": [
-          "draft",
-          "suggested_masks",
-          "warnings"
-        ]
-      },
-      "ImportCurlBody": {
-        "type": "object",
-        "properties": {
-          "curl": {
-            "type": "string",
-            "minLength": 10,
-            "maxLength": 4000
-          },
-          "connection": {
-            "type": "string",
-            "minLength": 1
-          },
-          "sample_input": {
-            "type": "object",
-            "additionalProperties": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "number"
-                },
-                {
-                  "type": "boolean"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "default": {}
-          }
-        },
-        "required": [
-          "curl",
-          "connection"
-        ]
-      },
-      "ToolTestResult": {
-        "type": "object",
-        "properties": {
-          "ok": {
-            "type": "boolean"
-          },
-          "status": {
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "latency_ms": {
-            "type": "integer"
-          },
-          "bytes": {
-            "type": "integer"
-          },
-          "masked_response": {},
-          "drift": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "path": {
-                  "type": "string"
-                },
-                "problem": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "path",
-                "problem"
-              ]
-            }
-          },
-          "error": {
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "ok",
-          "status",
-          "latency_ms",
-          "bytes",
-          "drift",
-          "error"
-        ]
-      },
-      "ToolTestBody": {
-        "type": "object",
-        "properties": {
-          "input": {
-            "type": "object",
-            "additionalProperties": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "number"
-                },
-                {
-                  "type": "boolean"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            }
-          }
-        },
-        "required": [
-          "input"
-        ]
       }
     },
     "parameters": {}
@@ -10305,6 +10305,160 @@
           },
           "404": {
             "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tools/import-curl": {
+      "post": {
+        "operationId": "importToolFromCurl",
+        "tags": [
+          "Tools"
+        ],
+        "summary": "Draft a tool from a cURL command and a sample call",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportCurlBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "A draft tool with suggested masks",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportCurlResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only admins manage tools",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tools/{id}/test": {
+      "post": {
+        "operationId": "testTool",
+        "tags": [
+          "Tools"
+        ],
+        "summary": "Run a tool once with a sample input",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "example": "tol_01J9Z"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ToolTestBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The masked result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolTestResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only admins manage tools",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many test calls",
             "content": {
               "application/json": {
                 "schema": {
@@ -14579,166 +14733,6 @@
           },
           "409": {
             "description": "The delivery conflicts with an earlier one",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/tools/import-curl": {
-      "post": {
-        "operationId": "importToolFromCurl",
-        "tags": [
-          "Tools"
-        ],
-        "summary": "Draft a tool from a cURL command and a sample call",
-        "description": "Contract only until K13 lands. Requires tools.manage.",
-        "x-task": "K13",
-        "x-permission": "tools.manage",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ImportCurlBody"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Draft a tool from a cURL command and a sample call",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ImportCurlResult"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/tools/{id}/test": {
-      "post": {
-        "operationId": "testTool",
-        "tags": [
-          "Tools"
-        ],
-        "summary": "Run a tool once with a sample input",
-        "description": "Contract only until K13 lands. Requires tools.manage.",
-        "x-task": "K13",
-        "x-permission": "tools.manage",
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "example": "tol_01J9Z"
-            },
-            "required": true,
-            "name": "id",
-            "in": "path"
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ToolTestBody"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Run a tool once with a sample input",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ToolTestResult"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests",
             "content": {
               "application/json": {
                 "schema": {

@@ -138,7 +138,7 @@ Task IDs match the overview in `docs/TASKS.md`. Dependencies named below may be 
 **Do:** Replay a draft rule set or case type version over stored masked investigations and report which dispositions would flip. No customer API calls.
 **Done when:** a changed threshold shows the expected flipped cases in a test.
 
-### - [ ] K13 · Authoring helpers · M
+### - [x] K13 · Authoring helpers · M
 
 **Deps:** K04
 **Do:** Create a tool from a cURL command, capture a sample response, infer fields and suggest masking. A Try it endpoint runs the tool once with sample input.
