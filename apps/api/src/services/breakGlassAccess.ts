@@ -2,6 +2,9 @@ import type { Db } from '../db/client';
 import { scopeFor } from '../db/scope';
 import { getBreakGlassGrantAcrossWorkspaces } from '../db/repos/breakGlass';
 import { getCaseById } from '../db/repos/cases';
+import { getCaseTypeVersionById } from '../db/repos/caseTypes';
+import { maskText } from '../gateway/mask';
+import { caseTypeDefinitionSchema } from '../schemas/caseTypes';
 import { HttpError } from '../errors';
 import { appendEntry } from '../ledger/writer';
 
@@ -24,12 +27,29 @@ export async function readCaseUnderGrant(
   const scope = scopeFor(grant.workspaceId);
   const row = await getCaseById(db, scope, input.caseId);
   if (!row) throw new HttpError(404, 'not_found', 'That case does not exist.');
+  const version = await getCaseTypeVersionById(db, scope, row.caseTypeVersionId);
+  const parsed = version
+    ? caseTypeDefinitionSchema.safeParse(JSON.parse(version.definitionJson))
+    : null;
+  const sensitive = parsed?.success
+    ? new Set(parsed.data.intake.fields.filter((f) => f.sensitive || f.free_text).map((f) => f.key))
+    : null;
+  const intake = Object.fromEntries(
+    Object.entries(JSON.parse(row.intakeJson) as Record<string, unknown>).map(([key, value]) => [
+      key,
+      (sensitive === null || sensitive.has(key)) &&
+      (typeof value === 'string' || typeof value === 'number')
+        ? maskText(String(value))
+        : value,
+    ]),
+  );
   const entry = await appendEntry(
     db,
     scope,
     {
       kind: 'break_glass_read',
       caseId: row.id,
+      input: { grant_id: grant.id, operator: input.operator, reason: grant.reason },
       payload: { grant_id: grant.id, operator: input.operator, reason: grant.reason },
     },
     { now: input.now },
@@ -38,7 +58,8 @@ export async function readCaseUnderGrant(
     grant_id: grant.id,
     case_id: row.id,
     state: row.state,
-    intake: JSON.parse(row.intakeJson) as Record<string, unknown>,
+    intake,
+    masked_fields: [...(sensitive ?? Object.keys(intake))],
     read_logged_at: entry.createdAt,
   };
 }

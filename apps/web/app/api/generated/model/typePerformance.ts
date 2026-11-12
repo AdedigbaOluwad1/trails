@@ -4,10 +4,9 @@
  * trails API
  * OpenAPI spec version: 0.1.0
  */
-import type { TypePerformanceType } from './typePerformanceType';
 
 export interface TypePerformance {
-  type: TypePerformanceType;
+  type: string;
   cases: number;
   auto_resolved_percent: number;
   /** @nullable */

@@ -17,12 +17,12 @@ description: 'Start a case type from scratch or from a pack, and choose the conn
     <Frame>
       <img
         className="block dark:hidden"
-        src="/images/admin-build/case-type-new-blank-light.png"
+        src="/images/admin-build/case-type-new-blank-light.webp"
         alt="The New case type dialog before it is filled in"
       />
       <img
         className="hidden dark:block"
-        src="/images/admin-build/case-type-new-blank-dark.png"
+        src="/images/admin-build/case-type-new-blank-dark.webp"
         alt="The New case type dialog before it is filled in"
       />
     </Frame>
@@ -41,7 +41,8 @@ description: 'Start a case type from scratch or from a pack, and choose the conn
   <Step title="Add intake fields">
     Select **Add field** for each value a case must carry. Give each a **Label**, a **Key**
     (lowercase letters, digits and underscores) and a **Type**: `string`, `integer`, `money_minor`,
-    `boolean` or `date`. Money is whole kobo, so 25,000 naira is `2500000`.
+    `boolean`, `date` or `enum`. For `enum`, enter the allowed values separated by commas. Money is
+    whole kobo, so 25,000 naira is `2500000`.
   </Step>
   <Step title="Choose tools">Tick at least one tool from **Tools the agent may use**.</Step>
   <Step title="Create">Select **Create case type**. The editor opens.</Step>
@@ -52,12 +53,12 @@ If a field is missing or invalid, the dialog marks it in red and says what to fi
 <Frame>
   <img
     className="block dark:hidden"
-    src="/images/admin-build/case-type-new-errors-light.png"
+    src="/images/admin-build/case-type-new-errors-light.webp"
     alt="The dialog with validation messages under name, key, instructions, intake field and tools"
   />
   <img
     className="hidden dark:block"
-    src="/images/admin-build/case-type-new-errors-dark.png"
+    src="/images/admin-build/case-type-new-errors-dark.webp"
     alt="The dialog with validation messages under name, key, instructions, intake field and tools"
   />
 </Frame>
@@ -76,12 +77,12 @@ A pack is a ready case type with its tools, outcomes and rules.
     <Frame>
       <img
         className="block dark:hidden"
-        src="/images/admin-build/case-types-pack-gallery-light.png"
+        src="/images/admin-build/case-types-pack-gallery-light.webp"
         alt="The pack gallery"
       />
       <img
         className="hidden dark:block"
-        src="/images/admin-build/case-types-pack-gallery-dark.png"
+        src="/images/admin-build/case-types-pack-gallery-dark.webp"
         alt="The pack gallery"
       />
     </Frame>
@@ -96,12 +97,12 @@ A pack is a ready case type with its tools, outcomes and rules.
     <Frame>
       <img
         className="block dark:hidden"
-        src="/images/admin-build/pack-import-dialog-light.png"
+        src="/images/admin-build/pack-import-dialog-light.webp"
         alt="The pack dialog with a connection picker and a warning that the pack is already imported"
       />
       <img
         className="hidden dark:block"
-        src="/images/admin-build/pack-import-dialog-dark.png"
+        src="/images/admin-build/pack-import-dialog-dark.webp"
         alt="The pack dialog with a connection picker and a warning that the pack is already imported"
       />
     </Frame>

@@ -20,7 +20,7 @@ import {
   useUpdateWebhook,
 } from '~/api/generated/settings/settings';
 import { WebhookEndpointEventsItem, type WebhookEndpoint } from '~/api/generated/model';
-import { useProfiles } from '~/api/hooks';
+import { useProfiles, useTestProfile } from '~/api/hooks';
 import { ApiError } from '~/api/errors';
 import { AppIcon } from '~/components/app-icon';
 import { SecretOnce } from '~/components/settings/secret-once';
@@ -36,6 +36,7 @@ import { RelativeTime } from '~/components/ui/relative-time';
 import { SectionCard } from '~/components/ui/section-card';
 import { SkeletonCard } from '~/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '~/components/ui/tabs';
+import { cn } from '~/lib/cn';
 import { usePermissions } from '~/lib/use-permissions';
 
 export function meta() {
@@ -54,6 +55,12 @@ function ModelTab() {
   const selected = useGetModelProfile();
   const set = useSetModelProfile();
   const [confirm, setConfirm] = useState<string | null>(null);
+  const test = useTestProfile();
+  const [testResult, setTestResult] = useState<{
+    ok: boolean;
+    latency?: number;
+    error?: string;
+  } | null>(null);
 
   if (profiles.isError || selected.isError) {
     return (
@@ -84,44 +91,110 @@ function ModelTab() {
 
   const target = profiles.data.find((p) => p.name === confirm);
 
+  const runTest = () => {
+    setTestResult(null);
+    test.mutate(selected.data.active_profile, {
+      onSuccess: (result) =>
+        setTestResult({ ok: result.ok, latency: result.latency_ms, error: result.error }),
+      onError: (c) =>
+        setTestResult({ ok: false, error: messageOf(c, 'The test could not be run.') }),
+    });
+  };
+
   return (
     <SectionCard
       title="Model"
       description="Where investigations run. Hosted models receive masked case data."
     >
-      <fieldset className="flex flex-col gap-3">
+      <fieldset>
         <legend className="sr-only">Active model</legend>
-        {profiles.data.map((profile) => {
-          const active = selected.data.active_profile === profile.name;
-          return (
-            <label
-              key={profile.name}
-              className="flex cursor-pointer items-center gap-3 rounded-md border border-border p-3 text-small has-[:checked]:border-accent"
-            >
-              <input
-                type="radio"
-                name="model-profile"
-                checked={active}
-                disabled={set.isPending}
-                onChange={() =>
-                  profile.kind === 'hosted' ? setConfirm(profile.name) : choose(profile.name)
-                }
-              />
-              <AppIcon
-                name={profile.kind === 'onprem' ? 'provider.onprem' : 'provider.hosted'}
-                size={20}
-              />
-              <span className="flex flex-col">
-                <span className="font-medium">{profile.label}</span>
-                <span className="text-text-3">{profile.model}</span>
-              </span>
-              <span className="ml-auto text-text-2">
-                {profile.kind === 'onprem' ? 'Stays on your infrastructure' : 'Hosted'}
-              </span>
-            </label>
-          );
-        })}
+        <div className="grid gap-3 md:grid-cols-2">
+          {profiles.data.map((profile) => {
+            const active = selected.data.active_profile === profile.name;
+            const onprem = profile.kind === 'onprem';
+            return (
+              <label
+                key={profile.name}
+                className={cn(
+                  'group relative flex cursor-pointer flex-col gap-4 rounded-lg border p-4 text-small transition-colors duration-fast ease-standard focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus',
+                  active
+                    ? 'border-accent bg-accent-soft'
+                    : 'border-border bg-surface hover:border-control-border',
+                  set.isPending && 'cursor-not-allowed opacity-70',
+                )}
+              >
+                <input
+                  type="radio"
+                  name="model-profile"
+                  className="peer sr-only"
+                  checked={active}
+                  disabled={set.isPending}
+                  onChange={() =>
+                    profile.kind === 'hosted' ? setConfirm(profile.name) : choose(profile.name)
+                  }
+                />
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    'absolute right-4 top-4 flex size-5 items-center justify-center rounded-full border-2 bg-surface transition-colors duration-fast ease-standard',
+                    active ? 'border-accent' : 'border-control-border',
+                  )}
+                >
+                  <span
+                    className={cn(
+                      'size-2.5 rounded-full bg-accent transition-transform duration-fast ease-standard',
+                      active ? 'scale-100' : 'scale-0',
+                    )}
+                  />
+                </span>
+                <span
+                  className={cn(
+                    'flex size-10 items-center justify-center rounded-md',
+                    active ? 'bg-surface text-accent-text' : 'bg-surface-2 text-text-2',
+                  )}
+                >
+                  <AppIcon name={onprem ? 'provider.onprem' : 'provider.hosted'} size={24} />
+                </span>
+                <span className="flex flex-col gap-1">
+                  <span className="text-body font-semibold text-text">{profile.label}</span>
+                  <span className="font-mono text-code text-text-2">{profile.model}</span>
+                </span>
+                <span className="flex items-center gap-2 border-t border-border pt-3 text-text-2">
+                  <AppIcon name={onprem ? 'common.lock' : 'common.info'} size={16} />
+                  {onprem ? 'Stays on your infrastructure' : 'Hosted. Receives masked case data.'}
+                </span>
+              </label>
+            );
+          })}
+        </div>
       </fieldset>
+      <div className="mt-5 flex flex-wrap items-center gap-3 rounded-md bg-surface-2 px-4 py-3">
+        <p className="text-small text-text-2">
+          Active:{' '}
+          <span className="font-medium text-text">
+            {profiles.data.find((p) => p.name === selected.data.active_profile)?.label ??
+              selected.data.active_profile}
+          </span>
+        </p>
+        <Button
+          className="ml-auto"
+          variant="secondary"
+          size="sm"
+          loading={test.isPending}
+          loadingLabel="Testing…"
+          onClick={runTest}
+        >
+          Test connection
+        </Button>
+        {testResult ? (
+          <p
+            role="status"
+            className={cn('basis-full text-small', testResult.ok ? 'text-success' : 'text-danger')}
+          >
+            {testResult.ok ? `Connected · ${testResult.latency} ms` : testResult.error}
+          </p>
+        ) : null}
+      </div>
       <Dialog
         open={target !== undefined}
         onOpenChange={(open) => {

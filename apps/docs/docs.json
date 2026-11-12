@@ -123,12 +123,8 @@
             ]
           },
           {
-            "group": "Run trails",
-            "pages": [
-              "run/self-hosting",
-              "run/environment-reference",
-              "run/troubleshooting-and-faq"
-            ]
+            "group": "Help",
+            "pages": ["help/troubleshooting-and-faq"]
           }
         ]
       },

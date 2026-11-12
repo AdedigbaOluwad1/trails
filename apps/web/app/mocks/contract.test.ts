@@ -18,6 +18,7 @@ const GROUPS = [
 const NOT_MOCKED = new Set([
   'POST /intake/x1',
   'POST /cases',
+  'POST /tools/x1/check',
   'POST /cases/import-csv',
   'GET /platform/break-glass/x1/cases/x1',
 ]);

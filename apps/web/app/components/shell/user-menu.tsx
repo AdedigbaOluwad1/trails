@@ -44,6 +44,7 @@ interface PanelProps {
   onThemeChange: (theme: ThemePreference) => void;
   onSignOut: () => void;
   onChangePassword?: () => void;
+  onRecoveryCodes?: () => void;
   now?: number;
   className?: string;
 }
@@ -54,6 +55,7 @@ export function UserMenuPanel({
   onThemeChange,
   onSignOut,
   onChangePassword,
+  onRecoveryCodes,
   now,
   className,
 }: PanelProps) {
@@ -101,6 +103,12 @@ export function UserMenuPanel({
             Change password
           </Button>
         ) : null}
+        {onRecoveryCodes ? (
+          <Button variant="ghost" className="w-full justify-start gap-3" onClick={onRecoveryCodes}>
+            <AppIcon name="common.shield_check" size={20} />
+            Recovery codes
+          </Button>
+        ) : null}
         <Button variant="ghost" className="w-full justify-start gap-3" onClick={onSignOut}>
           <AppIcon name="common.logout" size={20} />
           Sign out
@@ -114,9 +122,10 @@ interface UserMenuProps {
   user: UserInfo;
   onSignOut: () => void;
   onChangePassword?: () => void;
+  onRecoveryCodes?: () => void;
 }
 
-export function UserMenu({ user, onSignOut, onChangePassword }: UserMenuProps) {
+export function UserMenu({ user, onSignOut, onChangePassword, onRecoveryCodes }: UserMenuProps) {
   const { preference, setPreference } = useTheme();
   return (
     <Popover
@@ -138,6 +147,7 @@ export function UserMenu({ user, onSignOut, onChangePassword }: UserMenuProps) {
         onThemeChange={setPreference}
         onSignOut={onSignOut}
         onChangePassword={onChangePassword}
+        onRecoveryCodes={onRecoveryCodes}
       />
     </Popover>
   );

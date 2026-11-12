@@ -24,12 +24,12 @@ description: Onboard a workspace, reset its admin's password, suspend and restor
 <Frame>
   <img
     className="block dark:hidden"
-    src="/images/start-and-connect/platform-onboard-light.png"
+    src="/images/start-and-connect/platform-onboard-light.webp"
     alt="The onboard workspace form"
   />
   <img
     className="hidden dark:block"
-    src="/images/start-and-connect/platform-onboard-dark.png"
+    src="/images/start-and-connect/platform-onboard-dark.webp"
     alt="The onboard workspace form in the dark theme"
   />
 </Frame>
@@ -41,19 +41,23 @@ Columns: Workspace, Plan, Status, Cases, Investigations, Tokens, Members and Too
 <Frame>
   <img
     className="block dark:hidden"
-    src="/images/start-and-connect/platform-tenants-light.png"
+    src="/images/start-and-connect/platform-tenants-light.webp"
     alt="The tenants table with row actions"
   />
   <img
     className="hidden dark:block"
-    src="/images/start-and-connect/platform-tenants-dark.png"
+    src="/images/start-and-connect/platform-tenants-dark.webp"
     alt="The tenants table in the dark theme"
   />
 </Frame>
 
 ## Reset an admin's password
 
-Choose **Reset admin password** on the row and give the admin's email. A new one-time password is shown once. Use it when an admin is locked out. There are no recovery codes, so a lost authenticator needs separate handling.
+Choose **Reset admin password** on the row and give the admin's email. A new one-time password is shown once. Use it when an admin is locked out.
+
+## Reset an admin's MFA
+
+Choose **Reset admin MFA** on the row, give the admin's email and a reason of at least 3 characters. Their authenticator and recovery codes stop working and their sessions end. They set up again at next sign-in. The reset is recorded in the access log.
 
 ## Suspend and restore
 

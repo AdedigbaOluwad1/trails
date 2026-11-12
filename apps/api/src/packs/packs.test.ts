@@ -216,3 +216,30 @@ describe('the demo bank behind the gateway', () => {
     expect(record.error?.code).toBe('not_found');
   });
 });
+
+describe('check values on imported tools', () => {
+  it('adds a health check to a tool when the sample covers its inputs', async () => {
+    await importPack(
+      deps(),
+      'failed-withdrawal',
+      {},
+      {
+        transaction_id: 'txn_1',
+        customer_id: 'cus_1',
+      },
+    );
+    const tool = (await listTools(db, DEMO_SCOPE)).find((t) => t.name === 'get_settlement_status');
+    const detail = await getToolDetail(deps(), tool!.id);
+    expect(detail.current.definition.health?.probe_input).toEqual({
+      transaction_id: 'txn_1',
+      customer_id: 'cus_1',
+    });
+  });
+
+  it('leaves a tool without a health check when values are missing', async () => {
+    await importPack(deps(), 'failed-withdrawal', {});
+    const tool = (await listTools(db, DEMO_SCOPE)).find((t) => t.name === 'get_settlement_status');
+    const detail = await getToolDetail(deps(), tool!.id);
+    expect(detail.current.definition.health).toBeUndefined();
+  });
+});

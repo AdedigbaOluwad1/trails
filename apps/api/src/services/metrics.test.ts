@@ -1,9 +1,10 @@
 import { DEMO_SCOPE } from '../db/scope';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { MS_PER_HOUR } from '@trails/shared';
-import { analystActions } from '../db/schema';
+import { appendEntry } from '../ledger/writer';
 import { createTestDb } from '../test/db';
-import { addDispute, addInvestigation, addTransaction, seedBase } from '../test/fixtures';
+import { seedPackCases, seedInvestigation, type CaseSpec } from '../test/cases';
+import { seedBase } from '../test/fixtures';
 import { computeMetrics, percentile } from './metrics';
 
 const HOUR = MS_PER_HOUR;
@@ -21,98 +22,56 @@ describe('percentile', () => {
 describe('computeMetrics', () => {
   let db: ReturnType<typeof createTestDb>['db'];
 
-  function dispute(
-    n: number,
-    overrides: Parameters<typeof addDispute>[3],
-    inv?: { finishedAgo: number; duration: number },
-  ) {
-    addTransaction(db, `txn_${n}`);
-    addDispute(db, `dsp_${n}`, `txn_${n}`, { createdAt: NOW - n * HOUR, ...overrides });
-    if (inv) {
-      addInvestigation(db, `inv_${n}`, `dsp_${n}`, {
-        status: 'completed',
-        profile: n <= 4 ? 'hosted' : 'onprem',
-        model: n <= 4 ? 'big' : 'small',
-        startedAt: NOW - inv.finishedAgo - inv.duration,
-        finishedAt: NOW - inv.finishedAgo,
-      });
-    }
-  }
-
-  beforeEach(() => {
+  beforeEach(async () => {
     ({ db } = createTestDb());
     seedBase(db);
     const m = 60_000;
-    dispute(
-      1,
+    const specs: Array<[CaseSpec['state'], CaseSpec['resolvedBy'], number, number | null, number]> =
+      [
+        ['resolved', 'agent', 50 * HOUR, 10 * m, 1000],
+        ['resolved', 'agent', 50 * HOUR, 20 * m, 2000],
+        ['resolved', 'analyst', 50 * HOUR, 90 * m, 3000],
+        ['rejected', 'analyst', 50 * HOUR, 25 * 60 * m, 4000],
+        ['awaiting_review', undefined, 6 * HOUR, 150 * m, 10_000],
+        ['escalated', undefined, -HOUR, 180 * m, 20_000],
+        ['queued', undefined, 30 * HOUR, null, 0],
+        ['investigating', undefined, 72 * HOUR, null, 0],
+      ];
+    const ids = await seedPackCases(
+      db,
+      NOW,
+      specs.map(([state, resolvedBy, due], index) => ({
+        n: index + 1,
+        state,
+        resolvedBy,
+        dueAt: NOW + due,
+        createdAt: NOW - (index + 1) * HOUR,
+      })),
+    );
+    for (const [index, [, , , finishedAgo, duration]] of specs.entries()) {
+      if (finishedAgo === null) continue;
+      const n = index + 1;
+      await seedInvestigation(db, `inv_${n}`, ids[index]!, {
+        status: 'completed',
+        profile: n <= 4 ? 'hosted' : 'onprem',
+        model: n <= 4 ? 'big' : 'small',
+        startedAt: NOW - finishedAgo - duration,
+        finishedAt: NOW - finishedAgo,
+      });
+    }
+    await appendEntry(
+      db,
+      DEMO_SCOPE,
       {
-        status: 'resolved',
-        resolvedBy: 'agent',
-        classifiedType: 'duplicate_charge',
-        slaDueAt: NOW + 50 * HOUR,
+        kind: 'analyst_action',
+        caseId: ids[2],
+        payload: { action: 'override', actor: 'a@b.c', to: 'reverse_debit', reason: 'confirmed' },
       },
-      { finishedAgo: 10 * m, duration: 1000 },
+      { now: () => NOW },
     );
-    dispute(
-      2,
-      {
-        status: 'resolved',
-        resolvedBy: 'agent',
-        classifiedType: 'failed_transfer_debit',
-        slaDueAt: NOW + 50 * HOUR,
-      },
-      { finishedAgo: 20 * m, duration: 2000 },
-    );
-    dispute(
-      3,
-      {
-        status: 'resolved',
-        resolvedBy: 'analyst',
-        classifiedType: 'unauthorised_payment',
-        slaDueAt: NOW + 50 * HOUR,
-      },
-      { finishedAgo: 90 * m, duration: 3000 },
-    );
-    dispute(
-      4,
-      {
-        status: 'rejected',
-        resolvedBy: 'analyst',
-        classifiedType: 'legitimate_transaction',
-        slaDueAt: NOW + 50 * HOUR,
-      },
-      { finishedAgo: 25 * 60 * m, duration: 4000 },
-    );
-    dispute(
-      5,
-      {
-        status: 'awaiting_review',
-        classifiedType: 'unauthorised_payment',
-        slaDueAt: NOW + 6 * HOUR,
-      },
-      { finishedAgo: 150 * m, duration: 10_000 },
-    );
-    dispute(
-      6,
-      { status: 'escalated', classifiedType: 'merchant_non_delivery', slaDueAt: NOW - HOUR },
-      { finishedAgo: 180 * m, duration: 20_000 },
-    );
-    dispute(7, { status: 'queued', slaDueAt: NOW + 30 * HOUR });
-    dispute(8, { status: 'investigating', slaDueAt: NOW + 72 * HOUR });
-    db.insert(analystActions)
-      .values({
-        id: 'act_1',
-        disputeId: 'dsp_3',
-        actorEmail: 'a@b.c',
-        action: 'override',
-        overrideAction: 'reverse_debit',
-        reason: 'customer confirmed',
-        createdAt: NOW,
-      })
-      .run();
   });
 
-  it('counts disputes by status with zeros for empty ones', async () => {
+  it('counts cases by state with zeros for empty ones', async () => {
     const m = await computeMetrics(db, DEMO_SCOPE, NOW);
     expect(m.counts_by_status).toEqual({
       queued: 1,
@@ -140,7 +99,7 @@ describe('computeMetrics', () => {
     expect(m.p95_investigation_ms).toBe(20_000);
   });
 
-  it('counts open disputes at risk and breached', async () => {
+  it('counts open cases at risk and breached', async () => {
     const m = await computeMetrics(db, DEMO_SCOPE, NOW);
     expect(m.sla).toEqual({ at_risk: 1, breached: 1 });
   });
@@ -158,10 +117,9 @@ describe('computeMetrics', () => {
 
   it('groups by type, outcome and provider', async () => {
     const m = await computeMetrics(db, DEMO_SCOPE, NOW);
-    expect(m.by_type).toHaveLength(5);
-    expect(m.by_type).toContainEqual({ type: 'unauthorised_payment', count: 2 });
-    const unauthorised = m.outcomes_by_type.find((o) => o.type === 'unauthorised_payment');
-    expect(unauthorised?.values).toEqual({ analyst: 1, review: 1 });
+    expect(m.by_type).toEqual([{ type: 'Payment not credited', count: 8 }]);
+    const outcomes = m.outcomes_by_type.find((o) => o.type === 'Payment not credited');
+    expect(outcomes?.values).toMatchObject({ analyst: 1, review: 1, escalated: 1 });
     const hosted = m.provider_usage.find((p) => p.profile === 'hosted');
     expect(hosted).toMatchObject({ model: 'big', count: 4, avg_ms: 2500 });
     expect(m.provider_usage.find((p) => p.profile === 'onprem')?.count).toBe(2);

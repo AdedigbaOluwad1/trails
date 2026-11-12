@@ -1,10 +1,10 @@
 import { createRoute, z } from '@hono/zod-openapi';
 import { deleteCookie, setCookie } from 'hono/cookie';
 import { SESSION_COOKIE, SESSION_TTL_MS, issueSession } from '../auth/adminSession';
-import { COMMON_ERRORS, errorResponse } from '../errors';
+import { COMMON_ERRORS, HttpError, errorResponse } from '../errors';
 import { adminLogin } from '../services/adminLogin';
 import { PLATFORM_SESSION_MS } from '../auth/platform';
-import { beginEnrolment, confirmCode } from '../services/mfa';
+import { beginEnrolment, confirmCode, regenerateRecoveryCodes } from '../services/mfa';
 import { credentialHashOf } from '../services/passwords';
 import { MIN_PASSWORD_LENGTH, changeOwnPassword } from '../services/passwords';
 import { createRouter } from './router';
@@ -43,6 +43,33 @@ const changePassword = createRoute({
   },
 });
 
+const mfaVerifyResult = z
+  .object({
+    recovery_codes: z.array(z.string()).nullable(),
+    recovery_remaining: z.number().int().nonnegative(),
+  })
+  .openapi('MfaVerifyResult');
+
+const recoveryCodes = createRoute({
+  method: 'post',
+  path: '/auth/mfa/recovery-codes',
+  operationId: 'regenerateRecoveryCodes',
+  tags: ['Session'],
+  summary: 'Make a new set of recovery codes. The old ones stop working',
+  responses: {
+    200: {
+      description: 'Ten new single-use codes. Shown once.',
+      content: {
+        'application/json': {
+          schema: z.object({ recovery_codes: z.array(z.string()) }).openapi('RecoveryCodes'),
+        },
+      },
+    },
+    401: errorResponse('Confirm your second factor first'),
+    409: errorResponse('No second factor has been set up'),
+  },
+});
+
 const mfaSetup = createRoute({
   method: 'post',
   path: '/auth/mfa/setup',
@@ -72,14 +99,20 @@ const mfaVerify = createRoute({
     body: {
       content: {
         'application/json': {
-          schema: z.object({ code: z.string().regex(/^\d{6}$/) }).openapi('MfaCode'),
+          schema: z
+            .object({ code: z.string().regex(/^(?:\d{6}|[A-Za-z0-9]{5}-?[A-Za-z0-9]{5})$/) })
+            .openapi('MfaCode'),
         },
       },
       required: true,
     },
   },
   responses: {
-    204: { description: 'Second factor confirmed. The session cookie is replaced.' },
+    200: {
+      description:
+        'Second factor confirmed. The session cookie is replaced. Recovery codes are included the first time only.',
+      content: { 'application/json': { schema: mfaVerifyResult } },
+    },
     400: COMMON_ERRORS[400],
     401: errorResponse('The code is not right'),
     409: errorResponse('No second factor has been set up'),
@@ -156,7 +189,7 @@ export const adminAuth = createRouter()
   .openapi(mfaVerify, async (c) => {
     const now = Date.now();
     const user = c.get('user');
-    await confirmCode(c.get('db'), c.env, user.email, c.req.valid('json').code, now);
+    const result = await confirmCode(c.get('db'), c.env, user.email, c.req.valid('json').code, now);
     if (c.env.SESSION_SECRET) {
       const hash = await credentialHashOf(c.get('db'), user);
       const session = await issueSession(c.env.SESSION_SECRET, user.email, hash, now, {
@@ -171,7 +204,14 @@ export const adminAuth = createRouter()
         maxAge: Math.floor((session.expiresAt - now) / 1000),
       });
     }
-    return c.body(null, 204);
+    return c.json(result, 200);
+  })
+  .openapi(recoveryCodes, async (c) => {
+    const user = c.get('user');
+    if (user.mfaVerified === false) {
+      throw new HttpError(401, 'mfa_required', 'Enter your authenticator code to continue.');
+    }
+    return c.json(await regenerateRecoveryCodes(c.get('db'), user.email, Date.now()), 200);
   })
   .openapi(logout, (c) => {
     deleteCookie(c, SESSION_COOKIE, { path: '/' });

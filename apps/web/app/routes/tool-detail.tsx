@@ -1,10 +1,18 @@
 import { Link, useParams } from 'react-router';
-import { useGetTool } from '~/api/generated/tools/tools';
+import { useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
+import {
+  getGetToolQueryKey,
+  getListToolsQueryKey,
+  useCheckTool,
+  useGetTool,
+} from '~/api/generated/tools/tools';
+import { usePermissions } from '~/lib/use-permissions';
 import { ApiError } from '~/api/errors';
 import { HealthDot } from '~/components/tools/health-dot';
 import { TryIt } from '~/components/tools/try-it';
 import { Banner } from '~/components/ui/banner';
-import { buttonStyles } from '~/components/ui/button';
+import { Button, buttonStyles } from '~/components/ui/button';
 import { ErrorCard } from '~/components/ui/error-card';
 import { PageHeader } from '~/components/ui/page-header';
 import { RelativeTime } from '~/components/ui/relative-time';
@@ -20,6 +28,9 @@ export function meta() {
 export default function ToolDetail() {
   const { id = '' } = useParams();
   const tool = useGetTool(id);
+  const client = useQueryClient();
+  const check = useCheckTool();
+  const { has } = usePermissions();
 
   if (tool.isError) {
     const notFound = tool.error instanceof ApiError && tool.error.status === 404;
@@ -41,6 +52,23 @@ export default function ToolDetail() {
 
   const { current, health, recent_checks: checks } = tool.data;
   const definition = current.definition;
+  const hasCheckValues = definition.health !== undefined;
+
+  const runCheck = () =>
+    check.mutate(
+      { id },
+      {
+        onSuccess: (result) => {
+          void client.invalidateQueries({ queryKey: getGetToolQueryKey(id) });
+          void client.invalidateQueries({ queryKey: getListToolsQueryKey() });
+          if (!result.ok) toast.error(result.error ?? 'The check failed.');
+          else if (result.drift) toast.warning('The check passed but the response has drifted.');
+          else toast.success(`The check passed in ${result.latency_ms} ms.`);
+        },
+        onError: (caught) =>
+          toast.error(caught instanceof ApiError ? caught.message : 'The check could not be run.'),
+      },
+    );
 
   return (
     <>
@@ -48,12 +76,31 @@ export default function ToolDetail() {
         title={tool.data.name}
         subtitle={definition.description}
         actions={
-          <Link
-            to={`/dashboard/tools/${tool.data.id}/edit`}
-            className={buttonStyles({ variant: 'secondary' })}
-          >
-            Edit
-          </Link>
+          <>
+            {has('tools.manage') ? (
+              <Button
+                type="button"
+                variant="secondary"
+                loading={check.isPending}
+                loadingLabel="Checking…"
+                disabled={!hasCheckValues}
+                title={
+                  hasCheckValues
+                    ? undefined
+                    : 'Add check values by editing the tool to run a check.'
+                }
+                onClick={runCheck}
+              >
+                Run check
+              </Button>
+            ) : null}
+            <Link
+              to={`/dashboard/tools/${tool.data.id}/edit`}
+              className={buttonStyles({ variant: 'secondary' })}
+            >
+              Edit
+            </Link>
+          </>
         }
       />
       <div className="mb-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-small text-text-2">
@@ -64,6 +111,11 @@ export default function ToolDetail() {
         <span>Connection {definition.connection}</span>
         <span className="tabular">Version {current.version}</span>
       </div>
+      {!hasCheckValues ? (
+        <Banner variant="info" title="This tool is not checked on a schedule" className="mb-6">
+          It has no check values. Edit the tool and fill them in to turn checks on.
+        </Banner>
+      ) : null}
       {health.drift ? (
         <Banner
           variant="warning"

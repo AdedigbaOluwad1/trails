@@ -19,8 +19,8 @@ See exactly what happened on a case, step by step, and who touched it.
 
     <Frame caption="The trace.">
 
-  <img className="block dark:hidden" src="/images/analysts/case-trace-light.png" alt="The trace tab with numbered steps" />
-  <img className="hidden dark:block" src="/images/analysts/case-trace-dark.png" alt="The trace tab with numbered steps" />
+  <img className="block dark:hidden" src="/images/analysts/case-trace-light.webp" alt="The trace tab with numbered steps" />
+  <img className="hidden dark:block" src="/images/analysts/case-trace-dark.webp" alt="The trace tab with numbered steps" />
 </Frame>
   </Step>
   <Step title="Read the steps">
@@ -30,7 +30,7 @@ See exactly what happened on a case, step by step, and who touched it.
     Select a row to see its input and output as JSON. Values from your systems are masked.
   </Step>
   <Step title="See who acted on the case">
-    Open [Audit](/tour/audit). **Access changes** lists staff events such as invitations and role changes. For each analyst action on a case, see the ledger. See [audit and access logs](/security/audit-and-access-logs).
+    Open [Audit](/tour/audit). **Investigations** lists each run with its steps and integrity, **Analyst actions** lists approvals, overrides, escalations and retries, and **Access changes** lists staff events such as invitations and role changes. You can also read the ledger. See [audit and access logs](/security/audit-and-access-logs).
   </Step>
 </Steps>
 
@@ -41,17 +41,17 @@ A numbered list from the first step to the last. The short fingerprint on each r
 ## If it fails
 
 - **A ledger banner appears on the case.** Open the ledger from the banner and read what broke.
-- **Audit shows empty tabs.** The Investigations and Analyst actions tabs read older dispute records and can be empty for cases opened through the case API. The case Trace and the ledger are the live record.
+- **Audit shows a broken chain.** The Investigations tab shows "Chain broken at entry N" with an **Open case** link. Open the case and the ledger and read what changed.
 
 <Frame caption="The access changes tab.">
   <img
     className="block dark:hidden"
-    src="/images/analysts/audit-access-light.png"
+    src="/images/analysts/audit-access-light.webp"
     alt="The audit page with access changes"
   />
   <img
     className="hidden dark:block"
-    src="/images/analysts/audit-access-dark.png"
+    src="/images/analysts/audit-access-dark.webp"
     alt="The audit page with access changes"
   />
 </Frame>

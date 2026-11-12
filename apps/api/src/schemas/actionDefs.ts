@@ -65,6 +65,7 @@ export const actionSchema = z
   .object({
     id: z.string(),
     case_id: z.string(),
+    case_ref: z.string().nullable(),
     investigation_id: z.string().nullable(),
     action_key: snakeKey,
     kind: z.enum(['external', 'internal']),

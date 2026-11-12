@@ -1,5 +1,6 @@
 import { ID_PREFIXES } from '@trails/shared';
 import { eq } from 'drizzle-orm';
+import { sessionCredential } from '../auth/adminSession';
 import { generateOneTimePassword, hashPassword, verifyPassword } from '../auth/password';
 import { runAtomically } from '../db/batch';
 import type { Db } from '../db/client';
@@ -17,6 +18,13 @@ import type { AuthUser } from '../types';
 
 export const MIN_PASSWORD_LENGTH = 10;
 
+async function staffCredential(db: Db, email: string) {
+  const member = await findStaffByEmailAcrossWorkspaces(db, email);
+  return member?.passwordHash
+    ? sessionCredential(member.passwordHash, member.mfaResetAt)
+    : undefined;
+}
+
 export async function credentialHashOf(db: Db, user: AuthUser): Promise<string> {
   const hash =
     user.plane === 'platform'
@@ -27,7 +35,7 @@ export async function credentialHashOf(db: Db, user: AuthUser): Promise<string> 
             .where(eq(platformOperators.email, user.email))
             .limit(1)
         )[0]?.passwordHash
-      : (await findStaffByEmailAcrossWorkspaces(db, user.email))?.passwordHash;
+      : await staffCredential(db, user.email);
   if (!hash) throw new HttpError(401, 'unauthorized', 'Authentication required');
   return hash;
 }
@@ -75,7 +83,7 @@ export async function changeOwnPassword(
       createdAt: now,
     }),
   ]);
-  return nextHash;
+  return sessionCredential(nextHash, member.mfaResetAt);
 }
 
 export async function resetStaffPassword(

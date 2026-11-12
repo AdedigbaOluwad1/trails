@@ -5,8 +5,9 @@ import { Tooltip } from './tooltip';
 const RADIUS = 8;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
-export function slaState(dueAt: number, now: number) {
-  const total = SLA_HOURS * MS_PER_HOUR;
+export function slaState(dueAt: number, now: number, startedAt?: number) {
+  const total =
+    startedAt !== undefined && dueAt > startedAt ? dueAt - startedAt : SLA_HOURS * MS_PER_HOUR;
   const remaining = dueAt - now;
   const elapsed = Math.min(1, Math.max(0, 1 - remaining / total));
   const hours = Math.ceil(Math.abs(remaining) / MS_PER_HOUR);
@@ -25,14 +26,25 @@ const TEXT = { success: 'text-success', warning: 'text-warning', danger: 'text-d
 interface SlaRingProps {
   dueAt: number;
   now?: number;
+  startedAt?: number;
   showLabel?: boolean;
   className?: string;
 }
 
-export function SlaRing({ dueAt, now = Date.now(), showLabel = true, className }: SlaRingProps) {
-  const { elapsed, tone, label } = slaState(dueAt, now);
+export function SlaRing({
+  dueAt,
+  now = Date.now(),
+  startedAt,
+  showLabel = true,
+  className,
+}: SlaRingProps) {
+  const { elapsed, tone, label } = slaState(dueAt, now, startedAt);
+  const window =
+    startedAt !== undefined && dueAt > startedAt
+      ? Math.round((dueAt - startedAt) / MS_PER_HOUR)
+      : SLA_HOURS;
   return (
-    <Tooltip content={`Resolution window: ${SLA_HOURS} hours for failed PoS and web disputes.`}>
+    <Tooltip content={`Resolution window: ${window} hours.`}>
       <span
         className={cn('inline-flex items-center gap-2 whitespace-nowrap', className)}
         role="img"

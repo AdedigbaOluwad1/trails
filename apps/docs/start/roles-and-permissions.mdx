@@ -11,7 +11,7 @@ trails has four roles. A person has one. The sidebar shows only what the role ca
 | ----------- | :---: | :-----: | :-----: | :------: |
 | Overview    |  Yes  |   Yes   |         |          |
 | Cases       |  Yes  |   Yes   |   Yes   |          |
-| Approvals   |  Yes  |   Yes   |         |          |
+| Approvals   |       |   Yes   |         |          |
 | Insights    |  Yes  |   Yes   |         |          |
 | Tools       |  Yes  |         |         |          |
 | Connections |  Yes  |         |         |          |
@@ -28,12 +28,12 @@ trails has four roles. A person has one. The sidebar shows only what the role ca
 <Frame>
   <img
     className="block dark:hidden"
-    src="/images/start-and-connect/sidebar-analyst-light.png"
+    src="/images/start-and-connect/sidebar-analyst-light.webp"
     alt="The analyst sidebar: Overview, Cases, Approvals, Insights, Ledger and Audit"
   />
   <img
     className="hidden dark:block"
-    src="/images/start-and-connect/sidebar-analyst-dark.png"
+    src="/images/start-and-connect/sidebar-analyst-dark.webp"
     alt="The analyst sidebar in the dark theme"
   />
 </Frame>
@@ -41,12 +41,12 @@ trails has four roles. A person has one. The sidebar shows only what the role ca
 <Frame>
   <img
     className="block dark:hidden"
-    src="/images/start-and-connect/sidebar-support-light.png"
+    src="/images/start-and-connect/sidebar-support-light.webp"
     alt="The support sidebar, which shows only Cases"
   />
   <img
     className="hidden dark:block"
-    src="/images/start-and-connect/sidebar-support-dark.png"
+    src="/images/start-and-connect/sidebar-support-dark.webp"
     alt="The support sidebar in the dark theme"
   />
 </Frame>
@@ -61,18 +61,14 @@ trails has four roles. A person has one. The sidebar shows only what the role ca
 | Add a note                                             |   Yes   |   Yes   |  Yes  |
 | Escalate                                               |   Yes   |         |  Yes  |
 | Ask for an escalation                                  |         |   Yes   |  Yes  |
-| Override a decision                                    |   Yes   |         |  Yes  |
-| Approve or reject an action                            |   Yes   |         |  Yes  |
-| Reveal a masked value                                  |   Yes   |         |  Yes  |
+| Override a decision                                    |   Yes   |         |       |
+| Approve or reject an action                            |   Yes   |         |       |
+| Reveal a masked value                                  |   Yes   |         |       |
 | View and verify the ledger                             |   Yes   |         |  Yes  |
-| Download a proof bundle                                |   Yes   |         |       |
+| Download a proof bundle                                |   Yes   |         |  Yes  |
 | Manage people, connections, case types, keys, settings |         |         |  Yes  |
 
-<Warning>
-  In the current build an admin can also approve actions, override decisions and reveal masked
-  values. The design intends analysts to hold these and admins to configure. A later change removes
-  them from admins. Do not rely on admins holding them.
-</Warning>
+Analysts decide and admins configure. Overriding a decision, approving an action and revealing a masked value belong to analysts only, so the person who sets up the workspace is not the person who decides its cases.
 
 ## Platform operators
 

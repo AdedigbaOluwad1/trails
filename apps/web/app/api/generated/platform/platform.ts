@@ -29,11 +29,13 @@ import type {
   Error,
   GetPlatformMetricsParams,
   ListTenantsParams,
+  MfaResetResult,
   OperatorCaseView,
   PasswordReset,
   PlatformHealth,
   PlatformMetrics,
   ResetTenantAdminBody,
+  ResetTenantAdminMfaBody,
   Session,
   SuspendTenantBody,
   Tenant,
@@ -1035,6 +1037,96 @@ export const useResetTenantAdminPassword = <TError = ErrorType<Error>,
         TContext
       > => {
       return useMutation(getResetTenantAdminPasswordMutationOptions(options), queryClient);
+    }
+    export const getResetTenantAdminMfaUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/platform/tenants/${id}/admin-mfa-reset`
+}
+
+/**
+ * Requires platform.tenants.manage.
+ * @summary Reset a workspace admin’s second factor so they set up a new authenticator
+ */
+export const resetTenantAdminMfa = async (id: string,
+    resetTenantAdminMfaBody: ResetTenantAdminMfaBody, options?: Parameters<typeof apiFetch>[1]): Promise<MfaResetResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return apiFetch<MfaResetResult>(getResetTenantAdminMfaUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(resetTenantAdminMfaBody)
+  }
+);}
+
+
+
+
+
+export const getResetTenantAdminMfaMutationKey = () => ['resetTenantAdminMfa'] as const;
+
+export const getResetTenantAdminMfaMutationOptions = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resetTenantAdminMfa>>, TError,ResetTenantAdminMfaMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof resetTenantAdminMfa>>, TError,ResetTenantAdminMfaMutationVariables, TContext> => {
+
+const mutationKey = getResetTenantAdminMfaMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof resetTenantAdminMfa>>, ResetTenantAdminMfaMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  resetTenantAdminMfa(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ResetTenantAdminMfaMutationResult = NonNullable<Awaited<ReturnType<typeof resetTenantAdminMfa>>>
+    export type ResetTenantAdminMfaMutationBody = BodyType<ResetTenantAdminMfaBody>
+    export type ResetTenantAdminMfaMutationError = ErrorType<Error>
+    export type ResetTenantAdminMfaMutationVariables = {id: string;data: BodyType<ResetTenantAdminMfaBody>}
+
+    /**
+ * Requires platform.tenants.manage.
+ * @summary Reset a workspace admin’s second factor so they set up a new authenticator
+ */
+export const useResetTenantAdminMfa = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resetTenantAdminMfa>>, TError,ResetTenantAdminMfaMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof resetTenantAdminMfa>>,
+        TError,
+        ResetTenantAdminMfaMutationVariables,
+        TContext
+      > => {
+      return useMutation(getResetTenantAdminMfaMutationOptions(options), queryClient);
     }
     export const getRestoreTenantUrl = (id: string,) => {
 

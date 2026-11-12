@@ -206,7 +206,10 @@ function simulate(def: CaseTypeDefinition, draft: RuleSet): SimulationResult {
   const count = (key: 'before' | 'after', d: string) =>
     rows.filter((r) => r[key].disposition === d).length;
   return {
+    considered: rows.length,
     compared: rows.length,
+    skipped: 0,
+    limit: 100,
     flipped: rows.filter((r) => r.flipped).length,
     to_auto_resolve: rows.filter((r) => r.flipped && r.after.disposition === 'auto_resolve').length,
     to_needs_review: rows.filter((r) => r.flipped && r.after.disposition === 'needs_review').length,
@@ -320,7 +323,27 @@ const routes: Route[] = [
     method: 'POST',
     pattern: /^\/auth\/mfa\/verify$/,
     permission: 'any',
-    run: () => undefined,
+    run: () => ({ recovery_codes: null, recovery_remaining: 10 }),
+  },
+  {
+    method: 'POST',
+    pattern: /^\/auth\/mfa\/recovery-codes$/,
+    permission: 'any',
+    run: () => ({
+      recovery_codes: [
+        'ABCDE-FGHJK',
+        'LMNPQ-RSTUV',
+        'WXYZ2-34567',
+        'BCDFG-HJKLM',
+        'NPQRS-TVWXY',
+        'Z2345-6789A',
+        'CDEFG-HJKMN',
+        'PQRST-UVWXY',
+        'Z3456-789AB',
+        'DEFGH-JKMNP',
+      ],
+      recovery_remaining: 10,
+    }),
   },
   {
     method: 'POST',
@@ -338,6 +361,24 @@ const routes: Route[] = [
       if (!member) fail(404, 'not_found', 'That person is not on the team.');
       return { email: member.email, name: member.name, one_time_password: 'mock-pass-word-0000' };
     },
+  },
+  {
+    method: 'POST',
+    pattern: /^\/team\/(?<id>[^/]+)\/mfa-reset$/,
+    permission: 'members.manage',
+    plane: 'workspace',
+    run: ({ params }) => {
+      const member = store.team.find((m) => m.id === params.id);
+      if (!member) fail(404, 'not_found', 'That person is not on the team.');
+      return { email: member.email, name: member.name };
+    },
+  },
+  {
+    method: 'POST',
+    pattern: /^\/platform\/tenants\/(?<id>[^/]+)\/admin-mfa-reset$/,
+    permission: 'platform.tenants.manage',
+    plane: 'platform',
+    run: ({ body }) => ({ email: String(body.email), name: 'Workspace admin' }),
   },
   {
     method: 'POST',

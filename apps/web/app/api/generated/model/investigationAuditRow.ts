@@ -9,7 +9,7 @@ import type { InvestigationAuditRowStatus } from './investigationAuditRowStatus'
 
 export interface InvestigationAuditRow {
   id: string;
-  dispute_id: string;
+  case_id: string;
   model: string;
   profile: string;
   /** @nullable */

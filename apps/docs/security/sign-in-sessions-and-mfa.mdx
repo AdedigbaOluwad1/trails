@@ -22,9 +22,9 @@ Platform operators run trails and sign in at the platform. Workspace staff sign 
 
 ## Second factor
 
-TOTP, as in RFC 6238: SHA-1, six digits, 30 seconds, one step either side. It is required for operators and workspace admins who sign in with a password when MFA is on. The secret is sealed with the host's master key. A code works once. Five wrong codes lock that account for 15 minutes. Until MFA is complete the only routes that work are the session check and the two MFA routes.
+TOTP, as in RFC 6238: SHA-1, six digits, 30 seconds, one step either side. It is required for operators and workspace admins who sign in with a password when MFA is on. The secret is stored encrypted. A code works once. Five wrong codes lock that account for 15 minutes. Until MFA is complete the only routes that work are the session check and the two MFA routes.
 
-There are no recovery codes. See [Set up MFA](/admins/set-up-mfa) for what to do when a device is lost.
+When you finish setup, trails shows 10 recovery codes once. Each is 10 characters in two groups of five, works once in place of an authenticator code, and is stored only as a hash. Verifying a code returns the remaining count. Making new codes invalidates the old set. An admin, or for admins a platform operator, can reset a person's second factor with a reason. A reset ends their sessions. See [Set up MFA](/admins/set-up-mfa).
 
 ## Single sign-on
 

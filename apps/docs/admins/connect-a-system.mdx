@@ -12,7 +12,7 @@ description: 'Add a connection to a host, store its secret and check that trails
 - The base URL of the API, over `https`.
 - The hostname calls will go to.
 - The credential the API expects, and which of the four styles it uses.
-- `SECRETS_MASTER_KEY` set on the server. Without it, saving a secret fails with `secrets_not_configured`.
+- Credential storage enabled for your workspace. Without it, saving a secret fails with `secrets_not_configured`.
 
 ## Add the connection
 
@@ -37,8 +37,8 @@ description: 'Add a connection to a host, store its secret and check that trails
   <Step title="Paste the secret">
     Paste the **Secret**. It is shown once, stored encrypted and cannot be read back.
     <Frame>
-      <img className="block dark:hidden" src="/images/admin-build/connection-add-light.png" alt="The Add a connection dialog with API key authentication, a header name and a secret field" />
-      <img className="hidden dark:block" src="/images/admin-build/connection-add-dark.png" alt="The Add a connection dialog with API key authentication, a header name and a secret field" />
+      <img className="block dark:hidden" src="/images/admin-build/connection-add-light.webp" alt="The Add a connection dialog with API key authentication, a header name and a secret field" />
+      <img className="hidden dark:block" src="/images/admin-build/connection-add-dark.webp" alt="The Add a connection dialog with API key authentication, a header name and a secret field" />
     </Frame>
   </Step>
   <Step title="Save">Select **Add connection**.</Step>
@@ -51,12 +51,12 @@ A new card with your name and base URL, the authentication label, **Secret** set
 <Frame>
   <img
     className="block dark:hidden"
-    src="/images/admin-build/connection-card-secret-light.png"
+    src="/images/admin-build/connection-card-secret-light.webp"
     alt="A saved connection with the secret set and no tools yet"
   />
   <img
     className="hidden dark:block"
-    src="/images/admin-build/connection-card-secret-dark.png"
+    src="/images/admin-build/connection-card-secret-dark.webp"
     alt="A saved connection with the secret set and no tools yet"
   />
 </Frame>
@@ -89,7 +89,7 @@ Select **Edit** next to **Allowed hosts**, change the list and save. For header 
 | "Timed out."                                                | The host did not answer within 5 seconds. Check it from outside trails.                                           |
 | The dialog says the base URL must be `https://`.            | Use a secure address.                                                                                             |
 | A name error under **Name**.                                | Use lowercase letters, digits and hyphens only.                                                                   |
-| Saving returns `secrets_not_configured`.                    | Set `SECRETS_MASTER_KEY` on the server. See [environment reference](/run/environment-reference).                  |
+| Saving returns `secrets_not_configured`.                    | Credential storage is not set up for your workspace. Contact your trails administrator.                           |
 | Secret reads "Not set. Tools on this connection will fail." | Select **Set secret**.                                                                                            |
 
 A connection cannot be deleted from the page. If you created one by mistake, leave it unused.

@@ -20,13 +20,17 @@ import { PageHeader } from '~/components/ui/page-header';
 import { SectionCard } from '~/components/ui/section-card';
 import { Select } from '~/components/ui/select';
 import { SkeletonCard } from '~/components/ui/skeleton';
+import { CurlImport } from '~/components/tools/curl-import';
 import {
+  FIELD_KINDS,
   buildDefinition,
   emptyForm,
   formFromDefinition,
+  probeNamesOf,
   type FieldRow,
   type FormErrors,
   type InputRow,
+  type QueryRow,
   type ToolForm,
 } from '~/lib/tool-form';
 
@@ -46,8 +50,12 @@ function blankInput(): InputRow {
     bindValue: 'case.',
     enumValues: '',
     pattern: '',
-    probe: '',
+    maxLength: '',
   };
+}
+
+function blankQuery(): QueryRow {
+  return { name: '', source: 'const', value: '', constKind: 'string' };
 }
 
 export default function ToolFormRoute() {
@@ -83,6 +91,14 @@ export default function ToolFormRoute() {
       'fields',
       form.fields.map((row, i) => (i === index ? { ...row, ...patch } : row)),
     );
+
+  const setQuery = (index: number, patch: Partial<QueryRow>) =>
+    set(
+      'query',
+      form.query.map((row, i) => (i === index ? { ...row, ...patch } : row)),
+    );
+  const setProbe = (name: string, value: string) =>
+    setForm((current) => ({ ...current, probe: { ...current.probe, [name]: value } }));
 
   const pending = create.isPending || publish.isPending;
 
@@ -132,7 +148,7 @@ export default function ToolFormRoute() {
   }
   if (editing && !loaded) return <SkeletonCard className="h-96" />;
 
-  const names = form.inputs.map((row) => row.name).filter(Boolean);
+  const probeNames = probeNamesOf(form);
 
   return (
     <form
@@ -151,6 +167,7 @@ export default function ToolFormRoute() {
             : 'A read-only GET call the agent may make.'
         }
       />
+      {editing ? null : <CurlImport onApply={setForm} />}
       {serverError ? <Banner variant="danger">{serverError}</Banner> : null}
       {Object.keys(errors).length > 0 ? (
         <Banner variant="danger" title="Fix these before saving">
@@ -219,6 +236,97 @@ export default function ToolFormRoute() {
             </Field>
           </div>
         </div>
+      </SectionCard>
+
+      <SectionCard
+        title="Query parameters"
+        description="Parameters added after the path, such as ?customer=…. Values can come from the case, a fixed value, or one of the inputs below."
+        action={
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={() => set('query', [...form.query, blankQuery()])}
+          >
+            <AppIcon name="common.plus" size={16} />
+            Add parameter
+          </Button>
+        }
+      >
+        {form.query.length === 0 ? (
+          <p className="text-small text-text-2">This tool sends no query parameters.</p>
+        ) : (
+          <ul className="flex flex-col gap-3">
+            {form.query.map((row, index) => (
+              <li
+                key={index}
+                className="grid grid-cols-[1fr_12rem_1fr_auto] items-start gap-3 max-md:grid-cols-1"
+              >
+                <Field label="Parameter" error={errors[`query.${index}.name`]}>
+                  {({ id: fid, describedBy, invalid }) => (
+                    <Input
+                      id={fid}
+                      aria-describedby={describedBy}
+                      invalid={invalid}
+                      className="font-mono"
+                      value={row.name}
+                      onChange={(e) => setQuery(index, { name: e.target.value })}
+                    />
+                  )}
+                </Field>
+                <Field label="Value comes from">
+                  {({ id: fid }) => (
+                    <Select
+                      id={fid}
+                      value={row.source}
+                      onChange={(e) =>
+                        setQuery(index, { source: e.target.value as QueryRow['source'] })
+                      }
+                      className="w-full"
+                    >
+                      <option value="case">A case field</option>
+                      <option value="const">A fixed value</option>
+                      <option value="input">An input</option>
+                    </Select>
+                  )}
+                </Field>
+                <Field
+                  label={
+                    row.source === 'case'
+                      ? 'Case field'
+                      : row.source === 'input'
+                        ? 'Input'
+                        : 'Value'
+                  }
+                  error={errors[`query.${index}.value`]}
+                >
+                  {({ id: fid, describedBy, invalid }) => (
+                    <Input
+                      id={fid}
+                      aria-describedby={describedBy}
+                      invalid={invalid}
+                      value={row.value}
+                      onChange={(e) => setQuery(index, { value: e.target.value })}
+                    />
+                  )}
+                </Field>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="mt-5.5 max-md:mt-0"
+                  onClick={() =>
+                    set(
+                      'query',
+                      form.query.filter((_, i) => i !== index),
+                    )
+                  }
+                >
+                  Remove
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
       </SectionCard>
 
       <SectionCard
@@ -319,16 +427,48 @@ export default function ToolFormRoute() {
                     )}
                   </Field>
                 )}
-                <Field label="Probe value" hint="Used by the scheduled check">
+                <Field label="Description" error={errors[`inputs.${index}.description`]}>
                   {({ id: fid, describedBy }) => (
                     <Input
                       id={fid}
                       aria-describedby={describedBy}
-                      value={row.probe}
-                      onChange={(e) => setInput(index, { probe: e.target.value })}
+                      value={row.description}
+                      onChange={(e) => setInput(index, { description: e.target.value })}
                     />
                   )}
                 </Field>
+                {row.type === 'string' ? (
+                  <>
+                    <Field
+                      label="Pattern"
+                      hint="Optional regular expression"
+                      error={errors[`inputs.${index}.pattern`]}
+                    >
+                      {({ id: fid, describedBy, invalid }) => (
+                        <Input
+                          id={fid}
+                          aria-describedby={describedBy}
+                          invalid={invalid}
+                          className="font-mono"
+                          value={row.pattern}
+                          onChange={(e) => setInput(index, { pattern: e.target.value })}
+                        />
+                      )}
+                    </Field>
+                    <Field label="Max length" error={errors[`inputs.${index}.maxLength`]}>
+                      {({ id: fid, describedBy, invalid }) => (
+                        <Input
+                          id={fid}
+                          aria-describedby={describedBy}
+                          invalid={invalid}
+                          inputMode="numeric"
+                          value={row.maxLength}
+                          onChange={(e) => setInput(index, { maxLength: e.target.value })}
+                        />
+                      )}
+                    </Field>
+                  </>
+                ) : null}
                 <div className="flex items-start">
                   <Button
                     type="button"
@@ -368,6 +508,40 @@ export default function ToolFormRoute() {
               />
             )}
           </Field>
+          <div className="grid grid-cols-2 gap-4 max-md:grid-cols-1">
+            <Field
+              label="Largest response (bytes)"
+              hint="Bigger responses are rejected."
+              error={errors.maxBytes}
+            >
+              {({ id: fid, describedBy, invalid }) => (
+                <Input
+                  id={fid}
+                  aria-describedby={describedBy}
+                  invalid={invalid}
+                  inputMode="numeric"
+                  value={form.maxBytes}
+                  onChange={(e) => set('maxBytes', e.target.value)}
+                />
+              )}
+            </Field>
+            <Field
+              label="Cache for (seconds)"
+              hint="0 means every call goes to the system."
+              error={errors.cacheSeconds}
+            >
+              {({ id: fid, describedBy, invalid }) => (
+                <Input
+                  id={fid}
+                  aria-describedby={describedBy}
+                  invalid={invalid}
+                  inputMode="numeric"
+                  value={form.cacheSeconds}
+                  onChange={(e) => set('cacheSeconds', e.target.value)}
+                />
+              )}
+            </Field>
+          </div>
           {errors.fields ? (
             <p role="alert" className="text-small text-danger">
               {errors.fields}
@@ -377,7 +551,7 @@ export default function ToolFormRoute() {
             {form.fields.map((row, index) => (
               <li
                 key={index}
-                className="grid grid-cols-[1fr_2fr_10rem_auto] items-start gap-3 max-md:grid-cols-1"
+                className="grid grid-cols-[1fr_2fr_9rem_9rem_auto] items-start gap-3 max-md:grid-cols-1"
               >
                 <Field label="Path" error={errors[`fields.${index}.path`]}>
                   {({ id: fid, describedBy, invalid }) => (
@@ -418,6 +592,25 @@ export default function ToolFormRoute() {
                     </Select>
                   )}
                 </Field>
+                <Field label="Kind">
+                  {({ id: fid }) => (
+                    <Select
+                      id={fid}
+                      value={row.kind}
+                      onChange={(e) =>
+                        setField(index, { kind: e.target.value as FieldRow['kind'] })
+                      }
+                      className="w-full"
+                    >
+                      <option value="none">Any</option>
+                      {FIELD_KINDS.map((k) => (
+                        <option key={k} value={k}>
+                          {k}
+                        </option>
+                      ))}
+                    </Select>
+                  )}
+                </Field>
                 <Button
                   type="button"
                   variant="ghost"
@@ -440,7 +633,10 @@ export default function ToolFormRoute() {
               variant="secondary"
               size="sm"
               onClick={() =>
-                set('fields', [...form.fields, { path: '', meaning: '', mask: 'none' }])
+                set('fields', [
+                  ...form.fields,
+                  { path: '', meaning: '', mask: 'none', kind: 'none' },
+                ])
               }
             >
               <AppIcon name="common.plus" size={16} />
@@ -489,9 +685,33 @@ export default function ToolFormRoute() {
             )}
           </Field>
         </div>
-        {names.length > 0 ? (
-          <p className="mt-3 text-small text-text-3">Inputs: {names.join(', ')}</p>
-        ) : null}
+        <div className="mt-5 flex flex-col gap-3">
+          <div>
+            <h3 className="text-h4">Check values</h3>
+            <p className="text-small text-text-3">
+              {probeNames.length === 0
+                ? 'This tool has no inputs, so the scheduled check can call it as is.'
+                : 'Real values the scheduled check uses to call the tool. Fill in all of them to turn checks on; leave any blank and the tool is not checked.'}
+            </p>
+          </div>
+          {probeNames.length > 0 ? (
+            <div className="grid grid-cols-2 gap-4 max-md:grid-cols-1">
+              {probeNames.map((item) => (
+                <Field key={item.name} label={item.name} hint={item.type}>
+                  {({ id: fid, describedBy }) => (
+                    <Input
+                      id={fid}
+                      aria-describedby={describedBy}
+                      className="font-mono"
+                      value={form.probe[item.name] ?? ''}
+                      onChange={(e) => setProbe(item.name, e.target.value)}
+                    />
+                  )}
+                </Field>
+              ))}
+            </div>
+          ) : null}
+        </div>
       </SectionCard>
 
       <div className="flex items-center gap-3">

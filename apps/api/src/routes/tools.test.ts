@@ -47,14 +47,14 @@ beforeEach(async () => {
   vi.spyOn(console, 'error').mockImplementation(() => undefined);
 });
 
-function call(method: string, path: string, body?: unknown, as = '100001') {
+function call(method: string, path: string, body?: unknown, as = '100001', fetcher?: typeof fetch) {
   const env = {
     AUTH_MODE: 'dev',
     CACHE: createFakeKv().kv,
     EVIDENCE: createFakeR2().bucket,
     AI_PROFILES: '[]',
   } as unknown as AppEnv;
-  return createApp({ db }).request(
+  return createApp({ db, ...(fetcher ? { fetch: fetcher } : {}) }).request(
     `/api/v1${path}`,
     {
       method,
@@ -179,5 +179,36 @@ describe('tools', () => {
   it('rejects a free-text input without a pattern or enum', async () => {
     const { res } = await create(definition({ inputs: { reference: { type: 'string' } } }));
     expect(res.status).toBe(400);
+  });
+
+  it('refuses to run a check for a tool with no check values', async () => {
+    const { body } = await create();
+    const res = await call('POST', `/tools/${body.id}/check`);
+    expect(res.status).toBe(409);
+    expect((await json(res)).error.code).toBe('no_check_values');
+  });
+
+  it('runs a check for a tool with check values and records it', async () => {
+    const { body } = await create(
+      definition({ health: { probe_input: { reference: 'REF-1' }, interval_seconds: 300 } }),
+    );
+    const fetcher = vi.fn(
+      async () =>
+        new Response(JSON.stringify({ data: { status: 'success' } }), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        }),
+    ) as unknown as typeof fetch;
+    const res = await call('POST', `/tools/${body.id}/check`, undefined, '100001', fetcher);
+    expect(res.status).toBe(200);
+    expect(await json(res)).toMatchObject({ ok: true, drift: false });
+    const detail = await json(await call('GET', `/tools/${body.id}`));
+    expect(detail.recent_checks).toHaveLength(1);
+    expect(detail.recent_checks[0].source).toBe('probe');
+  });
+
+  it('keeps analysts from running checks', async () => {
+    const { body } = await create();
+    expect((await call('POST', `/tools/${body.id}/check`, undefined, '100002')).status).toBe(403);
   });
 });

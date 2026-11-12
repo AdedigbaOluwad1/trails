@@ -21,7 +21,7 @@ export default function Tools() {
     <>
       <PageHeader
         title="Tools"
-        subtitle="The read-only calls the agent can make. Each one is checked on a schedule."
+        subtitle="The read-only calls the agent can make. Tools with check values are checked on a schedule."
         actions={
           <Link to="/dashboard/tools/new" className={buttonStyles({ variant: 'primary' })}>
             <AppIcon name="common.plus" size={16} />

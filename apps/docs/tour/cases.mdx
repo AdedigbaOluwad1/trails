@@ -10,12 +10,12 @@ Analysts, admins and support staff can open it. Support staff see a reduced vers
 <Frame caption="The cases list.">
   <img
     className="block dark:hidden"
-    src="/images/analysts/cases-list-light.png"
+    src="/images/analysts/cases-list-light.webp"
     alt="The cases list with state pills, amounts and due dates"
   />
   <img
     className="hidden dark:block"
-    src="/images/analysts/cases-list-dark.png"
+    src="/images/analysts/cases-list-dark.webp"
     alt="The cases list with state pills, amounts and due dates"
   />
 </Frame>
@@ -39,12 +39,12 @@ The tabs along the top filter by state: **All**, **Needs review**, **Escalated**
 <Frame caption="Filtered to cases that need review.">
   <img
     className="block dark:hidden"
-    src="/images/analysts/cases-needs-review-light.png"
+    src="/images/analysts/cases-needs-review-light.webp"
     alt="The cases list filtered to Needs review"
   />
   <img
     className="hidden dark:block"
-    src="/images/analysts/cases-needs-review-dark.png"
+    src="/images/analysts/cases-needs-review-dark.webp"
     alt="The cases list filtered to Needs review"
   />
 </Frame>
@@ -65,6 +65,42 @@ The filter, the search and the page are kept in the address bar as `state`, `q`,
 
 Confidence and **Waiting on** only show for people who can see case content. Support staff see five columns: Case, State, Amount, Outcome and Due.
 
+## Open a case by hand
+
+People who can create cases see a **New case** button at the top of the list.
+
+<Steps>
+  <Step title="Open the dialog">Select **New case**.</Step>
+  <Step title="Choose a case type">
+    Pick the **Case type**. The intake fields for that type appear. Optional ones are marked.
+  </Step>
+  <Step title="Fill in the intake">
+    Enter each value. Enter money in naira, trails stores it in kobo.
+  </Step>
+  <Step title="Add a reference">
+    Optionally enter **Your reference**. It is shown instead of the case id.
+  </Step>
+  <Step title="Open the case">
+    Select **Open case**. The agent starts investigating at once. If a case with that reference
+    already exists you see "That case already exists." and no second case is made.
+  </Step>
+</Steps>
+
+<Frame caption="The New case dialog.">
+  <img
+    className="block dark:hidden"
+    src="/images/analysts/new-case-dialog-light.webp"
+    alt="The New case dialog with a case type chosen and its intake fields"
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/analysts/new-case-dialog-dark.webp"
+    alt="The New case dialog with a case type chosen and its intake fields"
+  />
+</Frame>
+
+Support staff can open cases too.
+
 ## Paging
 
 The footer shows how many cases match and lets you move between pages. Choose 25, 50 or 100 rows per page.
@@ -82,17 +118,17 @@ The footer shows how many cases match and lets you move between pages. Choose 25
 
 ## Failed cases
 
-A failed case shows a red **Failed** pill. Open it to read the reason. The dashboard has no retry button. An analyst or admin can start a new attempt with `POST /api/v1/cases/{id}/retry`. See [work a case](/analysts/work-a-case).
+A failed case shows a red **Failed** pill. Open it to read the reason. People who can escalate see a **Retry investigation** button in the header. It queues another attempt and the case returns to **Queued**. See [work a case](/analysts/work-a-case).
 
 <Frame caption="The Failed filter.">
   <img
     className="block dark:hidden"
-    src="/images/analysts/cases-failed-light.png"
+    src="/images/analysts/cases-failed-light.webp"
     alt="The cases list filtered to Failed"
   />
   <img
     className="hidden dark:block"
-    src="/images/analysts/cases-failed-dark.png"
+    src="/images/analysts/cases-failed-dark.webp"
     alt="The cases list filtered to Failed"
   />
 </Frame>

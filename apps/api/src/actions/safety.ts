@@ -3,6 +3,7 @@ import type { PolicyDisposition } from '@trails/shared';
 export interface SafetyWorkspace {
   status: string;
   shadowMode: boolean;
+  killSwitch: boolean;
   autoExecuteEnabled: boolean;
   dailyAmountCapMinor: number | null;
   dailyActionLimit: number | null;
@@ -31,6 +32,7 @@ export function evaluateSafety(input: SafetyInput): SafetyVerdict {
   if (workspace.shadowMode) return { mode: 'shadow', reasons: ['shadow_mode'] };
 
   const reasons: string[] = [];
+  if (workspace.killSwitch) reasons.push('kill_switch');
   if (!workspace.autoExecuteEnabled) reasons.push('auto_execute_off');
   if (input.disposition !== 'auto_resolve') reasons.push('policy_needs_review');
   if (!input.evidenceValid) reasons.push('evidence_invalid');

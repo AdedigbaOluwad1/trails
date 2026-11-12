@@ -4,6 +4,8 @@ import { useListCases } from '~/api/generated/cases/cases';
 import type { CaseState } from '~/api/generated/model';
 import { ApiError } from '~/api/errors';
 import { AppIcon } from '~/components/app-icon';
+import { NewCaseDialog } from '~/components/case/new-case-dialog';
+import { Button } from '~/components/ui/button';
 import { EmptyState } from '~/components/ui/empty-state';
 import { ErrorCard } from '~/components/ui/error-card';
 import { Input } from '~/components/ui/field';
@@ -34,6 +36,7 @@ export default function Cases() {
   const [params, setParams] = useSearchParams();
   const permissions = usePermissions();
   const content = permissions.has('cases.view_content');
+  const [creating, setCreating] = useState(false);
   const tab = TABS.find((t) => t.value === params.get('state')) ?? TABS[0]!;
   const q = params.get('q') ?? '';
   const page = Math.max(1, Number(params.get('page') ?? 1));
@@ -73,6 +76,14 @@ export default function Cases() {
     <>
       <PageHeader
         title="Cases"
+        actions={
+          permissions.has('cases.create') ? (
+            <Button variant="primary" onClick={() => setCreating(true)}>
+              <AppIcon name="common.plus" size={16} />
+              New case
+            </Button>
+          ) : undefined
+        }
         subtitle={
           content
             ? 'Everything the agent is working on or has decided.'
@@ -239,6 +250,7 @@ export default function Cases() {
       <span className="sr-only" aria-live="polite">
         {cases.isFetching && !cases.isPending ? 'Refreshing cases' : ''}
       </span>
+      <NewCaseDialog open={creating} onClose={() => setCreating(false)} />
     </>
   );
 }

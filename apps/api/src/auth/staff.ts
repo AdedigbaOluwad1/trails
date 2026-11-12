@@ -1,4 +1,5 @@
 import { DEMO_WORKSPACE_ID, ID_PREFIXES, MS_PER_HOUR } from '@trails/shared';
+import { sessionCredential } from './adminSession';
 import { runAtomically } from '../db/batch';
 import type { Db } from '../db/client';
 import { DEMO_SCOPE, scopeFor } from '../db/scope';
@@ -46,7 +47,7 @@ function toUser(row: StaffRow, mode: 'dev' | 'access', signedInAt: number | null
     authMode: mode,
     signedInAt,
     mustChangePassword: row.mustChangePassword,
-    credentialHash: row.passwordHash,
+    credentialHash: row.passwordHash ? sessionCredential(row.passwordHash, row.mfaResetAt) : null,
   };
 }
 
@@ -63,6 +64,7 @@ async function bootstrapAdmin(db: Db, email: string, now: number): Promise<Staff
       invitedBy: null,
       passwordHash: null,
       mustChangePassword: false,
+      mfaResetAt: null,
       createdAt: now,
       lastSignInAt: now,
     };

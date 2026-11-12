@@ -122,8 +122,3 @@ Your receiver logs the event and returns `200`. The delivery list shows status `
 | Status `401` in the list      | Your receiver rejected the signature. Check the secret and that you hash the raw body |
 | Repeated deliveries           | Your receiver was slow or returned non-`2xx`. Answer fast and deduplicate             |
 | Endpoint shows disabled       | An admin disabled it, or it was removed                                               |
-
-<Note>
-  In a local development build, deliveries have failed with a network error. Test against a deployed
-  host.
-</Note>

@@ -6,6 +6,6 @@
  */
 
 export interface MfaCode {
-  /** @pattern ^\d{6}$ */
+  /** @pattern ^(?:\d{6}|[A-Za-z0-9]{5}-?[A-Za-z0-9]{5})$ */
   code: string;
 }

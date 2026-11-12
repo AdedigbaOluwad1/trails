@@ -49,6 +49,8 @@ export const DISPUTE_STATUSES = [
 ] as const;
 export type DisputeStatus = (typeof DISPUTE_STATUSES)[number];
 
+export const REVIEW_STATES = ['awaiting_review', 'escalated'] as const;
+
 export const TERMINAL_DISPUTE_STATUSES = ['resolved', 'rejected', 'failed'] as const;
 
 export const RESOLUTION_ACTIONS = ['reverse_debit', 'refund_duplicate', 'none'] as const;
@@ -155,6 +157,9 @@ export const ACCESS_ACTIONS = [
   'first_sign_in',
   'password_reset',
   'password_changed',
+  'mfa_recovery_used',
+  'mfa_recovery_regenerated',
+  'mfa_reset',
 ] as const;
 export type AccessAction = (typeof ACCESS_ACTIONS)[number];
 

@@ -245,15 +245,28 @@ describe('POST /cases', () => {
     await seedCaseType();
     const { secret } = await newKey();
     const body = { case_type: 'card-refund', intake: intake() };
-    expect(
-      (await call('POST', '/cases', { body, headers: { 'idempotency-key': 'evt-12345678' } }))
-        .status,
-    ).toBe(401);
     expect((await post('trk_live_wrong', 'evt-12345678', body)).status).toBe(401);
     expect(
       (await call('POST', '/cases', { body, headers: { authorization: `Bearer ${secret}` } }))
         .status,
     ).toBe(400);
+  });
+
+  it('lets signed-in staff open a case without an API key', async () => {
+    await seedCaseType();
+    const body = { case_type: 'card-refund', intake: intake() };
+    const first = await call('POST', '/cases', {
+      body,
+      as: '810002',
+      headers: { 'idempotency-key': 'ui-12345678' },
+    });
+    expect(first.status).toBe(201);
+    const again = await call('POST', '/cases', {
+      body,
+      as: '810002',
+      headers: { 'idempotency-key': 'ui-12345678' },
+    });
+    expect(again.status).toBe(200);
   });
 
   it('validates the intake against the case type', async () => {

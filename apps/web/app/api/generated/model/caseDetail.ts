@@ -6,8 +6,10 @@
  */
 import type { Action } from './action';
 import type { CaseDetailIntake } from './caseDetailIntake';
+import type { CaseDetailOutcomesItem } from './caseDetailOutcomesItem';
 import type { CaseDetailResolvedBy } from './caseDetailResolvedBy';
 import type { CaseDetailView } from './caseDetailView';
+import type { CaseNote } from './caseNote';
 import type { CaseState } from './caseState';
 import type { InvestigationSummary } from './investigationSummary';
 
@@ -19,9 +21,14 @@ export interface CaseDetail {
   case_type_name: string;
   case_type_version_id: string;
   /** @nullable */
+  case_type_version: number | null;
+  /** @nullable */
   external_ref: string | null;
   state: CaseState;
   intake: CaseDetailIntake;
+  masked_fields: string[];
+  outcomes: CaseDetailOutcomesItem[];
+  notes: CaseNote[];
   /**
      * @minimum 0
      * @nullable

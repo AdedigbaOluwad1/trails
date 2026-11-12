@@ -235,3 +235,12 @@ export const importCurlResultSchema = z
     warnings: z.array(z.string()),
   })
   .openapi('ImportCurlResult');
+
+export const toolCheckResultSchema = z
+  .object({
+    ok: z.boolean(),
+    latency_ms: z.number().int(),
+    drift: z.boolean(),
+    error: z.string().nullable(),
+  })
+  .openapi('ToolCheckResult');

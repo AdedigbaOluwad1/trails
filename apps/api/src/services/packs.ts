@@ -7,6 +7,7 @@ import { newId } from '../db/ids';
 import { ID_PREFIXES } from '@trails/shared';
 import { PACKS, findPack } from '../packs';
 import { caseTypeDefinitionSchema, packSchema } from '../schemas/caseTypes';
+import { probeInputFrom } from '../health/probeInput';
 import { toolDefinitionSchema } from '../schemas/tools';
 import { createCaseType, publishCaseTypeVersion, type CaseTypeServiceDeps } from './caseTypes';
 import { createTool, publishToolVersion } from './tools';
@@ -55,10 +56,19 @@ async function ensureConnection(
   return { name, missing: false };
 }
 
+function withoutNulls(record: Record<string, string | number | boolean | null>) {
+  return Object.fromEntries(
+    Object.entries(record).filter(
+      (item): item is [string, string | number | boolean] => item[1] !== null,
+    ),
+  );
+}
+
 export async function importPack(
   deps: PackServiceDeps,
   key: string,
   connectionMap: Record<string, string>,
+  probeSample: Record<string, string | number | boolean> = {},
 ) {
   const raw = findPack(key);
   if (!raw) throw new HttpError(404, 'not_found', 'That pack does not exist.');
@@ -82,10 +92,14 @@ export async function importPack(
   const toolIds: string[] = [];
   for (const entry of pack.tools) {
     const definition = toolDefinitionSchema.parse(entry.definition);
-    const mapped =
+    const renamed =
       connectionName && definition.connection === sourceKey
         ? { ...definition, connection: connectionName }
         : definition;
+    const probeInput = probeInputFrom(renamed, withoutNulls(entry.sample), probeSample);
+    const mapped = probeInput
+      ? { ...renamed, health: { probe_input: probeInput, interval_seconds: 300 } }
+      : renamed;
     const existing = await getToolByName(deps.db, deps.scope, mapped.name);
     if (existing) {
       await publishToolVersion(deps, existing.id, mapped);

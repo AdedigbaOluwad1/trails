@@ -23,12 +23,12 @@ description: 'Cap what trails may send in a day, record actions without sending,
 <Frame>
   <img
     className="block dark:hidden"
-    src="/images/admin-run/safety-limits-light.png"
+    src="/images/admin-run/safety-limits-light.webp"
     alt="The Daily limits card with both fields filled in."
   />
   <img
     className="hidden dark:block"
-    src="/images/admin-run/safety-limits-dark.png"
+    src="/images/admin-run/safety-limits-dark.webp"
     alt="The Daily limits card with both fields filled in."
   />
 </Frame>
@@ -58,12 +58,12 @@ Turning these on needs two admins. Turning them off needs one.
     <Frame>
       <img
         className="block dark:hidden"
-        src="/images/admin-run/safety-enable-dialog-light.png"
+        src="/images/admin-run/safety-enable-dialog-light.webp"
         alt="The turn-on dialog showing a replay, the shadow log, a checkbox and a reason box."
       />
       <img
         className="hidden dark:block"
-        src="/images/admin-run/safety-enable-dialog-dark.png"
+        src="/images/admin-run/safety-enable-dialog-dark.webp"
         alt="The turn-on dialog showing a replay, the shadow log, a checkbox and a reason box."
       />
     </Frame>
@@ -85,7 +85,7 @@ Turning these on needs two admins. Turning them off needs one.
 
 ## How trails decides an action
 
-trails sends an action automatically only when all of these hold: auto-execution is on, the rules said auto-resolve, the evidence is valid, no required tool is red, the action does not need approval, and it stays under the per-action, daily amount and daily count caps. Otherwise it waits for a person, and the approval screen says which reason applied.
+trails sends an action automatically only when all of these hold: auto-execution is on, the rules said auto-resolve, the evidence is valid, no required tool is red, the kill switch is off, the action does not need approval, and it stays under the per-action, daily amount and daily count caps. Otherwise it waits for a person, and the approval screen says which reason applied.
 
 ## If it fails
 
@@ -96,8 +96,15 @@ trails sends an action automatically only when all of these hold: auto-execution
 | `no_change`                       | The switch is already in that state.                      | Nothing to do.                                    |
 | The Turn-on button stays disabled | The box is unticked or the reason is under 10 characters. | Complete both.                                    |
 | No shadow log in the dialog       | You lack the permission to decide actions.                | Ask an analyst to review the shadow log with you. |
+| `kill_switch` on an approval      | The kill switch is on.                                    | Turn it off on the Safety page, then approve.     |
 
-<Warning>
-  The kill switch is not an emergency stop in this version. It is saved and logged, but
-  investigations and actions do not check it.
-</Warning>
+## The kill switch
+
+The kill switch stops work for the whole workspace until you turn it off.
+
+- **New investigations wait.** A case that arrives while the switch is on stays queued. An investigation that is already running finishes.
+- **No outgoing action is sent.** Actions that would be sent automatically wait for a person instead, and the approval card shows `kill_switch` as the reason.
+- **Approving does not send either.** Approving an outgoing action while the switch is on fails with `409 kill_switch`: "The kill switch is on, so outgoing actions are held. Turn it off to send this one." Actions that stay inside trails, such as a note or an escalation, are not held.
+- **Turning it off resumes work.** Every queued case is picked up again, and held actions can be approved and sent.
+
+A red banner at the top of the Safety page shows while it is on. Turning it on asks you to confirm. Both changes are written to the ledger.

@@ -21,15 +21,15 @@ Tools are read-only. Only `GET` is supported, and the response is capped in size
   <Step title="Open the form">
     Choose **Tools** in the sidebar, then **New tool**.
 <Frame>
-  <img className="block dark:hidden" src="/images/admin-build/tool-new-top-light.png" alt="The top of the New tool form" />
-  <img className="hidden dark:block" src="/images/admin-build/tool-new-top-dark.png" alt="The top of the New tool form" />
+  <img className="block dark:hidden" src="/images/admin-build/tool-new-top-light.webp" alt="The top of the New tool form" />
+  <img className="hidden dark:block" src="/images/admin-build/tool-new-top-dark.webp" alt="The top of the New tool form" />
 </Frame>
   </Step>
   <Step title="Basics">
     Enter a **Name** in lowercase letters and underscores, such as `get_kyc_status`. Pick the **Connection**. Write a **Description** of 10 to 600 characters that tells the model when to use it. Enter the **Path**, using `{input_name}` for values that vary, for example `/customers/{customer_id}/kyc`.
 <Frame>
-  <img className="block dark:hidden" src="/images/admin-build/tool-form-basics-light.png" alt="The Basics section filled in for a KYC status tool" />
-  <img className="hidden dark:block" src="/images/admin-build/tool-form-basics-dark.png" alt="The Basics section filled in for a KYC status tool" />
+  <img className="block dark:hidden" src="/images/admin-build/tool-form-basics-light.webp" alt="The Basics section filled in for a KYC status tool" />
+  <img className="hidden dark:block" src="/images/admin-build/tool-form-basics-dark.webp" alt="The Basics section filled in for a KYC status tool" />
 </Frame>
   </Step>
   <Step title="Inputs">
@@ -41,27 +41,27 @@ Tools are read-only. Only `GET` is supported, and the response is capped in size
     Enter a **Probe value** for each input. The scheduled check uses it.
 
 <Frame>
-  <img className="block dark:hidden" src="/images/admin-build/tool-form-inputs-light.png" alt="An input that comes from a case field" />
-  <img className="hidden dark:block" src="/images/admin-build/tool-form-inputs-dark.png" alt="An input that comes from a case field" />
+  <img className="block dark:hidden" src="/images/admin-build/tool-form-inputs-light.webp" alt="An input that comes from a case field" />
+  <img className="hidden dark:block" src="/images/admin-build/tool-form-inputs-dark.webp" alt="An input that comes from a case field" />
 </Frame>
 <Frame>
-  <img className="block dark:hidden" src="/images/admin-build/tool-form-inputs-model-light.png" alt="An input that the model chooses, with an allowed values list" />
-  <img className="hidden dark:block" src="/images/admin-build/tool-form-inputs-model-dark.png" alt="An input that the model chooses, with an allowed values list" />
+  <img className="block dark:hidden" src="/images/admin-build/tool-form-inputs-model-light.webp" alt="An input that the model chooses, with an allowed values list" />
+  <img className="hidden dark:block" src="/images/admin-build/tool-form-inputs-model-dark.webp" alt="An input that the model chooses, with an allowed values list" />
 </Frame>
   </Step>
   <Step title="Response">
     Paste a **Sample response**, a JSON object with sensitive values removed. Then add a row for each field the model may see: its **Path** (for example `status`), a **Meaning**, and a **Mask**. At least one field is required, and nothing else in the response reaches the model.
 <Frame>
-  <img className="block dark:hidden" src="/images/admin-build/tool-form-response-light.png" alt="The Response section with a sample, a status field and a masked email field" />
-  <img className="hidden dark:block" src="/images/admin-build/tool-form-response-dark.png" alt="The Response section with a sample, a status field and a masked email field" />
+  <img className="block dark:hidden" src="/images/admin-build/tool-form-response-light.webp" alt="The Response section with a sample, a status field and a masked email field" />
+  <img className="hidden dark:block" src="/images/admin-build/tool-form-response-dark.webp" alt="The Response section with a sample, a status field and a masked email field" />
 </Frame>
     Masks: `none`, `email`, `phone`, `account`, `last4`, `name`, `full`. Pick the narrowest one that still lets the model reason. A person can reveal a masked value on the case page when they have the permission.
   </Step>
   <Step title="Limits and checks">
     Leave the defaults or set **Timeout** (100 to 30000 ms, default 8000), **Calls per minute** (1 to 600, default 60) and **Check every** (60 to 86400 seconds, default 300).
 <Frame>
-  <img className="block dark:hidden" src="/images/admin-build/tool-form-limits-light.png" alt="The Limits and checks section with timeout, calls per minute and check interval" />
-  <img className="hidden dark:block" src="/images/admin-build/tool-form-limits-dark.png" alt="The Limits and checks section with timeout, calls per minute and check interval" />
+  <img className="block dark:hidden" src="/images/admin-build/tool-form-limits-light.webp" alt="The Limits and checks section with timeout, calls per minute and check interval" />
+  <img className="hidden dark:block" src="/images/admin-build/tool-form-limits-dark.webp" alt="The Limits and checks section with timeout, calls per minute and check interval" />
 </Frame>
   </Step>
   <Step title="Save">Select **Create tool**. You land on the tool's page.</Step>
@@ -73,27 +73,48 @@ The new tool in the list with the **Not checked** health label. After the first 
 
 ## Import from a curl command
 
-The API can build a draft from a curl command. The web form has no button for this yet.
+Instead of filling the form by hand, paste a curl command from the provider's documentation.
 
-```bash
-curl -X POST https://<your host>/api/v1/tools/import-curl \
-  -H "Authorization: Bearer $TRAILS_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "curl": "curl https://api.bank.example/v1/customers/cus_001/kyc",
-    "connection": "core-banking",
-    "sample_input": { "customer_id": "cus_001" }
-  }'
-```
+<Steps>
+  <Step title="Open the importer">On **New tool**, select **Import from curl**.</Step>
+  <Step title="Paste the command">
+    Paste the **curl command** and choose the **Connection** it should go through.
+  </Step>
+  <Step title="Name the values that change">
+    Under **Values that change**, give an **Input name** and the **Value in the command** for each
+    part of the URL that differs between cases, such as a transaction id. Select **Add** for more
+    rows.
+  </Step>
+  <Step title="Read the command">
+    Select **Read the command**. trails makes one sample call through the connection and shows a
+    draft with suggested masks and a **Check these** list.
+  </Step>
+  <Step title="Use the draft">
+    Select **Use this draft**. It fills the form. Nothing is saved until you create the tool.
+  </Step>
+</Steps>
 
-trails reads the command, turns the sample values into `{input}` placeholders, calls the URL once, and returns a draft definition, suggested masks and warnings. Rules:
+<Frame>
+  <img
+    className="block dark:hidden"
+    src="/images/admin-build/tool-curl-import-light.webp"
+    alt="The Import from curl panel with a command, a connection and one changing value"
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/admin-build/tool-curl-import-dark.webp"
+    alt="The Import from curl panel with a command, a connection and one changing value"
+  />
+</Frame>
+
+Rules:
 
 - Only `GET` is accepted.
-- Headers in the command are not copied. The connection supplies the credential.
+- Headers in the command are not copied. The connection supplies the credential, and a warning appears if the command looks like it carries one.
 - The URL must sit on the connection's host and base path.
 - Suggested masks cover emails, phones, accounts (`last4`) and names. Review each one.
 
-Nothing is saved. Take the draft and create the tool with the form, or post it to `/api/v1/tools`.
+The same draft is available from the API at `POST /api/v1/tools/import-curl` with a `curl`, a `connection` and a `sample_input`.
 
 ## Change a tool later
 
@@ -110,9 +131,15 @@ Open the tool and select **Publish new version**. The form opens with the curren
 | "Add at least one field"                  | List a response field with its path.                                                                          |
 | The tool is created but shows **Failing** | Open **Probe history** for the error code, then see [test and monitor tools](/admins/test-and-monitor-tools). |
 
-## What the form cannot do
+## Fields beyond the basics
 
-The form has no place for query string parameters, a pattern for model strings, a cache time, a response size limit or a field type. Set those by posting the definition to the API, or ask an engineer. Tools created in the form call the path as written.
+The form also covers the parts that used to need the API:
+
+- **Query parameters**: a name and where the value comes from, in the same way as inputs.
+- **Pattern** and **Max length** on an input the model fills as text.
+- **Largest response (bytes)** and **Cache for (seconds)** under **Response**.
+- A **Kind** for each response field.
+- **Check values** under **Limits and checks**: real values the scheduled check uses to call the tool. Fill in all of them to turn checks on. If any is blank the tool is not checked.
 
 ## Next
 

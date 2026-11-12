@@ -18,6 +18,7 @@ interface TopbarProps {
   user: UserInfo;
   onSignOut: () => void;
   onChangePassword?: () => void;
+  onRecoveryCodes?: () => void;
   onSearch: () => void;
 }
 
@@ -30,6 +31,7 @@ export function Topbar({
   user,
   onSignOut,
   onChangePassword,
+  onRecoveryCodes,
   onSearch,
 }: TopbarProps) {
   const { resolved, toggle } = useTheme();
@@ -61,7 +63,12 @@ export function Topbar({
         >
           <AppIcon name={resolved === 'dark' ? 'common.sun' : 'common.moon'} size={20} />
         </Button>
-        <UserMenu user={user} onSignOut={onSignOut} onChangePassword={onChangePassword} />
+        <UserMenu
+          user={user}
+          onSignOut={onSignOut}
+          onChangePassword={onChangePassword}
+          onRecoveryCodes={onRecoveryCodes}
+        />
       </div>
     </header>
   );

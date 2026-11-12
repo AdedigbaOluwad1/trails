@@ -169,7 +169,8 @@ export default function Safety() {
       />
       {s.kill_switch ? (
         <Banner variant="danger" title="The kill switch is on" className="mb-6">
-          No new investigations run and no actions are sent until it is turned off.
+          New investigations wait and no actions are sent until it is turned off. Held cases start
+          again then.
         </Banner>
       ) : null}
       {error ? (
@@ -391,7 +392,7 @@ export default function Safety() {
         tone="danger"
         size="sm"
         title="Turn on the kill switch?"
-        description="Investigations and outgoing actions stop immediately. Nothing is lost, and you can turn it off at any time."
+        description="New investigations wait and outgoing actions are held. One already running will finish. Nothing is lost: held cases start again when you turn it off."
         actions={
           <>
             <Button variant="ghost" onClick={() => setKillConfirm(false)}>

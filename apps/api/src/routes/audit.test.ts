@@ -1,9 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../app';
 import type { AppEnv } from '../env';
-import { analystActions } from '../db/schema';
+import { DEMO_SCOPE } from '../db/scope';
+import { appendEntry } from '../ledger/writer';
+import { seedInvestigation, seedPackCases } from '../test/cases';
 import { createFakeKv, createFakeR2, createTestDb } from '../test/db';
-import { addDispute, addInvestigation, addTransaction, seedBase, T0 } from '../test/fixtures';
+import { seedBase, T0 } from '../test/fixtures';
 import type { AuthUser } from '../types';
 
 let db: ReturnType<typeof createTestDb>['db'];
@@ -25,12 +27,15 @@ function get(path: string, devUser?: AuthUser) {
 
 const json = async (res: Response) => JSON.parse(await res.text());
 
+let caseId: string;
+
 beforeEach(async () => {
   ({ db } = createTestDb());
   seedBase(db);
-  addTransaction(db, 'txn_1');
-  addDispute(db, 'dsp_1', 'txn_1');
-  addInvestigation(db, 'inv_a', 'dsp_1', {
+  [caseId] = (await seedPackCases(db, T0, [
+    { n: 1, state: 'awaiting_review', createdAt: T0, dueAt: T0 + 48 * 3_600_000 },
+  ])) as [string];
+  await seedInvestigation(db, 'inv_a', caseId, {
     attempt: 1,
     profile: 'hosted',
     model: 'big',
@@ -39,7 +44,7 @@ beforeEach(async () => {
     finishedAt: T0 + 4500,
     stepsCount: 7,
   });
-  addInvestigation(db, 'inv_b', 'dsp_1', {
+  await seedInvestigation(db, 'inv_b', caseId, {
     attempt: 2,
     profile: 'onprem',
     model: 'small',
@@ -47,7 +52,7 @@ beforeEach(async () => {
     startedAt: T0 + 9000,
     stepsCount: 2,
   });
-  addInvestigation(db, 'inv_c', 'dsp_1', {
+  await seedInvestigation(db, 'inv_c', caseId, {
     attempt: 3,
     profile: 'deleted-profile',
     model: 'x',
@@ -55,25 +60,26 @@ beforeEach(async () => {
     startedAt: T0 + 5000,
     finishedAt: T0 + 5200,
   });
-  await db.insert(analystActions).values([
+  await appendEntry(
+    db,
+    DEMO_SCOPE,
     {
-      id: 'act_1',
-      disputeId: 'dsp_1',
-      actorEmail: 'a@b.c',
-      action: 'escalate',
-      reason: 'odd',
-      createdAt: T0 + 10,
+      kind: 'analyst_action',
+      caseId,
+      payload: { action: 'escalate', actor: 'a@b.c', reason: 'odd' },
     },
+    { now: () => T0 + 10 },
+  );
+  await appendEntry(
+    db,
+    DEMO_SCOPE,
     {
-      id: 'act_2',
-      disputeId: 'dsp_1',
-      actorEmail: 'd@e.f',
-      action: 'override',
-      overrideAction: 'none',
-      reason: 'valid charge',
-      createdAt: T0 + 20,
+      kind: 'analyst_action',
+      caseId,
+      payload: { action: 'override', actor: 'd@e.f', to: 'manual_review', reason: 'valid charge' },
     },
-  ]);
+    { now: () => T0 + 20 },
+  );
 });
 
 describe('GET /audit/investigations', () => {
@@ -85,7 +91,7 @@ describe('GET /audit/investigations', () => {
     expect(body.items.map((i: { id: string }) => i.id)).toEqual(['inv_b', 'inv_c', 'inv_a']);
     expect(body.items[0]).toEqual({
       id: 'inv_b',
-      dispute_id: 'dsp_1',
+      case_id: caseId,
       model: 'small',
       profile: 'onprem',
       provider_kind: 'onprem',
@@ -112,16 +118,16 @@ describe('GET /audit/investigations', () => {
 });
 
 describe('GET /audit/actions', () => {
-  it('lists analyst actions newest first with the dispute id', async () => {
+  it('lists analyst actions newest first with the case id', async () => {
     const body = await json(await get('/audit/actions'));
     expect(body.total).toBe(2);
-    expect(body.items.map((a: { id: string }) => a.id)).toEqual(['act_2', 'act_1']);
-    expect(body.items[0]).toEqual({
-      id: 'act_2',
-      dispute_id: 'dsp_1',
+    expect(body.items.map((a: { action: string }) => a.action)).toEqual(['override', 'escalate']);
+    expect(body.items[0]).toMatchObject({
+      case_id: caseId,
+      case_type: 'Payment not credited',
       actor_email: 'd@e.f',
       action: 'override',
-      override_action: 'none',
+      outcome: 'manual_review',
       reason: 'valid charge',
       created_at: T0 + 20,
     });

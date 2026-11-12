@@ -107,17 +107,26 @@ export function PublishDialog({
           </Banner>
         ) : result ? (
           <>
-            <Banner
-              variant={result.flipped === 0 ? 'success' : 'warning'}
-              title={
-                result.flipped === 0
-                  ? 'No recent case would change'
-                  : `${result.flipped} of ${result.compared} recent cases would be decided differently`
-              }
-            >
-              {result.to_auto_resolve} would move to auto-resolve, {result.to_needs_review} would
-              move to needs review.
-            </Banner>
+            {result.compared === 0 ? (
+              <Banner variant="info" title="There is nothing to compare yet">
+                {explainEmpty(result)} You can still publish. The new rules apply to cases from now
+                on.
+              </Banner>
+            ) : (
+              <Banner
+                variant={result.flipped === 0 ? 'success' : 'warning'}
+                title={
+                  result.flipped === 0
+                    ? 'No recent case would change'
+                    : `${result.flipped} of ${result.compared} recent cases would be decided differently`
+                }
+              >
+                {result.flipped === 0
+                  ? ''
+                  : `${result.to_auto_resolve} would move to auto-resolve, ${result.to_needs_review} would move to needs review. `}
+                {coverage(result)}
+              </Banner>
+            )}
             {result.flipped > 0 ? (
               <table className="w-full text-left text-small">
                 <caption className="sr-only">Cases that would flip</caption>
@@ -174,4 +183,31 @@ export function PublishDialog({
       </div>
     </Dialog>
   );
+}
+
+function plural(count: number, one: string, many: string) {
+  return `${count} ${count === 1 ? one : many}`;
+}
+
+export function explainEmpty(result: SimulationResult) {
+  if (result.considered === 0) {
+    return 'No case of this type has finished an investigation yet, so there is no past decision to replay.';
+  }
+  const found =
+    result.considered === 1
+      ? '1 finished investigation was'
+      : `${result.considered} finished investigations were`;
+  const missed = result.skipped === result.considered ? 'all of them' : `${result.skipped} of them`;
+  return `${found} found, but ${missed} could not be replayed because the case record is missing.`;
+}
+
+export function coverage(result: SimulationResult) {
+  const parts = [`Replayed ${plural(result.compared, 'decided case', 'decided cases')}`];
+  if (result.skipped > 0) {
+    parts.push(`${plural(result.skipped, 'other case', 'other cases')} could not be replayed`);
+  }
+  const text = `${parts.join('. ')}.`;
+  return result.considered >= result.limit
+    ? `${text} Only the most recent ${result.limit} are checked.`
+    : text;
 }

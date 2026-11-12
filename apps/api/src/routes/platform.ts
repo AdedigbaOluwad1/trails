@@ -7,6 +7,7 @@ import { sessionSchema } from '../schemas/access';
 import {
   createTenantBodySchema,
   resetTenantAdminBodySchema,
+  resetTenantAdminMfaBodySchema,
   createdTenantSchema,
   operatorCaseViewSchema,
   platformHealthSchema,
@@ -27,7 +28,8 @@ import {
   suspendTenant,
 } from '../services/tenants';
 import type { HonoEnv } from '../types';
-import { passwordResetSchema } from '../schemas/team';
+import { mfaResetResultSchema, passwordResetSchema } from '../schemas/team';
+import { resetTenantAdminMfa } from '../services/mfa';
 import { resetTenantAdminPassword } from '../services/passwords';
 import { createRouter } from './router';
 
@@ -176,6 +178,21 @@ const resetAdminRoute = define({
   errors: [404],
 });
 
+const resetAdminMfaRoute = define({
+  id: 'resetTenantAdminMfa',
+  method: 'post',
+  path: '/platform/tenants/{id}/admin-mfa-reset',
+  tag: 'Platform',
+  summary: 'Reset a workspace admin’s second factor so they set up a new authenticator',
+  task: 'R05',
+  permission: 'platform.tenants.manage',
+  middleware: [requirePlatformPermission('platform.tenants.manage')],
+  params: tenantId,
+  body: resetTenantAdminMfaBodySchema,
+  ok: mfaResetResultSchema,
+  errors: [404, 409],
+});
+
 const deps = (c: Context<HonoEnv>) => ({
   db: c.get('db'),
   operatorEmail: c.get('user').email,
@@ -261,6 +278,19 @@ platformRoutes
       200,
     ),
   )
+  .openapi(resetAdminMfaRoute, async (c) => {
+    const body = validated<typeof resetTenantAdminMfaBodySchema>(c, 'json');
+    return c.json(
+      await resetTenantAdminMfa(
+        c.get('db'),
+        c.get('user').email,
+        validated<typeof tenantId>(c, 'param').id,
+        body.email,
+        body.reason,
+      ),
+      200,
+    );
+  })
   .openapi(restoreRoute, async (c) =>
     c.json(await restoreTenant(deps(c), validated<typeof tenantId>(c, 'param').id), 200),
   );

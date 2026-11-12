@@ -7,7 +7,7 @@ import { SegmentedControl } from '~/components/ui/segmented-control';
 import { SkeletonCard, SkeletonKpiCard } from '~/components/ui/skeleton';
 import { useInsights } from '~/api/hooks';
 import type { Insights as InsightsResponse } from '~/api/generated/model';
-import { ANALYST_ACTION_LABELS, TYPE_LABELS } from '~/lib/labels';
+import { shortId } from '~/lib/format';
 
 export function meta() {
   return [{ title: 'Insights · trails' }];
@@ -29,23 +29,15 @@ const KPI_COPY: Record<
   analyst_agreed: { label: 'Analyst agreement', context: 'Of agent recommendations kept' },
   median_resolution: {
     label: 'Median time to decision',
-    context: 'From dispute opened to decided',
+    context: 'From case opened to decided',
   },
-  within_window: { label: 'Decided in the window', context: 'Inside the 72-hour CBN limit' },
+  within_window: { label: 'Decided in the window', context: "Before each case's own deadline" },
 };
 
-const RECOMMENDED: Record<string, string> = {
-  reverse_debit: 'Reverse the debit',
-  refund_duplicate: 'Refund the duplicate',
-  none: 'Take no action',
-  manual_review: 'Hand to a human',
-};
-
-const CHOSE: Record<string, string> = {
-  reverse_debit: 'Reversed the debit',
-  refund_duplicate: 'Refunded the duplicate',
-  none: 'Took no action',
-};
+function humanize(key: string): string {
+  const text = key.replace(/[_-]+/g, ' ').trim();
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
 
 function deltaText(kpi: InsightsResponse['kpis'][number], days: Days, fallback: string): string {
   if (kpi.delta === null || Math.abs(kpi.delta) < 0.5) return fallback;
@@ -72,21 +64,17 @@ function toData(source: InsightsResponse, days: Days): InsightsData {
       trend: kpi.trend,
     })),
     types: source.types.map((row) => ({
-      type: TYPE_LABELS[row.type],
+      type: row.type,
       cases: row.cases,
       autoResolvedPercent: row.auto_resolved_percent,
       agreementPercent: row.agreement_percent,
       medianMinutes: row.median_minutes,
     })),
     overrides: source.overrides.map((row) => ({
-      id: row.dispute_id,
-      type: row.classified_type ? TYPE_LABELS[row.classified_type] : 'Unclassified',
-      agentSaid: row.agent_recommended
-        ? (RECOMMENDED[row.agent_recommended] ?? '')
-        : 'No recommendation',
-      analystDid: row.analyst_chose
-        ? (CHOSE[row.analyst_chose] ?? ANALYST_ACTION_LABELS.override)
-        : ANALYST_ACTION_LABELS.override,
+      id: shortId(row.case_id),
+      type: row.case_type ?? 'Unknown',
+      agentSaid: row.agent_recommended ? humanize(row.agent_recommended) : 'No recommendation',
+      analystDid: row.analyst_chose ? humanize(row.analyst_chose) : 'Overrode the agent',
       reason: row.reason ?? 'No reason given',
     })),
   };

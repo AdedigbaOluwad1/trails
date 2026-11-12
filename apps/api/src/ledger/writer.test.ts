@@ -113,6 +113,21 @@ describe('appendEntry', () => {
     expect(await checkStoredEntry(row)).toBeNull();
   });
 
+  it('stores analyst action payloads as the entry input and keeps the hash valid', async () => {
+    const payload = { action: 'override', actor: 'a@b.c', to: 'manual_review', reason: 'checked' };
+    const row = await appendEntry(
+      db,
+      scope,
+      { kind: 'analyst_action', payload },
+      { now: () => T0 },
+    );
+    expect(JSON.parse(row.inputJson)).toEqual(payload);
+    expect(row.inputHash).toBe(await hashValue(payload));
+    expect(await checkStoredEntry(row)).toBeNull();
+    const plain = await appendEntry(db, scope, { kind: 'system', payload }, { now: () => T0 + 1 });
+    expect(plain.inputJson).toBe('{}');
+  });
+
   it('lists investigation entries in order', async () => {
     await appendEntry(db, scope, { kind: 'system', investigationId: 'inv_1' }, { now: () => T0 });
     await appendEntry(

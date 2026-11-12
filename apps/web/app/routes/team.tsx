@@ -2,12 +2,13 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import {
   STAFF_ROLES,
-  can,
-  type Permission,
+  hasPermission,
+  type PermissionName,
   type StaffRole,
   type StaffStatus,
 } from '@trails/shared';
 import { AppIcon } from '~/components/app-icon';
+import { ResetMfaDialog } from '~/components/mfa/reset-mfa-dialog';
 import { NotPermitted } from '~/components/not-permitted';
 import { Button } from '~/components/ui/button';
 import { CopyableId } from '~/components/ui/copyable-id';
@@ -25,7 +26,7 @@ import { SkeletonTableRows } from '~/components/ui/skeleton';
 import { ROLE_LABELS, ROLE_SUMMARIES } from '~/lib/labels';
 import { usePermissions } from '~/lib/use-permissions';
 import { cn } from '~/lib/cn';
-import { usePostApiV1TeamIdPasswordReset } from '~/api/generated/team/team';
+import { usePostApiV1TeamIdPasswordReset, useResetStaffMfa } from '~/api/generated/team/team';
 import { useChangeRole, useChangeStatus, useInviteStaff, useMe, useTeam } from '~/api/hooks';
 import type { StaffMember } from '~/api/types';
 import { ApiError } from '~/api/errors';
@@ -34,14 +35,19 @@ export function meta() {
   return [{ title: 'Team · trails' }];
 }
 
-const CAPABILITIES: { permission: Permission; label: string }[] = [
-  { permission: 'cases.view', label: 'See cases and traces' },
-  { permission: 'audit.view', label: 'See the audit trail' },
-  { permission: 'cases.act', label: 'Approve, override, escalate' },
-  { permission: 'settings.edit', label: 'Change settings' },
-  { permission: 'demo.use', label: 'Use demo tools' },
-  { permission: 'team.manage', label: 'Manage the team' },
+const CAPABILITIES: { permission: PermissionName; label: string }[] = [
+  { permission: 'cases.view_status', label: 'See case status and outcomes' },
+  { permission: 'cases.create', label: 'Open cases and add notes' },
+  { permission: 'cases.view_content', label: 'See evidence, intake and traces' },
+  { permission: 'actions.decide', label: 'Approve actions and override decisions' },
+  { permission: 'values.reveal', label: 'Reveal masked values' },
+  { permission: 'ledger.view', label: 'See the ledger and audit trail' },
+  { permission: 'tools.manage', label: 'Set up tools, connections and case types' },
+  { permission: 'safety.manage', label: 'Change safety limits and settings' },
+  { permission: 'members.manage', label: 'Manage the team' },
 ];
+
+const WORKSPACE_ROLE = { admin: 'admin', analyst: 'analyst', viewer: 'support' } as const;
 
 const STATUS_STYLES: Record<StaffStatus, { label: string; className: string }> = {
   active: { label: 'Active', className: 'bg-success-soft text-success' },
@@ -85,7 +91,7 @@ function RoleGuide() {
           </div>
           <ul className="flex flex-col gap-1.5">
             {CAPABILITIES.map((item) => {
-              const allowed = can(role, item.permission);
+              const allowed = hasPermission(WORKSPACE_ROLE[role], item.permission);
               return (
                 <li
                   key={item.permission}
@@ -251,6 +257,9 @@ export default function Team() {
   const [issued, setIssued] = useState<IssuedPassword | null>(null);
   const [resetting, setResetting] = useState<StaffMember | null>(null);
   const reset = usePostApiV1TeamIdPasswordReset();
+  const resetMfa = useResetStaffMfa();
+  const [resettingMfa, setResettingMfa] = useState<StaffMember | null>(null);
+  const [mfaError, setMfaError] = useState<string | null>(null);
   const [suspending, setSuspending] = useState<StaffMember | null>(null);
 
   if (permissions.ready && !allowed) {
@@ -404,6 +413,15 @@ export default function Team() {
                               Reset password
                             </Button>
                           )}
+                          {self ? null : (
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => setResettingMfa(member)}
+                            >
+                              Reset MFA
+                            </Button>
+                          )}
                           {self ? null : member.status === 'suspended' ? (
                             <Button
                               size="sm"
@@ -433,6 +451,34 @@ export default function Team() {
 
       <InviteDialog open={inviting} onOpenChange={setInviting} onInvited={setIssued} />
       <OneTimePasswordDialog issued={issued} onClose={() => setIssued(null)} />
+      <ResetMfaDialog
+        open={resettingMfa !== null}
+        title={`Reset second factor for ${resettingMfa?.name ?? resettingMfa?.email ?? ''}`}
+        description="Their authenticator app and recovery codes stop working and they are signed out. They set up a new one on their next sign-in."
+        pending={resetMfa.isPending}
+        error={mfaError}
+        onClose={() => {
+          setMfaError(null);
+          setResettingMfa(null);
+        }}
+        onSubmit={({ reason }) => {
+          if (!resettingMfa) return;
+          setMfaError(null);
+          resetMfa.mutate(
+            { id: resettingMfa.id, data: { reason } },
+            {
+              onSuccess: () => {
+                toast.success(`Second factor reset for ${resettingMfa.email}.`);
+                setResettingMfa(null);
+              },
+              onError: (c) =>
+                setMfaError(
+                  c instanceof ApiError ? c.message : 'The second factor could not be reset.',
+                ),
+            },
+          );
+        }}
+      />
 
       <Dialog
         open={resetting !== null}

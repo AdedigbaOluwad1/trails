@@ -106,6 +106,9 @@ describe('simulateRules', () => {
       limit: 100,
     });
     expect(result.compared).toBe(3);
+    expect(result.considered).toBe(3);
+    expect(result.skipped).toBe(0);
+    expect(result.limit).toBe(100);
     expect(result.flipped).toBe(0);
     expect(result.rows.every((r) => !r.flipped)).toBe(true);
   });
@@ -165,6 +168,8 @@ describe('simulateRules', () => {
       limit: 2,
     });
     expect(result.compared).toBe(2);
+    expect(result.considered).toBe(2);
+    expect(result.limit).toBe(2);
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 

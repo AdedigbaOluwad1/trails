@@ -1,21 +1,14 @@
 import { Link } from 'react-router';
 import { formatNaira } from '@trails/shared';
-import type { DashboardData, Recommendation } from '~/components/dashboard';
+import type { DashboardData } from '~/components/dashboard';
 import { Sparkline } from '~/components/charts/sparkline';
 import { buttonStyles } from '~/components/ui/button';
 import { ConfidenceMeter } from '~/components/ui/confidence-meter';
 import { KpiCard } from '~/components/ui/kpi-card';
 import { Money } from '~/components/ui/money';
 import { SlaRing, slaState } from '~/components/ui/sla-ring';
-import { TypeBadge } from '~/components/ui/type-badge';
 import { cn } from '~/lib/cn';
 import { paths } from '~/lib/paths';
-
-const ADVICE: Record<Recommendation, string> = {
-  approve: 'Approve the refund',
-  escalate: 'Hand to a human',
-  reject: 'Reject the claim',
-};
 
 export function SummaryTiles({ data }: { data: DashboardData }) {
   const { trends } = data;
@@ -35,7 +28,7 @@ export function SummaryTiles({ data }: { data: DashboardData }) {
       <KpiCard
         label="Overdue or due in 12h"
         value={data.atRiskCount}
-        context="Against the 72-hour CBN window"
+        context="Past due, or due within 12 hours"
         chart={<Sparkline data={trends.atRisk} label="Cases at risk, last 7 days" />}
       />
       <KpiCard
@@ -55,11 +48,19 @@ export function SummaryTiles({ data }: { data: DashboardData }) {
   );
 }
 
-const HEADERS = ['Customer', 'Dispute type', 'Amount', 'Agent recommends', 'Deadline', ''] as const;
+const HEADERS = ['Reference', 'Case type', 'Amount', 'Agent recommends', 'Deadline', ''] as const;
 
-export function CasesPanel({ data }: { data: DashboardData }) {
+export function CasesPanel({
+  data,
+  canDecide = true,
+}: {
+  data: DashboardData;
+  canDecide?: boolean;
+}) {
   const { now } = data;
   const rows = [...data.queue].sort((x, y) => x.slaDueAt - y.slaDueAt);
+  const hasEscalated = rows.some((item) => item.state === 'escalated');
+  const hasAwaiting = rows.some((item) => item.state !== 'escalated');
 
   return (
     <section
@@ -68,17 +69,31 @@ export function CasesPanel({ data }: { data: DashboardData }) {
     >
       <header className="flex items-start justify-between gap-4 px-6 py-5">
         <div className="flex flex-col gap-1">
-          <h2 className="text-h2 font-semibold">Cases awaiting your decision</h2>
+          <h2 className="text-h2 font-semibold">
+            {canDecide ? 'Cases awaiting your decision' : 'Cases awaiting a decision'}
+          </h2>
           <p className="text-small text-text-3">
-            Ordered by deadline. The agent advises; you decide.
+            {canDecide
+              ? 'Ordered by deadline. The agent advises; you decide.'
+              : 'Ordered by deadline. The agent advises; an analyst decides.'}
           </p>
         </div>
-        <Link
-          to={`${paths.cases}?status=awaiting_review`}
-          className={buttonStyles({ size: 'sm', variant: 'secondary' })}
-        >
-          View all cases
-        </Link>
+        <div className="flex items-center gap-2">
+          {hasEscalated ? (
+            <Link
+              to={`${paths.cases}?state=escalated`}
+              className={buttonStyles({ size: 'sm', variant: 'ghost' })}
+            >
+              Escalated cases
+            </Link>
+          ) : null}
+          <Link
+            to={`${paths.cases}?state=${hasAwaiting || !hasEscalated ? 'awaiting_review' : 'escalated'}`}
+            className={buttonStyles({ size: 'sm', variant: 'secondary' })}
+          >
+            View all cases
+          </Link>
+        </div>
       </header>
       <table className="w-full table-fixed border-collapse text-left">
         <colgroup>
@@ -114,29 +129,40 @@ export function CasesPanel({ data }: { data: DashboardData }) {
             </tr>
           ) : (
             rows.map((item) => {
-              const state = slaState(item.slaDueAt, now);
+              const state = slaState(item.slaDueAt, now, item.createdAt);
               return (
                 <tr
                   key={item.id}
                   className="transition-colors duration-fast ease-standard hover:bg-surface-2"
                 >
                   <td className="px-6 py-4">
-                    <span className="text-body font-medium">{item.customer}</span>
+                    <span className="block truncate text-body font-medium">{item.reference}</span>
                   </td>
                   <td className="px-6 py-4">
-                    <TypeBadge type={item.type} />
+                    <span className="inline-flex h-7.25 items-center whitespace-nowrap rounded-full border border-border-strong px-3 text-caption text-text-2">
+                      {item.caseType}
+                    </span>
                   </td>
                   <td className="px-6 py-4 text-right">
-                    <Money minor={item.amountMinor} className="text-body font-medium" />
+                    {item.amountMinor === null ? (
+                      <span className="text-small text-text-3">Not stated</span>
+                    ) : (
+                      <Money minor={item.amountMinor} className="text-body font-medium" />
+                    )}
                   </td>
                   <td className="px-6 py-4">
                     <div className="flex flex-col gap-1">
-                      <span className="text-small">{ADVICE[item.recommendation]}</span>
-                      <ConfidenceMeter value={item.confidence} />
+                      <span className="text-small">
+                        {item.state === 'escalated' ? 'Escalated: ' : ''}
+                        {item.outcomeLabel ?? 'No recommendation yet'}
+                      </span>
+                      {item.confidence === null ? null : (
+                        <ConfidenceMeter value={item.confidence} />
+                      )}
                     </div>
                   </td>
                   <td className="px-6 py-4">
-                    <SlaRing dueAt={item.slaDueAt} now={now} />
+                    <SlaRing dueAt={item.slaDueAt} now={now} startedAt={item.createdAt} />
                     <span className="sr-only">{state.label}</span>
                   </td>
                   <td className="px-6 py-4 text-right">
@@ -144,11 +170,11 @@ export function CasesPanel({ data }: { data: DashboardData }) {
                       to={paths.case(item.id)}
                       className={buttonStyles({
                         size: 'sm',
-                        variant: item.recommendation === 'approve' ? 'secondary' : 'primary',
+                        variant: 'primary',
                       })}
                     >
-                      Review
-                      <span className="sr-only"> {item.customer}</span>
+                      {canDecide ? 'Review' : 'Open'}
+                      <span className="sr-only"> {item.reference}</span>
                     </Link>
                   </td>
                 </tr>
@@ -163,7 +189,7 @@ export function CasesPanel({ data }: { data: DashboardData }) {
             ? `${rows.length} ${rows.length === 1 ? 'case' : 'cases'}`
             : `Showing ${rows.length} of ${data.awaitingCount} cases`}
         </span>
-        <span>Resolution window: 72 hours for failed PoS and web disputes</span>
+        <span>Deadlines come from each case type</span>
       </footer>
     </section>
   );

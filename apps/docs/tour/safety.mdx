@@ -8,12 +8,12 @@ The **Safety** page decides how much trails may do without a person. It is in th
 <Frame>
   <img
     className="block dark:hidden"
-    src="/images/admin-run/safety-light.png"
+    src="/images/admin-run/safety-light.webp"
     alt="The Safety page with a pending request, four switches and the daily limits below."
   />
   <img
     className="hidden dark:block"
-    src="/images/admin-run/safety-dark.png"
+    src="/images/admin-run/safety-dark.webp"
     alt="The Safety page with a pending request, four switches and the daily limits below."
   />
 </Frame>
@@ -29,12 +29,7 @@ The **Safety** page decides how much trails may do without a person. It is in th
 | **Kill switch**                | A switch with a confirm dialog called **Turn on the kill switch?**                                                                                                    |
 | **Daily limits**               | The largest amount and the number of actions trails may send in one day.                                                                                              |
 
-<Warning>
-  In this version the kill switch is saved and written to the ledger, but investigations and
-  outgoing actions do not check it. Do not rely on it as an emergency stop. To pause actions use
-  [shadow mode](/admins/safety-limits-and-shadow-mode). To stop new cases, revoke the API keys and
-  pause the intake endpoints.
-</Warning>
+When the kill switch is on, a red banner reads **The kill switch is on**. New investigations wait in the queue and no outgoing action is sent. An investigation that is already running finishes. Nothing is lost: when you turn the switch off, held cases start again. Turning it on asks for a confirmation and turning it off does not. Both changes are written to the ledger. See [Set safety limits and shadow mode](/admins/safety-limits-and-shadow-mode) for what each effect means for approvals.
 
 ## The turn-on dialog
 
@@ -43,12 +38,12 @@ Turning on auto-resolve or auto-execution opens a dialog first.
 <Frame>
   <img
     className="block dark:hidden"
-    src="/images/admin-run/safety-enable-dialog-light.png"
+    src="/images/admin-run/safety-enable-dialog-light.webp"
     alt="The dialog for turning on auto-execution, with a shadow log, a checkbox and a reason box."
   />
   <img
     className="hidden dark:block"
-    src="/images/admin-run/safety-enable-dialog-dark.png"
+    src="/images/admin-run/safety-enable-dialog-dark.webp"
     alt="The dialog for turning on auto-execution, with a shadow log, a checkbox and a reason box."
   />
 </Frame>
@@ -64,12 +59,12 @@ Turning on auto-resolve or auto-execution opens a dialog first.
 <Frame>
   <img
     className="block dark:hidden"
-    src="/images/admin-run/safety-limits-light.png"
+    src="/images/admin-run/safety-limits-light.webp"
     alt="The Daily limits card with an amount cap in naira, an actions per day field and a Save limits button."
   />
   <img
     className="hidden dark:block"
-    src="/images/admin-run/safety-limits-dark.png"
+    src="/images/admin-run/safety-limits-dark.webp"
     alt="The Daily limits card with an amount cap in naira, an actions per day field and a Save limits button."
   />
 </Frame>

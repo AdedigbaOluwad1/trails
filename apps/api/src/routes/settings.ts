@@ -260,7 +260,10 @@ export const settingsRoutes = createRouter()
   )
   .openapi(updateSafetyRoute, async (c) =>
     c.json(
-      await updateSafetySettings(actorDeps(c), validated<typeof updateSafetyBodySchema>(c, 'json')),
+      await updateSafetySettings(
+        { ...actorDeps(c), enqueue: (caseId) => c.get('enqueueCase')(c.get('scope'), caseId) },
+        validated<typeof updateSafetyBodySchema>(c, 'json'),
+      ),
       200,
     ),
   )

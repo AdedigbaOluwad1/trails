@@ -27,6 +27,8 @@ import type {
   Error,
   InviteStaff,
   InvitedStaff,
+  MfaResetBody,
+  MfaResetResult,
   PasswordReset,
   StaffMember,
   UpdateStaff
@@ -314,6 +316,92 @@ export const usePostApiV1TeamIdPasswordReset = <TError = ErrorType<Error>,
         TContext
       > => {
       return useMutation(getPostApiV1TeamIdPasswordResetMutationOptions(options), queryClient);
+    }
+    export const getResetStaffMfaUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/team/${id}/mfa-reset`
+}
+
+/**
+ * @summary Reset someone’s second factor so they set up a new authenticator
+ */
+export const resetStaffMfa = async (id: string,
+    mfaResetBody: MfaResetBody, options?: Parameters<typeof apiFetch>[1]): Promise<MfaResetResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return apiFetch<MfaResetResult>(getResetStaffMfaUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(mfaResetBody)
+  }
+);}
+
+
+
+
+
+export const getResetStaffMfaMutationKey = () => ['resetStaffMfa'] as const;
+
+export const getResetStaffMfaMutationOptions = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resetStaffMfa>>, TError,ResetStaffMfaMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof resetStaffMfa>>, TError,ResetStaffMfaMutationVariables, TContext> => {
+
+const mutationKey = getResetStaffMfaMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof resetStaffMfa>>, ResetStaffMfaMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  resetStaffMfa(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ResetStaffMfaMutationResult = NonNullable<Awaited<ReturnType<typeof resetStaffMfa>>>
+    export type ResetStaffMfaMutationBody = BodyType<MfaResetBody>
+    export type ResetStaffMfaMutationError = ErrorType<Error>
+    export type ResetStaffMfaMutationVariables = {id: string;data: BodyType<MfaResetBody>}
+
+    /** @summary Reset someone’s second factor so they set up a new authenticator */
+export const useResetStaffMfa = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resetStaffMfa>>, TError,ResetStaffMfaMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof resetStaffMfa>>,
+        TError,
+        ResetStaffMfaMutationVariables,
+        TContext
+      > => {
+      return useMutation(getResetStaffMfaMutationOptions(options), queryClient);
     }
     export const getPatchApiV1TeamIdUrl = (id: string,) => {
 

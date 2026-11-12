@@ -53,3 +53,16 @@ describe('case type draft', () => {
     expect(definition.tools).toEqual([{ name: 'get_transaction', required: true }]);
   });
 });
+
+describe('enum fields in a draft', () => {
+  it('needs allowed values and builds them into the definition', () => {
+    const draft: CaseTypeDraft = {
+      ...valid,
+      fields: [{ key: 'reason', label: 'Reason', type: 'enum', values: '' }],
+    };
+    expect(validateDraft(draft)['fields.0.values']).toBeDefined();
+    const filled = { ...draft, fields: [{ ...draft.fields[0]!, values: 'duplicate, fraud ,' }] };
+    expect(validateDraft(filled)['fields.0.values']).toBeUndefined();
+    expect(buildDefinition(filled).intake.fields[0]?.enum).toEqual(['duplicate', 'fraud']);
+  });
+});

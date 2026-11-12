@@ -3,7 +3,7 @@ title: Overview
 description: The home screen. What is waiting on you, how close it is to its deadline, and how the day is going.
 ---
 
-The overview is the first page you see after you sign in. It answers one question: what needs a decision from me right now?
+The overview is the first page you see after you sign in. It reads the same cases you see on [Cases](/tour/cases). It answers one question: what needs a decision from me right now?
 
 It is open to analysts and admins. Support staff do not see it. See [roles and permissions](/start/roles-and-permissions).
 
@@ -12,7 +12,8 @@ It is open to analysts and admins. Support staff do not see it. See [roles and p
 <Steps>
   <Step title="The headline">
     Under the title, one sentence says how many cases are waiting on you, or "All clear. Nothing is
-    waiting on you."
+    waiting on you." Staff who cannot decide cases, such as admins, see "waiting for an analyst's
+    decision" instead.
   </Step>
   <Step title="Four tiles">
     **Awaiting decision** counts cases that need a person. **Overdue or due in 12h** counts the ones
@@ -21,13 +22,17 @@ It is open to analysts and admins. Support staff do not see it. See [roles and p
     seven-day trend.
   </Step>
   <Step title="Cases awaiting your decision">
-    A table ordered by deadline, soonest first. Each row shows the customer, the dispute type, the
-    amount, what the agent recommends with a confidence bar, the deadline, and a **Review** button
-    that opens the case. **View all cases** at the top right opens the full list.
+    A table ordered by deadline, soonest first, with up to eight rows. Each row shows the reference,
+    the case type, the amount ("Not stated" when the case has none), what the agent recommends with
+    a confidence bar, the deadline, and a **Review** button that opens the case. Staff who cannot
+    decide cases see **Open** instead, and the heading reads "Cases awaiting a decision". The footer
+    reads "N cases" or "Showing N of M cases". **View all cases** at the top right opens the Cases
+    list on **Needs review**. When some cases are escalated, an **Escalated cases** link opens that
+    filter.
   </Step>
   <Step title="Two charts">
-    **Cases handled, last 24 hours** is a bar chart by hour. **Auto-resolved by dispute type** ranks
-    each type by the share the agent closed without help.
+    **Investigations finished, last 24 hours** is a bar chart by hour. **Auto-resolved by case
+    type** ranks each type by the share the agent closed without help.
   </Step>
   <Step title="The integrity bar">
     If you can see the audit trail, a bar at the bottom says whether the record of agent steps
@@ -38,35 +43,28 @@ It is open to analysts and admins. Support staff do not see it. See [roles and p
 
 ## Reading the deadline ring
 
-The ring beside each deadline counts down a 72-hour resolution window. It is green while less than half the window has passed, amber from half to 85 percent, and red after that or once the case is overdue. The label reads "12h left" or "Overdue 5h". Hover or focus the ring for a reminder of the window.
+The ring beside each deadline counts down that case's own resolution window, which comes from its case type and runs from when the case was opened. It is green while less than half the window has passed, amber from half to 85 percent, and red after that or once the case is overdue. The label reads "12h left" or "Overdue 5h". Hover or focus the ring to see "Resolution window: N hours."
 
 ## The agent recommends
 
-The **Agent recommends** column translates the agent's outcome into plain advice: **Approve the refund**, **Hand to a human** or **Reject the claim**. The bar shows how confident the agent is. The agent advises and you decide. The recommendation never acts on its own.
+The **Agent recommends** column shows the agent's outcome: the outcome's label, prefixed with "Escalated:" for an escalated case, or "No recommendation yet" while the agent is still working. The bar shows how confident the agent is. The agent advises and you decide. The recommendation never acts on its own.
 
 ## When there is nothing to show
 
-While the page loads you see grey placeholder tiles. If it cannot load you see an error card with a **Try again** button. If no cases exist at all you see "No cases yet" with a button to set up a case type.
+While the page loads you see grey placeholder tiles. If it cannot load you see an error card with a **Try again** button. If no cases exist at all you see "No cases yet". If you can manage case types, the message points you to the API and an API key and offers a **Set up a case type** button. Otherwise it tells you to ask an admin if you expected cases by now.
 
-<Frame caption="The overview with nothing to show.">
+<Frame caption="The overview.">
   <img
     className="block dark:hidden"
-    src="/images/analysts/overview-light.png"
-    alt="The overview page showing the empty state that reads No cases yet"
+    src="/images/analysts/overview-light.webp"
+    alt="The overview page with tiles, the queue of cases awaiting a decision and two charts"
   />
   <img
     className="hidden dark:block"
-    src="/images/analysts/overview-dark.png"
+    src="/images/analysts/overview-dark.webp"
     alt="The overview page showing the empty state that reads No cases yet"
   />
 </Frame>
-
-<Note>
-  The overview and the [Insights](/tour/insights) page measure the dispute pipeline. Cases that
-  arrive through the case API, as in the [quickstart](/quickstart), appear first on
-  [Cases](/tour/cases) and [Approvals](/tour/approvals). If you only use the case API, the overview
-  can read "No cases yet" while Cases lists work. Use Cases and Approvals as your working screens.
-</Note>
 
 ## Keyboard
 

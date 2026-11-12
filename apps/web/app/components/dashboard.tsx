@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
-import type { ClassifiedType } from '@trails/shared';
 import type { AreaPoint } from '~/components/charts/area-chart';
 import { ThroughputColumns } from '~/components/echarts/charts';
 import { CasesPanel, SummaryTiles } from '~/components/dashboard-queue';
@@ -12,17 +11,16 @@ import { RelativeTime } from '~/components/ui/relative-time';
 import { cn } from '~/lib/cn';
 import { paths } from '~/lib/paths';
 
-export type Recommendation = 'approve' | 'escalate' | 'reject';
-
 export interface QueueItem {
   id: string;
-  customer: string;
-  type: ClassifiedType;
-  amountMinor: number;
+  reference: string;
+  caseType: string;
+  amountMinor: number | null;
+  state: string;
+  createdAt: number;
   slaDueAt: number;
-  recommendation: Recommendation;
-  confidence: number;
-  reasons: readonly string[];
+  outcomeLabel: string | null;
+  confidence: number | null;
 }
 
 export interface DashboardData {
@@ -93,27 +91,37 @@ function OutcomeList({ rows }: { rows: readonly StackRow[] }) {
   );
 }
 
-export function Dashboard({ data }: { data: DashboardData }) {
+export function Dashboard({
+  data,
+  canDecide = true,
+}: {
+  data: DashboardData;
+  canDecide?: boolean;
+}) {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Overview"
         subtitle={
           data.awaitingCount === 0
-            ? 'All clear. Nothing is waiting on you.'
-            : `${data.awaitingCount} ${data.awaitingCount === 1 ? 'case is' : 'cases are'} waiting on you.`
+            ? canDecide
+              ? 'All clear. Nothing is waiting on you.'
+              : 'All clear. No case is waiting for a decision.'
+            : canDecide
+              ? `${data.awaitingCount} ${data.awaitingCount === 1 ? 'case is' : 'cases are'} waiting on you.`
+              : `${data.awaitingCount} ${data.awaitingCount === 1 ? 'case is' : 'cases are'} waiting for an analyst's decision.`
         }
         className="mb-0"
       />
 
       <SummaryTiles data={data} />
-      <CasesPanel data={data} />
+      <CasesPanel data={data} canDecide={canDecide} />
 
       <div className="grid grid-cols-3 gap-6">
-        <Card title="Cases handled, last 24 hours" className="col-span-2">
+        <Card title="Investigations finished, last 24 hours" className="col-span-2">
           <ThroughputColumns data={data.throughput} height={240} />
         </Card>
-        <Card title="Auto-resolved by dispute type">
+        <Card title="Auto-resolved by case type">
           <OutcomeList rows={data.outcomeRows} />
         </Card>
       </div>

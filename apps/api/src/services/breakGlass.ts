@@ -10,6 +10,7 @@ import {
   type BreakGlassRow,
 } from '../db/repos/breakGlass';
 import { getCaseById } from '../db/repos/cases';
+import { countBreakGlassReads } from '../db/repos/ledger';
 import { HttpError } from '../errors';
 import { appendEntry } from '../ledger/writer';
 
@@ -36,7 +37,7 @@ function statusOf(row: BreakGlassRow, now: number) {
   return 'active' as const;
 }
 
-export function toGrant(row: BreakGlassRow, now: number) {
+export function toGrant(row: BreakGlassRow, now: number, reads = 0) {
   return {
     id: row.id,
     operator_email: row.operatorEmail,
@@ -48,12 +49,18 @@ export function toGrant(row: BreakGlassRow, now: number) {
     expires_at: row.expiresAt,
     revoked_at: row.revokedAt,
     status: statusOf(row, now),
-    reads: 0,
+    reads,
   };
 }
 
 export async function listGrants(db: Db, scope: Scope, now: number = Date.now()) {
-  return { items: (await listBreakGlassGrants(db, scope)).map((row) => toGrant(row, now)) };
+  const rows = await listBreakGlassGrants(db, scope);
+  const reads = await countBreakGlassReads(
+    db,
+    scope,
+    rows.map((row) => row.id),
+  );
+  return { items: rows.map((row) => toGrant(row, now, reads.get(row.id) ?? 0)) };
 }
 
 export async function createGrant(
@@ -120,5 +127,6 @@ export async function revokeGrant(deps: BreakGlassDeps, id: string) {
     },
     { now: deps.now },
   );
-  return toGrant({ ...row, revokedAt: now }, now);
+  const reads = await countBreakGlassReads(db, scope, [row.id]);
+  return toGrant({ ...row, revokedAt: now }, now, reads.get(row.id) ?? 0);
 }

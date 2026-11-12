@@ -24,6 +24,14 @@ export const passwordResetSchema = z
   .object({ email: z.string(), name: z.string(), one_time_password: z.string() })
   .openapi('PasswordReset');
 
+export const mfaResetBodySchema = z
+  .object({ reason: z.string().trim().min(3, 'Give a short reason.').max(300) })
+  .openapi('MfaResetBody');
+
+export const mfaResetResultSchema = z
+  .object({ email: z.string(), name: z.string() })
+  .openapi('MfaResetResult');
+
 export const inviteStaffBodySchema = z
   .object({
     name: z.string().trim().min(2, 'Enter the person’s full name.').max(100),

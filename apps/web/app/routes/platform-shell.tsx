@@ -119,6 +119,7 @@ export default function PlatformShell() {
               }}
               onSignOut={signOut}
               onChangePassword={() => navigate(paths.changePassword)}
+              onRecoveryCodes={() => navigate(paths.recoveryCodes)}
             />
           </div>
         </header>

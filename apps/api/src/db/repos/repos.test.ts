@@ -2,6 +2,7 @@ import { DEMO_SCOPE } from '../scope';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { newId } from '../ids';
 import { createTestDb } from '../../test/db';
+import { seedInvestigation, seedPackCases } from '../../test/cases';
 import {
   addDispute,
   addInvestigation,
@@ -20,12 +21,7 @@ import {
   updateDispute,
 } from './disputes';
 import { getLatestInvestigation, nextAttempt, updateInvestigation } from './investigations';
-import {
-  countByClassifiedType,
-  countDisputesByStatus,
-  countSla,
-  throughputByHour,
-} from './metrics';
+import { countByCaseType, countCasesByState, countSla, throughputByHour } from './metrics';
 import { getLastStep, listSteps } from './steps';
 import { findSimilarTransactions, getTransactionByReference } from './transactions';
 
@@ -223,27 +219,26 @@ describe('actions, demo cases and transactions repos', () => {
 });
 
 describe('metrics repo', () => {
-  it('aggregates status counts, types, SLA and throughput', async () => {
+  it('aggregates state counts, types, SLA and throughput', async () => {
     const hour = 3_600_000;
     const now = 100 * hour;
-    addTransaction(db, 'txn_1');
-    addTransaction(db, 'txn_2');
-    addTransaction(db, 'txn_3');
-    addDispute(db, 'dsp_1', 'txn_1', {
-      slaDueAt: now + 2 * hour,
-      classifiedType: 'duplicate_charge',
+    const ids = await seedPackCases(db, now, [
+      { n: 1, state: 'queued', createdAt: now - hour, dueAt: now + 2 * hour },
+      { n: 2, state: 'awaiting_review', createdAt: now - hour, dueAt: now - hour },
+      { n: 3, state: 'resolved', createdAt: now - hour, dueAt: now - hour },
+    ]);
+    await seedInvestigation(db, 'inv_1', ids[0]!, {
+      startedAt: now - hour,
+      finishedAt: now - hour + 500,
     });
-    addDispute(db, 'dsp_2', 'txn_2', { slaDueAt: now - hour, status: 'awaiting_review' });
-    addDispute(db, 'dsp_3', 'txn_3', { slaDueAt: now - hour, status: 'resolved' });
-    addInvestigation(db, 'inv_1', 'dsp_1', { startedAt: now - hour, finishedAt: now - hour + 500 });
 
-    const statuses = Object.fromEntries(
-      (await countDisputesByStatus(db, DEMO_SCOPE)).map((r) => [r.status, r.count]),
+    const states = Object.fromEntries(
+      (await countCasesByState(db, DEMO_SCOPE)).map((r) => [r.status, r.count]),
     );
-    expect(statuses).toEqual({ queued: 1, awaiting_review: 1, resolved: 1 });
+    expect(states).toEqual({ queued: 1, awaiting_review: 1, resolved: 1 });
     expect(await countSla(db, DEMO_SCOPE, now)).toEqual({ atRisk: 1, breached: 1 });
-    expect(await countByClassifiedType(db, DEMO_SCOPE)).toEqual([
-      { type: 'duplicate_charge', count: 1 },
+    expect(await countByCaseType(db, DEMO_SCOPE)).toEqual([
+      { type: 'Payment not credited', count: 3 },
     ]);
     expect(await throughputByHour(db, DEMO_SCOPE, now - 24 * hour)).toEqual([
       { hourBucket: 99, count: 1 },

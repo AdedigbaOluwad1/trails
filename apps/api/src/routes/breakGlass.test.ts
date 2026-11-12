@@ -14,6 +14,7 @@ const scope = scopeFor('ws_demo');
 let db: ReturnType<typeof createTestDb>['db'];
 let caseId: string;
 let otherCaseId: string;
+let intake: Record<string, unknown>;
 const now = Date.now();
 
 beforeEach(async () => {
@@ -34,7 +35,7 @@ beforeEach(async () => {
   const data = generateSeed({ seed: 1, now });
   const demo = data.demoCases.find((c) => c.expectedClassifiedType === 'failed_transfer_debit')!;
   const txn = data.transactions.find((t) => t.id === demo.transactionId)!;
-  const intake = {
+  intake = {
     transaction_id: txn.id,
     customer_id: txn.customerId,
     amount_minor: txn.amountMinor,
@@ -99,6 +100,23 @@ async function grant(minutes = 30) {
   return (await json(res)).id as string;
 }
 
+describe('break glass read counts', () => {
+  it('counts each read on the grant list and shows zero before the first', async () => {
+    const id = await grant();
+    const before = await json(await call('GET', '/settings/break-glass', '810001'));
+    expect(before.items.find((g: { id: string }) => g.id === id).reads).toBe(0);
+    await operator(`/platform/break-glass/${id}/cases/${caseId}`);
+    await operator(`/platform/break-glass/${id}/cases/${caseId}`);
+    const other = await grant();
+    const after = await json(await call('GET', '/settings/break-glass', '810001'));
+    const reads = Object.fromEntries(
+      after.items.map((g: { id: string; reads: number }) => [g.id, g.reads]),
+    );
+    expect(reads[id]).toBe(2);
+    expect(reads[other]).toBe(0);
+  });
+});
+
 describe('break glass reads', () => {
   it('lets the named operator read the named case and logs it to the tenant ledger', async () => {
     const id = await grant();
@@ -107,6 +125,13 @@ describe('break glass reads', () => {
     const body = await json(res);
     expect(body).toMatchObject({ grant_id: id, case_id: caseId, state: 'queued' });
     expect(body.intake.transaction_id).toBeTruthy();
+    expect(body.masked_fields.length).toBeGreaterThan(0);
+    for (const key of body.masked_fields as string[]) {
+      if (typeof intake[key] === 'string' || typeof intake[key] === 'number') {
+        expect(body.intake[key]).not.toBe(intake[key]);
+        expect(String(body.intake[key])).toMatch(/^\*{4}/);
+      }
+    }
     const kinds = (await listCaseEntries(db, scope, caseId)).map((e) => e.kind);
     expect(kinds).toContain('break_glass_read');
   });

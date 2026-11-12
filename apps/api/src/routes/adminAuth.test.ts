@@ -427,7 +427,7 @@ describe('second factor', () => {
     const { secret } = await asJson<{ secret: string }>(await post('/auth/mfa/setup', cookie));
     expect((await post('/auth/mfa/verify', cookie, { code: '000000' })).status).toBe(401);
     const done = await post('/auth/mfa/verify', cookie, { code: await codeFor(secret) });
-    expect(done.status).toBe(204);
+    expect(done.status).toBe(200);
     const open = { cookie: cookieOf(done) };
     expect((await send('/platform/tenants', { headers: open })).status).toBe(200);
     expect(await asJson(await send('/session', { headers: open }))).toMatchObject({
@@ -446,7 +446,7 @@ describe('second factor', () => {
     const used = await codeFor(secret);
     expect((await post('/auth/mfa/verify', cookie, { code: used })).status).toBe(401);
     const next = await post('/auth/mfa/verify', cookie, { code: await codeFor(secret, 1) });
-    expect(next.status).toBe(204);
+    expect(next.status).toBe(200);
     expect((await post('/auth/mfa/setup', cookieOf(next))).status).toBe(409);
   });
 
@@ -483,7 +483,7 @@ describe('second factor', () => {
 
     const { secret } = await asJson<{ secret: string }>(await post('/auth/mfa/setup', ada));
     const verified = await post('/auth/mfa/verify', ada, { code: await codeFor(secret) });
-    expect(verified.status).toBe(204);
+    expect(verified.status).toBe(200);
     const changed = await post('/auth/password', cookieOf(verified), {
       current_password: otp,
       new_password: 'a long new password',

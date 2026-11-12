@@ -4,18 +4,20 @@
  * trails API
  * OpenAPI spec version: 0.1.0
  */
-import type { QueueItemClassifiedType } from './queueItemClassifiedType';
-import type { QueueItemReasonsItem } from './queueItemReasonsItem';
-import type { QueueItemRecommendation } from './queueItemRecommendation';
 
 export interface QueueItem {
   id: string;
-  customer_name: string;
+  reference: string;
+  case_type: string;
   /** @nullable */
-  classified_type: QueueItemClassifiedType;
-  amount_minor: number;
+  amount_minor: number | null;
+  state: string;
   sla_due_at: number;
-  recommendation: QueueItemRecommendation;
-  confidence: number;
-  reasons: QueueItemReasonsItem[];
+  created_at: number;
+  /** @nullable */
+  outcome_key: string | null;
+  /** @nullable */
+  outcome_label: string | null;
+  /** @nullable */
+  confidence: number | null;
 }

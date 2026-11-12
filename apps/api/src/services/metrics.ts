@@ -1,14 +1,9 @@
-import {
-  DISPUTE_STATUSES,
-  MS_PER_HOUR,
-  type ClassifiedType,
-  type DisputeStatus,
-} from '@trails/shared';
+import { DISPUTE_STATUSES, MS_PER_HOUR, type DisputeStatus } from '@trails/shared';
 import type { Db } from '../db/client';
 import type { Scope } from '../db/scope';
 import {
-  countByClassifiedType,
-  countDisputesByStatus,
+  countByCaseType,
+  countCasesByState,
   countOutcomesByType,
   countOverrides,
   countSla,
@@ -59,13 +54,13 @@ export async function computeMetrics(db: Db, scope: Scope, now: number) {
     outcomeRows,
     oldestReview,
   ] = await Promise.all([
-    countDisputesByStatus(db, scope),
+    countCasesByState(db, scope),
     countTerminalByResolver(db, scope),
     countOverrides(db, scope),
     listFinishedInvestigations(db, scope),
     countSla(db, scope, now),
     throughputByHour(db, scope, now - HOURS * MS_PER_HOUR),
-    countByClassifiedType(db, scope),
+    countByCaseType(db, scope),
     providerUsage(db, scope),
     countOutcomesByType(db, scope),
     oldestReviewCreatedAt(db, scope),
@@ -93,10 +88,10 @@ export async function computeMetrics(db: Db, scope: Scope, now: number) {
     if (slot) slot.count += row.count;
   }
 
-  const outcomes = new Map<ClassifiedType, Record<string, number>>();
+  const outcomes = new Map<string, Record<string, number>>();
   for (const row of outcomeRows) {
     const key = outcomeKey(row.status, row.resolvedBy);
-    if (!key || !row.type) continue;
+    if (!key) continue;
     const values = outcomes.get(row.type) ?? {};
     values[key] = (values[key] ?? 0) + row.count;
     outcomes.set(row.type, values);
@@ -116,7 +111,7 @@ export async function computeMetrics(db: Db, scope: Scope, now: number) {
     p95_investigation_ms: percentile(durations, 0.95),
     sla: { at_risk: sla.atRisk, breached: sla.breached },
     throughput_by_hour: throughput,
-    by_type: typeRows.flatMap((r) => (r.type ? [{ type: r.type, count: r.count }] : [])),
+    by_type: typeRows.map((r) => ({ type: r.type, count: r.count })),
     outcomes_by_type: [...outcomes].map(([type, values]) => ({ type, values })),
     provider_usage: usageRows.map((r) => ({
       profile: r.profile,

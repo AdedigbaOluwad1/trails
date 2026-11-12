@@ -8,12 +8,12 @@ description: How the agent and your team are performing over 7, 30 or 90 days.
 <Frame caption="Insights with nothing to measure.">
   <img
     className="block dark:hidden"
-    src="/images/analysts/insights-light.png"
+    src="/images/analysts/insights-light.webp"
     alt="The insights page with its period switch and the empty state"
   />
   <img
     className="hidden dark:block"
-    src="/images/analysts/insights-dark.png"
+    src="/images/analysts/insights-dark.webp"
     alt="The insights page with its period switch and the empty state"
   />
 </Frame>
@@ -24,20 +24,14 @@ The switch at the top right chooses the last **7 days**, **30 days** or **90 day
 
 ## What you see
 
-- **Four tiles.** **Auto-resolved** is the share of decisions the agent made alone. **Analyst agreement** is the share of recommendations your team kept. **Median time to decision** runs from a dispute being opened to it being decided. **Decided in the window** is the share decided inside the 72-hour limit. Each tile compares with the previous period and shows a small trend.
-- **When disputes arrive.** A chart of arrivals across the period.
-- **Performance by dispute type.** A table with the number of cases, the auto-resolved share, the analyst agreement and the median time for each type.
-- **Recent overrides.** A table of the latest times an analyst changed the agent's outcome, with the case, the type, what the agent said, what the analyst did and the reason given. Use it to see where the agent and your team disagree.
+- **Four tiles.** **Auto-resolved** is the share of decisions the agent made alone. **Analyst agreement** is the share of recommendations your team kept. **Median time to decision** runs from a case being opened to it being decided. **Decided in the window** is the share decided before each case's own deadline. Each tile compares with the previous period and shows a small trend.
+- **When cases arrive.** A heatmap of weekday by hour. Use it to plan who is on shift.
+- **Performance by case type.** A table with the number of cases, the auto-resolved share, the analyst agreement and the median time for each type. The median reads "No reviews yet" until a person has reviewed one.
+- **Recent overrides.** A table of the latest times an analyst changed the agent's outcome, with the case, the type, what the agent said, what the analyst did and the reason given. Use it to see where the agent and your team disagree. **View all overrides** opens the Analyst actions tab on [Audit](/tour/audit). With none, the table reads "No overrides in this period."
 
 ## When there is nothing to show
 
-While loading you see placeholder tiles. If it cannot load you see an error card with **Try again**. If no cases were opened in the period you see "Nothing to measure yet".
-
-<Note>
-  Insights and the [Overview](/tour/overview) measure the dispute pipeline. Cases that arrive
-  through the case API may not appear here yet, so the page can read "Nothing to measure yet" while
-  [Cases](/tour/cases) lists work.
-</Note>
+While loading you see placeholder tiles. If it cannot load you see an error card with **Try again**. If no cases were opened in the period you see "Nothing to measure yet". The figures come from the same cases as [Cases](/tour/cases) and the [Overview](/tour/overview).
 
 ## Keyboard
 

@@ -1,6 +1,5 @@
 import { z } from '@hono/zod-openapi';
 import { AI_PROFILE_KINDS, INVESTIGATION_STATUSES } from '@trails/shared';
-import { analystActionSchema } from './disputes';
 import { pageOf } from './common';
 
 export const auditQuerySchema = z.object({
@@ -11,7 +10,7 @@ export const auditQuerySchema = z.object({
 export const investigationAuditSchema = z
   .object({
     id: z.string(),
-    dispute_id: z.string(),
+    case_id: z.string(),
     model: z.string(),
     profile: z.string(),
     provider_kind: z.enum(AI_PROFILE_KINDS).nullable(),
@@ -22,8 +21,17 @@ export const investigationAuditSchema = z
   })
   .openapi('InvestigationAuditRow');
 
-export const actionAuditSchema = analystActionSchema
-  .extend({ dispute_id: z.string() })
+export const actionAuditSchema = z
+  .object({
+    id: z.string(),
+    case_id: z.string(),
+    case_type: z.string().nullable(),
+    actor_email: z.string(),
+    action: z.string(),
+    outcome: z.string().nullable(),
+    reason: z.string().nullable(),
+    created_at: z.number().int(),
+  })
   .openapi('AnalystActionAuditRow');
 
 export const investigationAuditPageSchema = pageOf(

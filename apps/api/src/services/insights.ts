@@ -1,12 +1,4 @@
-import {
-  MS_PER_HOUR,
-  SLA_AT_RISK_HOURS,
-  type AgentOutcome,
-  type AnalystAction,
-  type ClassifiedType,
-  type DisputeStatus,
-  type Resolver,
-} from '@trails/shared';
+import { MS_PER_HOUR, SLA_AT_RISK_HOURS, type DisputeStatus, type Resolver } from '@trails/shared';
 
 export const MS_PER_DAY = 24 * MS_PER_HOUR;
 export const LOCAL_OFFSET_MS = MS_PER_HOUR;
@@ -21,8 +13,8 @@ const TRANSIENT: ReadonlySet<DisputeStatus> = new Set(['queued', 'investigating'
 export interface CaseRow {
   id: string;
   status: DisputeStatus;
-  classifiedType: ClassifiedType | null;
-  amountMinor: number;
+  caseType: string | null;
+  amountMinor: number | null;
   slaDueAt: number;
   createdAt: number;
   updatedAt: number;
@@ -31,25 +23,9 @@ export interface CaseRow {
 }
 
 export interface ActionRow {
-  action: AnalystAction;
-  classifiedType: ClassifiedType | null;
+  action: string;
+  caseType: string | null;
   createdAt: number;
-}
-
-export type Recommendation = 'approve' | 'escalate' | 'reject';
-
-export function recommendationOf(
-  outcome: AgentOutcome | null,
-  recommendedAction: string | null,
-): Recommendation {
-  if (outcome === 'auto_resolve') return 'approve';
-  if (outcome === 'reject') return 'reject';
-  if (outcome === 'escalate') return 'escalate';
-  if (recommendedAction === 'none') return 'reject';
-  if (recommendedAction === 'reverse_debit' || recommendedAction === 'refund_duplicate') {
-    return 'approve';
-  }
-  return 'escalate';
 }
 
 export function percent(part: number, whole: number) {
@@ -285,7 +261,7 @@ export function buildArrivals(cases: readonly CaseRow[], since: number) {
 }
 
 export interface TypePerformance {
-  type: ClassifiedType;
+  type: string;
   cases: number;
   autoResolvedPercent: number;
   agreementPercent: number | null;
@@ -298,18 +274,18 @@ export function buildTypePerformance(
   since: number,
   now: number,
 ): TypePerformance[] {
-  const byType = new Map<ClassifiedType, CaseRow[]>();
+  const byType = new Map<string, CaseRow[]>();
   for (const row of cases) {
-    if (!row.classifiedType || row.createdAt < since) continue;
-    const list = byType.get(row.classifiedType) ?? [];
+    if (!row.caseType || row.createdAt < since) continue;
+    const list = byType.get(row.caseType) ?? [];
     list.push(row);
-    byType.set(row.classifiedType, list);
+    byType.set(row.caseType, list);
   }
   const end = now + 1;
   return [...byType]
     .map(([type, rows]) => {
       const decided = decidedIn(rows, 0, end);
-      const typeActions = actions.filter((row) => row.classifiedType === type);
+      const typeActions = actions.filter((row) => row.caseType === type);
       const approved = typeActions.filter((row) => row.action === 'approve').length;
       const overridden = typeActions.filter((row) => row.action === 'override').length;
       return {
