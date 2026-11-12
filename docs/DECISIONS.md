@@ -884,7 +884,7 @@ Pure functions in `apps/api/src/ledger`. No new dependency: SHA-256 and Ed25519 
 ## D-112 Model profile and break glass (K05, R06)
 
 - **Model profile.** `PUT /settings/model-profile` accepts only a profile named in `AI_PROFILES` (404 otherwise), writes the existing `ai.active_profile` config key and appends a `config_change` entry.
-- **Break glass.** A grant starts when it is created and has no second confirmer, so `confirmed_by` stays null and the status is never `pending` for now. Every case must exist in the workspace. The operator email is stored lower case. `reads` is 0 until the operator read path counts `break_glass_read` entries. Grant and revoke append `break_glass_grant` entries.
+- **Break glass.** A grant starts when it is created and has no second confirmer, so `confirmed_by` stays null and the status is never `pending` for now. Every case must exist in the workspace. The operator email is stored lower case. `reads` counts `break_glass_read` entries. It was 0 when this was written, before the operator read path recorded them; it records them now. Grant and revoke append `break_glass_grant` entries.
 
 ## D-120 Platform and workspace guards (R01)
 
@@ -985,7 +985,7 @@ Pure functions in `apps/api/src/ledger`. No new dependency: SHA-256 and Ed25519 
 
 - Platform operators and workspace admins who sign in with a password also need a 6-digit authenticator code (TOTP, RFC 6238, SHA-1, 30 seconds, one step either side). Analysts and support staff do not.
 - It is on by default except when `AUTH_MODE=dev`; `REQUIRE_MFA=true|false` overrides. The header and Access paths keep their own MFA checks from R01 and R02's first half.
-- The first sign-in shows the setup key once (`POST /auth/mfa/setup`) and the code confirms it (`POST /auth/mfa/verify`). The key is sealed with the platform key scope of `SECRETS_MASTER_KEY` and stored in `mfa_factors`. There is no QR code, to avoid a new dependency; the person types the key into the app.
+- The first sign-in shows the setup key once (`POST /auth/mfa/setup`) and the code confirms it (`POST /auth/mfa/verify`). The key is sealed with the platform key scope of `SECRETS_MASTER_KEY` and stored in `mfa_factors`. The setup page first showed only the key, to avoid a new dependency, and a QR code was added later (D-116).
 - The session cookie carries an `m` flag. Until the code is confirmed, every route except `GET /session` and the two MFA routes answers 401 `mfa_required`, and `/platform` answers the same through the platform guard.
 - A code can be used once: the last accepted step is stored and a code from that step or earlier is refused. Five wrong codes lock the check for 15 minutes (a KV counter).
 - A platform operator's password session lasts 15 minutes, the platform session length. Workspace sessions stay at 12 hours.

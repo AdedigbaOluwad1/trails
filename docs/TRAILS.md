@@ -737,7 +737,7 @@ Resolve these on purpose and record the answer in `docs/DECISIONS.md`.
 4. **Approving admins.** Whether any workspace should let admins approve actions by default.
 5. **Whether to sell to banks at all in year one.**
 6. **On-premise as a product tier or a services project.**
-7. **Final product name and branding if Access is not the first customer.**
+7. **Whether the product name and branding stay as they are once the first customer is known.**
 8. **Which regulatory figures survive a primary-source check.**
 
 ### Platform checks still to confirm (task C01)

@@ -6,16 +6,7 @@ Read [`docs/TRAILS.md`](docs/TRAILS.md) before you start. It says what trails is
 
 ## Branches
 
-- Do not work on `main`. Each person works on their own long-lived branch, named after the work, and the tech lead merges.
-- Current branches:
-
-  | Branch                      | Owner  | Work                                                                          |
-  | --------------------------- | ------ | ----------------------------------------------------------------------------- |
-  | `feat/kernel`               | Dara   | Schema, scoped repositories, tools as data, gateway, agent, rules, demo API   |
-  | `feat/ledger-actions-roles` | Yasir  | Ledger, offline verifier, resolution actions, roles, platform plane, webhooks |
-  | `feat/web-console`          | Ridwan | The web console for all of the above                                          |
-
-- Anything outside those streams gets its own branch named `<type>/<short-topic>`, for example `fix/queue-retry` or `docs/readme`. The type is one of the commit types below.
+- Do not work on `main`. Work on a short branch named `<type>/<short-topic>`, for example `fix/queue-retry` or `docs/readme`, and open a pull request. The type is one of the commit types below.
 - Rebase on `main` before you push. Do not merge `main` into your branch. Never force-push `main`.
 - One change, one pull request. Do not bundle unrelated work into the same one.
 

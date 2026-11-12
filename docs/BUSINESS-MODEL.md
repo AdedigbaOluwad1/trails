@@ -2,9 +2,9 @@
 
 Labels used throughout: **[sourced]** means a public source says it (listed at the end). **[assumption]** means my estimate, to be replaced with real numbers from pilots. Nothing marked assumption should go in a pitch as fact.
 
-## 1. The problem, in Access's own words
+## 1. The problem
 
-Access's site says: "Develop solutions to problems affecting millions of Africans and identify commercially viable opportunities in markets that remain underserved."
+The test is whether this is a problem that affects millions of people and whether a business will pay to solve it.
 
 - Problem affecting millions: money that leaves an account and does not arrive, or a charge the customer did not authorise, then days of waiting while a support team opens five internal systems to find out what happened. CBN logged 23,129 consumer complaints in 2025, up 10.53% from 20,925, and ₦19.12bn plus $329.3m was refunded after 18,824 were resolved **[sourced]**.
 - Underserved: large banks have in-house dispute ops. The 785 microfinance banks **[sourced, one source says 804]**, wallet providers, PSPs and mid-size fintechs mostly run disputes from spreadsheets, chat and one overworked support lead **[assumption]**. They have the same deadlines and none of the tooling.
@@ -19,7 +19,7 @@ Access's site says: "Develop solutions to problems affecting millions of African
 | 3     | Large banks                                                          | Cost per case, audit trail, consistency                                                       | Long cycle, on-prem, security review      |
 | 4     | Non-bank operations (logistics claims, insurers, marketplaces)       | Same engine, different case types                                                             | Only after 1 and 2 work                   |
 
-Start with segment 1. Segment 3 is where Access sits and where the rejection came from, and it is the slowest and most procurement-heavy. Do not make it the first revenue plan.
+Start with segment 1. Segment 3 is large banks and banking groups, and it is the slowest and most procurement-heavy. Do not make it the first revenue plan.
 
 ## 3. Why they pay: the regulatory clock
 
@@ -66,7 +66,7 @@ Exchange rate for any dollar comparison: assume about ₦1,500 per $1 **[assumpt
 
 ## 6. Unit economics
 
-Everything here is **[assumption]** until measured by `pnpm eval` and the pilot.
+Everything here is **[assumption]** until measured in a pilot.
 
 Cost per investigated case:
 
@@ -92,7 +92,7 @@ Sensitivity to check before trusting any of this:
 4. **Proof assets**: the replay/simulator (M5) lets a prospect run their last month of cases through trails before paying. This is the strongest demo for a skeptical buyer.
 5. **Channels**: core-banking vendors, switches and fintech infrastructure providers who already hold the integrations MFBs use.
 
-The cold email to Access should be reframed: not "the judges were wrong", but one specific claim, one number from a pilot when you have it, and the 72-hour framing.
+Outreach should make one specific claim, with one number from a pilot when you have it, and the 72-hour framing.
 
 ## 8. Risks and what to do about them
 
@@ -121,7 +121,7 @@ Two paying pilots with these five numbers is a better fundraising and pitch asse
 - Per-case versus platform fee as the main lever (this draft keeps both).
 - Whether to sell to banks at all in year one.
 - Whether on-prem is a product tier or a services project (it drives cost).
-- Final product name and branding if Access is not the first customer.
+- Whether the product name and branding stay as they are once the first customer is known.
 
 ## Sources
 

@@ -1,6 +1,6 @@
 # trails architecture: a neutral investigation engine
 
-Status: proposal, nothing built yet. Read `USE-CASES.md` first; the requirements here come from it.
+Status: built and deployed. This is the design the code follows, and the build order below records the order it was built in. Milestone M5, a recorded run against a system we do not control, has not been done. Read `USE-CASES.md` first; the requirements here come from it.
 
 ## The idea in one paragraph
 
@@ -526,7 +526,7 @@ Four roles, in two separate planes. The platform plane runs the service. The wor
 | `analyst`           | Workspace | The tenant's dispute team                | Work cases: review evidence, approve or reject actions, override decisions       |
 | `support`           | Workspace | The tenant's customer support staff      | See case status and outcomes to answer customers. No evidence, no decisions      |
 
-Today's code has `admin`, `analyst` and `viewer`. `viewer` becomes `support` with a narrower view, and `platform_operator` is new.
+The workspace plane has `admin`, `analyst` and `support`, and `platform_operator` sits in the platform plane. `support` replaced the earlier `viewer` with a narrower view.
 
 ### Permission matrix
 
@@ -657,6 +657,8 @@ Dashboard routes use the same API with sessions. Schemas stay Zod, the client st
 | M4b Actions            | Action definitions, executor, approval queue, shadow mode, caps, kill switch, confirm-by-read, action audit entries                                                                                  | In shadow mode, the 40 seeded cases produce the correct payloads, none sent; with approval on, a reversal reaches a test webhook once, even under retries               | Medium          |
 | M5 Proof               | A real pack against a provider's sandbox, for example Paystack's test mode                                                                                                                           | Recorded end to end run on a system we do not control                                                                                                                   | Small to medium |
 
+`pnpm eval`, the seeded demo cases and the demo bank API no longer exist in the repository, so the "Done when" column for M1 and M4b describes how those milestones were checked at the time.
+
 M5 is the one that proves the claim. A demo on our own mock data shows the interface. A demo on someone else's sandbox shows the product.
 
 ## What we are not building
@@ -681,6 +683,6 @@ M5 is the one that proves the claim. A demo on our own mock data shows the inter
    3d. **Ledger cost and throughput.** One ordered chain per workspace serialises writes. Batch appends per investigation step, seal on a timer, and measure before choosing block sizes.
 4. **Shape drift** in customer APIs will happen. It is detected and shown. It cannot be prevented.
 5. **Replay data retention.** Replay needs stored masked responses. Retention length is a customer decision, and some will want none, which disables replay for them.
-6. **Cloudflare coupling.** The on-premise story today means an on-premise model, with the app on Cloudflare. A bank that wants the whole system inside its own network needs a different runtime. Decide whether that is a requirement or a later option.
+6. **Cloudflare coupling.** The on-premise story today means an on-premise model, with the app on Cloudflare. A customer that wants the whole system inside its own network needs a different runtime. Decide whether that is a requirement or a later option.
 7. **Pricing unit.** Per case, per investigation, or per workspace. Not an engineering question but it affects metering, so decide before M4.
-8. **Which case type leads the pitch.** Failed withdrawal for the Access audience, which is our best developed. The generality is the second slide.
+8. **Which case type leads the pitch.** Failed withdrawal, which is our best developed. The generality is the second slide.
