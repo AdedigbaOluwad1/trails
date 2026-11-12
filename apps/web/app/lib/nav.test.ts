@@ -36,7 +36,7 @@ describe('navigation by role', () => {
   });
 
   it('shows an operator only the platform pages', () => {
-    expect(ids('platform_operator', 'platform')).toEqual(['platform', 'tenants']);
+    expect(ids('platform_operator', 'platform')).toEqual(['platform', 'tenants', 'break-glass']);
     expect(ids('platform_operator', 'workspace')).toEqual([]);
   });
 });
