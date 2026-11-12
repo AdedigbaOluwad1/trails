@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import {
   getListConnectionsQueryKey,
   useCreateConnection,
+  useDeleteConnection,
   useListConnections,
   useSetConnectionSecret,
   useTestConnection,
@@ -36,6 +37,7 @@ const AUTH_LABELS: Record<Connection['auth_type'], string> = {
 };
 
 const NAME = /^[a-z][a-z0-9-]{1,63}$/;
+const TEST_PATH = /^\/[A-Za-z0-9._~!$&'()*+,;=:@%/-]*$/;
 const HOST = /^(?:[a-z0-9-]+\.)+[a-z]{2,}$/;
 
 function messageOf(error: unknown, fallback: string) {
@@ -54,6 +56,7 @@ function CreateDialog({ open, onClose }: { open: boolean; onClose: () => void })
   const create = useCreateConnection();
   const [name, setName] = useState('');
   const [baseUrl, setBaseUrl] = useState('https://');
+  const [testPath, setTestPath] = useState('');
   const [hosts, setHosts] = useState('');
   const [authType, setAuthType] = useState<Connection['auth_type']>('bearer');
   const [header, setHeader] = useState('');
@@ -64,6 +67,7 @@ function CreateDialog({ open, onClose }: { open: boolean; onClose: () => void })
   const reset = () => {
     setName('');
     setBaseUrl('https://');
+    setTestPath('');
     setHosts('');
     setAuthType('bearer');
     setHeader('');
@@ -80,6 +84,9 @@ function CreateDialog({ open, onClose }: { open: boolean; onClose: () => void })
     if (list.length === 0 || list.some((host) => !HOST.test(host))) {
       found.hosts = 'Enter host names such as api.example.com, separated by commas.';
     }
+    if (testPath !== '' && !TEST_PATH.test(testPath)) {
+      found.testPath = 'Start with a slash, for example /health.';
+    }
     if (authType === 'api_key_header' && !/^[A-Za-z0-9-]{1,60}$/.test(header)) {
       found.header = 'Name the header that carries the key.';
     }
@@ -93,6 +100,7 @@ function CreateDialog({ open, onClose }: { open: boolean; onClose: () => void })
       base_url: baseUrl,
       allowed_hosts: list,
       auth_type: authType,
+      ...(testPath !== '' ? { test_path: testPath } : {}),
       ...(authType === 'api_key_header' ? { auth_header_name: header } : {}),
       ...(authType !== 'none' ? { secret } : {}),
     };
@@ -168,6 +176,22 @@ function CreateDialog({ open, onClose }: { open: boolean; onClose: () => void })
               className="font-mono"
               value={baseUrl}
               onChange={(e) => setBaseUrl(e.target.value)}
+            />
+          )}
+        </Field>
+        <Field
+          label="Test path"
+          hint="Optional. What Test calls, such as /health. Leave empty to call the base URL."
+          error={errors.testPath}
+        >
+          {({ id, describedBy, invalid }) => (
+            <Input
+              id={id}
+              aria-describedby={describedBy}
+              invalid={invalid}
+              className="font-mono"
+              value={testPath}
+              onChange={(e) => setTestPath(e.target.value)}
             />
           )}
         </Field>
@@ -307,40 +331,237 @@ function RotateDialog({
   );
 }
 
-function ConnectionCard({
+function EditDialog({
   connection,
-  onRotate,
+  onClose,
 }: {
-  connection: Connection;
-  onRotate: () => void;
+  connection: Connection | null;
+  onClose: () => void;
 }) {
   const client = useQueryClient();
-  const test = useTestConnection();
   const update = useUpdateConnection();
-  const [editing, setEditing] = useState(false);
-  const [hosts, setHosts] = useState(connection.allowed_hosts.join(', '));
-  const [hostError, setHostError] = useState<string | null>(null);
-  const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
+  const [name, setName] = useState('');
+  const [baseUrl, setBaseUrl] = useState('');
+  const [testPath, setTestPath] = useState('');
+  const [hosts, setHosts] = useState('');
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [serverError, setServerError] = useState<string | null>(null);
+  const [loadedId, setLoadedId] = useState<string | null>(null);
 
-  const saveHosts = () => {
+  if (connection && connection.id !== loadedId) {
+    setLoadedId(connection.id);
+    setName(connection.name);
+    setBaseUrl(connection.base_url);
+    setTestPath(connection.test_path ?? '');
+    setHosts(connection.allowed_hosts.join(', '));
+    setErrors({});
+    setServerError(null);
+  }
+
+  const close = () => {
+    setLoadedId(null);
+    onClose();
+  };
+
+  const submit = () => {
+    if (!connection) return;
+    const found: Record<string, string> = {};
     const list = parseHosts(hosts);
+    if (!NAME.test(name)) found.name = 'Use lowercase letters, digits and hyphens.';
+    if (!baseUrl.startsWith('https://') || baseUrl.length < 12) found.baseUrl = 'Use an https URL.';
     if (list.length === 0 || list.some((host) => !HOST.test(host))) {
-      setHostError('Enter host names such as api.example.com, separated by commas.');
-      return;
+      found.hosts = 'Enter host names such as api.example.com, separated by commas.';
     }
+    if (testPath !== '' && !TEST_PATH.test(testPath)) {
+      found.testPath = 'Start with a slash, for example /health.';
+    }
+    setErrors(found);
+    if (Object.keys(found).length > 0) return;
     update.mutate(
-      { id: connection.id, data: { allowed_hosts: list } },
+      {
+        id: connection.id,
+        data: {
+          ...(name !== connection.name ? { name } : {}),
+          base_url: baseUrl,
+          test_path: testPath === '' ? null : testPath,
+          allowed_hosts: list,
+        },
+      },
       {
         onSuccess: () => {
           void client.invalidateQueries({ queryKey: getListConnectionsQueryKey() });
-          setEditing(false);
-          setHostError(null);
-          toast.success('Hosts updated.');
+          toast.success('Connection updated.');
+          close();
         },
-        onError: (caught) => setHostError(messageOf(caught, 'The hosts could not be saved.')),
+        onError: (caught) =>
+          setServerError(messageOf(caught, 'The connection could not be saved.')),
       },
     );
   };
+
+  return (
+    <Dialog
+      open={connection !== null}
+      onOpenChange={(next) => {
+        if (!next) close();
+      }}
+      title="Edit connection"
+      description="A connection can be renamed only while no tool uses it."
+      size="lg"
+      actions={
+        <>
+          <Button variant="ghost" onClick={close}>
+            Cancel
+          </Button>
+          <Button
+            variant="primary"
+            loading={update.isPending}
+            loadingLabel="Saving…"
+            onClick={submit}
+          >
+            Save changes
+          </Button>
+        </>
+      }
+    >
+      <div className="flex flex-col gap-4">
+        {serverError ? <Banner variant="danger">{serverError}</Banner> : null}
+        <Field label="Name" error={errors.name}>
+          {({ id, describedBy, invalid }) => (
+            <Input
+              id={id}
+              aria-describedby={describedBy}
+              invalid={invalid}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
+          )}
+        </Field>
+        <Field label="Base URL" error={errors.baseUrl}>
+          {({ id, describedBy, invalid }) => (
+            <Input
+              id={id}
+              aria-describedby={describedBy}
+              invalid={invalid}
+              className="font-mono"
+              value={baseUrl}
+              onChange={(e) => setBaseUrl(e.target.value)}
+            />
+          )}
+        </Field>
+        <Field
+          label="Test path"
+          hint="Optional. What Test calls, such as /health."
+          error={errors.testPath}
+        >
+          {({ id, describedBy, invalid }) => (
+            <Input
+              id={id}
+              aria-describedby={describedBy}
+              invalid={invalid}
+              className="font-mono"
+              value={testPath}
+              onChange={(e) => setTestPath(e.target.value)}
+            />
+          )}
+        </Field>
+        <Field
+          label="Allowed hosts"
+          hint="Calls to any other host are refused."
+          error={errors.hosts}
+        >
+          {({ id, describedBy, invalid }) => (
+            <Input
+              id={id}
+              aria-describedby={describedBy}
+              invalid={invalid}
+              className="font-mono"
+              value={hosts}
+              onChange={(e) => setHosts(e.target.value)}
+            />
+          )}
+        </Field>
+      </div>
+    </Dialog>
+  );
+}
+
+function DeleteDialog({
+  connection,
+  onClose,
+}: {
+  connection: Connection | null;
+  onClose: () => void;
+}) {
+  const client = useQueryClient();
+  const remove = useDeleteConnection();
+  const [error, setError] = useState<string | null>(null);
+
+  const close = () => {
+    setError(null);
+    onClose();
+  };
+
+  return (
+    <Dialog
+      open={connection !== null}
+      onOpenChange={(next) => {
+        if (!next) close();
+      }}
+      title="Delete this connection?"
+      description={
+        connection
+          ? `${connection.name} and its stored secret are removed. This cannot be undone.`
+          : ''
+      }
+      actions={
+        <>
+          <Button variant="ghost" onClick={close}>
+            Cancel
+          </Button>
+          <Button
+            variant="destructive"
+            loading={remove.isPending}
+            loadingLabel="Deleting…"
+            onClick={() => {
+              if (!connection) return;
+              remove.mutate(
+                { id: connection.id },
+                {
+                  onSuccess: () => {
+                    void client.invalidateQueries({ queryKey: getListConnectionsQueryKey() });
+                    toast.success('Connection deleted.');
+                    close();
+                  },
+                  onError: (caught) =>
+                    setError(messageOf(caught, 'The connection could not be deleted.')),
+                },
+              );
+            }}
+          >
+            Delete connection
+          </Button>
+        </>
+      }
+    >
+      {error ? <Banner variant="danger">{error}</Banner> : null}
+    </Dialog>
+  );
+}
+
+function ConnectionCard({
+  connection,
+  onRotate,
+  onEdit,
+  onDelete,
+}: {
+  connection: Connection;
+  onRotate: () => void;
+  onEdit: () => void;
+  onDelete: () => void;
+}) {
+  const test = useTestConnection();
+  const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
 
   return (
     <li className="rounded-lg border border-border bg-surface p-5 shadow-card">
@@ -380,6 +601,12 @@ function ConnectionCard({
               {connection.has_secret ? 'Rotate secret' : 'Set secret'}
             </Button>
           ) : null}
+          <Button variant="secondary" size="sm" onClick={onEdit}>
+            Edit
+          </Button>
+          <Button variant="ghost" size="sm" onClick={onDelete}>
+            Delete
+          </Button>
         </div>
       </div>
 
@@ -408,46 +635,9 @@ function ConnectionCard({
           )}
         </dd>
         <dt className="text-text-3">Allowed hosts</dt>
-        <dd>
-          {editing ? (
-            <div className="flex flex-col gap-2">
-              <Input
-                aria-label="Allowed hosts"
-                className="font-mono"
-                value={hosts}
-                invalid={hostError !== null}
-                onChange={(e) => setHosts(e.target.value)}
-              />
-              {hostError ? (
-                <p role="alert" className="text-danger">
-                  {hostError}
-                </p>
-              ) : null}
-              <div className="flex gap-2">
-                <Button size="sm" variant="primary" loading={update.isPending} onClick={saveHosts}>
-                  Save
-                </Button>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => {
-                    setEditing(false);
-                    setHostError(null);
-                  }}
-                >
-                  Cancel
-                </Button>
-              </div>
-            </div>
-          ) : (
-            <span className="flex flex-wrap items-center gap-2">
-              <span className="font-mono">{connection.allowed_hosts.join(', ')}</span>
-              <Button size="sm" variant="ghost" onClick={() => setEditing(true)}>
-                Edit
-              </Button>
-            </span>
-          )}
-        </dd>
+        <dd className="font-mono">{connection.allowed_hosts.join(', ')}</dd>
+        <dt className="text-text-3">Test path</dt>
+        <dd className="font-mono">{connection.test_path ?? 'Base URL'}</dd>
         <dt className="text-text-3">Used by</dt>
         <dd className="tabular">
           {connection.tools_using} {connection.tools_using === 1 ? 'tool' : 'tools'}
@@ -468,6 +658,8 @@ export default function Connections() {
   const connections = useListConnections();
   const [adding, setAdding] = useState(false);
   const [rotating, setRotating] = useState<Connection | null>(null);
+  const [editing, setEditing] = useState<Connection | null>(null);
+  const [deleting, setDeleting] = useState<Connection | null>(null);
 
   return (
     <>
@@ -509,12 +701,16 @@ export default function Connections() {
               key={connection.id}
               connection={connection}
               onRotate={() => setRotating(connection)}
+              onEdit={() => setEditing(connection)}
+              onDelete={() => setDeleting(connection)}
             />
           ))}
         </ul>
       )}
       <CreateDialog open={adding} onClose={() => setAdding(false)} />
       <RotateDialog connection={rotating} onClose={() => setRotating(null)} />
+      <EditDialog connection={editing} onClose={() => setEditing(null)} />
+      <DeleteDialog connection={deleting} onClose={() => setDeleting(null)} />
     </>
   );
 }

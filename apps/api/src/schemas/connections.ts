@@ -13,6 +13,14 @@ const hostname = z
 
 const secretValue = z.string().min(1).max(4096);
 
+const testPath = z
+  .string()
+  .regex(
+    /^\/(?!\/)[^\s?#]{0,198}(?:\?[^\s#]{0,100})?$/,
+    'Start with / and use a path such as /health.',
+  )
+  .max(300);
+
 export const connectionSchema = z
   .object({
     id: z.string(),
@@ -21,6 +29,7 @@ export const connectionSchema = z
     allowed_hosts: z.array(hostname).min(1).max(20),
     auth_type: z.enum(CONNECTION_AUTH_TYPES),
     auth_header_name: z.string().nullable(),
+    test_path: z.string().nullable(),
     has_secret: z.boolean(),
     secret_updated_at: epochMs.nullable(),
     tools_using: z.number().int().nonnegative(),
@@ -40,6 +49,7 @@ export const createConnectionBodySchema = z
       .regex(/^[A-Za-z0-9-]{1,60}$/)
       .optional(),
     secret: secretValue.optional(),
+    test_path: testPath.optional(),
   })
   .superRefine((value, ctx) => {
     if (value.auth_type === 'api_key_header' && !value.auth_header_name) {
@@ -61,6 +71,9 @@ export const createConnectionBodySchema = z
 
 export const updateConnectionBodySchema = z
   .object({
+    name: kebabKey.optional(),
+    base_url: secureUrl.optional(),
+    test_path: testPath.nullable().optional(),
     allowed_hosts: z.array(hostname).min(1).max(20).optional(),
     auth_header_name: z
       .string()

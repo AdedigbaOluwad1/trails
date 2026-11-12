@@ -380,6 +380,7 @@ export const connections = sqliteTable(
     allowedHostsJson: text('allowed_hosts_json').notNull(),
     authType: text('auth_type', { enum: CONNECTION_AUTH_TYPES }).notNull().default('none'),
     authHeaderName: text('auth_header_name'),
+    testPath: text('test_path'),
     secretCiphertext: text('secret_ciphertext'),
     secretIv: text('secret_iv'),
     secretUpdatedAt: integer('secret_updated_at'),

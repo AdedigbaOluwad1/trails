@@ -21,6 +21,8 @@ export interface Connection {
   auth_type: ConnectionAuthType;
   /** @nullable */
   auth_header_name: string | null;
+  /** @nullable */
+  test_path: string | null;
   has_secret: boolean;
   /**
      * @minimum 0

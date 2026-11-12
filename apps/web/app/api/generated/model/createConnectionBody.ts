@@ -25,4 +25,9 @@ export interface CreateConnectionBody {
      * @maxLength 4096
      */
   secret?: string;
+  /**
+     * @maxLength 300
+     * @pattern ^\/(?!\/)[^\s?#]{0,198}(?:\?[^\s#]{0,100})?$
+     */
+  test_path?: string;
 }

@@ -8,6 +8,9 @@ export type NewConnection = Omit<typeof connections.$inferInsert, 'workspaceId'>
 export type ConnectionPatch = Partial<
   Pick<
     ConnectionRow,
+    | 'name'
+    | 'baseUrl'
+    | 'testPath'
     | 'allowedHostsJson'
     | 'authHeaderName'
     | 'secretCiphertext'
@@ -67,4 +70,23 @@ export async function countToolsUsingConnection(db: Db, scope: Scope, name: stri
       ),
     );
   return Number(rows[0]?.total ?? 0);
+}
+
+export async function countToolVersionsReferencing(db: Db, scope: Scope, name: string) {
+  const rows = await db
+    .select({ total: sql<number>`count(*)` })
+    .from(toolVersions)
+    .where(
+      and(
+        eq(toolVersions.workspaceId, scope.workspaceId),
+        sql`json_extract(${toolVersions.definitionJson}, '$.connection') = ${name}`,
+      ),
+    );
+  return Number(rows[0]?.total ?? 0);
+}
+
+export async function deleteConnectionRow(db: Db, scope: Scope, id: string) {
+  await db
+    .delete(connections)
+    .where(and(eq(connections.workspaceId, scope.workspaceId), eq(connections.id, id)));
 }

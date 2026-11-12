@@ -2551,6 +2551,12 @@
               "null"
             ]
           },
+          "test_path": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "has_secret": {
             "type": "boolean"
           },
@@ -2584,6 +2590,7 @@
           "allowed_hosts",
           "auth_type",
           "auth_header_name",
+          "test_path",
           "has_secret",
           "secret_updated_at",
           "tools_using",
@@ -2629,6 +2636,11 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 4096
+          },
+          "test_path": {
+            "type": "string",
+            "maxLength": 300,
+            "pattern": "^\\/(?!\\/)[^\\s?#]{0,198}(?:\\?[^\\s#]{0,100})?$"
           }
         },
         "required": [
@@ -2641,6 +2653,22 @@
       "UpdateConnectionBody": {
         "type": "object",
         "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{1,63}$"
+          },
+          "base_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "test_path": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 300,
+            "pattern": "^\\/(?!\\/)[^\\s?#]{0,198}(?:\\?[^\\s#]{0,100})?$"
+          },
           "allowed_hosts": {
             "type": "array",
             "items": {
@@ -10513,7 +10541,7 @@
         "tags": [
           "Connections"
         ],
-        "summary": "Change the allow-list or the auth header name",
+        "summary": "Change the name, base URL, test path, allow-list or auth header name",
         "parameters": [
           {
             "schema": {
@@ -10579,6 +10607,70 @@
           },
           "404": {
             "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteConnection",
+        "tags": [
+          "Connections"
+        ],
+        "summary": "Delete a connection that no tool refers to",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "example": "con_01J9Z"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only admins manage connections",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Tools still refer to this connection",
             "content": {
               "application/json": {
                 "schema": {

@@ -584,6 +584,7 @@ const routes: Route[] = [
         allowed_hosts: body.allowed_hosts as string[],
         auth_type: body.auth_type as 'none',
         auth_header_name: (body.auth_header_name as string | undefined) ?? null,
+        test_path: (body.test_path as string | undefined) ?? null,
         has_secret: typeof secret === 'string' && secret.length > 0,
         secret_updated_at: secret ? Date.now() : null,
         tools_using: 0,
@@ -611,10 +612,26 @@ const routes: Route[] = [
     run: ({ params, body }) => {
       const c = store.connections.find((x) => x.id === params.id);
       if (!c) fail(404, 'not_found', 'Connection not found.');
+      if (typeof body.name === 'string') c.name = body.name;
+      if (typeof body.base_url === 'string') c.base_url = body.base_url;
+      if ('test_path' in body) c.test_path = (body.test_path as string | null) ?? null;
       if (body.allowed_hosts) c.allowed_hosts = body.allowed_hosts as string[];
       if (typeof body.auth_header_name === 'string') c.auth_header_name = body.auth_header_name;
       c.updated_at = Date.now();
       return c;
+    },
+  },
+  {
+    method: 'DELETE',
+    pattern: /^\/connections\/(?<id>[^/]+)$/,
+    permission: 'connections.manage',
+    plane: 'workspace',
+    run: ({ params }) => {
+      const c = store.connections.find((x) => x.id === params.id);
+      if (!c) fail(404, 'not_found', 'Connection not found.');
+      if (c.tools_using > 0) fail(409, 'in_use', 'Tools still use this connection.');
+      store.connections = store.connections.filter((x) => x.id !== params.id);
+      return undefined;
     },
   },
   {

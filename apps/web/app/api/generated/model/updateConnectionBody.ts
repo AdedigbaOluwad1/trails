@@ -6,6 +6,15 @@
  */
 
 export interface UpdateConnectionBody {
+  /** @pattern ^[a-z][a-z0-9-]{1,63}$ */
+  name?: string;
+  base_url?: string;
+  /**
+     * @maxLength 300
+     * @nullable
+     * @pattern ^\/(?!\/)[^\s?#]{0,198}(?:\?[^\s#]{0,100})?$
+     */
+  test_path?: string | null;
   /**
      * @minItems 1
      * @maxItems 20
