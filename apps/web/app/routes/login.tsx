@@ -82,9 +82,9 @@ export async function clientLoader({
 }
 
 const TRUST_POINTS = [
-  { icon: 'provider.onprem', text: 'Customer data stays inside your infrastructure.' },
+  { icon: 'common.lock', text: 'Sensitive data is masked before the agent sees it.' },
   { icon: 'common.shield_check', text: 'Every agent step is recorded and tamper-evident.' },
-  { icon: 'common.clock', text: 'Built around the 72-hour resolution window.' },
+  { icon: 'common.clock', text: 'Built around your own resolution deadlines.' },
 ] as const;
 
 export default function Login() {
@@ -99,6 +99,25 @@ export default function Login() {
   const [view, setView] = useState<'staff' | 'password'>('staff');
   const [adminEmail, setAdminEmail] = useState('');
   const [adminPassword, setAdminPassword] = useState('');
+
+  const continueWithSso = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const me = await getApiV1Me();
+      queryClient.setQueryData(keys.me, me);
+      navigate(paths.dashboard);
+    } catch (caught) {
+      if (caught instanceof ApiError && caught.status === 401) {
+        setError(
+          "Single sign-on isn't set up for this site. Ask your administrator to finish setting it up, or sign in with a password.",
+        );
+      } else {
+        fail(caught);
+      }
+      setBusy(false);
+    }
+  };
 
   const toggleLabel: string =
     view === 'password' ? 'Back to staff sign in' : 'Have a password? Sign in with your email';
@@ -176,9 +195,9 @@ export default function Login() {
         </div>
         <div className="relative z-10 flex max-w-md flex-col gap-8">
           <div className="flex flex-col gap-3">
-            <h2 className="text-display">Settle disputes with the evidence in view.</h2>
+            <h2 className="text-display">Investigate any transaction with the evidence in view.</h2>
             <p className="text-body text-text-2">
-              An investigator for card and transfer disputes that shows its work, so every decision
+              An investigator for any chain of transactions that shows its work, so every decision
               can be checked.
             </p>
           </div>
@@ -198,7 +217,7 @@ export default function Login() {
           className="pointer-events-none absolute -right-32 -bottom-40 text-accent-soft"
         />
         <p className="relative z-10 text-caption text-text-3">
-          For authorised bank staff only. Activity is logged.
+          For authorised staff only. Activity is logged.
         </p>
       </aside>
 
@@ -218,7 +237,7 @@ export default function Login() {
                   ? 'Use your work email and the password you were given.'
                   : import.meta.env.DEV
                     ? 'Use your staff ID to sign in.'
-                    : 'You sign in through your bank single sign-on. We then check your access here.'}
+                    : 'You sign in through your organisation single sign-on. We then check your access here.'}
               </p>
             </div>
 
@@ -283,7 +302,7 @@ export default function Login() {
                   void submitStaff();
                 }}
               >
-                <Field label="Staff ID" hint="Printed on your staff card.">
+                <Field label="Staff ID" hint="The ID your administrator gave you.">
                   {({ id, describedBy }) => (
                     <Input
                       id={id}
@@ -320,7 +339,9 @@ export default function Login() {
                 <Button
                   variant="primary"
                   className="h-11"
-                  onClick={() => navigate(paths.dashboard)}
+                  loading={busy}
+                  loadingLabel="Checking…"
+                  onClick={() => void continueWithSso()}
                 >
                   <AppIcon name="common.shield_check" size={20} />
                   Continue
