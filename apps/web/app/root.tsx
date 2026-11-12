@@ -9,6 +9,7 @@ import {
 import { QueryClientProvider } from '@tanstack/react-query';
 import type { Route } from './+types/root';
 import { AppLoading } from '~/components/app-loading';
+import { ScreenTooSmall } from '~/components/screen-too-small';
 import { ErrorCard } from '~/components/ui/error-card';
 import { queryClient } from '~/lib/query-client';
 import { Toaster } from '~/components/ui/toaster';
@@ -47,8 +48,11 @@ export default function App() {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         <TooltipProvider>
-          <Outlet />
-          <Toaster />
+          <div className="app-root contents">
+            <Outlet />
+            <Toaster />
+          </div>
+          <ScreenTooSmall />
         </TooltipProvider>
       </ThemeProvider>
     </QueryClientProvider>
