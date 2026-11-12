@@ -279,9 +279,9 @@ export function NewCaseTypeDialog({ open, onClose }: NewCaseTypeDialogProps) {
                   <label className="flex items-start gap-2 rounded-md border border-border p-3 text-small">
                     <Checkbox
                       checked={draft.tools.includes(tool.name)}
-                      onChange={(e) =>
+                      onCheckedChange={(checked) =>
                         patch({
-                          tools: e.target.checked
+                          tools: checked
                             ? [...draft.tools, tool.name]
                             : draft.tools.filter((name) => name !== tool.name),
                         })

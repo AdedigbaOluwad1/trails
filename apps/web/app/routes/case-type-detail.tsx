@@ -449,21 +449,21 @@ export default function CaseTypeDetail() {
                     <span className="flex items-center gap-2">
                       <Checkbox
                         checked={field.required ?? true}
-                        onChange={(e) => setField(i, { required: e.target.checked })}
+                        onCheckedChange={(checked) => setField(i, { required: checked })}
                       />{' '}
                       Required
                     </span>
                     <span className="flex items-center gap-2">
                       <Checkbox
                         checked={field.sensitive ?? false}
-                        onChange={(e) => setField(i, { sensitive: e.target.checked })}
+                        onCheckedChange={(checked) => setField(i, { sensitive: checked })}
                       />{' '}
                       Sensitive
                     </span>
                     <span className="flex items-center gap-2">
                       <Checkbox
                         checked={field.free_text ?? false}
-                        onChange={(e) => setField(i, { free_text: e.target.checked })}
+                        onCheckedChange={(checked) => setField(i, { free_text: checked })}
                       />{' '}
                       Free text from the requester
                     </span>
@@ -502,9 +502,9 @@ export default function CaseTypeDetail() {
                       <label className="flex flex-1 items-center gap-2">
                         <Checkbox
                           checked={ref !== undefined}
-                          onChange={(e) =>
+                          onCheckedChange={(checked) =>
                             set({
-                              tools: e.target.checked
+                              tools: checked
                                 ? [...draft.tools, { name: tool.name, required: true }]
                                 : draft.tools.filter((t) => t.name !== tool.name),
                             })
@@ -517,10 +517,10 @@ export default function CaseTypeDetail() {
                         <label className="flex items-center gap-2 text-text-2">
                           <Checkbox
                             checked={ref.required ?? true}
-                            onChange={(e) =>
+                            onCheckedChange={(checked) =>
                               set({
                                 tools: draft.tools.map((t) =>
-                                  t.name === tool.name ? { ...t, required: e.target.checked } : t,
+                                  t.name === tool.name ? { ...t, required: checked } : t,
                                 ),
                               })
                             }
@@ -592,7 +592,7 @@ export default function CaseTypeDetail() {
                   <label className="mt-5.5 flex h-9 items-center gap-2 text-small max-md:mt-0">
                     <Checkbox
                       checked={outcome.auto_eligible}
-                      onChange={(e) => setOutcome(i, { auto_eligible: e.target.checked })}
+                      onCheckedChange={(checked) => setOutcome(i, { auto_eligible: checked })}
                     />
                     Auto-eligible
                   </label>

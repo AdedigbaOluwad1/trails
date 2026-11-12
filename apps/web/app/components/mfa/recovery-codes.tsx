@@ -62,8 +62,8 @@ export function RecoveryCodes({ codes, doneLabel, onDone }: RecoveryCodesProps) 
         </Button>
       </div>
       <label className="flex items-start gap-2 text-small text-text">
-        <Checkbox checked={saved} onChange={(event) => setSaved(event.target.checked)} />I saved
-        these codes
+        <Checkbox checked={saved} onCheckedChange={(checked) => setSaved(checked)} />I saved these
+        codes
       </label>
       <Button variant="primary" disabled={!saved} onClick={onDone} className="h-11">
         {doneLabel}

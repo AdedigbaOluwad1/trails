@@ -219,7 +219,9 @@ export function ActionsEditor({
               <label className="flex items-center gap-2 text-small">
                 <Checkbox
                   checked={action.requires_approval ?? action.kind === 'external'}
-                  onChange={(e) => update(i, { ...action, requires_approval: e.target.checked })}
+                  onCheckedChange={(checked) =>
+                    update(i, { ...action, requires_approval: checked })
+                  }
                 />
                 A person must approve it before it runs
               </label>
@@ -440,10 +442,10 @@ function ExternalFields({
         <label className="flex items-center gap-2 text-small">
           <Checkbox
             checked={confirm !== undefined}
-            onChange={(e) =>
+            onCheckedChange={(checked) =>
               onChange({
                 ...action,
-                confirm_with: e.target.checked
+                confirm_with: checked
                   ? { tool: tools[0] ?? '', expect: { path: '', eq: '' } }
                   : undefined,
               })
