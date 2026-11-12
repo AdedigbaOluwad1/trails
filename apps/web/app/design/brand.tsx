@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AppLoading } from '~/components/app-loading';
 import { TrailLogo } from '~/components/brand-logo';
-import { BrandMark, BrandTile, Lockup, Wordmark } from '~/components/brand-mark';
+import { BrandMark, Lockup, Wordmark } from '~/components/brand-mark';
 import { Button } from '~/components/ui/button';
 import { StageProgress } from '~/components/ui/stage-progress';
 import { cn } from '~/lib/cn';
@@ -43,10 +43,8 @@ export function Brand() {
         </div>
       </Specimen>
 
-      <Specimen title="Mark and tile" description="The trails mark: two linked diamonds.">
+      <Specimen title="Mark" description="The trails mark: two linked diamonds.">
         <BrandMark size={72} className="text-brand" />
-        <BrandTile size={72} />
-        <BrandTile size={40} />
         <BrandMark size={72} animated />
       </Specimen>
 
