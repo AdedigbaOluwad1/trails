@@ -12,7 +12,7 @@ import { toolDefinitionSchema } from '../schemas/tools';
 import { createCaseType, publishCaseTypeVersion, type CaseTypeServiceDeps } from './caseTypes';
 import { createTool, publishToolVersion } from './tools';
 
-export type PackServiceDeps = CaseTypeServiceDeps;
+export type PackServiceDeps = CaseTypeServiceDeps & { provisionDemoConnection?: boolean };
 
 export async function listAllPacks(deps: PackServiceDeps) {
   const items = [];
@@ -34,10 +34,12 @@ async function ensureConnection(
   deps: PackServiceDeps,
   base: { key: string; base_url: string },
   mapped: string | undefined,
+  provisionDemo: boolean,
 ) {
   const name = mapped ?? base.key;
   if (await getConnectionByName(deps.db, deps.scope, name)) return { name, missing: false };
-  const isDemo = new URL(base.base_url).hostname === DEMO_BANK_HOST && mapped === undefined;
+  const isDemo =
+    new URL(base.base_url).hostname === DEMO_BANK_HOST && mapped === undefined && provisionDemo;
   if (!isDemo) return { name, missing: true };
   const now = (deps.now ?? Date.now)();
   await insertConnection(deps.db, deps.scope, {
@@ -77,7 +79,12 @@ export async function importPack(
   const sourceKey = pack.connection?.key;
   let connectionName: string | undefined;
   if (pack.connection && sourceKey) {
-    const ensured = await ensureConnection(deps, pack.connection, connectionMap[sourceKey]);
+    const ensured = await ensureConnection(
+      deps,
+      pack.connection,
+      connectionMap[sourceKey],
+      deps.provisionDemoConnection !== false,
+    );
     if (ensured.missing) {
       throw new HttpError(
         409,

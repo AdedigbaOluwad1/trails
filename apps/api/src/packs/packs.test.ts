@@ -58,6 +58,12 @@ describe('importing the failed-withdrawal pack', () => {
     expect((await listAllPacks(deps()))[0]?.imported).toBe(true);
   });
 
+  it('does not create a connection on its own when provisioning is off', async () => {
+    await expect(
+      importPack({ ...deps(), provisionDemoConnection: false }, 'failed-withdrawal', {}),
+    ).rejects.toMatchObject({ status: 409, details: { missing_connections: ['demo-bank'] } });
+  });
+
   it('uses a mapped connection, and reports one that does not exist', async () => {
     await expect(
       importPack(deps(), 'failed-withdrawal', { 'demo-bank': 'my-bank' }),
