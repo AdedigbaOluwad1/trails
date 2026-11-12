@@ -209,6 +209,16 @@ describe('end to end', () => {
     expect((await call('PATCH', '/settings/safety', ADMIN, { shadow_mode: false })).status).toBe(
       200,
     );
+    expect(
+      (
+        await call('POST', '/connections', ADMIN, {
+          name: 'demo-bank',
+          base_url: 'https://demo-bank.example/v1',
+          allowed_hosts: ['demo-bank.example'],
+          auth_type: 'none',
+        })
+      ).status,
+    ).toBe(201);
     expect((await call('POST', '/packs/payment-not-credited/import', ADMIN, {})).status).toBe(201);
 
     const hook = await call('POST', '/settings/webhooks', ADMIN, {

@@ -147,6 +147,15 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
     plane: 'platform',
     group: 'platform',
   },
+  {
+    id: 'break-glass',
+    label: 'Break-glass',
+    icon: 'common.lock',
+    to: '/platform/break-glass',
+    permission: 'platform.tenants.manage',
+    plane: 'platform',
+    group: 'platform',
+  },
 ];
 
 export function navFor(plane: Plane, permissions: readonly Permission[]): NavEntry[] {

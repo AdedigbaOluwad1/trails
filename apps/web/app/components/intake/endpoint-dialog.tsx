@@ -3,7 +3,11 @@ import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { getListIntakeEndpointsQueryKey } from '~/api/generated/intake/intake';
 import { useCreateIntakeEndpoint, usePreviewIntakeMapping } from '~/api/generated/intake/intake';
-import type { IntakeMappingPreview } from '~/api/generated/model';
+import type {
+  IntakeMappingEntry,
+  IntakeMappingEntryTransform,
+  IntakeMappingPreview,
+} from '~/api/generated/model';
 import { ApiError } from '~/api/errors';
 import { AppIcon } from '~/components/app-icon';
 import { useCaseTypeOptions, useIntakeFields } from '~/components/intake/use-intake-fields';
@@ -19,7 +23,22 @@ interface Row {
   target: string;
   path: string;
   fallback: string;
+  transform: '' | IntakeMappingEntryTransform;
 }
+
+interface RouteRow {
+  path: string;
+  equals: string;
+  caseTypeId: string;
+}
+
+const TRANSFORMS: { value: Row['transform']; label: string }[] = [
+  { value: '', label: 'As is' },
+  { value: 'trim', label: 'Trim spaces' },
+  { value: 'lowercase', label: 'Lowercase' },
+  { value: 'uppercase', label: 'Uppercase' },
+  { value: 'number', label: 'Number' },
+];
 
 interface EndpointDialogProps {
   open: boolean;
@@ -39,6 +58,7 @@ export function EndpointDialog({ open, onClose, onCreated }: EndpointDialogProps
   const [name, setName] = useState('');
   const [caseTypeId, setCaseTypeId] = useState('');
   const [rows, setRows] = useState<Row[]>([]);
+  const [routes, setRoutes] = useState<RouteRow[]>([]);
   const [idempotencyPath, setIdempotencyPath] = useState('');
   const [filterPath, setFilterPath] = useState('');
   const [filterEquals, setFilterEquals] = useState('');
@@ -53,6 +73,7 @@ export function EndpointDialog({ open, onClose, onCreated }: EndpointDialogProps
     setName('');
     setCaseTypeId('');
     setRows([]);
+    setRoutes([]);
     setIdempotencyPath('');
     setFilterPath('');
     setFilterEquals('');
@@ -69,11 +90,27 @@ export function EndpointDialog({ open, onClose, onCreated }: EndpointDialogProps
   const setRow = (index: number, patch: Partial<Row>) =>
     setRows((current) => current.map((row, i) => (i === index ? { ...row, ...patch } : row)));
 
-  const mapping = rows.map((row) => ({
+  const mapping: IntakeMappingEntry[] = rows.map((row) => ({
     target: row.target,
     path: row.path.trim(),
     ...(row.fallback.trim() ? { default: row.fallback.trim() } : {}),
+    ...(row.transform ? { transform: row.transform } : {}),
   }));
+
+  const setRoute = (index: number, patch: Partial<RouteRow>) =>
+    setRoutes((current) =>
+      current.map((route, i) => (i === index ? { ...route, ...patch } : route)),
+    );
+
+  const routeTargets = routes.map((route) =>
+    caseTypes.items.find((c) => c.id === route.caseTypeId),
+  );
+  const routesValid = routes.every(
+    (route, index) =>
+      PATH_PATTERN.test(route.path.trim()) &&
+      route.equals.trim() !== '' &&
+      routeTargets[index] !== undefined,
+  );
 
   const pathProblem = (value: string) =>
     value.trim() !== '' && !PATH_PATTERN.test(value.trim())
@@ -86,7 +123,7 @@ export function EndpointDialog({ open, onClose, onCreated }: EndpointDialogProps
     pathProblem(idempotencyPath) === undefined &&
     pathProblem(filterPath) === undefined &&
     (filterPath.trim() === '') === (filterEquals.trim() === '');
-  const valid = name.trim().length >= 2 && Boolean(selected) && mappingValid;
+  const valid = name.trim().length >= 2 && Boolean(selected) && mappingValid && routesValid;
 
   const runPreview = () => {
     if (!selected) return;
@@ -127,6 +164,15 @@ export function EndpointDialog({ open, onClose, onCreated }: EndpointDialogProps
           name: name.trim(),
           case_type: selected.key,
           mapping,
+          ...(routes.length > 0
+            ? {
+                routes: routes.map((route, index) => ({
+                  path: route.path.trim(),
+                  equals: route.equals.trim(),
+                  case_type: routeTargets[index]!.key,
+                })),
+              }
+            : {}),
           ...(idempotencyPath.trim() ? { idempotency_path: idempotencyPath.trim() } : {}),
           ...(filterPath.trim()
             ? { event_filter: { path: filterPath.trim(), equals: filterEquals.trim() } }
@@ -180,7 +226,10 @@ export function EndpointDialog({ open, onClose, onCreated }: EndpointDialogProps
               />
             )}
           </Field>
-          <Field label="Case type" hint="Every payload opens a case of this type.">
+          <Field
+            label="Case type"
+            hint="Payloads open a case of this type unless a route below says otherwise."
+          >
             {({ id, describedBy }) => (
               <Select
                 id={id}
@@ -221,7 +270,14 @@ export function EndpointDialog({ open, onClose, onCreated }: EndpointDialogProps
                   variant="ghost"
                   disabled={fields.length === 0}
                   onClick={() =>
-                    setRows(fields.map((field) => ({ target: field.key, path: '', fallback: '' })))
+                    setRows(
+                      fields.map((field) => ({
+                        target: field.key,
+                        path: '',
+                        fallback: '',
+                        transform: '',
+                      })),
+                    )
                   }
                 >
                   Add every field
@@ -239,6 +295,7 @@ export function EndpointDialog({ open, onClose, onCreated }: EndpointDialogProps
                           fields[0]!.key,
                         path: '',
                         fallback: '',
+                        transform: '',
                       },
                     ])
                   }
@@ -257,7 +314,7 @@ export function EndpointDialog({ open, onClose, onCreated }: EndpointDialogProps
                 {rows.map((row, index) => (
                   <li
                     key={index}
-                    className="grid grid-cols-[1fr_1.4fr_1fr_auto] items-start gap-3 max-md:grid-cols-1"
+                    className="grid grid-cols-[1fr_1.4fr_0.8fr_0.8fr_auto] items-start gap-3 max-md:grid-cols-1"
                   >
                     <Field label="Intake field">
                       {({ id }) => (
@@ -288,6 +345,24 @@ export function EndpointDialog({ open, onClose, onCreated }: EndpointDialogProps
                         />
                       )}
                     </Field>
+                    <Field label="Transform">
+                      {({ id }) => (
+                        <Select
+                          id={id}
+                          className="w-full"
+                          value={row.transform}
+                          onChange={(e) =>
+                            setRow(index, { transform: e.target.value as Row['transform'] })
+                          }
+                        >
+                          {TRANSFORMS.map((option) => (
+                            <option key={option.value} value={option.value}>
+                              {option.label}
+                            </option>
+                          ))}
+                        </Select>
+                      )}
+                    </Field>
                     <Field label="Default" hint="Used when the path is empty.">
                       {({ id, describedBy }) => (
                         <Input
@@ -309,6 +384,92 @@ export function EndpointDialog({ open, onClose, onCreated }: EndpointDialogProps
                 ))}
               </ul>
             )}
+          </section>
+        ) : null}
+
+        {selected ? (
+          <section aria-labelledby="routes-heading" className="flex flex-col gap-3">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <h3 id="routes-heading" className="text-h4">
+                  Routing
+                </h3>
+                <p className="text-small text-text-3">
+                  Optional. Send a payload to another case type when a value in it matches. The
+                  first match wins, and the mapping above is used for it.
+                </p>
+              </div>
+              <Button
+                size="sm"
+                variant="secondary"
+                disabled={routes.length >= 10}
+                onClick={() =>
+                  setRoutes((current) => [...current, { path: '', equals: '', caseTypeId: '' }])
+                }
+              >
+                <AppIcon name="common.plus" size={16} />
+                Add route
+              </Button>
+            </div>
+            {routes.length > 0 ? (
+              <ul className="flex flex-col gap-3">
+                {routes.map((route, index) => (
+                  <li
+                    key={index}
+                    className="grid grid-cols-[1.2fr_1fr_1.2fr_auto] items-start gap-3 max-md:grid-cols-1"
+                  >
+                    <Field label="When path" error={pathProblem(route.path)}>
+                      {({ id, describedBy, invalid }) => (
+                        <Input
+                          id={id}
+                          aria-describedby={describedBy}
+                          invalid={invalid}
+                          className="font-mono"
+                          placeholder="data.kind"
+                          value={route.path}
+                          onChange={(e) => setRoute(index, { path: e.target.value })}
+                        />
+                      )}
+                    </Field>
+                    <Field label="Equals">
+                      {({ id, describedBy }) => (
+                        <Input
+                          id={id}
+                          aria-describedby={describedBy}
+                          placeholder="chargeback"
+                          value={route.equals}
+                          onChange={(e) => setRoute(index, { equals: e.target.value })}
+                        />
+                      )}
+                    </Field>
+                    <Field label="Open a case of type">
+                      {({ id }) => (
+                        <Select
+                          id={id}
+                          className="w-full"
+                          value={route.caseTypeId}
+                          onChange={(e) => setRoute(index, { caseTypeId: e.target.value })}
+                        >
+                          <option value="">Choose a case type</option>
+                          {caseTypes.items.map((item) => (
+                            <option key={item.id} value={item.id}>
+                              {item.name}
+                            </option>
+                          ))}
+                        </Select>
+                      )}
+                    </Field>
+                    <Button
+                      variant="ghost"
+                      className="mt-5.5 max-md:mt-0"
+                      onClick={() => setRoutes((current) => current.filter((_, i) => i !== index))}
+                    >
+                      Remove
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
           </section>
         ) : null}
 

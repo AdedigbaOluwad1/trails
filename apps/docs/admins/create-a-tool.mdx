@@ -112,6 +112,7 @@ Rules:
 - Only `GET` is accepted.
 - Headers in the command are not copied. The connection supplies the credential, and a warning appears if the command looks like it carries one.
 - The URL must sit on the connection's host and base path.
+- Suggested fields cover every value in the sample response, including values inside nested objects and the first item of each list (as `items[0].field`), up to four levels deep and 40 fields. A value that is `null` in the sample is still suggested.
 - Suggested masks cover emails, phones, accounts (`last4`) and names. Review each one.
 
 The same draft is available from the API at `POST /api/v1/tools/import-curl` with a `curl`, a `connection` and a `sample_input`.

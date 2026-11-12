@@ -3,7 +3,9 @@ import { newId } from '../db/ids';
 import type { Db } from '../db/client';
 import type { Scope } from '../db/scope';
 import {
+  countToolVersionsReferencing,
   countToolsUsingConnection,
+  deleteConnectionRow,
   getConnectionById,
   getConnectionByName,
   insertConnection,
@@ -37,9 +39,17 @@ export interface CreateConnectionInput {
   auth_type: ConnectionRow['authType'];
   auth_header_name?: string;
   secret?: string;
+  test_path?: string;
 }
 
 const TEST_TIMEOUT_MS = 5000;
+
+function testUrl(row: ConnectionRow) {
+  if (!row.testPath) return row.baseUrl;
+  const base = new URL(row.baseUrl);
+  const basePath = base.pathname.replace(/\/+$/, '');
+  return `${base.origin}${basePath}${row.testPath}`;
+}
 
 function parseHosts(json: string): string[] {
   try {
@@ -58,6 +68,7 @@ export async function toConnection(deps: ConnectionServiceDeps, row: ConnectionR
     allowed_hosts: parseHosts(row.allowedHostsJson),
     auth_type: row.authType,
     auth_header_name: row.authHeaderName,
+    test_path: row.testPath,
     has_secret: row.secretCiphertext !== null,
     secret_updated_at: row.secretUpdatedAt,
     tools_using: await countToolsUsingConnection(deps.db, deps.scope, row.name),
@@ -132,6 +143,7 @@ export async function createConnection(deps: ConnectionServiceDeps, input: Creat
     allowedHostsJson: JSON.stringify(hosts),
     authType: input.auth_type,
     authHeaderName: input.auth_header_name ?? null,
+    testPath: input.test_path ?? null,
     secretCiphertext: sealed?.ciphertext ?? null,
     secretIv: sealed?.iv ?? null,
     secretUpdatedAt: sealed ? now : null,
@@ -144,19 +156,57 @@ export async function createConnection(deps: ConnectionServiceDeps, input: Creat
 export async function patchConnection(
   deps: ConnectionServiceDeps,
   id: string,
-  body: { allowed_hosts?: string[]; auth_header_name?: string },
+  body: {
+    name?: string;
+    base_url?: string;
+    allowed_hosts?: string[];
+    auth_header_name?: string;
+    test_path?: string | null;
+  },
 ) {
   const row = await loadOrThrow(deps, id);
   const hosts = body.allowed_hosts
     ? [...new Set(body.allowed_hosts.map(normaliseHost))]
     : parseHosts(row.allowedHostsJson);
-  assertBaseUrlAllowed(row.baseUrl, hosts);
+  const baseUrl = body.base_url ?? row.baseUrl;
+  assertBaseUrlAllowed(baseUrl, hosts);
+  const renaming = body.name !== undefined && body.name !== row.name;
+  if (renaming) {
+    if (await countToolVersionsReferencing(deps.db, deps.scope, row.name)) {
+      throw new HttpError(
+        409,
+        'in_use',
+        'Tools refer to this connection by name, so it cannot be renamed.',
+        { field: 'name' },
+      );
+    }
+    if (await getConnectionByName(deps.db, deps.scope, body.name as string)) {
+      throw new HttpError(409, 'duplicate', 'A connection with that name already exists.', {
+        field: 'name',
+      });
+    }
+  }
   await updateConnection(deps.db, deps.scope, id, {
+    name: renaming ? (body.name as string) : row.name,
+    baseUrl,
     allowedHostsJson: JSON.stringify(hosts),
     authHeaderName: body.auth_header_name ?? row.authHeaderName,
+    testPath: body.test_path === undefined ? row.testPath : body.test_path,
     updatedAt: (deps.now ?? Date.now)(),
   });
   return getOneConnection(deps, id);
+}
+
+export async function removeConnection(deps: ConnectionServiceDeps, id: string) {
+  const row = await loadOrThrow(deps, id);
+  if (await countToolVersionsReferencing(deps.db, deps.scope, row.name)) {
+    throw new HttpError(
+      409,
+      'in_use',
+      'Tools refer to this connection, so it cannot be deleted. Point them at another connection first.',
+    );
+  }
+  await deleteConnectionRow(deps.db, deps.scope, id);
 }
 
 export async function replaceSecret(deps: ConnectionServiceDeps, id: string, secret: string) {
@@ -193,7 +243,7 @@ export async function testConnection(deps: ConnectionServiceDeps, id: string) {
   const hosts = parseHosts(row.allowedHostsJson);
   let url: URL;
   try {
-    url = checkEgress(row.baseUrl, hosts);
+    url = checkEgress(testUrl(row), hosts);
   } catch (error) {
     return translate(error);
   }

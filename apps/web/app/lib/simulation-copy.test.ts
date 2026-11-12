@@ -26,9 +26,9 @@ describe('simulation copy', () => {
   });
 
   it('states how many cases were replayed and when the limit applies', () => {
-    expect(coverage({ ...base, considered: 1, compared: 1 })).toBe('Replayed 1 decided case.');
+    expect(coverage({ ...base, considered: 1, compared: 1 })).toBe('Replayed 1 investigated case.');
     expect(coverage({ ...base, considered: 100, compared: 98, skipped: 2 })).toBe(
-      'Replayed 98 decided cases. 2 other cases could not be replayed. Only the most recent 100 are checked.',
+      'Replayed 98 investigated cases. 2 other cases could not be replayed. Only the most recent 100 are checked.',
     );
   });
 });

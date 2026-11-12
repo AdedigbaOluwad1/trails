@@ -85,6 +85,11 @@ function maskFor(key: string): { mask: Mask; reason: string } | null {
 
 function kindOf(value: unknown, key: string): Field['kind'] {
   if (typeof value === 'boolean') return 'boolean';
+  if (value === null) {
+    if (/(_at|time|date)$/i.test(key)) return 'timestamp';
+    if (/(^|_)(id|ref|reference)$/i.test(key)) return 'identifier';
+    return 'text';
+  }
   if (typeof value === 'number')
     return /amount|price|fee|balance/i.test(key) ? 'money_minor' : 'number';
   if (typeof value === 'string' && /(_at|time|date)$/i.test(key)) return 'timestamp';
@@ -105,8 +110,17 @@ export function inferFields(body: unknown) {
       }
       return;
     }
-    if (Array.isArray(value) || value === null || value === undefined || path === '') return;
-    const key = path.split('.').pop() ?? path;
+    if (Array.isArray(value)) {
+      if (depth < MAX_DEPTH && path !== '' && value.length > 0)
+        walk(value[0], `${path}[0]`, depth + 1);
+      return;
+    }
+    if (value === undefined || path === '') return;
+    const key =
+      path
+        .split('.')
+        .pop()
+        ?.replace(/\[\d+\]$/, '') ?? path;
     const mask = maskFor(key);
     const field: Field = {
       path,

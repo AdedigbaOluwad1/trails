@@ -58,7 +58,12 @@ const importRoute = createRoute({
 });
 
 function deps(c: Context<HonoEnv>): PackServiceDeps {
-  return { db: c.get('db'), scope: c.get('scope'), actor: c.get('user').email };
+  return {
+    db: c.get('db'),
+    scope: c.get('scope'),
+    actor: c.get('user').email,
+    provisionDemoConnection: false,
+  };
 }
 
 export const packs = createRouter()

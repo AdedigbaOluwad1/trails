@@ -42,10 +42,7 @@ An operator read returns the grant id, case id, state, intake and the time the r
 
 An admin can end a grant early with **Revoke** in Settings, or with `POST /api/v1/settings/break-glass/{id}/revoke`. A grant that has ended or was revoked returns `409` to the operator.
 
-<Note>
-  There is no operator screen for break-glass reads yet. The route is `GET
-  /api/v1/platform/break-glass/{grant_id}/cases/{case_id}`.
-</Note>
+Operators read a granted case on the **Break-glass** page of the platform console: enter the grant id and the case id the admin gave you and select **Read case**. The page shows the state and the intake fields, marks the masked ones, and says when the read was logged. The same read is `GET /api/v1/platform/break-glass/{grant_id}/cases/{case_id}`.
 
 ## What you should see
 

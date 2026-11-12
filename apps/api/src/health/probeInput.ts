@@ -16,6 +16,17 @@ export function probeFactNames(definition: ToolDefinition): string[] {
   return [...names].filter((name) => /^[a-z][a-z0-9_]*$/.test(name));
 }
 
+export type ProbeField = { name: string; type: 'string' | 'integer' | 'number' | 'boolean' };
+
+export function probeFields(definition: ToolDefinition): ProbeField[] {
+  const types = new Map<string, ProbeField['type']>();
+  for (const [name, input] of Object.entries(definition.inputs)) {
+    const key = input.bind && 'from' in input.bind ? input.bind.from.replace(/^case\./, '') : name;
+    if (!types.has(key)) types.set(key, input.type);
+  }
+  return probeFactNames(definition).map((name) => ({ name, type: types.get(name) ?? 'string' }));
+}
+
 export function probeInputFrom(
   definition: ToolDefinition,
   ...samples: Record<string, Scalar>[]

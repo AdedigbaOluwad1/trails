@@ -4,6 +4,7 @@
  * trails API
  * OpenAPI spec version: 0.1.0
  */
+import type { PackSummaryProbeFieldsItem } from './packSummaryProbeFieldsItem';
 
 export interface PackSummary {
   /** @pattern ^[a-z][a-z0-9-]{1,63}$ */
@@ -17,4 +18,6 @@ export interface PackSummary {
      */
   connection_key: string | null;
   imported: boolean;
+  /** The check values every tool in the pack needs before it can be checked on a schedule. */
+  probe_fields: PackSummaryProbeFieldsItem[];
 }

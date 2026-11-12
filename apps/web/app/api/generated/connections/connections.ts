@@ -354,7 +354,7 @@ export const getUpdateConnectionUrl = (id: string,) => {
 }
 
 /**
- * @summary Change the allow-list or the auth header name
+ * @summary Change the name, base URL, test path, allow-list or auth header name
  */
 export const updateConnection = async (id: string,
     updateConnectionBody: UpdateConnectionBody, options?: Parameters<typeof apiFetch>[1]): Promise<Connection> => {
@@ -420,7 +420,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateConnectionMutationError = ErrorType<Error>
     export type UpdateConnectionMutationVariables = {id: string;data: BodyType<UpdateConnectionBody>}
 
-    /** @summary Change the allow-list or the auth header name */
+    /** @summary Change the name, base URL, test path, allow-list or auth header name */
 export const useUpdateConnection = <TError = ErrorType<Error>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateConnection>>, TError,UpdateConnectionMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -430,6 +430,77 @@ export const useUpdateConnection = <TError = ErrorType<Error>,
         TContext
       > => {
       return useMutation(getUpdateConnectionMutationOptions(options), queryClient);
+    }
+    export const getDeleteConnectionUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/connections/${id}`
+}
+
+/**
+ * @summary Delete a connection that no tool refers to
+ */
+export const deleteConnection = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
+
+  return apiFetch<void>(getDeleteConnectionUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteConnectionMutationKey = () => ['deleteConnection'] as const;
+
+export const getDeleteConnectionMutationOptions = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteConnection>>, TError,DeleteConnectionMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteConnection>>, TError,DeleteConnectionMutationVariables, TContext> => {
+
+const mutationKey = getDeleteConnectionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteConnection>>, DeleteConnectionMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteConnection(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteConnectionMutationResult = NonNullable<Awaited<ReturnType<typeof deleteConnection>>>
+
+    export type DeleteConnectionMutationError = ErrorType<Error>
+    export type DeleteConnectionMutationVariables = {id: string}
+
+    /** @summary Delete a connection that no tool refers to */
+export const useDeleteConnection = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteConnection>>, TError,DeleteConnectionMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteConnection>>,
+        TError,
+        DeleteConnectionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteConnectionMutationOptions(options), queryClient);
     }
     export const getSetConnectionSecretUrl = (id: string,) => {
 

@@ -65,16 +65,16 @@ Rules that always apply:
 
 ## Status
 
-trails started as a dispute investigator for one bank and is being rebuilt as a platform that any business can connect to.
+trails is built and deployed from `main` to Cloudflare Workers behind Cloudflare Access. What it does today:
 
-What the code does today:
+- Tools and case types are data. A business describes its read APIs, defines case types with intake fields, outcomes and rules, and imports ready-made packs.
+- Cases arrive through the API, mapped provider webhooks or CSV import, and an agent investigates each one with cited evidence.
+- A rule evaluator decides the disposition. Resolution actions go through approval, shadow mode, caps and a kill switch, and are delivered by signed webhook.
+- Every step is written to a signed, hash-linked ledger with external anchors and an offline verifier.
+- Workspaces are isolated. The four roles (platform operator, admin, analyst and support) and the platform console are in place, with authenticator-app sign-in and recovery codes for admins and operators.
+- The AI layer works with hosted models or a model you run yourself.
 
-- Investigates the 40 seeded demo disputes with eight built-in tools and a fixed policy.
-- Records each step in a per-investigation hash chain.
-- Runs on Cloudflare Workers with a React dashboard, and works with hosted or on-premise models.
-- Has staff roles admin, analyst and viewer, with an access log.
-
-What is being built now: tools and case types as data, a rule evaluator, workspaces, the resolution action lifecycle with shadow mode, the signed and anchored ledger with an offline verifier, the four roles and the platform console. The plan, the owners and the full description of the product are in the documentation below.
+A recorded end-to-end run on the deployed instance is still to do. The full description of the product is in the documentation below.
 
 ## Stack
 
@@ -100,7 +100,6 @@ packages/shared/  Enums, constants and money helpers shared by both apps
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)     | Components, schemas, diagrams, milestones             |
 | [`docs/USE-CASES.md`](docs/USE-CASES.md)           | The six businesses the design is tested against       |
 | [`docs/BUSINESS-MODEL.md`](docs/BUSINESS-MODEL.md) | Customers, pricing, economics, risks                  |
-| [`docs/TASKS.md`](docs/TASKS.md)                   | Task map. The open deploy task is in `docs/tasks/`    |
 | [`docs/DECISIONS.md`](docs/DECISIONS.md)           | Deliberate choices and deviations, with reasons       |
 
 ## Product documentation
@@ -295,8 +294,6 @@ On each deploy, the workflow:
 4. Deploys the Worker and the dashboard together, so one address serves both.
 5. Uploads the AI keys as Worker secrets.
 
-It never loads demo data. That is a separate, manual step (see below).
-
 ### One-time setup
 
 **1. Create a Cloudflare API token.** In the Cloudflare dashboard go to My Profile, API Tokens, Create Token, Custom token. Give it edit access, scoped to your account, to Workers Scripts, D1, Workers KV Storage, Workers R2 Storage and Queues. If you want one token for everything, also add Workers AI. If a deploy later fails with a permissions message, add the permission it names.
@@ -333,17 +330,17 @@ It never loads demo data. That is a separate, manual step (see below).
 
 **5. Put Cloudflare Access in front of it.** Until you do, every request is refused, which is the safe default.
 
-1. In Cloudflare Zero Trust, add a self-hosted application for the Worker's address and create a policy for your team.
-2. Copy the application's audience tag into the `ACCESS_AUD` variable and your team domain into `ACCESS_TEAM_DOMAIN`.
+1. In Cloudflare Zero Trust, add a self-hosted application for the Worker's address (no path, so it covers the whole site) and create a policy for your team.
+2. Copy the application's audience tag into the `ACCESS_AUD` variable and your team domain into `ACCESS_TEAM_DOMAIN`. The tag must be the one for the application that protects the Worker's address, or every request is rejected as the wrong audience.
 3. In GitHub, open Actions, pick the latest run of "CI and deploy" and choose Re-run all jobs, or push any change.
-4. Open the app. The first admin from `ADMIN_EMAILS` signs in through Access and is created as an admin automatically, and only because the team is still empty.
+4. Open the app. The first admin from `ADMIN_EMAILS` (the exact email they use to sign in to Access) signs in through Access and is created as an admin automatically, and only because the team is still empty.
 5. Open Team and invite everyone else with a name, work email, staff ID and role. They sign in through Access with that email, which activates them.
 
 ### How sign-in works
 
 People sign in through Cloudflare Access. The Worker checks the signed token Access adds to every request (signature against your team's public keys, audience, issuer and expiry) and then looks the person up in the team list. Access proves who someone is. The team list decides whether they get in and what they can do.
 
-Roles: an admin can do everything, an analyst can act on cases, and a viewer can read cases and the audit log. Admins cannot change or suspend themselves, and the last active admin cannot be removed. Suspending someone blocks their next request. Every change is written to the access log in Audit.
+Roles: an admin configures the workspace and manages the team, an analyst works cases and is the only role that decides them, and support sees case status and outcomes to answer customers. Admins cannot change or suspend themselves, and the last active admin cannot be removed. Suspending someone blocks their next request. Every change is written to the access log in Audit.
 
 If someone gets through Access but is not on the team, they see a message asking them to contact an admin. Service tokens are not supported for the dashboard API because they carry no email.
 
@@ -365,12 +362,11 @@ The Worker reaches an on-premise model over an OpenAI-compatible URL. To expose 
 
 Only masked case data is sent to the model. Names and account numbers are masked before they reach a prompt.
 
-If you deploy the whole system inside your own infrastructure, the same profile points straight at the local server and no tunnel is needed.
-
 ## Troubleshooting
 
 - **Cases stay in Investigating.** Press Test connection in Settings. For Ollama, confirm the model is pulled and supports tool calling. Check the `pnpm dev` output for provider errors.
 - **401 errors locally.** `AUTH_MODE` must be `dev` in `apps/api/.dev.vars`. Restart `pnpm dev` after editing it.
 - **Icons do not load.** Use `VITE_ICONS_MODE=api` locally. In `offline` mode, run `pnpm --filter web icons:build` first.
 - **Port already in use.** The dashboard uses 5173 and the API uses 8787. Stop whatever is using them.
+- **Single sign-on fails after you pass Access.** The page says single sign-on is not set up, or that your email is not set up. Check that `ACCESS_AUD` matches the audience tag of the Access application that covers the Worker's address, that `ADMIN_EMAILS` holds the email you sign in with, and that you re-ran the deploy after changing either.
 - **Stale data.** Stop the app and run `pnpm db:reset:local`.

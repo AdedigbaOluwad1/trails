@@ -1,3 +1,4 @@
+import type { z } from '@hono/zod-openapi';
 import { HttpError } from '../errors';
 import { DEMO_BANK_HOST } from '../demoBank/app';
 import { getConnectionByName, insertConnection } from '../db/repos/connections';
@@ -7,18 +8,29 @@ import { newId } from '../db/ids';
 import { ID_PREFIXES } from '@trails/shared';
 import { PACKS, findPack } from '../packs';
 import { caseTypeDefinitionSchema, packSchema } from '../schemas/caseTypes';
-import { probeInputFrom } from '../health/probeInput';
+import { probeFields, probeInputFrom, type ProbeField } from '../health/probeInput';
 import { toolDefinitionSchema } from '../schemas/tools';
 import { createCaseType, publishCaseTypeVersion, type CaseTypeServiceDeps } from './caseTypes';
 import { createTool, publishToolVersion } from './tools';
 
-export type PackServiceDeps = CaseTypeServiceDeps;
+export type PackServiceDeps = CaseTypeServiceDeps & { provisionDemoConnection?: boolean };
+
+function packProbeFields(pack: z.infer<typeof packSchema>): ProbeField[] {
+  const seen = new Map<string, ProbeField>();
+  for (const entry of pack.tools) {
+    for (const field of probeFields(toolDefinitionSchema.parse(entry.definition))) {
+      if (!seen.has(field.name)) seen.set(field.name, field);
+    }
+  }
+  return [...seen.values()];
+}
 
 export async function listAllPacks(deps: PackServiceDeps) {
   const items = [];
   for (const raw of PACKS) {
     const pack = packSchema.parse(raw);
     items.push({
+      probe_fields: packProbeFields(pack),
       key: pack.key,
       name: pack.name,
       description: pack.description,
@@ -34,10 +46,12 @@ async function ensureConnection(
   deps: PackServiceDeps,
   base: { key: string; base_url: string },
   mapped: string | undefined,
+  provisionDemo: boolean,
 ) {
   const name = mapped ?? base.key;
   if (await getConnectionByName(deps.db, deps.scope, name)) return { name, missing: false };
-  const isDemo = new URL(base.base_url).hostname === DEMO_BANK_HOST && mapped === undefined;
+  const isDemo =
+    new URL(base.base_url).hostname === DEMO_BANK_HOST && mapped === undefined && provisionDemo;
   if (!isDemo) return { name, missing: true };
   const now = (deps.now ?? Date.now)();
   await insertConnection(deps.db, deps.scope, {
@@ -77,7 +91,12 @@ export async function importPack(
   const sourceKey = pack.connection?.key;
   let connectionName: string | undefined;
   if (pack.connection && sourceKey) {
-    const ensured = await ensureConnection(deps, pack.connection, connectionMap[sourceKey]);
+    const ensured = await ensureConnection(
+      deps,
+      pack.connection,
+      connectionMap[sourceKey],
+      deps.provisionDemoConnection !== false,
+    );
     if (ensured.missing) {
       throw new HttpError(
         409,

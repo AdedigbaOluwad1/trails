@@ -153,6 +153,11 @@ describe('simulateRules', () => {
     expect(result.flipped).toBe(1);
     expect(result.to_auto_resolve).toBe(1);
     expect(result.rows.find((r) => r.flipped)?.case_id).toBe('dsp_sim_2');
+    const undecided = await db.query.disputes.findFirst({
+      where: (table, { eq }) => eq(table.id, 'dsp_sim_2'),
+    });
+    expect(undecided?.status).toBe('awaiting_review');
+    expect(undecided?.resolvedBy).toBeNull();
 
     const strict = await simulateRules({ db, scope: DEMO_SCOPE }, caseTypeId, {
       draft: { rules: [], default: { disposition: 'auto_resolve', reason: 'allow_all' } },

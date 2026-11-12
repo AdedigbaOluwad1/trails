@@ -72,6 +72,7 @@ describe('secrets', () => {
       base_url: 'https://bank.example',
       allowed_hosts: ['bank.example'],
       auth_type: 'bearer',
+      test_path: null,
       auth_header_name: null,
       has_secret: true,
       secret_updated_at: 1,

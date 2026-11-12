@@ -2,6 +2,8 @@
 
 Shared with the team. An entry is added whenever the build deviates from the spec, picks between ambiguous options, or adds a dependency. Newest entries at the bottom.
 
+Older entries cite `SPEC §n` and task IDs such as `T13`. The spec and the task lists are finished and have been removed, so read those references as history.
+
 Format:
 
 ```
@@ -882,7 +884,7 @@ Pure functions in `apps/api/src/ledger`. No new dependency: SHA-256 and Ed25519 
 ## D-112 Model profile and break glass (K05, R06)
 
 - **Model profile.** `PUT /settings/model-profile` accepts only a profile named in `AI_PROFILES` (404 otherwise), writes the existing `ai.active_profile` config key and appends a `config_change` entry.
-- **Break glass.** A grant starts when it is created and has no second confirmer, so `confirmed_by` stays null and the status is never `pending` for now. Every case must exist in the workspace. The operator email is stored lower case. `reads` is 0 until the operator read path counts `break_glass_read` entries. Grant and revoke append `break_glass_grant` entries.
+- **Break glass.** A grant starts when it is created and has no second confirmer, so `confirmed_by` stays null and the status is never `pending` for now. Every case must exist in the workspace. The operator email is stored lower case. `reads` counts `break_glass_read` entries. It was 0 when this was written, before the operator read path recorded them; it records them now. Grant and revoke append `break_glass_grant` entries.
 
 ## D-120 Platform and workspace guards (R01)
 
@@ -983,7 +985,7 @@ Pure functions in `apps/api/src/ledger`. No new dependency: SHA-256 and Ed25519 
 
 - Platform operators and workspace admins who sign in with a password also need a 6-digit authenticator code (TOTP, RFC 6238, SHA-1, 30 seconds, one step either side). Analysts and support staff do not.
 - It is on by default except when `AUTH_MODE=dev`; `REQUIRE_MFA=true|false` overrides. The header and Access paths keep their own MFA checks from R01 and R02's first half.
-- The first sign-in shows the setup key once (`POST /auth/mfa/setup`) and the code confirms it (`POST /auth/mfa/verify`). The key is sealed with the platform key scope of `SECRETS_MASTER_KEY` and stored in `mfa_factors`. There is no QR code, to avoid a new dependency; the person types the key into the app.
+- The first sign-in shows the setup key once (`POST /auth/mfa/setup`) and the code confirms it (`POST /auth/mfa/verify`). The key is sealed with the platform key scope of `SECRETS_MASTER_KEY` and stored in `mfa_factors`. The setup page first showed only the key, to avoid a new dependency, and a QR code was added later (D-116).
 - The session cookie carries an `m` flag. Until the code is confirmed, every route except `GET /session` and the two MFA routes answers 401 `mfa_required`, and `/platform` answers the same through the platform guard.
 - A code can be used once: the last accepted step is stored and a code from that step or earlier is refused. Five wrong codes lock the check for 15 minutes (a KV counter).
 - A platform operator's password session lasts 15 minutes, the platform session length. Workspace sessions stay at 12 hours.
@@ -1013,3 +1015,15 @@ Pure functions in `apps/api/src/ledger`. No new dependency: SHA-256 and Ed25519 
 - The second-factor setup page shows a QR code of the `otpauth_url` the API already returns, with the manual key kept underneath for people who cannot scan.
 - New dependency `qrcode-generator` (MIT, no dependencies, ships its own types) in `apps/web`, used only to compute modules; the code is drawn as an SVG path so no canvas or image is created and nothing leaves the browser.
 - The QR uses fixed `--qr-bg` and `--qr-fg` tokens in both themes, because scanners need dark modules on a light background even in dark mode.
+
+## D-117 Legacy dispute write routes removed
+
+- `POST /disputes`, `POST /disputes/{id}/approve|override|escalate|retry` and `PATCH /disputes/{id}/message` are gone. They sat behind the old `cases.act` table, which let admins decide cases, and they skipped the kill switch. The web app never called them; it uses `/cases` and `/actions`.
+- The legacy read routes (`GET /disputes…`) stay for stored dispute records and now need `cases.view_content`, so staff who may only see status get 403 as they do on `/cases/{id}`.
+- Pack import no longer creates a connection on its own. The pack dialog must name an existing connection; the service keeps a `provisionDemoConnection` switch for tests and the dispute flow only.
+
+## D-118 Intake routing and mapping transforms
+
+- An intake endpoint keeps one default `case_type` and may carry up to ten `routes` (`path`, `equals`, `case_type`, optional `mapping`). The first route whose payload value equals the given string picks the case type; the dialog creates routes that reuse the endpoint's mapping, and the API allows a mapping per route. Routes are stored as JSON in `intake_endpoints.routes_json` (migration 0017).
+- A mapping entry may name a `transform` (`trim`, `lowercase`, `uppercase`, `number`) and a `join` (a second path plus a separator). Transforms run on the value read from the payload before the default and the intake validation, so the preview shows their effect. Anything richer, such as expressions, stays out so the mapping cannot run code.
+- The mapping limit went from 40 to 80 entries.

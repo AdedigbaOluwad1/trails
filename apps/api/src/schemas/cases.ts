@@ -24,8 +24,26 @@ export const createCaseResultSchema = z
   })
   .openapi('CreateCaseResult');
 
+const stateList = z
+  .string()
+  .optional()
+  .transform((raw, ctx) => {
+    if (raw === undefined || raw === '') return undefined;
+    const states = raw.split(',').map((part) => part.trim());
+    const bad = states.find((part) => !(CASE_STATES as readonly string[]).includes(part));
+    if (bad !== undefined) {
+      ctx.addIssue({ code: 'custom', message: `Unknown state: ${bad}` });
+      return z.NEVER;
+    }
+    return [...new Set(states)] as (typeof CASE_STATES)[number][];
+  })
+  .openapi({
+    description: 'One state, or several separated by commas',
+    example: 'awaiting_review,escalated',
+  });
+
 export const caseListQuerySchema = z.object({
-  state: caseStateSchema.optional(),
+  state: stateList,
   case_type: kebabKey.optional(),
   q: z.string().trim().max(100).optional(),
   due_before: z.coerce.number().int().optional(),

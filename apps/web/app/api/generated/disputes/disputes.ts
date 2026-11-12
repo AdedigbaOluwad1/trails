@@ -5,20 +5,16 @@
  * OpenAPI spec version: 0.1.0
  */
 import {
-  useMutation,
   useQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
   DefinedUseQueryResult,
-  MutationFunction,
   QueryClient,
   QueryFunction,
   QueryKey,
   UndefinedInitialDataOptions,
-  UseMutationOptions,
-  UseMutationResult,
   UseQueryOptions,
   UseQueryResult
 } from '@tanstack/react-query';
@@ -26,10 +22,8 @@ import type {
 import type {
   CaseFile,
   ChainVerification,
-  CreateDispute,
   DisputeDetail,
   DisputePage,
-  DisputeSummary,
   Error,
   GetApiV1DisputesIdTraceParams,
   GetApiV1DisputesParams,
@@ -37,7 +31,7 @@ import type {
 } from '../model';
 
 import { apiFetch } from '../../fetcher';
-import type { ErrorType , BodyType } from '../../fetcher';
+import type { ErrorType } from '../../fetcher';
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
@@ -178,92 +172,7 @@ export function useGetApiV1Disputes<TData = Awaited<ReturnType<typeof getApiV1Di
 
 
 
-export const getPostApiV1DisputesUrl = () => {
-
-
-
-
-  return `/api/v1/disputes`
-}
-
-/**
- * @summary Open a dispute
- */
-export const postApiV1Disputes = async (createDispute: CreateDispute, options?: Parameters<typeof apiFetch>[1]): Promise<DisputeSummary> => {
-
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<DisputeSummary>(getPostApiV1DisputesUrl(),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(createDispute)
-  }
-);}
-
-
-
-
-
-export const getPostApiV1DisputesMutationKey = () => ['postApiV1Disputes'] as const;
-
-export const getPostApiV1DisputesMutationOptions = <TError = ErrorType<Error>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiV1Disputes>>, TError,PostApiV1DisputesMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof postApiV1Disputes>>, TError,PostApiV1DisputesMutationVariables, TContext> => {
-
-const mutationKey = getPostApiV1DisputesMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postApiV1Disputes>>, PostApiV1DisputesMutationVariables> = (props) => {
-          const {data} = props ?? {};
-
-          return  postApiV1Disputes(data,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type PostApiV1DisputesMutationResult = NonNullable<Awaited<ReturnType<typeof postApiV1Disputes>>>
-    export type PostApiV1DisputesMutationBody = BodyType<CreateDispute>
-    export type PostApiV1DisputesMutationError = ErrorType<Error>
-    export type PostApiV1DisputesMutationVariables = {data: BodyType<CreateDispute>}
-
-    /** @summary Open a dispute */
-export const usePostApiV1Disputes = <TError = ErrorType<Error>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiV1Disputes>>, TError,PostApiV1DisputesMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof postApiV1Disputes>>,
-        TError,
-        PostApiV1DisputesMutationVariables,
-        TContext
-      > => {
-      return useMutation(getPostApiV1DisputesMutationOptions(options), queryClient);
-    }
-    export const getGetApiV1DisputesIdUrl = (id: string,) => {
+export const getGetApiV1DisputesIdUrl = (id: string,) => {
 
 
 

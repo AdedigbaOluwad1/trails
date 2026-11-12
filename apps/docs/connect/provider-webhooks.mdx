@@ -16,7 +16,18 @@ description: Accept a provider's own dispute payload and map it onto a case type
   <Step title="Choose the case type and map fields">
     Map each intake field to a path in the payload, such as `data.transaction.id`. Paths use dots
     and array positions, for example `items[0].id`. Give a default for fields the payload may lack.
-    Only plain values map. Objects and arrays are skipped.
+    Only plain values map. Objects and arrays are skipped, so point at the value inside them.
+  </Step>
+  <Step title="Shape the values (optional)">
+    Each mapping can carry a **Transform**: trim spaces, lowercase, uppercase, or number, which
+    turns `"250,000"` into `250000`. Through the API a mapping can also `join` a second path onto
+    the first with a separator, for example a first and last name.
+  </Step>
+  <Step title="Route to other case types (optional)">
+    Under **Routing**, add a path, a value and a case type. A payload whose value at that path
+    matches opens a case of that type instead of the default; the first matching route wins. The
+    dialog reuses the endpoint's mapping for routed payloads. Through the API each route can carry
+    its own `mapping`.
   </Step>
   <Step title="Set the event id and filter">
     Optionally set `idempotency_path`, the path to the event's own id, and an event filter (a path
@@ -66,4 +77,5 @@ Replay protection works on the endpoint id plus your `idempotency_path` value. W
 
 - `401` every time: you are signing a different byte sequence, or using an old secret. Recreate the endpoint to get a new one.
 - `202` for events you wanted: check the filter path and value.
-- `400 invalid_intake`: check the mapping and add defaults. The endpoint dialog previews the mapping against a sample payload (API: `POST /api/v1/intake-endpoints/preview`), showing the intake a sample payload would build without creating anything.
+- A payload landed on the wrong case type: check the order of the routes. The first match wins, and payloads that match none use the default case type.
+- `400 invalid_intake`: check the mapping, the transforms and add defaults. The endpoint dialog previews the mapping against a sample payload (API: `POST /api/v1/intake-endpoints/preview`), showing the intake a sample payload would build without creating anything.

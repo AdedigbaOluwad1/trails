@@ -19,10 +19,13 @@ description: 'Add a connection to a host, store its secret and check that trails
 <Steps>
   <Step title="Open Connections">Choose **Connections** in the sidebar, then **Add connection**.</Step>
   <Step title="Name it">
-    Enter a **Name**: lowercase letters, digits and hyphens, starting with a letter, 2 to 64 characters, for example `core-banking`. Tools refer to this name, and it cannot change later.
+    Enter a **Name**: lowercase letters, digits and hyphens, starting with a letter, 2 to 64 characters, for example `core-banking`. Tools refer to this name. It can be changed later only while no tool uses the connection.
   </Step>
   <Step title="Enter the base URL">
     Enter the **Base URL**, for example `https://api.bank.example/v1`. The dialog needs `https://`.
+  </Step>
+  <Step title="Add a test path (optional)">
+    Enter a **Test path** such as `/health` if the API has a cheap endpoint to check. Leave it empty to test the base URL itself.
   </Step>
   <Step title="List the allowed hosts">
     Enter **Allowed hosts** as a comma separated list of hostnames, for example `api.bank.example`. Calls to any other host are refused, even if a tool path points there.
@@ -70,15 +73,19 @@ A new card with your name and base URL, the authentication label, **Secret** set
   </Step>
 </Steps>
 
-Test sends a GET to the base URL itself. Some APIs answer 404 on their root. If the message says "The host answered with N" and N is 4xx other than 401 or 403, the host is reachable. It is still worth checking a real path with [Try it](/admins/test-and-monitor-tools).
+Test sends a GET to the base URL plus the test path, or to the base URL itself when no test path is set. Some APIs answer 404 on their root, so set a test path for those. If the message says "The host answered with N" and N is 4xx other than 401 or 403, the host is reachable. It is still worth checking a real path with [Try it](/admins/test-and-monitor-tools).
 
 ## Rotate a secret
 
 Select **Rotate secret** (or **Set secret** when none is stored), enter the new value and select **Save secret**. Tools use the new value on their next call.
 
-## Change allowed hosts
+## Edit a connection
 
-Select **Edit** next to **Allowed hosts**, change the list and save. For header authentication the header name can also change. The name and base URL cannot, so to point at a different address create a second connection.
+Select **Edit** on the card to change the name, base URL, test path or allowed hosts. The name can change only while no tool uses the connection, since tools refer to it by name. A new base URL must still use an allowed host. To change the header name for header authentication, create a new connection.
+
+## Delete a connection
+
+Select **Delete** on the card and confirm. The stored secret is removed with it. A connection that tools use cannot be deleted: the page says so, and you point or remove those tools first.
 
 ## If it fails
 
@@ -91,8 +98,6 @@ Select **Edit** next to **Allowed hosts**, change the list and save. For header 
 | A name error under **Name**.                                | Use lowercase letters, digits and hyphens only.                                                                   |
 | Saving returns `secrets_not_configured`.                    | Credential storage is not set up for your workspace. Contact your trails administrator.                           |
 | Secret reads "Not set. Tools on this connection will fail." | Select **Set secret**.                                                                                            |
-
-A connection cannot be deleted from the page. If you created one by mistake, leave it unused.
 
 ## Next
 

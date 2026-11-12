@@ -113,6 +113,20 @@
       "when": 1794380600000,
       "tag": "0015_mfa_recovery",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "6",
+      "when": 1794380700000,
+      "tag": "0016_connection_test_path",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "6",
+      "when": 1794380800000,
+      "tag": "0017_intake_routes",
+      "breakpoints": true
     }
   ]
 }

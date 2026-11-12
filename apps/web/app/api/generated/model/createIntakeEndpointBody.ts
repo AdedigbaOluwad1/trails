@@ -6,6 +6,7 @@
  */
 import type { CreateIntakeEndpointBodyEventFilter } from './createIntakeEndpointBodyEventFilter';
 import type { IntakeMappingEntry } from './intakeMappingEntry';
+import type { IntakeRoute } from './intakeRoute';
 
 export interface CreateIntakeEndpointBody {
   /**
@@ -13,13 +14,21 @@ export interface CreateIntakeEndpointBody {
      * @maxLength 80
      */
   name: string;
-  /** @pattern ^[a-z][a-z0-9-]{1,63}$ */
+  /**
+     * The case type for payloads no route matches.
+     * @pattern ^[a-z][a-z0-9-]{1,63}$
+     */
   case_type: string;
   /**
      * @minItems 1
-     * @maxItems 40
+     * @maxItems 80
      */
   mapping: IntakeMappingEntry[];
+  /**
+     * Checked in order. The first route whose path equals the value picks the case type.
+     * @maxItems 10
+     */
+  routes?: IntakeRoute[];
   /** @maxLength 200 */
   idempotency_path?: string;
   event_filter?: CreateIntakeEndpointBodyEventFilter;

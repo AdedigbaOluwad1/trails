@@ -84,6 +84,29 @@ describe('parsing a cURL command', () => {
       ['customer.full_name', 'name'],
     ]);
   });
+
+  it('walks arrays and keeps fields whose sample value is null', () => {
+    const { fields } = inferFields({
+      transaction_id: 'txn_1',
+      settled_at: null,
+      failure_reason: null,
+      entries: [
+        { entry_id: 'e1', amount: 100, leg: { side: 'debit', posted_at: '2026-01-01' } },
+        { entry_id: 'e2', amount: 200, leg: { side: 'credit', posted_at: '2026-01-02' } },
+      ],
+      tags: ['a', 'b'],
+    });
+    expect(fields.map((f) => [f.path, f.kind])).toEqual([
+      ['transaction_id', 'identifier'],
+      ['settled_at', 'timestamp'],
+      ['failure_reason', 'text'],
+      ['entries[0].entry_id', 'identifier'],
+      ['entries[0].amount', 'money_minor'],
+      ['entries[0].leg.side', 'text'],
+      ['entries[0].leg.posted_at', 'timestamp'],
+      ['tags[0]', 'text'],
+    ]);
+  });
 });
 
 describe('importing a tool from cURL', () => {

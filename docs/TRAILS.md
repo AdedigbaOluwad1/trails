@@ -4,15 +4,14 @@ This document says what trails is and what it does, in full. When a question com
 
 Other documents have narrower jobs:
 
-| Document                              | Job                                                                                  |
-| ------------------------------------- | ------------------------------------------------------------------------------------ |
-| `docs/TRAILS.md` (this one)           | What trails is, what it does, what it never does, and the rules that hold everywhere |
-| `docs/ARCHITECTURE.md`                | How it is built: components, schemas, diagrams, milestones                           |
-| `docs/USE-CASES.md`                   | The six real businesses the design is tested against, with sources and open facts    |
-| `docs/BUSINESS-MODEL.md`              | Who pays, pricing, unit economics, regulatory pressure, risks                        |
-| `docs/TASKS.md` and `docs/tasks/*.md` | Who builds what, in what order                                                       |
-| `docs/DECISIONS.md`                   | Every deliberate deviation or choice, with a reason                                  |
-| `CONTRIBUTING.md`                     | Branches, commits, pull requests, formatting                                         |
+| Document                    | Job                                                                                  |
+| --------------------------- | ------------------------------------------------------------------------------------ |
+| `docs/TRAILS.md` (this one) | What trails is, what it does, what it never does, and the rules that hold everywhere |
+| `docs/ARCHITECTURE.md`      | How it is built: components, schemas, diagrams, milestones                           |
+| `docs/USE-CASES.md`         | The six real businesses the design is tested against, with sources and open facts    |
+| `docs/BUSINESS-MODEL.md`    | Who pays, pricing, unit economics, regulatory pressure, risks                        |
+| `docs/DECISIONS.md`         | Every deliberate deviation or choice, with a reason                                  |
+| `CONTRIBUTING.md`           | Branches, commits, pull requests, formatting                                         |
 
 ## How to use this document
 
@@ -738,7 +737,7 @@ Resolve these on purpose and record the answer in `docs/DECISIONS.md`.
 4. **Approving admins.** Whether any workspace should let admins approve actions by default.
 5. **Whether to sell to banks at all in year one.**
 6. **On-premise as a product tier or a services project.**
-7. **Final product name and branding if Access is not the first customer.**
+7. **Whether the product name and branding stay as they are once the first customer is known.**
 8. **Which regulatory figures survive a primary-source check.**
 
 ### Platform checks still to confirm (task C01)

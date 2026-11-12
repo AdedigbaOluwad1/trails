@@ -88,6 +88,23 @@ async function create(overrides: Record<string, unknown> = {}, as = '100001') {
   return { res, body: await json(res) };
 }
 
+async function addTool(connection: string) {
+  const res = await call('POST', '/tools', {
+    definition: {
+      name: 'verify_transfer',
+      description: 'Looks up a transfer by its reference.',
+      connection,
+      request: { method: 'GET', path: '/transaction/verify/{reference}' },
+      inputs: { reference: { type: 'string', pattern: '[A-Za-z0-9_-]+' } },
+      response: {
+        example: { data: { status: 'success' } },
+        fields: [{ path: 'data.status', meaning: 'Outcome of the transfer' }],
+      },
+    },
+  });
+  expect(res.status).toBe(201);
+}
+
 describe('POST /connections', () => {
   it('creates a connection and never returns the secret', async () => {
     const { res, body } = await create();
@@ -215,6 +232,77 @@ describe('PATCH /connections/{id}', () => {
       allowed_hosts: ['x.example.com'],
     });
     expect(res.status).toBe(404);
+  });
+});
+
+describe('editing and deleting a connection', () => {
+  it('renames an unused connection and refuses a name that is taken', async () => {
+    const { body } = await create();
+    await create({ name: 'other-api' });
+    const taken = await call('PATCH', `/connections/${body.id}`, { name: 'other-api' });
+    expect(taken.status).toBe(409);
+    const ok = await call('PATCH', `/connections/${body.id}`, { name: 'paystack-live' });
+    expect(ok.status).toBe(200);
+    expect((await json(ok)).name).toBe('paystack-live');
+  });
+
+  it('refuses to rename or delete a connection that tools refer to', async () => {
+    const { body } = await create();
+    await addTool('paystack');
+    const rename = await call('PATCH', `/connections/${body.id}`, { name: 'paystack-live' });
+    expect(rename.status).toBe(409);
+    expect((await json(rename)).error.code).toBe('in_use');
+    const del = await call('DELETE', `/connections/${body.id}`);
+    expect(del.status).toBe(409);
+  });
+
+  it('deletes an unused connection and hides it from the list', async () => {
+    const { body } = await create();
+    const del = await call('DELETE', `/connections/${body.id}`);
+    expect(del.status).toBe(204);
+    const list = await json(await call('GET', '/connections'));
+    expect(list.items).toHaveLength(0);
+    expect((await call('DELETE', `/connections/${body.id}`)).status).toBe(404);
+  });
+
+  it('does not delete another workspace connection', async () => {
+    const { body } = await create({}, '200001');
+    expect((await call('DELETE', `/connections/${body.id}`)).status).toBe(404);
+  });
+
+  it('changes the base URL only to a host on the allow-list', async () => {
+    const { body } = await create();
+    const ok = await call('PATCH', `/connections/${body.id}`, {
+      base_url: 'https://api.paystack.co/v2',
+    });
+    expect(ok.status).toBe(200);
+    expect((await json(ok)).base_url).toBe('https://api.paystack.co/v2');
+    const bad = await call('PATCH', `/connections/${body.id}`, {
+      base_url: 'https://evil.example.com',
+    });
+    expect(bad.status).toBe(400);
+  });
+
+  it('is limited to admins', async () => {
+    const { body } = await create();
+    expect((await call('DELETE', `/connections/${body.id}`, undefined, '100002')).status).toBe(403);
+  });
+});
+
+describe('connection test path', () => {
+  it('tests the configured path instead of the root and can clear it', async () => {
+    const { body } = await create({ base_url: 'https://api.paystack.co/v1', test_path: '/health' });
+    expect(body.test_path).toBe('/health');
+    await call('POST', `/connections/${body.id}/test`);
+    const [url] = fetchFn.mock.calls[0] as [URL];
+    expect(String(url)).toBe('https://api.paystack.co/v1/health');
+    const cleared = await call('PATCH', `/connections/${body.id}`, { test_path: null });
+    expect((await json(cleared)).test_path).toBeNull();
+  });
+
+  it('rejects a test path that is not a path', async () => {
+    expect((await create({ test_path: 'https://evil.example.com' })).res.status).toBe(400);
+    expect((await create({ test_path: '//evil.example.com' })).res.status).toBe(400);
   });
 });
 

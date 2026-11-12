@@ -15,6 +15,7 @@ import {
   getOneConnection,
   listAllConnections,
   patchConnection,
+  removeConnection,
   replaceSecret,
   testConnection,
   type ConnectionServiceDeps,
@@ -91,7 +92,7 @@ const updateRoute = createRoute({
   path: '/connections/{id}',
   operationId: 'updateConnection',
   tags: ['Connections'],
-  summary: 'Change the allow-list or the auth header name',
+  summary: 'Change the name, base URL, test path, allow-list or auth header name',
   middleware: guard,
   request: { params: connectionId, body: body(updateConnectionBodySchema) },
   responses: {
@@ -100,6 +101,23 @@ const updateRoute = createRoute({
     401: COMMON_ERRORS[401],
     403: forbidden,
     404: notFound,
+  },
+});
+
+const deleteRoute = createRoute({
+  method: 'delete',
+  path: '/connections/{id}',
+  operationId: 'deleteConnection',
+  tags: ['Connections'],
+  summary: 'Delete a connection that no tool refers to',
+  middleware: guard,
+  request: { params: connectionId },
+  responses: {
+    204: { description: 'Deleted' },
+    401: COMMON_ERRORS[401],
+    403: forbidden,
+    404: notFound,
+    409: errorResponse('Tools still refer to this connection'),
   },
 });
 
@@ -158,6 +176,10 @@ export const connections = createRouter()
   .openapi(updateRoute, async (c) =>
     c.json(await patchConnection(deps(c), c.req.valid('param').id, c.req.valid('json')), 200),
   )
+  .openapi(deleteRoute, async (c) => {
+    await removeConnection(deps(c), c.req.valid('param').id);
+    return c.body(null, 204);
+  })
   .openapi(secretRoute, async (c) => {
     await replaceSecret(deps(c), c.req.valid('param').id, c.req.valid('json').secret);
     return c.body(null, 204);

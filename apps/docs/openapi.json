@@ -929,24 +929,6 @@
           }
         ]
       },
-      "CreateDispute": {
-        "type": "object",
-        "properties": {
-          "transaction_id": {
-            "type": "string",
-            "minLength": 1
-          },
-          "reason_code": {
-            "type": "string",
-            "enum": ["unauthorised", "duplicate", "failed_transfer", "not_delivered", "other"]
-          },
-          "customer_notes": {
-            "type": "string",
-            "maxLength": 2000
-          }
-        },
-        "required": ["transaction_id", "reason_code"]
-      },
       "ChainVerification": {
         "type": "object",
         "properties": {
@@ -961,58 +943,6 @@
           }
         },
         "required": ["valid", "checked"]
-      },
-      "ApproveBody": {
-        "type": "object",
-        "properties": {
-          "message": {
-            "type": "string",
-            "minLength": 20,
-            "maxLength": 800
-          }
-        }
-      },
-      "OverrideBody": {
-        "type": "object",
-        "properties": {
-          "action": {
-            "type": "string",
-            "enum": ["reverse_debit", "refund_duplicate", "none"]
-          },
-          "reason": {
-            "type": "string",
-            "minLength": 10,
-            "maxLength": 500
-          },
-          "message": {
-            "type": "string",
-            "minLength": 20,
-            "maxLength": 800
-          }
-        },
-        "required": ["action", "reason"]
-      },
-      "EscalateBody": {
-        "type": "object",
-        "properties": {
-          "reason": {
-            "type": "string",
-            "minLength": 10,
-            "maxLength": 500
-          }
-        },
-        "required": ["reason"]
-      },
-      "MessageBody": {
-        "type": "object",
-        "properties": {
-          "message": {
-            "type": "string",
-            "minLength": 20,
-            "maxLength": 800
-          }
-        },
-        "required": ["message"]
       },
       "InvestigationAuditPage": {
         "type": "object",
@@ -1982,6 +1912,9 @@
           "auth_header_name": {
             "type": ["string", "null"]
           },
+          "test_path": {
+            "type": ["string", "null"]
+          },
           "has_secret": {
             "type": "boolean"
           },
@@ -2012,6 +1945,7 @@
           "allowed_hosts",
           "auth_type",
           "auth_header_name",
+          "test_path",
           "has_secret",
           "secret_updated_at",
           "tools_using",
@@ -2052,6 +1986,11 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 4096
+          },
+          "test_path": {
+            "type": "string",
+            "maxLength": 300,
+            "pattern": "^\\/(?!\\/)[^\\s?#]{0,198}(?:\\?[^\\s#]{0,100})?$"
           }
         },
         "required": ["name", "base_url", "allowed_hosts", "auth_type"]
@@ -2059,6 +1998,19 @@
       "UpdateConnectionBody": {
         "type": "object",
         "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{1,63}$"
+          },
+          "base_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "test_path": {
+            "type": ["string", "null"],
+            "maxLength": 300,
+            "pattern": "^\\/(?!\\/)[^\\s?#]{0,198}(?:\\?[^\\s#]{0,100})?$"
+          },
           "allowed_hosts": {
             "type": "array",
             "items": {
@@ -3693,9 +3645,35 @@
           },
           "imported": {
             "type": "boolean"
+          },
+          "probe_fields": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]{1,63}$"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": ["string", "integer", "number", "boolean"]
+                }
+              },
+              "required": ["name", "type"]
+            },
+            "description": "The check values every tool in the pack needs before it can be checked on a schedule."
           }
         },
-        "required": ["key", "name", "description", "tool_count", "connection_key", "imported"]
+        "required": [
+          "key",
+          "name",
+          "description",
+          "tool_count",
+          "connection_key",
+          "imported",
+          "probe_fields"
+        ]
       },
       "ImportPackResult": {
         "type": "object",
@@ -6146,7 +6124,14 @@
               "$ref": "#/components/schemas/IntakeMappingEntry"
             },
             "minItems": 1,
-            "maxItems": 40
+            "maxItems": 80
+          },
+          "routes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IntakeRoute"
+            },
+            "maxItems": 10
           },
           "idempotency_path": {
             "type": ["string", "null"]
@@ -6177,6 +6162,7 @@
           "name",
           "case_type",
           "mapping",
+          "routes",
           "idempotency_path",
           "event_filter",
           "url",
@@ -6207,9 +6193,58 @@
                 "type": "boolean"
               }
             ]
+          },
+          "transform": {
+            "type": "string",
+            "enum": ["trim", "lowercase", "uppercase", "number"],
+            "description": "Applied to the value read from the path: trim, lowercase, uppercase, or number (digits with commas or spaces become a number)."
+          },
+          "join": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_]+(?:\\.[A-Za-z0-9_]+|\\[\\d+\\])*$",
+                "example": "data.customer.email"
+              },
+              "separator": {
+                "type": "string",
+                "maxLength": 10
+              }
+            },
+            "required": ["path"],
+            "description": "A second path whose value is appended after the separator."
           }
         },
         "required": ["target", "path"]
+      },
+      "IntakeRoute": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_]+(?:\\.[A-Za-z0-9_]+|\\[\\d+\\])*$",
+            "example": "data.customer.email"
+          },
+          "equals": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "case_type": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{1,63}$"
+          },
+          "mapping": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IntakeMappingEntry"
+            },
+            "minItems": 1,
+            "maxItems": 80,
+            "description": "Used instead of the endpoint's mapping for payloads that take this route."
+          }
+        },
+        "required": ["path", "equals", "case_type"]
       },
       "CreatedIntakeEndpoint": {
         "type": "object",
@@ -6233,7 +6268,8 @@
           },
           "case_type": {
             "type": "string",
-            "pattern": "^[a-z][a-z0-9-]{1,63}$"
+            "pattern": "^[a-z][a-z0-9-]{1,63}$",
+            "description": "The case type for payloads no route matches."
           },
           "mapping": {
             "type": "array",
@@ -6241,7 +6277,15 @@
               "$ref": "#/components/schemas/IntakeMappingEntry"
             },
             "minItems": 1,
-            "maxItems": 40
+            "maxItems": 80
+          },
+          "routes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IntakeRoute"
+            },
+            "maxItems": 10,
+            "description": "Checked in order. The first route whose path equals the value picks the case type."
           },
           "idempotency_path": {
             "type": "string",
@@ -6302,7 +6346,7 @@
               "$ref": "#/components/schemas/IntakeMappingEntry"
             },
             "minItems": 1,
-            "maxItems": 40
+            "maxItems": 80
           },
           "payload": {
             "type": "object",
@@ -6906,92 +6950,6 @@
             }
           }
         }
-      },
-      "post": {
-        "tags": ["Disputes"],
-        "summary": "Open a dispute",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateDispute"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "The new dispute, queued for investigation",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DisputeSummary"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Not allowed to act on cases",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Transaction not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "An open dispute already exists for the transaction",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Unexpected error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
       }
     },
     "/api/v1/disputes/{id}": {
@@ -7233,496 +7191,6 @@
           },
           "404": {
             "description": "Dispute not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Unexpected error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/disputes/{id}/approve": {
-      "post": {
-        "tags": ["Actions"],
-        "summary": "Approve the agent recommendation",
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "example": "dsp_01J9Z"
-            },
-            "required": true,
-            "name": "id",
-            "in": "path"
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ApproveBody"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "The dispute after the recommendation was applied",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DisputeDetail"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Not allowed to act on cases",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Dispute not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "The action is not allowed in the current state",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Unexpected error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/disputes/{id}/override": {
-      "post": {
-        "tags": ["Actions"],
-        "summary": "Override the agent recommendation",
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "example": "dsp_01J9Z"
-            },
-            "required": true,
-            "name": "id",
-            "in": "path"
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/OverrideBody"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "The dispute after the override was applied",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DisputeDetail"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Not allowed to act on cases",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Dispute not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "The action is not allowed in the current state",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Unexpected error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/disputes/{id}/escalate": {
-      "post": {
-        "tags": ["Actions"],
-        "summary": "Escalate a dispute",
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "example": "dsp_01J9Z"
-            },
-            "required": true,
-            "name": "id",
-            "in": "path"
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/EscalateBody"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "The escalated dispute",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DisputeDetail"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Not allowed to act on cases",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Dispute not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "The action is not allowed in the current state",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Unexpected error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/disputes/{id}/message": {
-      "patch": {
-        "tags": ["Actions"],
-        "summary": "Edit the draft customer message",
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "example": "dsp_01J9Z"
-            },
-            "required": true,
-            "name": "id",
-            "in": "path"
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/MessageBody"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "The dispute with the edited message",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DisputeDetail"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Not allowed to act on cases",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Dispute not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "The action is not allowed in the current state",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Unexpected error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/disputes/{id}/retry": {
-      "post": {
-        "tags": ["Actions"],
-        "summary": "Retry a failed investigation",
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "example": "dsp_01J9Z"
-            },
-            "required": true,
-            "name": "id",
-            "in": "path"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The dispute, queued again",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DisputeDetail"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Not allowed to act on cases",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Dispute not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "The action is not allowed in the current state",
             "content": {
               "application/json": {
                 "schema": {
@@ -9003,7 +8471,7 @@
       "patch": {
         "operationId": "updateConnection",
         "tags": ["Connections"],
-        "summary": "Change the allow-list or the auth header name",
+        "summary": "Change the name, base URL, test path, allow-list or auth header name",
         "parameters": [
           {
             "schema": {
@@ -9069,6 +8537,68 @@
           },
           "404": {
             "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteConnection",
+        "tags": ["Connections"],
+        "summary": "Delete a connection that no tool refers to",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "example": "con_01J9Z"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only admins manage connections",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Tools still refer to this connection",
             "content": {
               "application/json": {
                 "schema": {
@@ -10341,9 +9871,12 @@
         "parameters": [
           {
             "schema": {
-              "$ref": "#/components/schemas/CaseState"
+              "type": "string",
+              "description": "One state, or several separated by commas",
+              "example": "awaiting_review,escalated"
             },
             "required": false,
+            "description": "One state, or several separated by commas",
             "name": "state",
             "in": "query"
           },

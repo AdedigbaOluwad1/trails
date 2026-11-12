@@ -6,6 +6,7 @@
  */
 import type { IntakeEndpointEventFilter } from './intakeEndpointEventFilter';
 import type { IntakeMappingEntry } from './intakeMappingEntry';
+import type { IntakeRoute } from './intakeRoute';
 
 export interface IntakeEndpoint {
   id: string;
@@ -14,9 +15,11 @@ export interface IntakeEndpoint {
   case_type: string;
   /**
      * @minItems 1
-     * @maxItems 40
+     * @maxItems 80
      */
   mapping: IntakeMappingEntry[];
+  /** @maxItems 10 */
+  routes: IntakeRoute[];
   /** @nullable */
   idempotency_path: string | null;
   /** @nullable */

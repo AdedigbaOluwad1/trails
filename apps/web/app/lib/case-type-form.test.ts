@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CASE_TYPE_DEFINITION } from '~/mocks/seed';
-import { validateDefinition } from './case-type-form';
+import type { ToolDefinition } from '~/api/generated/model';
+import { factsFor, validateDefinition } from './case-type-form';
 
 describe('validateDefinition', () => {
   it('accepts the seeded case type', () => {
@@ -77,5 +78,26 @@ describe('action validation', () => {
     const errors = validateDefinition(def);
     expect(errors['actions.1.key']).toBe('Action keys must be unique.');
     expect(errors['intake.0.pattern']).toBeDefined();
+  });
+});
+
+describe('factsFor', () => {
+  it('offers decision, case and tool facts, only for tools the case type uses', () => {
+    const tool = (name: string, path: string): ToolDefinition => ({
+      name,
+      description: 'A tool.',
+      connection: 'core',
+      request: { method: 'GET', path: '/x' },
+      inputs: {},
+      response: { example: {}, fields: [{ path, meaning: 'A field' }] },
+    });
+    const facts = factsFor(CASE_TYPE_DEFINITION, [
+      tool('get_transaction', 'status'),
+      tool('unused_tool', 'anything'),
+    ]);
+    expect(facts).toContain('decision.confidence');
+    expect(facts).toContain('case.reference');
+    expect(facts).toContain('tool.get_transaction.status');
+    expect(facts).not.toContain('tool.unused_tool.anything');
   });
 });

@@ -236,8 +236,14 @@ describe('PATCH /team/{id}: roles', () => {
     const me = await json(await call('GET', '/me', undefined, '100003'));
     expect(me.role).toBe('viewer');
     expect(
-      (await call('POST', '/disputes', { transaction_id: 'x', reason_code: 'other' }, '100003'))
-        .status,
+      (
+        await call(
+          'POST',
+          '/cases/cas_x/override',
+          { outcome: 'approve', reason: 'x'.repeat(12) },
+          '100003',
+        )
+      ).status,
     ).toBe(403);
   });
 

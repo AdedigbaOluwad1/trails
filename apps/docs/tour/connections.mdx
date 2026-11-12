@@ -24,21 +24,24 @@ Open **Connections** in the sidebar. Each connection is a card.
   />
 </Frame>
 
-| Part                                | What it shows                                                                           |
-| ----------------------------------- | --------------------------------------------------------------------------------------- |
-| **Name and base URL**               | The name tools use, and the address calls start from.                                   |
-| **Test**                            | Calls the base URL once and reports the result.                                         |
-| **Rotate secret** or **Set secret** | Appears only when authentication is not `None`.                                         |
-| **Authentication**                  | `No authentication`, `Bearer token`, `API key in a header (name)` or `Basic`.           |
-| **Secret**                          | `Set`, with when it was last updated, or "Not set. Tools on this connection will fail." |
-| **Allowed hosts**                   | The hostnames calls may reach. **Edit** changes the list in place.                      |
-| **Used by**                         | How many tools use the connection.                                                      |
+| Part                                | What it shows                                                                               |
+| ----------------------------------- | ------------------------------------------------------------------------------------------- |
+| **Name and base URL**               | The name tools use, and the address calls start from.                                       |
+| **Test**                            | Calls the base URL plus the test path once and reports the result.                          |
+| **Edit**                            | Changes the name, base URL, test path and allowed hosts. Rename only while no tool uses it. |
+| **Delete**                          | Removes the connection and its secret. Refused while a tool uses it.                        |
+| **Rotate secret** or **Set secret** | Appears only when authentication is not `None`.                                             |
+| **Authentication**                  | `No authentication`, `Bearer token`, `API key in a header (name)` or `Basic`.               |
+| **Secret**                          | `Set`, with when it was last updated, or "Not set. Tools on this connection will fail."     |
+| **Allowed hosts**                   | The hostnames calls may reach.                                                              |
+| **Test path**                       | What Test calls, or the base URL when empty.                                                |
+| **Used by**                         | How many tools use the connection.                                                          |
 
 A secret is write-only. Nothing in the page, the API or the logs can show it again.
 
 ### Test result
 
-Select **Test**. trails sends one GET to the base URL with the stored credential. It does not follow redirects and gives up after 5 seconds.
+Select **Test**. trails sends one GET to the base URL plus the test path with the stored credential. It does not follow redirects and gives up after 5 seconds.
 
 <Frame>
   <img
