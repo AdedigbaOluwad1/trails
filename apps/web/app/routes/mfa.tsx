@@ -5,6 +5,7 @@ import { getSession, setupMfa, verifyMfa } from '~/api/generated/session/session
 import { ApiError } from '~/api/errors';
 import { keys } from '~/api/hooks';
 import { BrandTile } from '~/components/brand-mark';
+import { QrCode } from '~/components/mfa/qr-code';
 import { RecoveryCodes } from '~/components/mfa/recovery-codes';
 import { Banner } from '~/components/ui/banner';
 import { Button } from '~/components/ui/button';
@@ -119,12 +120,19 @@ export default function Mfa() {
           </div>
           {error ? <Banner variant="danger">{error}</Banner> : null}
           {!enrolled && setup && !issued ? (
-            <div className="flex flex-col gap-2 rounded-md border border-border bg-surface p-4">
-              <p className="text-small text-text-2">
-                In your authenticator app, add an account by entering this key, then type the code
-                it shows.
+            <div className="flex flex-col items-center gap-4 rounded-md border border-border bg-surface p-4">
+              <p className="self-start text-small text-text-2">
+                Scan this code with your authenticator app, then type the 6-digit code it shows.
               </p>
-              <CopyableId id={setup.secret} plain className="text-body text-text break-all" />
+              <QrCode
+                value={setup.otpauth_url}
+                label="QR code for your authenticator app"
+                className="max-w-56 border border-border"
+              />
+              <div className="flex w-full flex-col gap-1 border-t border-border pt-3">
+                <p className="text-small text-text-2">Cannot scan it? Enter this key instead.</p>
+                <CopyableId id={setup.secret} plain className="text-body text-text break-all" />
+              </div>
             </div>
           ) : null}
           {issued ? (
