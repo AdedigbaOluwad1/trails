@@ -27,6 +27,8 @@
   --button: #ff8b23;
   --button-hover: #e8710f;
   --button-text: #ffffff;
+  --qr-bg: #ffffff;
+  --qr-fg: #000000;
   --brand: #004185;
   --focus: #004185;
   --signal: #f57e20;
@@ -71,6 +73,8 @@
   --button: #f57e20;
   --button-hover: #ff8b23;
   --button-text: #001933;
+  --qr-bg: #ffffff;
+  --qr-fg: #000000;
   --brand: #a4c9f5;
   --focus: #a4c9f5;
   --signal: #f57e20;
@@ -117,6 +121,8 @@
   --color-button: var(--button);
   --color-button-hover: var(--button-hover);
   --color-button-text: var(--button-text);
+  --color-qr-bg: var(--qr-bg);
+  --color-qr-fg: var(--qr-fg);
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
   --color-warning: var(--warning);

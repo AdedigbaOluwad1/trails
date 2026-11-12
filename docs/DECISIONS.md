@@ -1007,3 +1007,9 @@ Pure functions in `apps/api/src/ledger`. No new dependency: SHA-256 and Ed25519 
 - A workspace admin with `team.manage` can reset another member's second factor (`POST /team/{id}/mfa-reset`, reason required, never their own). A platform operator can reset a tenant admin's (`POST /platform/tenants/{id}/admin-mfa-reset`). A reset deletes the factor and records `mfa_reset` with the reason.
 - A reset sets `staff.mfa_reset_at`, which is added to the session fingerprint, so every session the person holds ends as `session_ended` and they must enrol again on the next sign-in.
 - An operator resetting their own second factor stays a host-level step (delete their `mfa_factors` row), so no one inside the product can lift the platform plane's second factor.
+
+## D-116 QR code for authenticator setup
+
+- The second-factor setup page shows a QR code of the `otpauth_url` the API already returns, with the manual key kept underneath for people who cannot scan.
+- New dependency `qrcode-generator` (MIT, no dependencies, ships its own types) in `apps/web`, used only to compute modules; the code is drawn as an SVG path so no canvas or image is created and nothing leaves the browser.
+- The QR uses fixed `--qr-bg` and `--qr-fg` tokens in both themes, because scanners need dark modules on a light background even in dark mode.
