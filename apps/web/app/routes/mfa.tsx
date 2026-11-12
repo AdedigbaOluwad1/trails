@@ -4,7 +4,7 @@ import { APP_NAME } from '@trails/shared';
 import { getSession, setupMfa, verifyMfa } from '~/api/generated/session/session';
 import { ApiError } from '~/api/errors';
 import { keys } from '~/api/hooks';
-import { BrandTile } from '~/components/brand-mark';
+import { TrailLogo } from '~/components/brand-logo';
 import { QrCode } from '~/components/mfa/qr-code';
 import { RecoveryCodes } from '~/components/mfa/recovery-codes';
 import { Banner } from '~/components/ui/banner';
@@ -98,8 +98,7 @@ export default function Mfa() {
     <main className="flex min-h-app flex-col justify-center bg-bg px-6 py-12 text-text sm:px-12">
       <div className="mx-auto flex w-full max-w-sm flex-col gap-8">
         <div className="flex items-center gap-3">
-          <BrandTile size={32} />
-          <span className="text-h2">{APP_NAME}</span>
+          <TrailLogo className="h-8" />
         </div>
         <div className="flex flex-col gap-6">
           <div className="flex flex-col gap-1">

@@ -1,5 +1,6 @@
 import { APP_NAME } from '@trails/shared';
-import { BrandTile } from '~/components/brand-mark';
+import { TrailLogo } from '~/components/brand-logo';
+import { BrandMark } from '~/components/brand-mark';
 import { useWindowWidth } from '~/lib/use-window-width';
 
 export const MIN_WIDTH = 1024;
@@ -9,10 +10,10 @@ export function ScreenTooSmall() {
   return (
     <div
       role="alert"
-      className="screen-too-small fixed inset-0 z-100 hidden flex-col items-center justify-center gap-6 bg-bg p-8 text-center text-text"
+      className="screen-too-small fixed inset-0 z-100 hidden flex-col overflow-hidden items-center justify-center gap-6 bg-bg p-8 text-center text-text"
     >
-      <BrandTile size={56} />
-      <div className="flex max-w-sm flex-col gap-2">
+      <TrailLogo className="relative z-10 h-10" />
+      <div className="relative z-10 flex max-w-sm flex-col gap-2">
         <h1 className="text-h1">Use a larger screen</h1>
         <p className="text-body text-text-2">
           {APP_NAME} needs a screen at least {MIN_WIDTH} pixels wide to show cases, evidence and the
@@ -22,6 +23,10 @@ export function ScreenTooSmall() {
           <p className="tabular text-small text-text-3">This window is {width} pixels wide.</p>
         ) : null}
       </div>
+      <BrandMark
+        size={520}
+        className="pointer-events-none absolute -right-32 -bottom-40 text-accent-soft"
+      />
     </div>
   );
 }
