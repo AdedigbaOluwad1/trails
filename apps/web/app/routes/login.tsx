@@ -99,6 +99,14 @@ export default function Login() {
   const [adminEmail, setAdminEmail] = useState('');
   const [adminPassword, setAdminPassword] = useState('');
 
+  const toggleLabel: string =
+    view === 'password' ? 'Back to staff sign in' : 'Have a password? Sign in with your email';
+
+  const toggleView = () => {
+    setError(null);
+    setView(view === 'password' ? 'staff' : 'password');
+  };
+
   const submitAdmin = async () => {
     if (!adminEmail.trim() || !adminPassword) {
       setError('Enter your email and password.');
@@ -253,15 +261,20 @@ export default function Login() {
                     />
                   )}
                 </Field>
-                <Button
-                  type="submit"
-                  variant="primary"
-                  loading={busy}
-                  loadingLabel="Signing in…"
-                  className="h-11"
-                >
-                  Sign in
-                </Button>
+                <div className="flex flex-col gap-3">
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    loading={busy}
+                    loadingLabel="Signing in…"
+                    className="h-11"
+                  >
+                    Sign in
+                  </Button>
+                  <Button type="button" variant="secondary" className="h-11" onClick={toggleView}>
+                    {toggleLabel}
+                  </Button>
+                </div>
               </form>
             ) : import.meta.env.DEV ? (
               <form
@@ -288,36 +301,37 @@ export default function Login() {
                     />
                   )}
                 </Field>
-                <Button
-                  type="submit"
-                  variant="primary"
-                  loading={busy}
-                  loadingLabel="Checking…"
-                  className="h-11"
-                >
-                  Continue
-                </Button>
+                <div className="flex flex-col gap-3">
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    loading={busy}
+                    loadingLabel="Checking…"
+                    className="h-11"
+                  >
+                    Continue
+                  </Button>
+                  <Button type="button" variant="secondary" className="h-11" onClick={toggleView}>
+                    {toggleLabel}
+                  </Button>
+                </div>
               </form>
             ) : (
-              <Button variant="primary" className="h-11" onClick={() => navigate(paths.dashboard)}>
-                <AppIcon name="common.shield_check" size={20} />
-                Continue
-              </Button>
+              <div className="flex flex-col gap-3">
+                <Button
+                  variant="primary"
+                  className="h-11"
+                  onClick={() => navigate(paths.dashboard)}
+                >
+                  <AppIcon name="common.shield_check" size={20} />
+                  Continue
+                </Button>
+                <Button type="button" variant="secondary" className="h-11" onClick={toggleView}>
+                  {toggleLabel}
+                </Button>
+              </div>
             )}
           </div>
-
-          <Button
-            variant="ghost"
-            className="self-start"
-            onClick={() => {
-              setError(null);
-              setView(view === 'password' ? 'staff' : 'password');
-            }}
-          >
-            {view === 'password'
-              ? 'Back to staff sign in'
-              : 'Have a password? Sign in with your email'}
-          </Button>
 
           <p className="text-caption text-text-3">
             Need access? Ask your administrator. Activity is logged.
