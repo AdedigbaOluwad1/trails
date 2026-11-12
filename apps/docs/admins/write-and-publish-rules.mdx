@@ -83,9 +83,9 @@ A rule that resolves small, confident cases: **All of these** `decision.confiden
   <Step title="Read the result">
     "No recent case would change" means publishing is safe for the cases that were replayed.
     Otherwise it says "N of M recent cases would be decided differently" and lists each with its
-    **Now** and **After** result. A line under it says how many decided cases were replayed, how
-    many could not be, and, once there are more than the limit, that only the most recent ones are
-    checked.
+    **Now** and **After** result. A line under it says how many investigated cases were replayed,
+    how many could not be, and, once there are more than the limit, that only the most recent ones
+    are checked.
     <Frame>
       <img
         className="block dark:hidden"
@@ -106,7 +106,7 @@ A rule that resolves small, confident cases: **All of these** `decision.confiden
 
 If the replay fails, publishing is still possible, but you have no preview. Check the message, then decide.
 
-Replay uses cases that already have a decision. If none has finished yet, the dialog says "No case of this type has finished an investigation yet, so there is no past decision to replay." If cases were found but their records are missing, it says so instead of claiming nothing would change.
+Replay uses every case of this type whose investigation has finished, whether or not a person has decided it yet. If none has finished, the dialog says "No case of this type has finished an investigation yet, so there is no past decision to replay." If cases were found but their records are missing, it says so instead of claiming nothing would change.
 
 ## Versions
 

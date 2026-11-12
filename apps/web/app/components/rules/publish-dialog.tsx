@@ -202,7 +202,7 @@ export function explainEmpty(result: SimulationResult) {
 }
 
 export function coverage(result: SimulationResult) {
-  const parts = [`Replayed ${plural(result.compared, 'decided case', 'decided cases')}`];
+  const parts = [`Replayed ${plural(result.compared, 'investigated case', 'investigated cases')}`];
   if (result.skipped > 0) {
     parts.push(`${plural(result.skipped, 'other case', 'other cases')} could not be replayed`);
   }
