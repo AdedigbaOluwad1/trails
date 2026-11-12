@@ -1021,3 +1021,9 @@ Pure functions in `apps/api/src/ledger`. No new dependency: SHA-256 and Ed25519 
 - `POST /disputes`, `POST /disputes/{id}/approve|override|escalate|retry` and `PATCH /disputes/{id}/message` are gone. They sat behind the old `cases.act` table, which let admins decide cases, and they skipped the kill switch. The web app never called them; it uses `/cases` and `/actions`.
 - The legacy read routes (`GET /disputes…`) stay for stored dispute records and now need `cases.view_content`, so staff who may only see status get 403 as they do on `/cases/{id}`.
 - Pack import no longer creates a connection on its own. The pack dialog must name an existing connection; the service keeps a `provisionDemoConnection` switch for tests and the dispute flow only.
+
+## D-118 Intake routing and mapping transforms
+
+- An intake endpoint keeps one default `case_type` and may carry up to ten `routes` (`path`, `equals`, `case_type`, optional `mapping`). The first route whose payload value equals the given string picks the case type; the dialog creates routes that reuse the endpoint's mapping, and the API allows a mapping per route. Routes are stored as JSON in `intake_endpoints.routes_json` (migration 0017).
+- A mapping entry may name a `transform` (`trim`, `lowercase`, `uppercase`, `number`) and a `join` (a second path plus a separator). Transforms run on the value read from the payload before the default and the intake validation, so the preview shows their effect. Anything richer, such as expressions, stays out so the mapping cannot run code.
+- The mapping limit went from 40 to 80 entries.

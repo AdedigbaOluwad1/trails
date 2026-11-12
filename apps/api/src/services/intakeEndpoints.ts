@@ -70,12 +70,20 @@ function parseJson<T>(json: string | null, fallback: T): T {
   }
 }
 
+export interface IntakeRoute {
+  path: string;
+  equals: string;
+  case_type: string;
+  mapping?: MappingEntry[];
+}
+
 export function toEndpoint(row: IntakeEndpointRow) {
   return {
     id: row.id,
     name: row.name,
     case_type: row.caseTypeKey,
     mapping: parseJson<MappingEntry[]>(row.mappingJson, []),
+    routes: parseJson<IntakeRoute[]>(row.routesJson, []),
     idempotency_path: row.idempotencyPath,
     event_filter: parseJson<{ path: string; equals: string } | null>(row.eventFilterJson, null),
     url: `/api/v1/intake/${row.id}`,
@@ -91,6 +99,7 @@ export interface CreateEndpointInput {
   name: string;
   caseType: string;
   mapping: MappingEntry[];
+  routes?: IntakeRoute[];
   idempotencyPath?: string;
   eventFilter?: { path: string; equals: string };
 }
@@ -98,6 +107,10 @@ export interface CreateEndpointInput {
 export async function createIntakeEndpoint(deps: IntakeDeps, input: CreateEndpointInput) {
   const definition = await loadDefinition(deps, input.caseType);
   checkMappingTargets(definition, input.mapping);
+  for (const route of input.routes ?? []) {
+    const routed = await loadDefinition(deps, route.case_type);
+    checkMappingTargets(routed, route.mapping ?? input.mapping);
+  }
   if (await getIntakeEndpointByName(deps.db, deps.scope, input.name)) {
     throw new HttpError(409, 'duplicate', 'An endpoint with that name already exists.', {
       field: 'name',
@@ -119,6 +132,7 @@ export async function createIntakeEndpoint(deps: IntakeDeps, input: CreateEndpoi
     name: input.name,
     caseTypeKey: input.caseType,
     mappingJson: JSON.stringify(input.mapping),
+    routesJson: input.routes?.length ? JSON.stringify(input.routes) : null,
     idempotencyPath: input.idempotencyPath ?? null,
     eventFilterJson: input.eventFilter ? JSON.stringify(input.eventFilter) : null,
     secretCiphertext: sealed.ciphertext,
@@ -225,10 +239,14 @@ export async function receiveWebhook(
     return { ignored: true as const };
   }
 
-  const definition = await loadDefinition({ db: deps.db, scope }, endpoint.caseTypeKey);
+  const route = parseJson<IntakeRoute[]>(endpoint.routesJson, []).find(
+    (candidate) => String(readPath(payload, candidate.path)) === candidate.equals,
+  );
+  const caseTypeKey = route?.case_type ?? endpoint.caseTypeKey;
+  const definition = await loadDefinition({ db: deps.db, scope }, caseTypeKey);
   const mapped = mapPayload(
     definition,
-    parseJson<MappingEntry[]>(endpoint.mappingJson, []),
+    route?.mapping ?? parseJson<MappingEntry[]>(endpoint.mappingJson, []),
     payload,
   );
   if (mapped.errors.length > 0) {
@@ -249,7 +267,7 @@ export async function receiveWebhook(
       onCreated: deps.onCreated && ((id) => deps.onCreated!(scope, id)),
     },
     {
-      caseType: endpoint.caseTypeKey,
+      caseType: caseTypeKey,
       intake: mapped.intake,
       idempotencyKey,
     },

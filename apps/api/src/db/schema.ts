@@ -358,6 +358,7 @@ export const intakeEndpoints = sqliteTable(
     name: text('name').notNull(),
     caseTypeKey: text('case_type_key').notNull(),
     mappingJson: text('mapping_json').notNull(),
+    routesJson: text('routes_json'),
     idempotencyPath: text('idempotency_path'),
     eventFilterJson: text('event_filter_json'),
     secretCiphertext: text('secret_ciphertext').notNull(),

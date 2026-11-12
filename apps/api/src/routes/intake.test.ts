@@ -313,6 +313,108 @@ describe('provider webhook', () => {
     expect(sqlite.prepare('select count(*) as n from cases').get()).toEqual({ n: 0 });
   });
 
+  it('applies transforms and joins before validation', async () => {
+    const res = await call('POST', '/intake-endpoints/preview', {
+      as: '830001',
+      body: {
+        case_type: 'card-refund',
+        mapping: [
+          { target: 'reference', path: 'data.reference', transform: 'lowercase' },
+          { target: 'amount_minor', path: 'data.amount', transform: 'number' },
+          { target: 'channel', path: 'data.channel', transform: 'trim' },
+          { target: 'note', path: 'data.message', join: { path: 'data.extra', separator: ' / ' } },
+        ],
+        payload: {
+          data: {
+            reference: 'REF_77',
+            amount: '250,000',
+            channel: ' card ',
+            message: 'A',
+            extra: 'B',
+          },
+        },
+      },
+    });
+    expect(res.status).toBe(200);
+    expect(await json(res)).toEqual({
+      intake: { reference: 'ref_77', amount_minor: 250000, channel: 'card', note: 'A / B' },
+      errors: [],
+    });
+    const bad = await call('POST', '/intake-endpoints/preview', {
+      as: '830001',
+      body: {
+        case_type: 'card-refund',
+        mapping: [{ target: 'reference', path: 'data.reference', transform: 'shout' }],
+        payload: {},
+      },
+    });
+    expect(bad.status).toBe(400);
+  });
+
+  it('routes payloads on one URL to different case types', async () => {
+    const second = await call('POST', '/case-types', {
+      as: '830001',
+      body: {
+        definition: {
+          key: 'card-chargeback',
+          name: 'Card chargeback',
+          instructions: 'Check the payment status and answer the chargeback.',
+          sla_hours: 24,
+          intake: {
+            fields: [
+              { key: 'reference', label: 'Reference', type: 'string', pattern: '[a-z_0-9]+' },
+              { key: 'amount_minor', label: 'Amount', type: 'money_minor' },
+            ],
+            amount_field: 'amount_minor',
+            reference_field: 'reference',
+          },
+          tools: [{ name: 'check_payment' }],
+          outcomes: [
+            { key: 'accept', label: 'Accept', auto_eligible: false },
+            { key: 'send_to_agent', label: 'Agent review', auto_eligible: false },
+          ],
+        },
+      },
+    });
+    expect(second.status).toBe(201);
+    const { res, body } = await endpoint({
+      name: 'Routed',
+      routes: [
+        {
+          path: 'data.kind',
+          equals: 'chargeback',
+          case_type: 'card-chargeback',
+          mapping: [
+            { target: 'reference', path: 'data.reference' },
+            { target: 'amount_minor', path: 'data.amount' },
+          ],
+        },
+      ],
+    });
+    expect(res.status).toBe(201);
+    expect(body.endpoint.routes).toHaveLength(1);
+
+    const refund = await deliver(body.endpoint.id, body.signing_secret, provider());
+    const chargeback = await deliver(body.endpoint.id, body.signing_secret, {
+      ...provider({ kind: 'chargeback', reference: 'ref_78' }),
+      id: 'evt_1002',
+    });
+    expect(refund.status).toBe(201);
+    expect(chargeback.status).toBe(201);
+    const types = sqlite
+      .prepare(
+        'select ct.key as key from cases c join case_types ct on ct.id = c.case_type_id order by ct.key',
+      )
+      .all() as { key: string }[];
+    expect(types.map((row) => row.key)).toEqual(['card-chargeback', 'card-refund']);
+
+    const unknown = await endpoint({
+      name: 'Broken routes',
+      routes: [{ path: 'data.kind', equals: 'x', case_type: 'nope' }],
+    });
+    expect(unknown.res.status).toBe(404);
+  });
+
   it('needs no staff sign-in but does not accept a staff session in place of a signature', async () => {
     const { body } = await endpoint();
     const raw = JSON.stringify(provider());

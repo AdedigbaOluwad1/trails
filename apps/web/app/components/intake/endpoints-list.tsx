@@ -98,6 +98,19 @@ export function EndpointsList() {
                     <span className="font-mono">{endpoint.event_filter.equals}</span>
                   </>
                 ) : null}
+                {endpoint.routes.length > 0 ? (
+                  <>
+                    , routed to{' '}
+                    {endpoint.routes.map((route, index) => (
+                      <span key={index}>
+                        {index > 0 ? ', ' : ''}
+                        <span className="font-mono">{route.case_type}</span> when{' '}
+                        <span className="font-mono">{route.path}</span> is{' '}
+                        <span className="font-mono">{route.equals}</span>
+                      </span>
+                    ))}
+                  </>
+                ) : null}
                 .
               </p>
             </li>

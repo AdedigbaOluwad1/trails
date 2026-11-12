@@ -44,11 +44,12 @@ The URL looks like `https://<your host>/api/v1/intake/ine_...`. The provider sig
 | Field                              | What it does                                                                                                           |
 | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | **Name**                           | A label for you, such as "Paystack chargebacks".                                                                       |
-| **Case type**                      | Every payload opens a case of this type.                                                                               |
+| **Case type**                      | The case type payloads open unless a route sends them elsewhere.                                                       |
+| **Routing**                        | Optional. A path, a value and a case type per row. The first row whose value matches picks the case type.              |
 | **Idempotency path**               | Optional. A path in the payload such as `data.id`. A repeated value returns the first case instead of opening another. |
 | **Only accept when path / Equals** | Optional. Skips events that do not match, for example `event` equals `chargeback.created`.                             |
 
-After you choose a case type the dialog lists its intake fields so you can map each one to a path in the provider's payload, and a preview shows the case a sample payload would open. The full setup is in [provider webhooks](/connect/provider-webhooks).
+After you choose a case type the dialog lists its intake fields so you can map each one to a path in the provider's payload with an optional transform (trim, lowercase, uppercase or number), and a preview shows the case a sample payload would open. The full setup is in [provider webhooks](/connect/provider-webhooks).
 
 ## CSV import
 

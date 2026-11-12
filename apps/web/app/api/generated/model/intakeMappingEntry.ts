@@ -4,6 +4,8 @@
  * trails API
  * OpenAPI spec version: 0.1.0
  */
+import type { IntakeMappingEntryJoin } from './intakeMappingEntryJoin';
+import type { IntakeMappingEntryTransform } from './intakeMappingEntryTransform';
 
 export interface IntakeMappingEntry {
   /** @pattern ^[a-z][a-z0-9_]{1,63}$ */
@@ -11,4 +13,8 @@ export interface IntakeMappingEntry {
   /** @pattern ^[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+|\[\d+\])*$ */
   path: string;
   default?: string | number | boolean;
+  /** Applied to the value read from the path: trim, lowercase, uppercase, or number (digits with commas or spaces become a number). */
+  transform?: IntakeMappingEntryTransform;
+  /** A second path whose value is appended after the separator. */
+  join?: IntakeMappingEntryJoin;
 }

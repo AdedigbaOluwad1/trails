@@ -7489,7 +7489,14 @@
               "$ref": "#/components/schemas/IntakeMappingEntry"
             },
             "minItems": 1,
-            "maxItems": 40
+            "maxItems": 80
+          },
+          "routes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IntakeRoute"
+            },
+            "maxItems": 10
           },
           "idempotency_path": {
             "type": [
@@ -7529,6 +7536,7 @@
           "name",
           "case_type",
           "mapping",
+          "routes",
           "idempotency_path",
           "event_filter",
           "url",
@@ -7559,11 +7567,71 @@
                 "type": "boolean"
               }
             ]
+          },
+          "transform": {
+            "type": "string",
+            "enum": [
+              "trim",
+              "lowercase",
+              "uppercase",
+              "number"
+            ],
+            "description": "Applied to the value read from the path: trim, lowercase, uppercase, or number (digits with commas or spaces become a number)."
+          },
+          "join": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_]+(?:\\.[A-Za-z0-9_]+|\\[\\d+\\])*$",
+                "example": "data.customer.email"
+              },
+              "separator": {
+                "type": "string",
+                "maxLength": 10
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "description": "A second path whose value is appended after the separator."
           }
         },
         "required": [
           "target",
           "path"
+        ]
+      },
+      "IntakeRoute": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_]+(?:\\.[A-Za-z0-9_]+|\\[\\d+\\])*$",
+            "example": "data.customer.email"
+          },
+          "equals": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "case_type": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{1,63}$"
+          },
+          "mapping": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IntakeMappingEntry"
+            },
+            "minItems": 1,
+            "maxItems": 80,
+            "description": "Used instead of the endpoint's mapping for payloads that take this route."
+          }
+        },
+        "required": [
+          "path",
+          "equals",
+          "case_type"
         ]
       },
       "CreatedIntakeEndpoint": {
@@ -7591,7 +7659,8 @@
           },
           "case_type": {
             "type": "string",
-            "pattern": "^[a-z][a-z0-9-]{1,63}$"
+            "pattern": "^[a-z][a-z0-9-]{1,63}$",
+            "description": "The case type for payloads no route matches."
           },
           "mapping": {
             "type": "array",
@@ -7599,7 +7668,15 @@
               "$ref": "#/components/schemas/IntakeMappingEntry"
             },
             "minItems": 1,
-            "maxItems": 40
+            "maxItems": 80
+          },
+          "routes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IntakeRoute"
+            },
+            "maxItems": 10,
+            "description": "Checked in order. The first route whose path equals the value picks the case type."
           },
           "idempotency_path": {
             "type": "string",
@@ -7673,7 +7750,7 @@
               "$ref": "#/components/schemas/IntakeMappingEntry"
             },
             "minItems": 1,
-            "maxItems": 40
+            "maxItems": 80
           },
           "payload": {
             "type": "object",

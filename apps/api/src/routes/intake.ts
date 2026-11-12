@@ -162,6 +162,7 @@ export const intake = createRouter()
         name: input.name,
         caseType: input.case_type,
         mapping: input.mapping,
+        routes: input.routes,
         idempotencyPath: input.idempotency_path,
         eventFilter: input.event_filter,
       }),

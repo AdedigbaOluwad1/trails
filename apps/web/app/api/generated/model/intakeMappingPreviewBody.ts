@@ -12,7 +12,7 @@ export interface IntakeMappingPreviewBody {
   case_type: string;
   /**
      * @minItems 1
-     * @maxItems 40
+     * @maxItems 80
      */
   mapping: IntakeMappingEntry[];
   payload: IntakeMappingPreviewBodyPayload;
