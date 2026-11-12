@@ -59,8 +59,6 @@ export function CasesPanel({
 }) {
   const { now } = data;
   const rows = [...data.queue].sort((x, y) => x.slaDueAt - y.slaDueAt);
-  const hasEscalated = rows.some((item) => item.state === 'escalated');
-  const hasAwaiting = rows.some((item) => item.state !== 'escalated');
 
   return (
     <section
@@ -78,22 +76,12 @@ export function CasesPanel({
               : 'Ordered by deadline. The agent advises; an analyst decides.'}
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          {hasEscalated ? (
-            <Link
-              to={`${paths.cases}?state=escalated`}
-              className={buttonStyles({ size: 'sm', variant: 'ghost' })}
-            >
-              Escalated cases
-            </Link>
-          ) : null}
-          <Link
-            to={`${paths.cases}?state=${hasAwaiting || !hasEscalated ? 'awaiting_review' : 'escalated'}`}
-            className={buttonStyles({ size: 'sm', variant: 'secondary' })}
-          >
-            View all cases
-          </Link>
-        </div>
+        <Link
+          to={`${paths.cases}?state=needs_review`}
+          className={buttonStyles({ size: 'sm', variant: 'secondary' })}
+        >
+          View all cases
+        </Link>
       </header>
       <table className="w-full table-fixed border-collapse text-left">
         <colgroup>

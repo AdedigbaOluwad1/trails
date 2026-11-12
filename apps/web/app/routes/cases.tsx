@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { useListCases } from '~/api/generated/cases/cases';
-import type { CaseState } from '~/api/generated/model';
+import { CASE_TABS, caseTabFor, stateQueryFor } from '~/lib/case-tabs';
 import { ApiError } from '~/api/errors';
 import { AppIcon } from '~/components/app-icon';
 import { NewCaseDialog } from '~/components/case/new-case-dialog';
@@ -23,28 +23,20 @@ export function meta() {
   return [{ title: 'Cases · trails' }];
 }
 
-const TABS: { value: string; label: string; state?: CaseState }[] = [
-  { value: 'all', label: 'All' },
-  { value: 'awaiting_review', label: 'Needs review', state: 'awaiting_review' },
-  { value: 'escalated', label: 'Escalated', state: 'escalated' },
-  { value: 'investigating', label: 'Investigating', state: 'investigating' },
-  { value: 'resolved', label: 'Resolved', state: 'resolved' },
-  { value: 'failed', label: 'Failed', state: 'failed' },
-];
-
 export default function Cases() {
   const [params, setParams] = useSearchParams();
   const permissions = usePermissions();
   const content = permissions.has('cases.view_content');
   const [creating, setCreating] = useState(false);
-  const tab = TABS.find((t) => t.value === params.get('state')) ?? TABS[0]!;
+  const tab = caseTabFor(params.get('state'));
+  const stateQuery = stateQueryFor(tab);
   const q = params.get('q') ?? '';
   const page = Math.max(1, Number(params.get('page') ?? 1));
   const pageSize = Number(params.get('page_size') ?? 25);
   const [search, setSearch] = useState(q);
 
   const cases = useListCases({
-    ...(tab.state ? { state: tab.state } : {}),
+    ...(stateQuery ? { state: stateQuery } : {}),
     ...(q ? { q } : {}),
     page,
     page_size: pageSize,
@@ -114,7 +106,7 @@ export default function Cases() {
             </div>
           }
         >
-          {TABS.map((t) => (
+          {CASE_TABS.map((t) => (
             <TabsTrigger key={t.value} value={t.value} filterOnly>
               {t.label}
             </TabsTrigger>
@@ -175,9 +167,9 @@ export default function Cases() {
                   <td colSpan={columns}>
                     <EmptyState
                       icon="nav.cases"
-                      title={q || tab.state ? 'No cases match' : 'No cases yet'}
+                      title={q || stateQuery ? 'No cases match' : 'No cases yet'}
                       description={
-                        q || tab.state
+                        q || stateQuery
                           ? 'Try a different state or search.'
                           : 'Cases appear here as soon as they arrive.'
                       }

@@ -189,6 +189,12 @@ describe('GET /cases', () => {
     const queued = await json(await call('/cases?state=queued', '810002'));
     expect(queued.items.map((item: { id: string }) => item.id)).toEqual([open.id]);
 
+    const several = await json(await call('/cases?state=awaiting_review,queued', '810002'));
+    expect(several.items.map((item: { id: string }) => item.id).sort()).toEqual(
+      [done.id, open.id].sort(),
+    );
+    expect((await call('/cases?state=awaiting_review,bogus', '810002')).status).toBe(400);
+
     const found = await json(await call('/cases?q=REF-OPEN', '810002'));
     expect(found.total).toBe(1);
     const none = await json(await call('/cases?q=%25', '810002'));

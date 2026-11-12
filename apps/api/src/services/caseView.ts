@@ -27,7 +27,7 @@ type InvestigationRow =
 type CaseAction = Awaited<ReturnType<typeof actionsWithEvents>>[number];
 
 export interface CaseListQuery {
-  state?: CaseState;
+  state?: CaseState[];
   case_type?: string;
   q?: string;
   due_before?: number;
@@ -59,7 +59,7 @@ export function currentState(item: CaseAction) {
 
 export async function listCaseItems(db: Db, scope: Scope, query: CaseListQuery) {
   const page = await listCases(db, scope, {
-    state: query.state,
+    states: query.state,
     caseType: query.case_type,
     search: query.q,
     dueBefore: query.due_before,

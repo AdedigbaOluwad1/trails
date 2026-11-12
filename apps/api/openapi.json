@@ -11332,9 +11332,12 @@
         "parameters": [
           {
             "schema": {
-              "$ref": "#/components/schemas/CaseState"
+              "type": "string",
+              "description": "One state, or several separated by commas",
+              "example": "awaiting_review,escalated"
             },
             "required": false,
+            "description": "One state, or several separated by commas",
             "name": "state",
             "in": "query"
           },

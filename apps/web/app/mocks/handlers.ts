@@ -754,11 +754,11 @@ const routes: Route[] = [
     permission: 'cases.view_status',
     plane: 'workspace',
     run: ({ query, role }) => {
-      const state = query.get('state');
+      const states = (query.get('state') ?? '').split(',').filter(Boolean);
       const q = query.get('q')?.toLowerCase();
       const list = seed.CASES.filter(
         (c) =>
-          (!state || c.state === state) &&
+          (states.length === 0 || states.includes(c.state)) &&
           (!q || c.id.includes(q) || (c.external_ref ?? '').toLowerCase().includes(q)),
       ).map((c) =>
         role === 'support'

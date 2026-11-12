@@ -4,10 +4,10 @@
  * trails API
  * OpenAPI spec version: 0.1.0
  */
-import type { CaseState } from './caseState';
 
 export type ListCasesParams = {
-  state?: CaseState;
+  /** One state, or several separated by commas */
+  state?: string;
   /** @pattern ^[a-z][a-z0-9-]{1,63}$ */
   case_type?: string;
   /** @maxLength 100 */

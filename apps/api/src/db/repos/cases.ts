@@ -47,7 +47,7 @@ export async function updateCase(db: Db, scope: Scope, id: string, patch: CasePa
 }
 
 export interface CaseListFilter {
-  state?: CaseRow['state'];
+  states?: CaseRow['state'][];
   caseType?: string;
   search?: string;
   dueBefore?: number;
@@ -67,7 +67,7 @@ export async function listCases(db: Db, scope: Scope, filter: CaseListFilter) {
   const term = filter.search ? `%${escapeLike(filter.search)}%` : undefined;
   const where = and(
     eq(cases.workspaceId, scope.workspaceId),
-    filter.state ? eq(cases.state, filter.state) : undefined,
+    filter.states?.length ? inArray(cases.state, filter.states) : undefined,
     filter.caseType ? eq(caseTypes.key, filter.caseType) : undefined,
     filter.dueBefore === undefined ? undefined : lt(cases.dueAt, filter.dueBefore),
     term
