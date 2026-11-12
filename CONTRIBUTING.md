@@ -77,7 +77,7 @@ feat(api)!: require an API key on all case endpoints
 - The body is a short, plain explanation of what changed and why, in a couple of sentences or a few bullets. No test-plan section or checklist unless a reviewer asks for one.
 - Reasoning that would otherwise be an inline comment goes in the description or in the docs.
 - Checks must pass: formatting, types, lint and tests.
-- The tech lead reviews and merges. Frontend changes also pass the review gates listed in `docs/tasks/ridwan.md` before they are merged.
+- The tech lead reviews and merges. Frontend changes are also checked for: design tokens only, loading, empty and error states, keyboard access, icons only through `AppIcon`, no hand-edited generated files and no types duplicated by hand.
 
 ## Formatting
 

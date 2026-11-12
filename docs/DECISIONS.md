@@ -18,7 +18,7 @@ Impact: files, specs or tasks affected.
 
 Date: before build · Spec §0, §7
 Decision: the agent can recommend a rejection, but the policy engine always routes it to an analyst. There is no auto-reject in the MVP.
-Why: safer for customers and stricter than the PRD.
+Why: safer for customers and stricter than the original product brief.
 Impact: policy rule `rejection_needs_confirmation`; approve on a reject recommendation yields `rejected`.
 
 ## D-002 · One Worker serves the API and the dashboard
