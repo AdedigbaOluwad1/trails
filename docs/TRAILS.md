@@ -10,7 +10,6 @@ Other documents have narrower jobs:
 | `docs/ARCHITECTURE.md`      | How it is built: components, schemas, diagrams, milestones                           |
 | `docs/USE-CASES.md`         | The six real businesses the design is tested against, with sources and open facts    |
 | `docs/BUSINESS-MODEL.md`    | Who pays, pricing, unit economics, regulatory pressure, risks                        |
-| `docs/TASKS.md`             | The map of finished tasks and their IDs                                              |
 | `docs/DECISIONS.md`         | Every deliberate deviation or choice, with a reason                                  |
 | `CONTRIBUTING.md`           | Branches, commits, pull requests, formatting                                         |
 

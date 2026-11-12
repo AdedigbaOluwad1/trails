@@ -100,7 +100,6 @@ packages/shared/  Enums, constants and money helpers shared by both apps
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)     | Components, schemas, diagrams, milestones             |
 | [`docs/USE-CASES.md`](docs/USE-CASES.md)           | The six businesses the design is tested against       |
 | [`docs/BUSINESS-MODEL.md`](docs/BUSINESS-MODEL.md) | Customers, pricing, economics, risks                  |
-| [`docs/TASKS.md`](docs/TASKS.md)                   | Map of the finished tasks and their IDs               |
 | [`docs/DECISIONS.md`](docs/DECISIONS.md)           | Deliberate choices and deviations, with reasons       |
 
 ## Product documentation
