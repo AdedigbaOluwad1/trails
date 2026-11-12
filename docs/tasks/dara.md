@@ -27,7 +27,7 @@ You are a staff engineer who specialises in agent systems and API design, and wh
 
 - Own the migrations file and the contract schemas. Nobody else edits them without asking.
 - Review Yasir's pull requests on the ledger writer and the executor line by line. A bug there acts on money or breaks the proof.
-- Run the six frontend review gates with Ridwan (listed in `docs/tasks/ridwan.md`). Merge nothing in the web branch that has not passed its gate.
+- Review frontend changes against the checks in `CONTRIBUTING.md` before they are merged.
 - Keep `docs/TRAILS.md` true. If the build drifts from it, either fix the build or change the document on purpose and say why.
 
 ## Your branch

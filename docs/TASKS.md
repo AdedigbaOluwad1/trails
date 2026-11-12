@@ -1,14 +1,12 @@
 # TASKS: overview
 
-The full text of each task, with its "Do" and "Done when", lives in one file per person. Tick boxes there, not here. This file is the map: who owns what, the order of attack, and what to cut.
+The open work is in `docs/tasks/dara.md`. The ledger, actions, roles and web console task lists are finished and have been removed; this file keeps the map and the task IDs they used. Tick boxes in the task file, not here.
 
-| Person | Role                                                 | Branch                      | Task file              |
-| ------ | ---------------------------------------------------- | --------------------------- | ---------------------- |
-| Dara   | Kernel and technical lead, frontend quality control  | `feat/kernel`               | `docs/tasks/dara.md`   |
-| Yasir  | Ledger, resolution actions, roles and platform plane | `feat/ledger-actions-roles` | `docs/tasks/yasir.md`  |
-| Ridwan | Web console                                          | `feat/web-console`          | `docs/tasks/ridwan.md` |
-
-The first task list, from the hackathon build, is kept as `docs/TASKS-V1.md`.
+| Person | Role                                                 | Branch                      | Status             |
+| ------ | ---------------------------------------------------- | --------------------------- | ------------------ |
+| Dara   | Kernel and technical lead, frontend quality control  | `feat/kernel`               | Z05 deploy is open |
+| Yasir  | Ledger, resolution actions, roles and platform plane | `feat/ledger-actions-roles` | Done               |
+| Ridwan | Web console                                          | `feat/web-console`          | Done               |
 
 What trails is, in full, is in `docs/TRAILS.md`. How it is built is in `docs/ARCHITECTURE.md`. How to branch, commit and open a pull request is in `CONTRIBUTING.md`.
 
