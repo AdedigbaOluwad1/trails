@@ -24,8 +24,8 @@ export function ScreenTooSmall() {
         ) : null}
       </div>
       <BrandMark
-        size={420}
-        className="pointer-events-none absolute -bottom-32 left-1/2 -translate-x-1/2 text-accent-soft"
+        size={520}
+        className="pointer-events-none absolute -right-32 -bottom-40 text-accent-soft"
       />
     </div>
   );
