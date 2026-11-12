@@ -18,7 +18,24 @@ description: 'Add an authenticator app as a second factor for admin sign-in.'
     account by key, and type the key in. Codes use SHA-1, six digits and a 30 second period.
   </Step>
   <Step title="Enter a code">Type the six-digit code your app shows and choose **Continue**.</Step>
+  <Step title="Save your recovery codes">
+    trails shows 10 recovery codes, once. Select **Copy all** or **Download**, keep them somewhere
+    private, tick **I saved these codes** and choose **Continue**.
+  </Step>
 </Steps>
+
+<Frame>
+  <img
+    className="block dark:hidden"
+    src="/images/admin-run/mfa-recovery-codes-light.png"
+    alt="The Save your recovery codes page with ten codes, Copy all, Download and a checkbox"
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/admin-run/mfa-recovery-codes-dark.png"
+    alt="The Save your recovery codes page with ten codes, Copy all, Download and a checkbox"
+  />
+</Frame>
 
 **What you should see.** You land on your home page. On later sign-ins the page says **Enter your code** and asks only for the code.
 
@@ -34,8 +51,19 @@ Until you finish, every page except the MFA page returns "MFA required".
 | `409` on setup                       | You are already enrolled.                   | Use **Enter your code**.                                                                 |
 | A code is rejected twice             | A code works once.                          | Wait for the next one.                                                                   |
 
+## Recovery codes
+
+Each code looks like `ABCDE-FGHJK` and works once, in place of an authenticator code. On the code page choose **Use a recovery code instead**, enter one and continue. Using a code is recorded in the access log.
+
+To make a fresh set, open your user menu, choose **Recovery codes** and select **Make new recovery codes**. Making new codes stops every code you have now from working.
+
 ## If you lose your authenticator
 
-There are no recovery codes and no reset button in this version. Whoever runs your trails host has to remove your row from the `mfa_factors` table. After that you set up again at next sign-in. Plan for this: enrol a second device for an admin you trust, and keep the host operator's contact in your runbook.
+Sign in with a recovery code, or ask someone to reset your second factor:
+
+- A workspace admin can choose **Reset MFA** on your row in [Team](/admins/manage-your-team).
+- For a workspace admin, a platform operator chooses **Reset admin MFA** in [Tenants](/platform/manage-tenants).
+
+A reset ends your sessions and removes your authenticator and recovery codes. You set up again at next sign-in, and you get a new set of codes.
 
 See [Sign-in, sessions and MFA](/security/sign-in-sessions-and-mfa).

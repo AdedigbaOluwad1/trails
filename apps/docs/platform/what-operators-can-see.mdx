@@ -21,25 +21,26 @@ Case content, evidence, customer details, decisions, ledger entries and workspac
 
 When you need an operator to look at a specific case, for example to help with a fault, a workspace admin grants it.
 
-**Who can do it:** a workspace admin, through the API.
+**Who can do it:** a workspace admin, in **Settings** under **Break glass**, or through the API.
 
 <Steps>
   <Step title="Create a grant">
-    Call `POST /api/v1/settings/break-glass` as an admin with the operator's email as
-    `operator_email`, `case_ids` (1 to 20), a `reason` and a duration of 5 to 240 minutes. There is
-    no dashboard screen for this yet.
+    In **Settings**, open **Break glass** and fill in the operator's email, the case ids, the
+    minutes and a reason. Through the API, call `POST /api/v1/settings/break-glass` with
+    `operator_email`, `case_ids` (1 to 20), a `reason` and a duration of 5 to 240 minutes.
   </Step>
   <Step title="The operator reads">
     Until the grant ends, the named operator can read those cases only.
   </Step>
   <Step title="The read is recorded">
-    Each read adds a `break_glass_read` entry to your ledger.
+    Each read adds a `break_glass_read` entry to your ledger, and the grant's **reads** count in
+    Settings goes up.
   </Step>
 </Steps>
 
-An operator read returns only the grant id, case id, state, intake and the time the read was logged. It does not return evidence or decisions.
+An operator read returns the grant id, case id, state, intake and the time the read was logged. Fields that the case type marks as sensitive or free text are masked, and the response lists them in `masked_fields`. It does not return evidence or decisions.
 
-An admin can end a grant early with `POST /api/v1/settings/break-glass/{id}/revoke`. A grant that has ended or was revoked returns `409` to the operator.
+An admin can end a grant early with **Revoke** in Settings, or with `POST /api/v1/settings/break-glass/{id}/revoke`. A grant that has ended or was revoked returns `409` to the operator.
 
 <Note>
   There is no operator screen for break-glass reads yet. The route is `GET

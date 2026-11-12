@@ -5,7 +5,7 @@ description: 'Every part of the Tools list and the tool detail page.'
 
 Tools are the calls the agent may make to your systems. Each tool belongs to one [connection](/tour/connections), reads one path and returns a small set of named fields. The Tools page lists them and shows whether each one is still working.
 
-**Who sees it.** Admins. The Tools, Connections, Intake and Case types entries appear in the sidebar only for roles with `tools.manage`, `connections.manage`, `api_keys.manage` and `case_types.manage`. Saving changes needs `settings.edit`. Analysts and viewers do not see these pages. See [roles and permissions](/start/roles-and-permissions).
+**Who sees it.** Admins. The Tools, Connections, Intake and Case types entries appear in the sidebar only for roles with `tools.manage`, `connections.manage`, `api_keys.manage` and `case_types.manage`. Saving changes needs `settings.edit`. Analysts and support staff do not see these pages. See [roles and permissions](/start/roles-and-permissions).
 
 ## The Tools list
 
@@ -33,7 +33,7 @@ Open **Tools** in the sidebar.
 | **Last checked** | How long ago the last call or check ran.                                         |
 | **Version**      | The current version of the definition, such as `v1`.                             |
 
-The **New tool** button opens the [tool form](/admins/create-a-tool). The list refreshes by itself every 30 seconds.
+The **New tool** button opens the [tool form](/admins/create-a-tool), which can also start from a pasted curl command with **Import from curl**. The list refreshes by itself every 30 seconds.
 
 ### Health labels
 
@@ -91,6 +91,7 @@ There are four tabs.
 
 - **Request.** The path, each input and where its value comes from: a case field, a fixed value, or the model.
 - **What the model may see.** The response fields the model receives, what each one means, a mask badge where a value is hidden, and the sample response. Nothing outside this list reaches the model.
+- **Run check.** At the top of the page. Makes one check now instead of waiting for the schedule. It is faded until the tool has check values.
 - **Publish new version.** Opens the form with the current values. Saving creates a new version. The tool name cannot change.
 
 ### Try it
@@ -108,7 +109,7 @@ There are four tabs.
   />
 </Frame>
 
-Fill every input and select **Run**. The result shows the status, latency, size and the masked response, plus a drift note or an error. See [test and monitor tools](/admins/test-and-monitor-tools) for the limits of this tab.
+If the tool reads values from a case, a **Sample case** section lets you enter them. Fill every input and select **Run**. The result shows the status, latency, size and the masked response, plus a drift note or an error. See [test and monitor tools](/admins/test-and-monitor-tools).
 
 ### Probe history
 

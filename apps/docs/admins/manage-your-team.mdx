@@ -27,7 +27,7 @@ description: 'Invite staff, change roles, reset passwords and suspend people.'
       />
     </Frame>
     Enter **Full name**, **Work email** and **Staff ID**, and pick **Admin**, **Analyst** or
-    **Viewer**.
+    **Support**.
   </Step>
   <Step title="Invite">Choose **Invite**. trails shows a one-time password.</Step>
   <Step title="Pass it on securely">
@@ -38,10 +38,7 @@ description: 'Invite staff, change roles, reset passwords and suspend people.'
 
 **What you should see.** The person appears in the table as **Invited**. When they sign in with the one-time password they must choose their own before doing anything else, and their status becomes **Active**.
 
-<Note>
-  Passwords are at least 10 characters. Viewer in this page is the read-only role the rest of trails
-  calls support.
-</Note>
+<Note>Passwords are at least 10 characters.</Note>
 
 ## Change a role
 
@@ -69,6 +66,30 @@ Use the **Role** menu on the person's row. It applies at once. You cannot change
 </Steps>
 
 **What you should see.** The person is signed out of every device and must choose a new password at next sign-in.
+
+## Reset someone's MFA
+
+Use this when a person has lost their authenticator and has no recovery codes left.
+
+<Steps>
+  <Step title="Choose Reset MFA">Select **Reset MFA** on their row.</Step>
+  <Step title="Give a reason">Enter a reason of at least 3 characters and confirm.</Step>
+</Steps>
+
+<Frame>
+  <img
+    className="block dark:hidden"
+    src="/images/admin-run/team-reset-mfa-dialog-light.png"
+    alt="The Reset MFA confirmation asking for a reason"
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/admin-run/team-reset-mfa-dialog-dark.png"
+    alt="The Reset MFA confirmation asking for a reason"
+  />
+</Frame>
+
+**What you should see.** Their authenticator and recovery codes stop working and they are signed out. At next sign-in they set up a new authenticator and get a new set of recovery codes. The reset is recorded in the access log. See [Set up MFA](/admins/set-up-mfa).
 
 ## Suspend and reinstate
 

@@ -39,9 +39,26 @@ description: 'Try a tool with real inputs, read the probe history and respond to
 
 The status code, latency, response size and the **masked** response, exactly what the model would receive. A drift note appears if the response differs from the sample. An error shows its code instead.
 
-### Known limit of Try it
+### Inputs that come from the case
 
-Try it lists every input as a field, including inputs that come from the case. For those, the call is rejected with "customer_id is filled from the case and cannot be set." Tools whose paths or queries read the case this way cannot be tested from this tab. Test such a tool by running a real case through it, then read **Probe history**. Tools whose inputs all come from the model or are fixed work normally.
+If the tool reads values from a case, **Try it** shows a **Sample case** section above the model inputs. Enter what a real case would carry, such as a customer id, and run as usual. If the tool also reads nested case fields, a warning says they cannot be set here and the call may fail until they are available.
+
+<Frame>
+  <img
+    className="block dark:hidden"
+    src="/images/admin-build/tool-try-sample-case-light.png"
+    alt="The Try it tab with a Sample case section and a passed result"
+  />
+  <img
+    className="hidden dark:block"
+    src="/images/admin-build/tool-try-sample-case-dark.png"
+    alt="The Try it tab with a Sample case section and a passed result"
+  />
+</Frame>
+
+## Run a check now
+
+Select **Run check** at the top of the tool page to make one check straight away instead of waiting for the schedule. The result shows in **Probe history** with source `probe`. The button is faded until the tool has check values, and the page says "This tool is not checked on a schedule". Add them by editing the tool.
 
 ## Read the probe history
 

@@ -32,7 +32,7 @@ Some guardrails override any rule and force a person: invalid evidence, an outco
     - `case.<field>`, such as `case.amount_minor`.
     - `decision.confidence` and `decision.outcome`.
     - `evidence.count`.
-    - A tool field, written `tool.<name>.<path>`.
+    - A tool field, written `tool.<name>.<path>`. The fact list offers the response fields of the tools you attached to the case type, and a tool field in a rule only works if that tool is attached.
 
     Operators: **is**, **is not**, **is greater than**, **is at least**, **is less than**, **is at most**, **is one of** (1 to 50 values, comma separated).
 
@@ -81,9 +81,11 @@ A rule that resolves small, confident cases: **All of these** `decision.confiden
     with what was decided.
   </Step>
   <Step title="Read the result">
-    "No recent case would change" means publishing is safe for those cases. Otherwise it says "N of
-    M recent cases would be decided differently" and lists each with its **Now** and **After**
-    result.
+    "No recent case would change" means publishing is safe for the cases that were replayed.
+    Otherwise it says "N of M recent cases would be decided differently" and lists each with its
+    **Now** and **After** result. A line under it says how many decided cases were replayed, how
+    many could not be, and, once there are more than the limit, that only the most recent ones are
+    checked.
     <Frame>
       <img
         className="block dark:hidden"
@@ -104,7 +106,7 @@ A rule that resolves small, confident cases: **All of these** `decision.confiden
 
 If the replay fails, publishing is still possible, but you have no preview. Check the message, then decide.
 
-Replay uses cases that already have a decision. A workspace with none shows "No recent case would change" whatever you change.
+Replay uses cases that already have a decision. If none has finished yet, the dialog says "No case of this type has finished an investigation yet, so there is no past decision to replay." If cases were found but their records are missing, it says so instead of claiming nothing would change.
 
 ## Versions
 

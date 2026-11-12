@@ -34,7 +34,7 @@ description: 'Let a trails operator read named cases for a limited time, and rev
   </Step>
 </Steps>
 
-**What you should see.** A row in the list with the operator, cases, expiry and a status: pending, active, expired or revoked. Each time the operator reads a case, a `break_glass_read` entry is added to your ledger.
+**What you should see.** A row in the list with the operator, cases, expiry and a status: pending, active, expired or revoked. Each time the operator reads a case, a `break_glass_read` entry is added to your ledger, and the **reads** count on the row goes up by one.
 
 ## Revoke early
 
@@ -48,7 +48,6 @@ Choose **Revoke** on the row. The operator can no longer read, and a read attemp
 | Not active                  | The grant expired or was revoked. Make a new one.                      |
 | **Grant access** greyed out | A field is empty, minutes are outside 5 to 240 or the reason is short. |
 
-<Warning>
-  The **reads** counter on the list does not update yet. Count reads from the ledger entries. The
-  operator sees the case intake without masking, so grant the shortest time and the fewest cases.
-</Warning>
+## What the operator sees
+
+An operator read returns the case state and its intake, with sensitive fields and free-text fields masked, for example `****4821`. The response also lists which fields were masked. Evidence and decisions are not returned. Even so, grant the shortest time and the fewest cases that the job needs.

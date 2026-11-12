@@ -1,6 +1,6 @@
 ---
 title: 'Edit a case type'
-description: 'Change a case type in the six-tab editor, keep a draft and publish a new version.'
+description: 'Change a case type in the seven-tab editor, keep a draft and publish a new version.'
 ---
 
 **Goal.** Change how a case type investigates and decides.
@@ -16,9 +16,9 @@ Every change is a **draft**. The header says "Version N is live. Changes below a
 - **Discard changes** resets the draft to the published version.
 - **Review and publish** is enabled once something has changed and nothing is invalid.
 - A published version never changes. Each case keeps the version it was decided under.
-- The draft exists only in your browser tab. Reloading loses it, so publish or finish in one sitting.
+- Your unpublished changes are saved in your browser. If you reload, trails says "Restored your unpublished changes" and puts them back. They are not shared with other admins and **Discard changes** clears them.
 
-## The six tabs
+## The seven tabs
 
 <Steps>
   <Step title="Basics">
@@ -53,7 +53,10 @@ Every change is a **draft**. The header says "Version N is live. Changes below a
     Edit each field's **Key**, **Label** and **Type**, and tick **Required**, **Sensitive** or
     **Free text from the requester**. **Sensitive** values are masked by default. **Free text**
     values are wrapped as untrusted text for the model. **Remove** deletes a field and **Add field**
-    adds one.
+    adds one. For an `enum` field enter the **Allowed values**, separated by commas, at most 50. A
+    text field can also have a **Pattern** and a **Longest value**. Pick the **Amount field** and
+    the **Reference field** from the fields you have: the amount field is the one that holds money
+    in kobo, and the reference field is the id shown for the case.
   </Step>
   <Step title="Tools">
     <Frame>
@@ -85,8 +88,30 @@ Every change is a **draft**. The header says "Version N is live. Changes below a
       />
     </Frame>
     Each outcome has a **Key**, a **Label** and **Auto-eligible**. Only auto-eligible outcomes can
-    be applied without a person. At least two outcomes are needed. Actions already attached to
-    outcomes are kept as they are.
+    be applied without a person. At least two outcomes are needed. Actions are set on the
+    **Actions** tab.
+  </Step>
+  <Step title="Actions">
+    <Frame>
+      <img
+        className="block dark:hidden"
+        src="/images/admin-build/editor-actions-light.png"
+        alt="The Actions tab with a webhook action, its endpoint and what is sent"
+      />
+      <img
+        className="hidden dark:block"
+        src="/images/admin-build/editor-actions-dark.png"
+        alt="The Actions tab with a webhook action, its endpoint and what is sent"
+      />
+    </Frame>
+    An action is what trails does once the agent has chosen an outcome. Select **Add webhook
+    action** and give it a **Key**, the outcome it **Runs when the outcome is** and a
+    **Description**. Pick the **Webhook endpoint**, and under **What is sent** fill each parameter
+    from the case, a tool result or a fixed value. Under **Limits and checks** set **Largest amount
+    it may send (kobo)**, and optionally **Check with a tool right before it runs**: a tool, a field
+    in its result and the value it **Must equal**. External actions wait for a person to approve by
+    default, shown as **A person must approve it before it runs**. With no actions, an outcome is
+    recorded but nothing is sent.
   </Step>
   <Step title="Rules">
     <Frame>
@@ -154,18 +179,14 @@ Select **Discard changes**. Every tab returns to the live version.
 
 ## If it fails
 
-| What you see                                     | What to do                                                                                                                               |
-| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| A red banner "This draft can't be published yet" | Read the list under it and fix each item.                                                                                                |
-| **Review and publish** is disabled               | Nothing has changed, or something is invalid.                                                                                            |
-| "List the allowed values." on an enum field      | The editor has no input for the values of an enum field. Remove the change, or ask an engineer to publish the case type through the API. |
-| The key cannot change                            | Keys are permanent. Create a new case type.                                                                                              |
-| Publishing is refused with `key_mismatch`        | The draft key differs from the published key. Discard and start again.                                                                   |
-| Changes disappeared                              | The tab was reloaded. Drafts live only in memory.                                                                                        |
-
-## What the editor does not cover
-
-The editor does not edit actions, the amount and reference field settings, or the values of an enum field. Existing ones are kept when you publish. Change them through the API.
+| What you see                                     | What to do                                                                                       |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| A red banner "This draft can't be published yet" | Read the list under it and fix each item.                                                        |
+| **Review and publish** is disabled               | Nothing has changed, or something is invalid.                                                    |
+| "List the allowed values." on an enum field      | Enter the values, separated by commas, in **Allowed values**.                                    |
+| The key cannot change                            | Keys are permanent. Create a new case type.                                                      |
+| Publishing is refused with `key_mismatch`        | The draft key differs from the published key. Discard and start again.                           |
+| Changes disappeared                              | Unpublished changes are kept per browser. Open the case type in the browser where you edited it. |
 
 ## Next
 

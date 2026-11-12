@@ -5,7 +5,7 @@ description: The queue of actions the agent wants to send outside. Nothing leave
 
 **Approvals** is where a person says yes or no to an action before it is sent to your systems. The agent proposes, for example, posting a reversal. It cannot send anything until you approve it.
 
-It is open to people who can decide actions: analysts, and admins. The sidebar item carries a count of actions waiting for you, and the count refreshes every 15 seconds.
+It is open to analysts, the people who decide actions. Admins configure the workspace and do not see it. The sidebar item carries a count of actions waiting for you, and the count refreshes every 15 seconds.
 
 <Frame caption="Actions waiting for you.">
   <img
@@ -49,7 +49,7 @@ Each card shows:
 
 - The action name and the amount in naira.
 - A state pill and, for shadow actions, a **Shadow: not sent** badge.
-- A link to the case it belongs to, and when it was proposed.
+- A link to the case it belongs to, shown by the reference your system sent, or the case id if there was none, and when it was proposed.
 - A short summary of the evidence behind it.
 - **Exactly what will be sent**, the payload as it will leave trails, with a short fingerprint of it. The payload amount is in kobo.
 

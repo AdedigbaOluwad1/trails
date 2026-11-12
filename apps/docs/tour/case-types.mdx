@@ -5,7 +5,7 @@ description: 'Every part of the Case types list, the pack gallery and the editor
 
 A case type defines one kind of case: what it carries, which tools the agent may use, the outcomes it can reach and the rules that decide what happens next.
 
-**Who sees it.** Admins. The Tools, Connections, Intake and Case types entries appear in the sidebar only for roles with `tools.manage`, `connections.manage`, `api_keys.manage` and `case_types.manage`. Saving changes needs `settings.edit`. Analysts and viewers do not see these pages. See [roles and permissions](/start/roles-and-permissions).
+**Who sees it.** Admins. The Tools, Connections, Intake and Case types entries appear in the sidebar only for roles with `tools.manage`, `connections.manage`, `api_keys.manage` and `case_types.manage`. Saving changes needs `settings.edit`. Analysts and support staff do not see these pages. See [roles and permissions](/start/roles-and-permissions).
 
 ## The list
 
@@ -67,14 +67,15 @@ Select a case type. The header says "Version N is live. Changes below are a draf
   />
 </Frame>
 
-| Tab          | What you set                                                         |
-| ------------ | -------------------------------------------------------------------- |
-| **Basics**   | Name, instructions for the agent, resolution window.                 |
-| **Intake**   | The fields a case must carry.                                        |
-| **Tools**    | Which tools the agent may use, and which are required.               |
-| **Outcomes** | The results a case can reach and whether each may resolve itself.    |
-| **Rules**    | Ordered rules that decide between a person and automatic resolution. |
-| **Versions** | The published history.                                               |
+| Tab          | What you set                                                            |
+| ------------ | ----------------------------------------------------------------------- |
+| **Basics**   | Name, instructions for the agent, resolution window.                    |
+| **Intake**   | The fields a case must carry.                                           |
+| **Tools**    | Which tools the agent may use, and which are required.                  |
+| **Actions**  | The external actions a case may trigger and the intake that feeds them. |
+| **Outcomes** | The results a case can reach and whether each may resolve itself.       |
+| **Rules**    | Ordered rules that decide between a person and automatic resolution.    |
+| **Versions** | The published history.                                                  |
 
 Steps for each tab are in [edit a case type](/admins/edit-case-type). Rules are in [write and publish rules](/admins/write-and-publish-rules).
 
@@ -85,7 +86,7 @@ Steps for each tab are in [edit a case type](/admins/edit-case-type). Rules are 
 - **Error.** A card with the message and **Retry**.
 - **Draft.** **Review and publish** is disabled until something has changed. If the draft has a problem, a red banner says "This draft can't be published yet" and lists what to fix.
 
-The draft lives only in your browser tab. Reloading the page, or opening the case type in another tab, loses it.
+Your unpublished changes are saved in your browser. If you reload, trails shows "Restored your unpublished changes" and puts them back. They stay on that browser and are not shared with other admins.
 
 ## Keyboard access
 

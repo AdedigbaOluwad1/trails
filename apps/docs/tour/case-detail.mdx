@@ -20,8 +20,9 @@ Open a case from the list, the overview or an approval. The page has a header, a
 
 ## The header
 
-- **Title and subtitle.** The reference your system sent and the case type. The subtitle also shows the version of the case type the case was opened under.
-- **Escalate** and **Override decision.** The two actions you can take on the whole case. See [override, note and escalate](/analysts/override-note-escalate). Override is greyed out while the case has no decision.
+- **Title and subtitle.** The reference your system sent, or the case id if there was none, and the case type's name with the version the case was opened under, for example "Card dispute · v2".
+- **Retry investigation.** Shown on a failed case to people who can escalate. It queues another attempt.
+- **Escalate** and **Override decision.** The two actions you can take on the whole case. Override is only shown to analysts. See [override, note and escalate](/analysts/override-note-escalate). Override is greyed out while the case has no decision.
 - **Status line.** The state pill, the amount, when the case is due and how many ledger entries it has.
 
 ## Banners
@@ -29,7 +30,7 @@ Open a case from the list, the overview or an approval. The page has a header, a
 Up to three banners can appear under the status line.
 
 - **The ledger failed verification.** The record of the workspace did not verify. Treat this case's record as unclean until someone explains the break. **See what broke** opens the ledger.
-- **Some evidence could not be verified.** At least one claim in the decision does not match the stored tool results. The decision cannot resolve the case on its own and a person has to look at it.
+- **Some evidence could not be verified.** Shown only when the case has a decision. At least one claim in the decision does not match the stored tool results. The decision cannot resolve the case on its own and a person has to look at it.
 - **The investigation failed.** The agent could not finish. The banner carries the reason that was recorded, for example a provider error.
 
 ## Decision
@@ -66,13 +67,15 @@ The **Actions** tab, with a count, lists what the decision set in motion. Each r
 
 The **Intake** tab lists what your system sent when it opened the case, one field per row. Amounts here are shown as they were sent, in kobo, so `9200000` means ₦92,000.00. Everywhere else in the dashboard amounts are shown in naira.
 
+A field marked sensitive shows masked, for example `****4821`. Analysts see a **Reveal** button beside it. Select it, give a reason, and the full value shows for 15 seconds, then hides again. A **Hide** button puts it away sooner. See [reveal a masked value](/analysts/reveal-a-masked-value).
+
 ## Trace
 
 The **Trace** tab lists every step the agent took, in order. See [read the trace and audit](/analysts/read-the-trace-and-audit).
 
 ## Notes
 
-The **Notes** tab has a box to add a note to the case. See [override, note and escalate](/analysts/override-note-escalate).
+The **Notes** tab lists the case's notes, newest first, each with its author and when it was written, and has a box to add one. With no notes it reads "No notes yet." See [override, note and escalate](/analysts/override-note-escalate).
 
 ## Keyboard shortcuts
 
@@ -91,8 +94,3 @@ Support staff see a shorter page. It has **What to tell the customer**, with the
 ## Loading and errors
 
 While the case loads you see a placeholder card. If the case does not exist you see "Case not found" with a **Back to cases** button. Other errors show a **Try again** button.
-
-<Note>
-  Notes are saved to the case record, but the Notes tab only shows the box for adding one. It does
-  not list earlier notes.
-</Note>

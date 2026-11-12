@@ -9,16 +9,17 @@ Take one case from "Needs review" to a finished decision.
 
 ## Who can do this
 
-| Permission                                                      | Roles          |
-| --------------------------------------------------------------- | -------------- |
-| `cases.view_content` to read the decision                       | Analyst, admin |
-| `decisions.override`, `cases.escalate`, `actions.decide` to act | Analyst, admin |
+| Permission                                       | Roles          |
+| ------------------------------------------------ | -------------- |
+| `cases.view_content` to read the decision        | Analyst, admin |
+| `decisions.override`, `actions.decide` to decide | Analyst        |
+| `cases.escalate` to escalate or retry            | Analyst, admin |
 
-Support staff can read status and add notes but cannot decide. See [roles and permissions](/start/roles-and-permissions).
+Admins configure the workspace and can read cases and escalate, but they do not override decisions, approve actions or reveal values. Support staff can read status and add notes but cannot decide. See [roles and permissions](/start/roles-and-permissions).
 
 ## Before you start
 
-- You are signed in with an analyst or admin account. See [sign in, sessions and MFA](/security/sign-in-sessions-and-mfa).
+- You are signed in with an analyst account. See [sign in, sessions and MFA](/security/sign-in-sessions-and-mfa).
 - At least one case is in **Needs review**.
 
 ## Steps
@@ -59,12 +60,12 @@ After you approve an action, it moves from **Waiting for approval** to **Approve
 
 ## If it fails
 
-| What you see                                                    | What to do                                                                                                                                             |
-| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| The case is **Failed** with a banner "The investigation failed" | Read the reason in the banner. An analyst or admin can start a new attempt with `POST /api/v1/cases/{id}/retry`. The dashboard has no button for this. |
-| The case is **Investigating** for a long time                   | The agent is still working. Reload after a minute. If it becomes **Failed**, see above.                                                                |
-| You see "Some evidence could not be verified"                   | Do not approve on the strength of the decision. Check the intake and the trace, then override or escalate.                                             |
-| The case is **Queued**                                          | It is waiting for the agent. No action needed.                                                                                                         |
+| What you see                                                    | What to do                                                                                                                                    |
+| --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| The case is **Failed** with a banner "The investigation failed" | Read the reason in the banner. Select **Retry investigation** in the case header. The case goes back to **Queued** and the agent tries again. |
+| The case is **Investigating** for a long time                   | The agent is still working. Reload after a minute. If it becomes **Failed**, see above.                                                       |
+| You see "Some evidence could not be verified"                   | Do not approve on the strength of the decision. Check the intake and the trace, then override or escalate.                                    |
+| The case is **Queued**                                          | It is waiting for the agent. No action needed.                                                                                                |
 
 <Frame caption="A failed case.">
   <img
