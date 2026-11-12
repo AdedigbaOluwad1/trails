@@ -21,15 +21,15 @@ Tools are read-only. Only `GET` is supported, and the response is capped in size
   <Step title="Open the form">
     Choose **Tools** in the sidebar, then **New tool**.
 <Frame>
-  <img className="block dark:hidden" src="/images/admin-build/tool-new-top-light.png" alt="The top of the New tool form" />
-  <img className="hidden dark:block" src="/images/admin-build/tool-new-top-dark.png" alt="The top of the New tool form" />
+  <img className="block dark:hidden" src="/images/admin-build/tool-new-top-light.webp" alt="The top of the New tool form" />
+  <img className="hidden dark:block" src="/images/admin-build/tool-new-top-dark.webp" alt="The top of the New tool form" />
 </Frame>
   </Step>
   <Step title="Basics">
     Enter a **Name** in lowercase letters and underscores, such as `get_kyc_status`. Pick the **Connection**. Write a **Description** of 10 to 600 characters that tells the model when to use it. Enter the **Path**, using `{input_name}` for values that vary, for example `/customers/{customer_id}/kyc`.
 <Frame>
-  <img className="block dark:hidden" src="/images/admin-build/tool-form-basics-light.png" alt="The Basics section filled in for a KYC status tool" />
-  <img className="hidden dark:block" src="/images/admin-build/tool-form-basics-dark.png" alt="The Basics section filled in for a KYC status tool" />
+  <img className="block dark:hidden" src="/images/admin-build/tool-form-basics-light.webp" alt="The Basics section filled in for a KYC status tool" />
+  <img className="hidden dark:block" src="/images/admin-build/tool-form-basics-dark.webp" alt="The Basics section filled in for a KYC status tool" />
 </Frame>
   </Step>
   <Step title="Inputs">
@@ -41,27 +41,27 @@ Tools are read-only. Only `GET` is supported, and the response is capped in size
     Enter a **Probe value** for each input. The scheduled check uses it.
 
 <Frame>
-  <img className="block dark:hidden" src="/images/admin-build/tool-form-inputs-light.png" alt="An input that comes from a case field" />
-  <img className="hidden dark:block" src="/images/admin-build/tool-form-inputs-dark.png" alt="An input that comes from a case field" />
+  <img className="block dark:hidden" src="/images/admin-build/tool-form-inputs-light.webp" alt="An input that comes from a case field" />
+  <img className="hidden dark:block" src="/images/admin-build/tool-form-inputs-dark.webp" alt="An input that comes from a case field" />
 </Frame>
 <Frame>
-  <img className="block dark:hidden" src="/images/admin-build/tool-form-inputs-model-light.png" alt="An input that the model chooses, with an allowed values list" />
-  <img className="hidden dark:block" src="/images/admin-build/tool-form-inputs-model-dark.png" alt="An input that the model chooses, with an allowed values list" />
+  <img className="block dark:hidden" src="/images/admin-build/tool-form-inputs-model-light.webp" alt="An input that the model chooses, with an allowed values list" />
+  <img className="hidden dark:block" src="/images/admin-build/tool-form-inputs-model-dark.webp" alt="An input that the model chooses, with an allowed values list" />
 </Frame>
   </Step>
   <Step title="Response">
     Paste a **Sample response**, a JSON object with sensitive values removed. Then add a row for each field the model may see: its **Path** (for example `status`), a **Meaning**, and a **Mask**. At least one field is required, and nothing else in the response reaches the model.
 <Frame>
-  <img className="block dark:hidden" src="/images/admin-build/tool-form-response-light.png" alt="The Response section with a sample, a status field and a masked email field" />
-  <img className="hidden dark:block" src="/images/admin-build/tool-form-response-dark.png" alt="The Response section with a sample, a status field and a masked email field" />
+  <img className="block dark:hidden" src="/images/admin-build/tool-form-response-light.webp" alt="The Response section with a sample, a status field and a masked email field" />
+  <img className="hidden dark:block" src="/images/admin-build/tool-form-response-dark.webp" alt="The Response section with a sample, a status field and a masked email field" />
 </Frame>
     Masks: `none`, `email`, `phone`, `account`, `last4`, `name`, `full`. Pick the narrowest one that still lets the model reason. A person can reveal a masked value on the case page when they have the permission.
   </Step>
   <Step title="Limits and checks">
     Leave the defaults or set **Timeout** (100 to 30000 ms, default 8000), **Calls per minute** (1 to 600, default 60) and **Check every** (60 to 86400 seconds, default 300).
 <Frame>
-  <img className="block dark:hidden" src="/images/admin-build/tool-form-limits-light.png" alt="The Limits and checks section with timeout, calls per minute and check interval" />
-  <img className="hidden dark:block" src="/images/admin-build/tool-form-limits-dark.png" alt="The Limits and checks section with timeout, calls per minute and check interval" />
+  <img className="block dark:hidden" src="/images/admin-build/tool-form-limits-light.webp" alt="The Limits and checks section with timeout, calls per minute and check interval" />
+  <img className="hidden dark:block" src="/images/admin-build/tool-form-limits-dark.webp" alt="The Limits and checks section with timeout, calls per minute and check interval" />
 </Frame>
   </Step>
   <Step title="Save">Select **Create tool**. You land on the tool's page.</Step>
@@ -97,12 +97,12 @@ Instead of filling the form by hand, paste a curl command from the provider's do
 <Frame>
   <img
     className="block dark:hidden"
-    src="/images/admin-build/tool-curl-import-light.png"
+    src="/images/admin-build/tool-curl-import-light.webp"
     alt="The Import from curl panel with a command, a connection and one changing value"
   />
   <img
     className="hidden dark:block"
-    src="/images/admin-build/tool-curl-import-dark.png"
+    src="/images/admin-build/tool-curl-import-dark.webp"
     alt="The Import from curl panel with a command, a connection and one changing value"
   />
 </Frame>
