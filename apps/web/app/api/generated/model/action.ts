@@ -4,6 +4,7 @@
  * trails API
  * OpenAPI spec version: 0.1.0
  */
+import type { ActionCurrency } from './actionCurrency';
 import type { ActionEvent } from './actionEvent';
 import type { ActionKind } from './actionKind';
 import type { ActionPayload } from './actionPayload';
@@ -28,6 +29,8 @@ export interface Action {
      * @nullable
      */
   amount_minor: number | null;
+  /** The currency of amount_minor. */
+  currency: ActionCurrency;
   requires_approval: boolean;
   payload: ActionPayload;
   /** @pattern ^[0-9a-f]{64}$ */

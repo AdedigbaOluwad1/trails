@@ -36,6 +36,7 @@ async function view(
     kinds.get(action.actionKey) ?? 'internal',
     investigation?.reasoning ?? '',
     row?.externalRef ?? null,
+    row?.currency,
   );
 }
 

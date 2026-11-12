@@ -1,5 +1,5 @@
 import { z } from '@hono/zod-openapi';
-import { ACTION_STATES } from '@trails/shared';
+import { ACTION_STATES, CURRENCIES } from '@trails/shared';
 import { epochMs, jsonRecord, minorUnits, scalar, sha256Hex, snakeKey } from './primitives';
 
 export const INTERNAL_OPERATIONS = ['escalate', 'reject', 'close', 'assign', 'note'] as const;
@@ -73,6 +73,7 @@ export const actionSchema = z
     state: actionStateSchema,
     shadow: z.boolean(),
     amount_minor: minorUnits.nullable(),
+    currency: z.enum(CURRENCIES).openapi({ description: 'The currency of amount_minor.' }),
     requires_approval: z.boolean(),
     payload: jsonRecord,
     payload_hash: sha256Hex,

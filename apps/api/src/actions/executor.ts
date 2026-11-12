@@ -1,4 +1,4 @@
-import { ID_PREFIXES, type PolicyDisposition } from '@trails/shared';
+import { BASE_CURRENCY, ID_PREFIXES, type Currency, type PolicyDisposition } from '@trails/shared';
 import type { CaseTypeDefinitionData } from '../agent/composer';
 import { resolveCaseTools } from '../agent/gatewayRuntime';
 import type { Db } from '../db/client';
@@ -23,6 +23,7 @@ import { eq } from 'drizzle-orm';
 import { HttpError } from '../errors';
 import { callTool } from '../gateway/run';
 import { readPath } from '../gateway/shape';
+import { toBaseMinor, type FxRateTable } from '../rules/fx';
 import { canonicalJson, sha256Hex } from '../ledger/canonical';
 import { caseTypeDefinitionSchema } from '../schemas/caseTypes';
 import { deriveWorkspaceKey, openSecret, secretContext } from '../security/secrets';
@@ -52,6 +53,8 @@ export interface ProposeInput {
   evidenceValid: boolean;
   requiredToolRed: boolean;
   amountMinor: number | null;
+  currency?: Currency;
+  fxRates?: FxRateTable;
 }
 
 const MS_PER_DAY = 86_400_000;
@@ -98,6 +101,10 @@ export async function proposeActions(deps: ExecutorDeps, input: ProposeInput) {
   const workspace = await loadWorkspace(deps);
   const created: CaseActionRow[] = [];
   const candidates = input.definition.actions.filter((a) => a.on_outcome === input.outcome);
+  const currency = input.currency ?? BASE_CURRENCY;
+  const fxRates = input.fxRates ?? {};
+  const amountBaseMinor =
+    input.amountMinor === null ? null : toBaseMinor(input.amountMinor, currency, fxRates);
 
   for (const definition of candidates) {
     if (await getCaseActionByKey(deps.db, deps.scope, input.caseId, definition.key)) continue;
@@ -153,8 +160,14 @@ export async function proposeActions(deps: ExecutorDeps, input: ProposeInput) {
       requiredToolRed: input.requiredToolRed,
       requiresApproval,
       amountMinor: input.amountMinor,
+      amountBaseMinor,
       maxAmountMinor: definition.kind === 'external' ? (definition.max_amount_minor ?? null) : null,
-      usedToday: await approvedTotalsSince(deps.db, deps.scope, now() - MS_PER_DAY),
+      usedToday: await approvedTotalsSince(
+        deps.db,
+        deps.scope,
+        now() - MS_PER_DAY,
+        (amount, code) => toBaseMinor(amount, code, fxRates),
+      ),
     });
     const reason = verdict.reasons.join(',') || undefined;
     if (verdict.mode === 'blocked') {
@@ -365,10 +378,12 @@ async function confirmedByRead(
     },
   );
   if (!record.ok || record.output === null) return false;
-  return (
-    readPath(record.output, definition.confirm_with.expect.path) ===
-    definition.confirm_with.expect.eq
-  );
+  const output = record.output as Record<string, unknown>;
+  const path = definition.confirm_with.expect.path;
+  const value = Object.prototype.hasOwnProperty.call(output, path)
+    ? output[path]
+    : readPath(output, path);
+  return value === definition.confirm_with.expect.eq;
 }
 
 async function confirm(

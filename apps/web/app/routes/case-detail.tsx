@@ -210,7 +210,7 @@ function FullCase({ view }: { view: CaseDetail }) {
       <div className="mb-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-small text-text-2">
         <StatusPill status={view.state} resolvedBy={view.resolved_by ?? undefined} />
         {view.amount_minor !== null ? (
-          <Money minor={view.amount_minor} className="text-text" />
+          <Money minor={view.amount_minor} currency={view.currency} className="text-text" />
         ) : null}
         <span>
           Due <RelativeTime at={view.due_at} />
@@ -338,7 +338,9 @@ function FullCase({ view }: { view: CaseDetail }) {
                     className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3 text-small"
                   >
                     <span className="font-medium">{action.action_key.replaceAll('_', ' ')}</span>
-                    {action.amount_minor !== null ? <Money minor={action.amount_minor} /> : null}
+                    {action.amount_minor !== null ? (
+                      <Money minor={action.amount_minor} currency={action.currency} />
+                    ) : null}
                     <ActionStatePill state={action.state} />
                     {action.shadow ? <ShadowBadge /> : null}
                     {permissions.has('actions.decide') && action.state === 'awaiting_approval' ? (

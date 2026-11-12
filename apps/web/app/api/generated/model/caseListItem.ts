@@ -4,6 +4,7 @@
  * trails API
  * OpenAPI spec version: 0.1.0
  */
+import type { CaseListItemCurrency } from './caseListItemCurrency';
 import type { CaseState } from './caseState';
 import type { Disposition } from './disposition';
 
@@ -20,6 +21,7 @@ export interface CaseListItem {
      * @nullable
      */
   amount_minor: number | null;
+  currency: CaseListItemCurrency;
   /**
      * @nullable
      * @pattern ^[a-z][a-z0-9_]{1,63}$

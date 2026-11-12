@@ -1,5 +1,7 @@
+import { BASE_CURRENCY, type Currency } from '@trails/shared';
 import type { EvidenceCheck, EvidenceStep } from '../agent/evidence';
 import type { Facts } from './evaluate';
+import { toBaseMinor, type FxRateTable } from './fx';
 
 export interface FactStep extends EvidenceStep {
   toolName: string | null;
@@ -10,6 +12,8 @@ export interface FactInput {
   decision: Record<string, unknown>;
   evidence: EvidenceCheck;
   steps: readonly FactStep[];
+  currency?: Currency;
+  fxRates?: FxRateTable;
 }
 
 function toolOutputs(steps: readonly FactStep[]): Facts['tool'] {
@@ -35,12 +39,20 @@ function toolOutputs(steps: readonly FactStep[]): Facts['tool'] {
 
 const FREE_TEXT_KEYS = new Set(['evidence', 'customer_message', 'reasoning']);
 
+function caseFacts(input: FactInput): Facts['case'] {
+  const amount = input.caseFields.amount_minor;
+  if (typeof amount !== 'number') return input.caseFields;
+  const base = toBaseMinor(amount, input.currency ?? BASE_CURRENCY, input.fxRates ?? {});
+  if (base === null) return input.caseFields;
+  return { ...input.caseFields, amount_base_minor: base };
+}
+
 export function buildFacts(input: FactInput): Facts {
   const decision = Object.fromEntries(
     Object.entries(input.decision).filter(([key]) => !FREE_TEXT_KEYS.has(key)),
   );
   return {
-    case: input.caseFields,
+    case: caseFacts(input),
     decision,
     evidence: {
       count: input.evidence.evidence.length,

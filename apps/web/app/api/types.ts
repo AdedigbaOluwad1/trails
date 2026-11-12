@@ -1,5 +1,5 @@
 import type { ClassifiedType, DisputeStatus, ExecutionMode } from '@trails/shared';
-import type { DisputeDetail, GetApiV1DisputesParams } from './generated/model';
+import type { DisputeDetail, FxRates, GetApiV1DisputesParams } from './generated/model';
 
 export type {
   AccessEvent,
@@ -38,6 +38,7 @@ export type DisputeQuery = Omit<GetApiV1DisputesParams, 'status' | 'type'> & {
 export interface PolicyConfig {
   confidence_threshold: number;
   value_cap_minor: number;
+  fx_rates: FxRates;
   execution_mode: ExecutionMode;
   max_steps: number;
 }

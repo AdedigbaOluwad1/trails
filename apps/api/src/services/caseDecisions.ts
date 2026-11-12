@@ -6,6 +6,7 @@ import { getLatestInvestigationForCase, updateInvestigation } from '../db/repos/
 import { HttpError } from '../errors';
 import { caseTypeDefinitionSchema } from '../schemas/caseTypes';
 import { proposeActions, type ExecutorDeps } from '../actions/executor';
+import type { FxRateTable } from '../rules/fx';
 import { stateOf, transitionAction } from '../actions/transitions';
 import { emitEvent } from './webhookEvents';
 import { listSteps } from '../db/repos/steps';
@@ -13,6 +14,7 @@ import { getCaseAction } from '../db/repos/caseActions';
 
 export interface DecisionDeps extends ExecutorDeps {
   actor: string;
+  fxRates?: FxRateTable;
 }
 
 const REVIEWABLE = ['awaiting_review', 'investigating'];
@@ -90,6 +92,8 @@ export async function overrideCase(
     evidenceValid: investigation?.evidenceValid ?? false,
     requiredToolRed: false,
     amountMinor: row.amountMinor,
+    currency: row.currency,
+    fxRates: deps.fxRates,
   });
 }
 

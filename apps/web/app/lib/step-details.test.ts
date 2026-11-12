@@ -25,6 +25,15 @@ describe('stepDetails', () => {
     });
   });
 
+  it('formats minor amounts in the currency of the case', () => {
+    const details = stepDetails(
+      { ok: true, data: { amount_minor: 1_250_000, fee_minor: 5 } },
+      true,
+      'USD',
+    );
+    expect(details).toEqual({ 'Amount minor': '$12,500.00', 'Fee minor': '$0.05' });
+  });
+
   it('hides raw ids and duplicate ISO timestamps, including inside nested objects', () => {
     const details = stepDetails(
       {

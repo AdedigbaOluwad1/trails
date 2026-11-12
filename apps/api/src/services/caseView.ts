@@ -1,4 +1,4 @@
-import type { CaseState } from '@trails/shared';
+import { BASE_CURRENCY, type CaseState, type Currency } from '@trails/shared';
 import { inspectEvidence } from '../agent/evidence';
 import type { Db } from '../db/client';
 import type { Scope } from '../db/scope';
@@ -86,6 +86,7 @@ export async function listCaseItems(db: Db, scope: Scope, query: CaseListQuery) 
         external_ref: row.externalRef,
         state: row.state,
         amount_minor: row.amountMinor,
+        currency: row.currency,
         outcome: investigation?.outcomeKey ?? null,
         confidence: investigation?.confidence ?? null,
         disposition: investigation?.policyDisposition ?? null,
@@ -159,6 +160,7 @@ export function presentAction(
   kind: 'external' | 'internal',
   summary: string,
   caseRef: string | null = null,
+  currency: Currency = BASE_CURRENCY,
 ) {
   return {
     id: item.action.id,
@@ -171,6 +173,7 @@ export function presentAction(
     state: currentState(item),
     shadow: false,
     amount_minor: item.action.amountMinor,
+    currency,
     requires_approval: item.action.requiresApproval,
     payload: parseJson<Record<string, unknown>>(item.action.paramsJson, {}),
     payload_hash: item.action.payloadHash,
@@ -277,6 +280,7 @@ export async function getCaseView(
       })
       .reverse(),
     amount_minor: row.amountMinor,
+    currency: row.currency,
     resolved_by: row.resolvedBy,
     resolved_at: row.resolvedAt,
     due_at: row.dueAt,
@@ -289,6 +293,7 @@ export async function getCaseView(
         kinds.get(item.action.actionKey) ?? 'internal',
         latest?.reasoning ?? '',
         row.externalRef,
+        row.currency,
       ),
     ),
     message_to_requester: latest?.customerMessage ?? null,

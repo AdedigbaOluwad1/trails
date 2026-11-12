@@ -667,7 +667,8 @@
                     "action_type_mismatch",
                     "insufficient_evidence",
                     "recommend_only_mode",
-                    "execution_blocked"
+                    "execution_blocked",
+                    "fx_rate_missing"
                   ]
                 }
               },
@@ -1094,7 +1095,8 @@
                     "action_type_mismatch",
                     "insufficient_evidence",
                     "recommend_only_mode",
-                    "execution_blocked"
+                    "execution_blocked",
+                    "fx_rate_missing"
                   ]
                 }
               },
@@ -1702,7 +1704,8 @@
             "type": "integer"
           },
           "value_in_review_minor": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Kobo. Counts only cases whose currency is NGN."
           },
           "auto_resolved_percent": {
             "type": "number"
@@ -1771,6 +1774,15 @@
               "null"
             ]
           },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "NGN",
+              "USD",
+              "GBP",
+              "EUR"
+            ]
+          },
           "state": {
             "type": "string"
           },
@@ -1804,6 +1816,7 @@
           "reference",
           "case_type",
           "amount_minor",
+          "currency",
           "state",
           "sla_due_at",
           "created_at",
@@ -2219,6 +2232,9 @@
             "type": "integer",
             "minimum": 0
           },
+          "policy.fx_rates": {
+            "$ref": "#/components/schemas/FxRates"
+          },
           "policy.auto_types": {
             "type": "array",
             "items": {
@@ -2275,6 +2291,7 @@
         "required": [
           "policy.confidence_threshold",
           "policy.value_cap_minor",
+          "policy.fx_rates",
           "policy.auto_types",
           "policy.review_types",
           "policy.min_evidence_for_auto",
@@ -2283,6 +2300,24 @@
           "agent.duplicate_window_minutes",
           "ai.active_profile"
         ]
+      },
+      "FxRates": {
+        "type": "object",
+        "properties": {
+          "USD": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
+          "GBP": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
+          "EUR": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          }
+        },
+        "description": "Kobo per one major unit of each foreign currency, for example {\"USD\":150000} for ₦1,500 to the dollar. NGN is the base and cannot be listed."
       },
       "ConfigUpdate": {
         "type": "object",
@@ -2295,6 +2330,9 @@
           "policy.value_cap_minor": {
             "type": "integer",
             "minimum": 0
+          },
+          "policy.fx_rates": {
+            "$ref": "#/components/schemas/FxRates"
           },
           "policy.auto_types": {
             "type": "array",
@@ -3759,6 +3797,17 @@
             "type": "string",
             "pattern": "^[a-z][a-z0-9_]{1,63}$"
           },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "NGN",
+              "USD",
+              "GBP",
+              "EUR"
+            ],
+            "default": "NGN",
+            "description": "The currency of the field named by amount_field."
+          },
           "reference_field": {
             "type": "string",
             "pattern": "^[a-z][a-z0-9_]{1,63}$"
@@ -4787,6 +4836,15 @@
             "minimum": 0,
             "example": 250000
           },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "NGN",
+              "USD",
+              "GBP",
+              "EUR"
+            ]
+          },
           "outcome": {
             "type": [
               "string",
@@ -4836,6 +4894,7 @@
           "external_ref",
           "state",
           "amount_minor",
+          "currency",
           "outcome",
           "confidence",
           "disposition",
@@ -4953,6 +5012,15 @@
             "minimum": 0,
             "example": 250000
           },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "NGN",
+              "USD",
+              "GBP",
+              "EUR"
+            ]
+          },
           "resolved_by": {
             "type": [
               "string",
@@ -5021,6 +5089,7 @@
           "outcomes",
           "notes",
           "amount_minor",
+          "currency",
           "resolved_by",
           "resolved_at",
           "due_at",
@@ -5335,6 +5404,16 @@
             "minimum": 0,
             "example": 250000
           },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "NGN",
+              "USD",
+              "GBP",
+              "EUR"
+            ],
+            "description": "The currency of amount_minor."
+          },
           "requires_approval": {
             "type": "boolean"
           },
@@ -5378,6 +5457,7 @@
           "state",
           "shadow",
           "amount_minor",
+          "currency",
           "requires_approval",
           "payload",
           "payload_hash",

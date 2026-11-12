@@ -315,6 +315,7 @@ export const CASES: CaseListItem[] = STATES.map((state, i): CaseListItem => ({
   external_ref: `REF-${1001 + i}`,
   state,
   amount_minor: [250000, 780000, 42000, 120000, 960000, 35000, 88000, 15000][i] ?? 10000,
+  currency: 'NGN',
   outcome: state === 'queued' || state === 'investigating' ? null : 'reverse_debit',
   confidence: state === 'queued' || state === 'investigating' ? null : 0.62 + i * 0.04,
   disposition: (state === 'resolved'
@@ -350,6 +351,7 @@ export function fullCase(item: CaseListItem): CaseDetail {
       customer_note: 'I was debited but the cash never came out.',
     },
     amount_minor: item.amount_minor,
+    currency: item.currency,
     resolved_by: item.state === 'resolved' ? 'agent' : null,
     resolved_at: item.state === 'resolved' ? NOW - 2 * HOUR : null,
     due_at: item.due_at,
@@ -473,6 +475,7 @@ function action(
     state,
     shadow,
     amount_minor: amount,
+    currency: 'NGN',
     requires_approval: true,
     payload,
     payload_hash: hex(JSON.stringify(payload)),

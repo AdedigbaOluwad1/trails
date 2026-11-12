@@ -55,4 +55,26 @@ describe('action safety', () => {
     expect(verdict.mode).toBe('approval');
     expect(verdict.reasons).toContain(reason);
   });
+
+  it('compares the converted base amount, not the foreign amount, to the caps', () => {
+    expect(run({ amountMinor: 300, amountBaseMinor: 450_000 })).toEqual({
+      mode: 'auto',
+      reasons: [],
+    });
+    const above = run({ amountMinor: 300, amountBaseMinor: 600_000 });
+    expect(above.reasons).toEqual(['above_action_cap']);
+    const daily = run({
+      amountMinor: 300,
+      amountBaseMinor: 200_000,
+      usedToday: { count: 1, total: 900_000 },
+    });
+    expect(daily.reasons).toEqual(['daily_amount_cap']);
+  });
+
+  it('holds an action whose amount cannot be converted for a person', () => {
+    const verdict = run({ amountMinor: 300, amountBaseMinor: null });
+    expect(verdict.mode).toBe('approval');
+    expect(verdict.reasons).toEqual(['fx_rate_missing']);
+    expect(run({ amountMinor: null, amountBaseMinor: null }).mode).toBe('auto');
+  });
 });

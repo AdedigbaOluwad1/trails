@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import type { ClassifiedType, DisputeStatus, Resolver } from '@trails/shared';
+import type { ClassifiedType, Currency, DisputeStatus, Resolver } from '@trails/shared';
 import { AppIcon } from '~/components/app-icon';
 import { ConfidenceMeter } from '~/components/ui/confidence-meter';
 import { CopyableId } from '~/components/ui/copyable-id';
@@ -15,6 +15,7 @@ export interface CaseRow {
   customer: string;
   type?: ClassifiedType | null;
   amountMinor: number;
+  currency?: Currency;
   confidence?: number | null;
   status: DisputeStatus;
   resolvedBy?: Resolver | null;
@@ -210,7 +211,7 @@ export function CasesTable({
                   )}
                 </td>
                 <td className="tabular pr-8 pl-3 text-right text-text">
-                  <Money minor={row.amountMinor} />
+                  <Money minor={row.amountMinor} currency={row.currency} />
                 </td>
                 <td className="px-3">
                   {row.confidence === undefined || row.confidence === null ? (

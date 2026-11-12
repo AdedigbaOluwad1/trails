@@ -69,6 +69,7 @@ export async function createCase(deps: CaseDeps, input: CreateCaseInput) {
     idempotencyKey: input.idempotencyKey,
     intakeJson,
     amountMinor: typeof amount === 'number' ? amount : null,
+    currency: definition.intake.currency,
     state: 'queued',
     resolvedBy: null,
     resolvedAt: null,

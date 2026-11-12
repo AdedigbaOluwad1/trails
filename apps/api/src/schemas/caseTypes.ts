@@ -1,5 +1,5 @@
 import { z } from '@hono/zod-openapi';
-import { DEFINITION_STATUSES } from '@trails/shared';
+import { CURRENCIES, DEFINITION_STATUSES } from '@trails/shared';
 import { actionDefinitionSchema } from './actionDefs';
 import { epochMs, kebabKey, scalar, sha256Hex, snakeKey, unitInterval } from './primitives';
 import { ruleOutcomeSchema, ruleSchema } from './rules';
@@ -36,6 +36,10 @@ export const intakeSchemaSchema = z
   .object({
     fields: z.array(intakeFieldSchema).min(1).max(40),
     amount_field: snakeKey.optional(),
+    currency: z
+      .enum(CURRENCIES)
+      .default('NGN')
+      .openapi({ description: 'The currency of the field named by amount_field.' }),
     reference_field: snakeKey.optional(),
   })
   .superRefine((schema, ctx) => {

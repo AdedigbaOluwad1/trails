@@ -7,6 +7,7 @@
 import type { ConfigUpdatePolicyAutoTypesItem } from './configUpdatePolicyAutoTypesItem';
 import type { ConfigUpdatePolicyExecutionMode } from './configUpdatePolicyExecutionMode';
 import type { ConfigUpdatePolicyReviewTypesItem } from './configUpdatePolicyReviewTypesItem';
+import type { FxRates } from './fxRates';
 
 export interface ConfigUpdate {
   /**
@@ -16,6 +17,7 @@ export interface ConfigUpdate {
   'policy.confidence_threshold'?: number;
   /** @minimum 0 */
   'policy.value_cap_minor'?: number;
+  'policy.fx_rates'?: FxRates;
   'policy.auto_types'?: ConfigUpdatePolicyAutoTypesItem[];
   'policy.review_types'?: ConfigUpdatePolicyReviewTypesItem[];
   /** @minimum 1 */

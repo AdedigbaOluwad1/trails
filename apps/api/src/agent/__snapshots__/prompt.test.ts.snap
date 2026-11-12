@@ -8,7 +8,7 @@ exports[`system prompt > matches the snapshot for the default configuration 1`] 
 - You can call several tools in the same turn. Request all the independent lookups you need together to save turns.
 - Never guess. If a tool fails or returns nothing, say so and lower your confidence.
 - You have at most 8 model turns. Finish by calling submit_decision exactly once.
-- Amounts are in kobo (100 kobo = 1 naira).
+- Amounts are in NGN, given in kobo (100 kobo = 1 NGN).
 - Every tool result contains a step_id such as S3. Copy it exactly as written when you cite evidence; it is the tool_call_id.
 
 ## Classification guide

@@ -143,7 +143,11 @@ export default function Approvals() {
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                 <h2 className="text-h3">{action.action_key.replaceAll('_', ' ')}</h2>
                 {action.amount_minor !== null ? (
-                  <Money minor={action.amount_minor} className="text-h3" />
+                  <Money
+                    minor={action.amount_minor}
+                    currency={action.currency}
+                    className="text-h3"
+                  />
                 ) : null}
                 <ActionStatePill state={action.state} />
                 {action.shadow ? <ShadowBadge /> : null}
@@ -230,7 +234,11 @@ export default function Approvals() {
             <SectionCard title={approving.action_key.replaceAll('_', ' ')}>
               <div className="flex flex-col gap-3">
                 {approving.amount_minor !== null ? (
-                  <Money minor={approving.amount_minor} className="text-h2" />
+                  <Money
+                    minor={approving.amount_minor}
+                    currency={approving.currency}
+                    className="text-h2"
+                  />
                 ) : null}
                 <p className="text-small text-text-2">{approving.evidence_summary}</p>
                 <Payload action={approving} />

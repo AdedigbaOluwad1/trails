@@ -28,6 +28,7 @@ describe('ConfigService', () => {
     expect(all).toEqual({
       'policy.confidence_threshold': 0.9,
       'policy.value_cap_minor': 5_000_000,
+      'policy.fx_rates': {},
       'policy.auto_types': ['failed_transfer_debit', 'duplicate_charge'],
       'policy.review_types': ['unauthorised_payment', 'merchant_non_delivery'],
       'policy.min_evidence_for_auto': 2,

@@ -17,7 +17,7 @@ import { ErrorCard } from '~/components/ui/error-card';
 import { paths } from '~/lib/paths';
 import { useMediaQuery } from '~/lib/use-media-query';
 import { useTheme } from '~/lib/theme';
-import { formatNaira } from '@trails/shared';
+import { formatMoney } from '@trails/shared';
 import { shortId } from '~/lib/format';
 import { adminLogout, getSession } from '~/api/generated/session/session';
 import { useListApprovals } from '~/api/generated/approvals/approvals';
@@ -213,7 +213,7 @@ export default function Shell() {
         label: [
           item.external_ref ?? shortId(item.id),
           item.case_type_name,
-          item.amount_minor === null ? null : formatNaira(item.amount_minor),
+          item.amount_minor === null ? null : formatMoney(item.amount_minor, item.currency),
         ]
           .filter(Boolean)
           .join(' · '),

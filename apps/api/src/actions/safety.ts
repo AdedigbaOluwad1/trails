@@ -16,6 +16,7 @@ export interface SafetyInput {
   requiredToolRed: boolean;
   requiresApproval: boolean;
   amountMinor: number | null;
+  amountBaseMinor?: number | null;
   maxAmountMinor: number | null;
   usedToday: { count: number; total: number };
 }
@@ -39,7 +40,9 @@ export function evaluateSafety(input: SafetyInput): SafetyVerdict {
   if (input.requiredToolRed) reasons.push('required_tool_red');
   if (input.requiresApproval) reasons.push('requires_approval');
 
-  const amount = input.amountMinor ?? 0;
+  const base = input.amountBaseMinor === undefined ? input.amountMinor : input.amountBaseMinor;
+  if (input.amountMinor !== null && base === null) reasons.push('fx_rate_missing');
+  const amount = base ?? 0;
   if (input.maxAmountMinor !== null && amount > input.maxAmountMinor) {
     reasons.push('above_action_cap');
   }

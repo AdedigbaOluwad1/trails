@@ -170,7 +170,11 @@ export const caseDecisionRoutes = createRouter()
   })
   .openapi(overrideRoute, async (c) => {
     const { id } = c.req.valid('param');
-    await overrideCase(deps(c), id, c.req.valid('json'));
+    await overrideCase(
+      { ...deps(c), fxRates: await c.get('config').get('policy.fx_rates') },
+      id,
+      c.req.valid('json'),
+    );
     return c.json(await caseView(c, id), 200);
   })
   .openapi(escalateRoute, async (c) => {

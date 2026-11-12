@@ -1,4 +1,4 @@
-import { formatNaira } from '@trails/shared';
+import { MINOR_UNIT_NAMES, formatMoney } from '@trails/shared';
 import type { z } from '@hono/zod-openapi';
 import type { caseTypeDefinitionSchema } from '../schemas/caseTypes';
 import { untrusted } from '../gateway/mask';
@@ -8,6 +8,12 @@ type IntakeField = CaseTypeDefinitionData['intake']['fields'][number];
 
 export interface ComposeConfig {
   maxSteps: number;
+}
+
+export function amountsLine(def: CaseTypeDefinitionData): string {
+  const currency = def.intake.currency;
+  const unit = MINOR_UNIT_NAMES[currency];
+  return `Amounts are in ${currency}, given in ${unit} (100 ${unit} = 1 ${currency}).`;
 }
 
 export function composeSystemPrompt(def: CaseTypeDefinitionData, config: ComposeConfig): string {
@@ -25,7 +31,7 @@ ${outcomes}
 - Use the tools you are given to gather what you need. You can call several tools in the same turn when the lookups are independent.
 - Never guess. If a tool fails or returns nothing, say so and lower your confidence.
 - You have at most ${config.maxSteps} model turns. Finish by calling submit_decision exactly once.
-- Amounts are in kobo (100 kobo = 1 naira).
+- ${amountsLine(def)}
 - Every tool result contains a step_id such as S3. Copy it exactly as written when you cite evidence; it is the tool_call_id.
 
 ## Confidence
@@ -48,10 +54,11 @@ function isFreeText(field: IntakeField): boolean {
   return field.type === 'string' && !field.pattern;
 }
 
-function renderValue(field: IntakeField, value: unknown): string {
+function renderValue(def: CaseTypeDefinitionData, field: IntakeField, value: unknown): string {
   if (value === null || value === undefined || value === '') return '(not provided)';
   if (field.type === 'money_minor' && typeof value === 'number') {
-    return `${formatNaira(value)} (${value} kobo)`;
+    const currency = def.intake.currency;
+    return `${formatMoney(value, currency)} (${value} ${MINOR_UNIT_NAMES[currency]})`;
   }
   const text = String(value);
   if (isFreeText(field)) return untrusted(text) ?? '(not provided)';
@@ -65,6 +72,6 @@ export function composeUserMessage(
 ): string {
   const lines = def.intake.fields
     .filter((field) => !field.sensitive)
-    .map((field) => `${field.key}: ${renderValue(field, facts[field.key])}`);
+    .map((field) => `${field.key}: ${renderValue(def, field, facts[field.key])}`);
   return ['Investigate this case.', `case_id: ${caseId}`, ...lines].join('\n');
 }

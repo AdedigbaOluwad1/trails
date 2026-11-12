@@ -9,7 +9,9 @@ import { listSteps } from '../db/repos/steps';
 import { HttpError } from '../errors';
 import { decideDisposition } from '../rules/decide';
 import { buildFacts } from '../rules/facts';
+import { fxRateMissing, type FxRateTable } from '../rules/fx';
 import type { Rule } from '../rules/types';
+import { BASE_CURRENCY } from '@trails/shared';
 import { getCaseTypeDetail } from './caseTypes';
 
 export interface SimulatorDeps {
@@ -24,6 +26,7 @@ export interface SimulateInput {
   };
   limit: number;
   since?: number;
+  fxRates?: FxRateTable;
 }
 
 interface StoredStep {
@@ -109,11 +112,14 @@ export async function simulateRules(deps: SimulatorDeps, caseTypeId: string, inp
     const steps = await listSteps(deps.db, deps.scope, investigation.id);
     const stored = storedDecision(steps, fallbackOutcome);
     const evidence = validateEvidence({ evidence: stored.evidence }, steps, { requirePath: true });
+    const currency = caseRow?.currency ?? BASE_CURRENCY;
     const facts = buildFacts({
       caseFields,
       decision: stored.decision,
       evidence,
       steps,
+      currency,
+      fxRates: input.fxRates ?? {},
     });
     const guardrails = {
       evidence,
@@ -121,6 +127,7 @@ export async function simulateRules(deps: SimulatorDeps, caseTypeId: string, inp
         definition.outcomes.find((o) => o.key === stored.decision.outcome)?.auto_eligible ?? false,
       workspace: { recommendOnly: false, shadow: false },
       requiredTools: [],
+      fxRateMissing: fxRateMissing(currency, input.fxRates ?? {}),
     };
     const summarise = (rules: readonly Rule[], fallback: SimulateInput['draft']['default']) => {
       const result = decideDisposition({ rules, default: fallback, facts, guardrails });

@@ -14,9 +14,11 @@ import type {
   ActionDefinition,
   CaseTypeDefinition,
   IntakeField,
+  IntakeSchemaCurrency,
   OutcomeDefinition,
   Rule,
 } from '~/api/generated/model';
+import { CURRENCIES } from '@trails/shared';
 import { ApiError } from '~/api/errors';
 import { AppIcon } from '~/components/app-icon';
 import { ActionsEditor } from '~/components/case-types/actions-editor';
@@ -326,7 +328,7 @@ export default function CaseTypeDetail() {
             <div className="mb-5 grid grid-cols-2 gap-3 max-md:grid-cols-1">
               <Field
                 label="Amount field"
-                hint="The field that holds the amount, in kobo. Shown in the case list."
+                hint="The field that holds the amount, in minor units. Shown in the case list."
                 error={errors.amount_field}
               >
                 {({ id: fid, describedBy, invalid }) => (
@@ -350,6 +352,33 @@ export default function CaseTypeDetail() {
                           {f.label || f.key}
                         </option>
                       ))}
+                  </Select>
+                )}
+              </Field>
+              <Field
+                label="Currency"
+                hint="The currency of the amount field. Caps are compared in naira using the exchange rates in Settings."
+              >
+                {({ id: fid, describedBy }) => (
+                  <Select
+                    id={fid}
+                    aria-describedby={describedBy}
+                    className="w-full"
+                    value={draft.intake.currency ?? 'NGN'}
+                    onChange={(e) =>
+                      set({
+                        intake: {
+                          ...draft.intake,
+                          currency: e.target.value as IntakeSchemaCurrency,
+                        },
+                      })
+                    }
+                  >
+                    {CURRENCIES.map((code) => (
+                      <option key={code} value={code}>
+                        {code}
+                      </option>
+                    ))}
                   </Select>
                 )}
               </Field>

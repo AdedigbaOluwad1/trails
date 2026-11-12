@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
+import type { Currency } from '@trails/shared';
 import type { AreaPoint } from '~/components/charts/area-chart';
 import { ThroughputColumns } from '~/components/echarts/charts';
 import { CasesPanel, SummaryTiles } from '~/components/dashboard-queue';
@@ -16,6 +17,7 @@ export interface QueueItem {
   reference: string;
   caseType: string;
   amountMinor: number | null;
+  currency: Currency;
   state: string;
   createdAt: number;
   slaDueAt: number;

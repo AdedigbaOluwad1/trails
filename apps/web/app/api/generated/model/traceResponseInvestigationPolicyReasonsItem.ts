@@ -21,4 +21,5 @@ export const TraceResponseInvestigationPolicyReasonsItem = {
   insufficient_evidence: 'insufficient_evidence',
   recommend_only_mode: 'recommend_only_mode',
   execution_blocked: 'execution_blocked',
+  fx_rate_missing: 'fx_rate_missing',
 } as const;

@@ -4,6 +4,7 @@
  * trails API
  * OpenAPI spec version: 0.1.0
  */
+import type { QueueItemCurrency } from './queueItemCurrency';
 
 export interface QueueItem {
   id: string;
@@ -11,6 +12,7 @@ export interface QueueItem {
   case_type: string;
   /** @nullable */
   amount_minor: number | null;
+  currency: QueueItemCurrency;
   state: string;
   sla_due_at: number;
   created_at: number;

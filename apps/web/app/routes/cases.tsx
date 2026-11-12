@@ -198,7 +198,11 @@ export default function Cases() {
                         <StatusPill status={item.state} />
                       </td>
                       <td className="px-4 py-3 text-right">
-                        {item.amount_minor === null ? '—' : <Money minor={item.amount_minor} />}
+                        {item.amount_minor === null ? (
+                          '—'
+                        ) : (
+                          <Money minor={item.amount_minor} currency={item.currency} />
+                        )}
                       </td>
                       <td className="px-4 py-3 text-text-2">
                         {item.outcome?.replaceAll('_', ' ') ?? '—'}
