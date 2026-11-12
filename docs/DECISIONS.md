@@ -2,6 +2,8 @@
 
 Shared with the team. An entry is added whenever the build deviates from the spec, picks between ambiguous options, or adds a dependency. Newest entries at the bottom.
 
+Older entries cite `SPEC §n` and task IDs such as `T13`. The spec and the task lists are finished and have been removed, so read those references as history.
+
 Format:
 
 ```
