@@ -194,7 +194,7 @@ export function EnableDialog({
         </section>
 
         <label className="flex items-start gap-2 text-small">
-          <Checkbox checked={reviewed} onChange={(e) => setReviewed(e.target.checked)} />
+          <Checkbox checked={reviewed} onCheckedChange={(checked) => setReviewed(checked)} />
           <span>I have looked at the replay and the shadow log above.</span>
         </label>
         <Field label="Reason" hint="At least 10 characters. It is written to the record.">

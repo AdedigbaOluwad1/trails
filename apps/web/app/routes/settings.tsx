@@ -551,10 +551,8 @@ function WebhooksTab() {
               <label key={event} className="flex items-center gap-2 text-small">
                 <Checkbox
                   checked={events.includes(event)}
-                  onChange={(e) =>
-                    setEvents(
-                      e.target.checked ? [...events, event] : events.filter((x) => x !== event),
-                    )
+                  onCheckedChange={(checked) =>
+                    setEvents(checked ? [...events, event] : events.filter((x) => x !== event))
                   }
                 />
                 <span className="font-mono text-code">{event}</span>
