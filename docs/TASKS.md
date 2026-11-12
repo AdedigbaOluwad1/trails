@@ -1,12 +1,14 @@
 # TASKS: overview
 
-The open work is in `docs/tasks/dara.md`. The ledger, actions, roles and web console task lists are finished and have been removed; this file keeps the map and the task IDs they used. Tick boxes in the task file, not here.
+Every task list is finished and the per-person task files have been removed. This file keeps the map and the task IDs they used.
 
-| Person | Role                                                 | Branch                      | Status             |
-| ------ | ---------------------------------------------------- | --------------------------- | ------------------ |
-| Dara   | Kernel and technical lead, frontend quality control  | `feat/kernel`               | Z05 deploy is open |
-| Yasir  | Ledger, resolution actions, roles and platform plane | `feat/ledger-actions-roles` | Done               |
-| Ridwan | Web console                                          | `feat/web-console`          | Done               |
+| Person | Role                                                 | Branch                      | Status |
+| ------ | ---------------------------------------------------- | --------------------------- | ------ |
+| Dara   | Kernel and technical lead, frontend quality control  | `feat/kernel`               | Done   |
+| Yasir  | Ledger, resolution actions, roles and platform plane | `feat/ledger-actions-roles` | Done   |
+| Ridwan | Web console                                          | `feat/web-console`          | Done   |
+
+Z05 (deploy) is done: the app is deployed from `main` behind Cloudflare Access and sign-in works. A recorded end-to-end run on the deployed instance (Z01 repeated in production) is not written up yet.
 
 What trails is, in full, is in `docs/TRAILS.md`. How it is built is in `docs/ARCHITECTURE.md`. How to branch, commit and open a pull request is in `CONTRIBUTING.md`.
 

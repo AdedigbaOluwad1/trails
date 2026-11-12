@@ -135,4 +135,3 @@ The files in `docs/` are shared and committed. Keep them true.
 
 - If your change alters behaviour that `docs/TRAILS.md` describes, change the document in the same pull request and say why.
 - Record deliberate choices and deviations in `docs/DECISIONS.md`.
-- Tick a task in your own task file (`docs/tasks/<name>.md`) when its "Done when" passes.
