@@ -233,6 +233,8 @@ export * from './overview';
 export * from './overviewTrends';
 export * from './packList';
 export * from './packSummary';
+export * from './packSummaryProbeFieldsItem';
+export * from './packSummaryProbeFieldsItemType';
 export * from './passwordReset';
 export * from './pendingSafetyChange';
 export * from './permission';

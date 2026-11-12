@@ -4634,6 +4634,32 @@
           },
           "imported": {
             "type": "boolean"
+          },
+          "probe_fields": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]{1,63}$"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "string",
+                    "integer",
+                    "number",
+                    "boolean"
+                  ]
+                }
+              },
+              "required": [
+                "name",
+                "type"
+              ]
+            },
+            "description": "The check values every tool in the pack needs before it can be checked on a schedule."
           }
         },
         "required": [
@@ -4642,7 +4668,8 @@
           "description",
           "tool_count",
           "connection_key",
-          "imported"
+          "imported",
+          "probe_fields"
         ]
       },
       "ImportPackResult": {

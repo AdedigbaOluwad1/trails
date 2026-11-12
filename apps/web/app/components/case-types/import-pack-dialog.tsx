@@ -10,7 +10,8 @@ import { ApiError } from '~/api/errors';
 import { Banner } from '~/components/ui/banner';
 import { Button } from '~/components/ui/button';
 import { Dialog } from '~/components/ui/dialog';
-import { Field } from '~/components/ui/field';
+import { Field, Input } from '~/components/ui/field';
+import { importPackBody, probeSampleFrom } from './import-pack-body';
 import { Select } from '~/components/ui/select';
 import { paths } from '~/lib/paths';
 
@@ -25,14 +26,19 @@ export function ImportPackDialog({ pack, onClose }: ImportPackDialogProps) {
   const connections = useListConnections();
   const importPack = useImportPack();
   const [connection, setConnection] = useState('');
+  const [values, setValues] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
 
   const items = connections.data?.items ?? [];
   const needsConnection = Boolean(pack?.connection_key);
   const ready = pack !== null && (!needsConnection || connection !== '');
+  const probeFields = pack?.probe_fields ?? [];
+  const anyValue = Object.values(values).some((value) => value.trim() !== '');
+  const checksOn = pack ? probeSampleFrom(probeFields, values) !== null : false;
 
   const close = () => {
     setConnection('');
+    setValues({});
     setError(null);
     onClose();
   };
@@ -43,9 +49,7 @@ export function ImportPackDialog({ pack, onClose }: ImportPackDialogProps) {
     importPack.mutate(
       {
         key: pack.key,
-        data: {
-          connection_map: pack.connection_key ? { [pack.connection_key]: connection } : {},
-        },
+        data: importPackBody(pack, connection, values),
       },
       {
         onSuccess: (done) => {
@@ -77,7 +81,7 @@ export function ImportPackDialog({ pack, onClose }: ImportPackDialogProps) {
           <Button
             variant="primary"
             loading={importPack.isPending}
-            disabled={!ready}
+            disabled={!ready || (anyValue && !checksOn)}
             onClick={submit}
           >
             {pack?.imported ? 'Publish a new version' : 'Import pack'}
@@ -131,6 +135,44 @@ export function ImportPackDialog({ pack, onClose }: ImportPackDialogProps) {
               )}
             </Field>
           )
+        ) : null}
+        {probeFields.length > 0 ? (
+          <fieldset className="flex flex-col gap-3">
+            <legend className="text-small font-medium">Check values</legend>
+            <p className="text-small text-text-2">
+              Real values the scheduled check calls the tools with, such as a transaction that
+              exists in the connected system. Fill in all of them to check the pack's tools on a
+              schedule, or leave them empty and add them to each tool later.
+            </p>
+            {probeFields.map((field) => (
+              <Field
+                key={field.name}
+                label={field.name}
+                hint={field.type === 'string' ? undefined : field.type}
+                error={
+                  anyValue && (values[field.name] ?? '').trim() === ''
+                    ? 'Fill in every value, or clear them all.'
+                    : undefined
+                }
+              >
+                {({ id, describedBy, invalid }) => (
+                  <Input
+                    id={id}
+                    aria-describedby={describedBy}
+                    invalid={invalid}
+                    className="font-mono"
+                    value={values[field.name] ?? ''}
+                    onChange={(e) => setValues({ ...values, [field.name]: e.target.value })}
+                  />
+                )}
+              </Field>
+            ))}
+            <p className="text-small text-text-3" aria-live="polite">
+              {checksOn
+                ? 'Checks will run every 5 minutes.'
+                : 'The tools will not be checked until each has its check values.'}
+            </p>
+          </fieldset>
         ) : null}
       </div>
     </Dialog>

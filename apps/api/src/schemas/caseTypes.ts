@@ -222,6 +222,17 @@ export const packSummarySchema = z
     tool_count: z.number().int(),
     connection_key: kebabKey.nullable(),
     imported: z.boolean(),
+    probe_fields: z
+      .array(
+        z.object({
+          name: snakeKey,
+          type: z.enum(['string', 'integer', 'number', 'boolean']),
+        }),
+      )
+      .openapi({
+        description:
+          'The check values every tool in the pack needs before it can be checked on a schedule.',
+      }),
   })
   .openapi('PackSummary');
 

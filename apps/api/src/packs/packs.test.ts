@@ -53,6 +53,12 @@ describe('importing the failed-withdrawal pack', () => {
       imported: false,
       tool_count: 8,
       connection_key: expect.any(String),
+      probe_fields: [
+        { name: 'transaction_id', type: 'string' },
+        { name: 'customer_id', type: 'string' },
+        { name: 'merchant_id', type: 'string' },
+        { name: 'window_minutes', type: 'integer' },
+      ],
     });
     await importPack(deps(), 'failed-withdrawal', {});
     expect((await listAllPacks(deps()))[0]?.imported).toBe(true);
