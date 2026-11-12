@@ -28,7 +28,8 @@ export function meta() {
 const NOTICES: Record<string, string> = {
   ended: 'Your session ended, or your access changed. Sign in again, or ask an admin.',
   suspended: 'This account is suspended. Ask an admin to restore it.',
-  no_access: "Your account isn't set up for this app. Ask an admin to add you.",
+  no_access:
+    "You signed in, but your email isn't set up for this app yet. Ask an admin to add you.",
 };
 
 interface LoaderData {
@@ -112,6 +113,8 @@ export default function Login() {
         setError(
           "Single sign-on isn't set up for this site. Ask your administrator to finish setting it up, or sign in with a password.",
         );
+      } else if (caught instanceof ApiError && caught.status === 403) {
+        setError(NOTICES[caught.code === 'suspended' ? 'suspended' : 'no_access'] ?? null);
       } else {
         fail(caught);
       }
