@@ -1015,3 +1015,9 @@ Pure functions in `apps/api/src/ledger`. No new dependency: SHA-256 and Ed25519 
 - The second-factor setup page shows a QR code of the `otpauth_url` the API already returns, with the manual key kept underneath for people who cannot scan.
 - New dependency `qrcode-generator` (MIT, no dependencies, ships its own types) in `apps/web`, used only to compute modules; the code is drawn as an SVG path so no canvas or image is created and nothing leaves the browser.
 - The QR uses fixed `--qr-bg` and `--qr-fg` tokens in both themes, because scanners need dark modules on a light background even in dark mode.
+
+## D-117 Legacy dispute write routes removed
+
+- `POST /disputes`, `POST /disputes/{id}/approve|override|escalate|retry` and `PATCH /disputes/{id}/message` are gone. They sat behind the old `cases.act` table, which let admins decide cases, and they skipped the kill switch. The web app never called them; it uses `/cases` and `/actions`.
+- The legacy read routes (`GET /disputes…`) stay for stored dispute records and now need `cases.view_content`, so staff who may only see status get 403 as they do on `/cases/{id}`.
+- Pack import no longer creates a connection on its own. The pack dialog must name an existing connection; the service keeps a `provisionDemoConnection` switch for tests and the dispute flow only.

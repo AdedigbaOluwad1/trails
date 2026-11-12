@@ -56,23 +56,6 @@ describe('running without an R2 bucket', () => {
     expect(await res.json()).toMatchObject({ dispute: { id: 'dsp_1' } });
   });
 
-  it('still lets an analyst act on a case', async () => {
-    const app = createApp({ db, enqueue: async () => undefined });
-    const res = await app.request(
-      '/api/v1/disputes/dsp_1/escalate',
-      {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ reason: 'Needs the fraud team to look' }),
-      },
-      envWithoutBucket(),
-    );
-    expect(res.status).toBe(200);
-    expect(((await res.json()) as { dispute: { status: string } }).dispute.status).toBe(
-      'escalated',
-    );
-  });
-
   it('finishes an investigation without trying to store a snapshot', async () => {
     await db.update(disputes).set({ status: 'queued' });
     const { provider } = createScriptedProvider([

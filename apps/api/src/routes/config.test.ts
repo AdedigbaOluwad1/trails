@@ -3,7 +3,7 @@ import { createApp } from '../app';
 import type { AppEnv } from '../env';
 import type { AuthUser } from '../types';
 import { createFakeKv, createFakeR2, createTestDb } from '../test/db';
-import { addDispute, addTransaction, seedBase, T0 } from '../test/fixtures';
+import { T0 } from '../test/fixtures';
 import { seedInvestigation, seedPackCases } from '../test/cases';
 
 const PROFILES = JSON.stringify([
@@ -146,88 +146,7 @@ describe('config endpoints', () => {
   });
 });
 
-describe('POST /disputes and GET /metrics', () => {
-  beforeEach(() => {
-    seedBase(db);
-    addTransaction(db, 'txn_1', { amountMinor: 777_000 });
-  });
-
-  function create(body: unknown, devUser?: AuthUser) {
-    return call(
-      '/disputes',
-      {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(body),
-      },
-      devUser,
-    );
-  }
-
-  it('creates a queued dispute with the transaction amount and a 72 hour SLA', async () => {
-    const before = Date.now();
-    const res = await create({
-      transaction_id: 'txn_1',
-      reason_code: 'duplicate',
-      customer_notes: '  Charged twice  ',
-    });
-    expect(res.status).toBe(201);
-    const body = await json(res);
-    expect(body).toMatchObject({
-      id: expect.stringMatching(/^dsp_/),
-      transaction_id: 'txn_1',
-      customer_id: 'cus_1',
-      reference: 'ref_txn_1',
-      reason_code: 'duplicate',
-      amount_minor: 777_000,
-      status: 'queued',
-      customer_notes: 'Charged twice',
-      resolution_action: null,
-    });
-    expect(body.sla_due_at - body.created_at).toBe(72 * 3_600_000);
-    expect(body.created_at).toBeGreaterThanOrEqual(before);
-    expect((await json(await call(`/disputes/${body.id}`))).dispute.status).toBe('queued');
-  });
-
-  it('returns 404 for a missing transaction', async () => {
-    const res = await create({ transaction_id: 'txn_nope', reason_code: 'other' });
-    expect(res.status).toBe(404);
-    expect(await json(res)).toMatchObject({ error: { code: 'not_found' } });
-  });
-
-  it('returns 409 while an open dispute exists and allows a new one after it closes', async () => {
-    addDispute(db, 'dsp_open', 'txn_1', { status: 'awaiting_review' });
-    const conflict = await create({ transaction_id: 'txn_1', reason_code: 'duplicate' });
-    expect(conflict.status).toBe(409);
-    expect(await json(conflict)).toMatchObject({
-      error: { code: 'dispute_exists', details: { dispute_id: 'dsp_open' } },
-    });
-
-    addTransaction(db, 'txn_2');
-    addDispute(db, 'dsp_done', 'txn_2', { status: 'resolved' });
-    expect((await create({ transaction_id: 'txn_2', reason_code: 'duplicate' })).status).toBe(201);
-  });
-
-  it('validates the body', async () => {
-    expect((await create({ transaction_id: 'txn_1', reason_code: 'nonsense' })).status).toBe(400);
-    expect((await create({ reason_code: 'other' })).status).toBe(400);
-    expect(
-      (
-        await create({
-          transaction_id: 'txn_1',
-          reason_code: 'other',
-          customer_notes: 'x'.repeat(2001),
-        })
-      ).status,
-    ).toBe(400);
-  });
-
-  it('forbids viewers from opening disputes but not analysts', async () => {
-    const body = { transaction_id: 'txn_1', reason_code: 'other' };
-    expect((await create(body, { email: 'v@y.z', role: 'viewer' })).status).toBe(403);
-    expect((await create(body, { email: 'a@y.z', role: 'analyst' })).status).toBe(201);
-  });
-
+describe('GET /metrics', () => {
   it('serves metrics', async () => {
     const [caseId] = await seedPackCases(db, T0, [
       { n: 1, state: 'queued', createdAt: T0, dueAt: T0 + 1_000 },

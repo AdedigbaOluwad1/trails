@@ -13,7 +13,6 @@ import { logger } from './middleware/logger';
 import { requestId } from './middleware/requestId';
 import { registerContracts } from './contracts';
 import { health } from './routes/health';
-import { analystActions } from './routes/actions';
 import { ledgerRoutes } from './routes/ledger';
 import { settingsRoutes } from './routes/settings';
 import { audit } from './routes/audit';
@@ -131,7 +130,6 @@ export function createApp(deps: AppDeps = {}) {
   app.route('/api/v1', session);
   app.route('/api/v1', adminAuth);
   app.route('/api/v1', disputes);
-  app.route('/api/v1', analystActions);
   app.route('/api/v1', audit);
   app.route('/api/v1', metrics);
   app.route('/api/v1', insights);

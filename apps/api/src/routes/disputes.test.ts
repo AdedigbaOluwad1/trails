@@ -180,6 +180,26 @@ describe('GET /disputes', () => {
   it('requires authentication', async () => {
     expect((await get('/disputes', { AUTH_MODE: 'access' })).status).toBe(401);
   });
+
+  it('hides case content from staff who may only see status', async () => {
+    const env = { AUTH_MODE: 'dev', AI_PROFILES, EVIDENCE: r2.bucket } as AppEnv;
+    const app = createApp({ db, devUser: { email: 'v@bank.example', role: 'viewer' } });
+    expect((await app.request('/api/v1/disputes', {}, env)).status).toBe(403);
+    expect((await app.request('/api/v1/disputes/dsp_1', {}, env)).status).toBe(403);
+  });
+
+  it('has no write routes left', async () => {
+    const env = { AUTH_MODE: 'dev', AI_PROFILES, EVIDENCE: r2.bucket } as AppEnv;
+    const init = {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: '{}',
+    };
+    const app = createApp({ db });
+    for (const path of ['/disputes', '/disputes/dsp_1/approve', '/disputes/dsp_1/retry']) {
+      expect((await app.request(`/api/v1${path}`, init, env)).status).toBe(404);
+    }
+  });
 });
 
 describe('GET /disputes/{id}', () => {

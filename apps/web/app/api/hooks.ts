@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { DisputeStatus, ResolutionAction, StaffRole } from '@trails/shared';
+import type { StaffRole } from '@trails/shared';
 import { toConfigUpdate, toPolicyConfig } from './config-map';
 import {
   getApiV1AuditAccess,
@@ -19,13 +19,6 @@ import {
   getApiV1DisputesIdTrace,
   getApiV1DisputesIdVerify,
 } from './generated/disputes/disputes';
-import {
-  patchApiV1DisputesIdMessage,
-  postApiV1DisputesIdApprove,
-  postApiV1DisputesIdEscalate,
-  postApiV1DisputesIdOverride,
-  postApiV1DisputesIdRetry,
-} from './generated/actions/actions';
 import { listCases } from './generated/cases/cases';
 import { getApiV1Insights, getApiV1Overview } from './generated/insights/insights';
 import { getApiV1Metrics } from './generated/metrics/metrics';
@@ -33,7 +26,7 @@ import { getApiV1Me } from './generated/system/system';
 import { getSession } from './generated/session/session';
 import { getApiV1Team, patchApiV1TeamId, postApiV1Team } from './generated/team/team';
 import type { InviteStaff } from './generated/model';
-import type { DisputeDetail, DisputeQuery, PolicyConfig, TraceResponse } from './types';
+import type { DisputeQuery, PolicyConfig, TraceResponse } from './types';
 
 const ACTIVE = new Set<string>(['queued', 'investigating']);
 
@@ -154,88 +147,6 @@ export function useVerify(id: string, enabled: boolean) {
     queryFn: () => getApiV1DisputesIdVerify(id),
     enabled,
     staleTime: 30_000,
-  });
-}
-
-function useAfterAction(id: string) {
-  const client = useQueryClient();
-  return (detail?: DisputeDetail) => {
-    if (detail) client.setQueryData(keys.dispute(id), detail);
-    void client.invalidateQueries({ queryKey: ['disputes'] });
-    void client.invalidateQueries({ queryKey: keys.metrics });
-    void client.invalidateQueries({ queryKey: keys.dispute(id) });
-    void client.invalidateQueries({ queryKey: ['audit'] });
-  };
-}
-
-function useOptimisticStatus(id: string) {
-  const client = useQueryClient();
-  return {
-    onMutate: async (status: DisputeStatus) => {
-      await client.cancelQueries({ queryKey: keys.dispute(id) });
-      const previous = client.getQueryData<DisputeDetail>(keys.dispute(id));
-      client.setQueryData<DisputeDetail>(keys.dispute(id), (detail) =>
-        detail ? { ...detail, dispute: { ...detail.dispute, status } } : detail,
-      );
-      return { previous };
-    },
-    rollback: (previous?: DisputeDetail) => {
-      if (previous) client.setQueryData(keys.dispute(id), previous);
-    },
-  };
-}
-
-export function useApprove(id: string, resolvesTo: DisputeStatus = 'resolved') {
-  const after = useAfterAction(id);
-  const optimistic = useOptimisticStatus(id);
-  return useMutation({
-    mutationFn: (message?: string) => postApiV1DisputesIdApprove(id, { message }),
-    onMutate: () => optimistic.onMutate(resolvesTo),
-    onError: (_error, _vars, context) => optimistic.rollback(context?.previous),
-    onSuccess: after,
-  });
-}
-
-export function useOverride(id: string) {
-  const after = useAfterAction(id);
-  const optimistic = useOptimisticStatus(id);
-  return useMutation({
-    mutationFn: (body: { action: ResolutionAction; reason: string; message?: string }) =>
-      postApiV1DisputesIdOverride(id, body),
-    onMutate: (body) => optimistic.onMutate(body.action === 'none' ? 'rejected' : 'resolved'),
-    onError: (_error, _vars, context) => optimistic.rollback(context?.previous),
-    onSuccess: after,
-  });
-}
-
-export function useEscalate(id: string) {
-  const after = useAfterAction(id);
-  const optimistic = useOptimisticStatus(id);
-  return useMutation({
-    mutationFn: (reason: string) => postApiV1DisputesIdEscalate(id, { reason }),
-    onMutate: () => optimistic.onMutate('escalated'),
-    onError: (_error, _vars, context) => optimistic.rollback(context?.previous),
-    onSuccess: after,
-  });
-}
-
-export function useEditMessage(id: string) {
-  const after = useAfterAction(id);
-  return useMutation({
-    mutationFn: (message: string) => patchApiV1DisputesIdMessage(id, { message }),
-    onSuccess: after,
-  });
-}
-
-export function useRetry(id: string) {
-  const client = useQueryClient();
-  const after = useAfterAction(id);
-  return useMutation({
-    mutationFn: () => postApiV1DisputesIdRetry(id),
-    onSuccess: (detail) => {
-      client.removeQueries({ queryKey: keys.trace(id) });
-      after(detail);
-    },
   });
 }
 
