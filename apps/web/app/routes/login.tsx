@@ -114,7 +114,7 @@ export default function Login() {
           "Single sign-on isn't set up for this site. Ask your administrator to finish setting it up, or sign in with a password.",
         );
       } else if (caught instanceof ApiError && caught.status === 403) {
-        setError(caught.code === 'suspended' ? NOTICES.suspended : NOTICES.no_access);
+        setError(NOTICES[caught.code === 'suspended' ? 'suspended' : 'no_access'] ?? null);
       } else {
         fail(caught);
       }
