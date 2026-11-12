@@ -50,7 +50,13 @@ export function SummaryTiles({ data }: { data: DashboardData }) {
 
 const HEADERS = ['Reference', 'Case type', 'Amount', 'Agent recommends', 'Deadline', ''] as const;
 
-export function CasesPanel({ data }: { data: DashboardData }) {
+export function CasesPanel({
+  data,
+  canDecide = true,
+}: {
+  data: DashboardData;
+  canDecide?: boolean;
+}) {
   const { now } = data;
   const rows = [...data.queue].sort((x, y) => x.slaDueAt - y.slaDueAt);
   const hasEscalated = rows.some((item) => item.state === 'escalated');
@@ -63,9 +69,13 @@ export function CasesPanel({ data }: { data: DashboardData }) {
     >
       <header className="flex items-start justify-between gap-4 px-6 py-5">
         <div className="flex flex-col gap-1">
-          <h2 className="text-h2 font-semibold">Cases awaiting your decision</h2>
+          <h2 className="text-h2 font-semibold">
+            {canDecide ? 'Cases awaiting your decision' : 'Cases awaiting a decision'}
+          </h2>
           <p className="text-small text-text-3">
-            Ordered by deadline. The agent advises; you decide.
+            {canDecide
+              ? 'Ordered by deadline. The agent advises; you decide.'
+              : 'Ordered by deadline. The agent advises; an analyst decides.'}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -163,7 +173,7 @@ export function CasesPanel({ data }: { data: DashboardData }) {
                         variant: 'primary',
                       })}
                     >
-                      Review
+                      {canDecide ? 'Review' : 'Open'}
                       <span className="sr-only"> {item.reference}</span>
                     </Link>
                   </td>

@@ -147,5 +147,5 @@ export default function Overview() {
     );
   }
 
-  return <Dashboard data={data} />;
+  return <Dashboard data={data} canDecide={permissions.has('decisions.override')} />;
 }
