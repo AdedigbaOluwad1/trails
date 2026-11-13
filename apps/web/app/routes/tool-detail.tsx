@@ -73,6 +73,7 @@ export default function ToolDetail() {
   return (
     <>
       <PageHeader
+        back={{ to: '/dashboard/tools', label: 'Back to tools' }}
         title={tool.data.name}
         subtitle={definition.description}
         actions={

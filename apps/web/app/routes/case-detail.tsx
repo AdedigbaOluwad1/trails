@@ -156,6 +156,7 @@ function FullCase({ view }: { view: CaseDetail }) {
   return (
     <>
       <PageHeader
+        back={{ to: '/dashboard/cases', label: 'Back to cases' }}
         title={view.external_ref ?? view.id}
         subtitle={
           view.case_type_version === null

@@ -187,6 +187,7 @@ export default function CaseTypeDetail() {
   return (
     <>
       <PageHeader
+        back={{ to: '/dashboard/case-types', label: 'Back to case types' }}
         title={detail.data.name}
         subtitle={`Version ${detail.data.current?.version ?? 0} is live. Changes below are a draft until you publish.`}
         actions={

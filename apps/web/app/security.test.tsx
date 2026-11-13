@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import type { CaseSupportView, Connection } from '~/api/generated/model';
 import { SupportCaseView } from '~/components/case/support-view';
@@ -36,9 +37,11 @@ const supportView: CaseSupportView = {
 describe('support view', () => {
   it('renders no evidence, trace, tool output, reasoning, intake or amount, even if the response carried them', () => {
     const html = renderToStaticMarkup(
-      <QueryClientProvider client={new QueryClient()}>
-        <SupportCaseView view={{ ...supportView, ...LEAKS } as CaseSupportView} />
-      </QueryClientProvider>,
+      <MemoryRouter>
+        <QueryClientProvider client={new QueryClient()}>
+          <SupportCaseView view={{ ...supportView, ...LEAKS } as CaseSupportView} />
+        </QueryClientProvider>
+      </MemoryRouter>,
     );
     expect(html).toContain('We are returning your money.');
     for (const leak of ['LEAK-', '987654321']) expect(html).not.toContain(leak);

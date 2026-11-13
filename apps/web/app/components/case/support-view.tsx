@@ -8,7 +8,11 @@ import { NoteForm } from './notes';
 export function SupportCaseView({ view }: { view: CaseSupportView }) {
   return (
     <>
-      <PageHeader title={view.external_ref ?? view.id} subtitle={view.case_type_name} />
+      <PageHeader
+        back={{ to: '/dashboard/cases', label: 'Back to cases' }}
+        title={view.external_ref ?? view.id}
+        subtitle={view.case_type_name}
+      />
       <div className="grid grid-cols-[2fr_1fr] gap-6 max-lg:grid-cols-1">
         <SectionCard title="What to tell the customer">
           <div className="flex flex-col gap-4 text-small">
