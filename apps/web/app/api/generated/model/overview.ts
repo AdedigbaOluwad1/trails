@@ -12,6 +12,7 @@ export interface Overview {
   queue: QueueItem[];
   awaiting_count: number;
   at_risk_count: number;
+  /** Kobo. Counts only cases whose currency is NGN. */
   value_in_review_minor: number;
   auto_resolved_percent: number;
   /** @nullable */

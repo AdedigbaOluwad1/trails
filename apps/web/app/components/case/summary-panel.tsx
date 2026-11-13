@@ -41,8 +41,8 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex items-baseline justify-between gap-4 text-small">
-      <dt className="text-text-3">{label}</dt>
-      <dd className="text-right text-text">{children}</dd>
+      <dt className="shrink-0 text-text-3">{label}</dt>
+      <dd className="min-w-0 text-right wrap-anywhere text-text">{children}</dd>
     </div>
   );
 }

@@ -1,8 +1,9 @@
 import { and, eq, gte, inArray, sql } from 'drizzle-orm';
 import type { Db } from '../client';
 import type { Scope } from '../scope';
-import { actionEvents, actions, webhookEndpoints } from '../schema';
+import { actionEvents, actions, cases, webhookEndpoints } from '../schema';
 
+type CaseRow = typeof cases.$inferSelect;
 export type CaseActionRow = typeof actions.$inferSelect;
 export type NewCaseAction = Omit<typeof actions.$inferInsert, 'workspaceId'>;
 export type ActionEventRow = typeof actionEvents.$inferSelect;
@@ -72,14 +73,22 @@ export async function listWorkspaceActions(db: Db, scope: Scope) {
     .orderBy(sql`${actions.createdAt} desc`, sql`${actions.id} desc`);
 }
 
-export async function approvedTotalsSince(db: Db, scope: Scope, since: number) {
+export async function approvedTotalsSince(
+  db: Db,
+  scope: Scope,
+  since: number,
+  toBase: (amountMinor: number, currency: CaseRow['currency']) => number | null = (amount) =>
+    amount,
+) {
   const rows = await db
-    .select({
-      count: sql<number>`count(distinct ${actions.id})`,
-      total: sql<number>`coalesce(sum(${actions.amountMinor}), 0)`,
+    .selectDistinct({
+      id: actions.id,
+      amountMinor: actions.amountMinor,
+      currency: cases.currency,
     })
     .from(actionEvents)
     .innerJoin(actions, eq(actions.id, actionEvents.actionId))
+    .innerJoin(cases, eq(cases.id, actions.caseId))
     .where(
       and(
         eq(actionEvents.workspaceId, scope.workspaceId),
@@ -87,7 +96,12 @@ export async function approvedTotalsSince(db: Db, scope: Scope, since: number) {
         gte(actionEvents.createdAt, since),
       ),
     );
-  return { count: Number(rows[0]?.count ?? 0), total: Number(rows[0]?.total ?? 0) };
+  let total = 0;
+  for (const row of rows) {
+    if (row.amountMinor === null) continue;
+    total += toBase(row.amountMinor, row.currency) ?? 0;
+  }
+  return { count: rows.length, total };
 }
 
 export async function getWebhookEndpointByName(db: Db, scope: Scope, name: string) {

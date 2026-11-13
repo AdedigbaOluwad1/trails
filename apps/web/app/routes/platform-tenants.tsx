@@ -405,31 +405,31 @@ export default function PlatformTenants() {
             <caption className="sr-only">Tenants</caption>
             <thead className="border-b border-border bg-surface-2 text-caption text-text-3">
               <tr>
-                <th scope="col" className="px-4 py-3 font-medium">
+                <th scope="col" className="px-4 py-2 font-medium">
                   Workspace
                 </th>
-                <th scope="col" className="px-4 py-3 font-medium">
+                <th scope="col" className="px-4 py-2 font-medium">
                   Plan
                 </th>
-                <th scope="col" className="px-4 py-3 font-medium">
+                <th scope="col" className="px-4 py-2 font-medium">
                   Status
                 </th>
-                <th scope="col" className="px-4 py-3 text-right font-medium">
+                <th scope="col" className="px-4 py-2 text-right font-medium">
                   Cases
                 </th>
-                <th scope="col" className="px-4 py-3 text-right font-medium">
+                <th scope="col" className="px-4 py-2 text-right font-medium">
                   Investigations
                 </th>
-                <th scope="col" className="px-4 py-3 text-right font-medium">
+                <th scope="col" className="px-4 py-2 text-right font-medium">
                   Tokens
                 </th>
-                <th scope="col" className="px-4 py-3 text-right font-medium">
+                <th scope="col" className="px-4 py-2 text-right font-medium">
                   Members
                 </th>
-                <th scope="col" className="px-4 py-3 font-medium">
+                <th scope="col" className="px-4 py-2 font-medium">
                   Tools
                 </th>
-                <th scope="col" className="px-4 py-3 font-medium">
+                <th scope="col" className="px-4 py-2 font-medium">
                   <span className="sr-only">Actions</span>
                 </th>
               </tr>

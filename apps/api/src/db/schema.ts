@@ -40,6 +40,7 @@ import {
   TRANSACTION_TYPES,
   WEBHOOK_STATUSES,
   WORKSPACE_STATUSES,
+  CURRENCIES,
 } from '@trails/shared';
 
 const legacyWorkspaceId = () => text('workspace_id').notNull().default(DEMO_WORKSPACE_ID);
@@ -517,6 +518,7 @@ export const cases = sqliteTable(
     idempotencyKey: text('idempotency_key'),
     intakeJson: text('intake_json').notNull(),
     amountMinor: integer('amount_minor'),
+    currency: text('currency', { enum: CURRENCIES }).notNull().default('NGN'),
     state: text('state', { enum: CASE_STATES }).notNull().default('queued'),
     resolvedBy: text('resolved_by', { enum: RESOLVERS }),
     resolvedAt: integer('resolved_at'),

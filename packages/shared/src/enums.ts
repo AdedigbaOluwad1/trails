@@ -89,6 +89,7 @@ export const POLICY_REASON_CODES = [
   'insufficient_evidence',
   'recommend_only_mode',
   'execution_blocked',
+  'fx_rate_missing',
 ] as const;
 export type PolicyReasonCode = (typeof POLICY_REASON_CODES)[number];
 

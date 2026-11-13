@@ -8,6 +8,7 @@ export const GUARDRAIL_CODES = [
   'recommend_only_workspace',
   'shadow_workspace',
   'required_tool_red',
+  'fx_rate_missing',
 ] as const;
 export type GuardrailCode = (typeof GUARDRAIL_CODES)[number];
 
@@ -18,6 +19,7 @@ export interface GuardrailInput {
   outcomeAutoEligible: boolean;
   workspace: { recommendOnly: boolean; shadow: boolean };
   requiredTools: readonly { name: string; health: ToolHealthState }[];
+  fxRateMissing?: boolean;
 }
 
 export function checkGuardrails(input: GuardrailInput): GuardrailCode[] {
@@ -27,6 +29,7 @@ export function checkGuardrails(input: GuardrailInput): GuardrailCode[] {
   if (input.workspace.recommendOnly) fired.push('recommend_only_workspace');
   if (input.workspace.shadow) fired.push('shadow_workspace');
   if (input.requiredTools.some((tool) => tool.health === 'red')) fired.push('required_tool_red');
+  if (input.fxRateMissing) fired.push('fx_rate_missing');
   return fired;
 }
 

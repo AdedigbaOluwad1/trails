@@ -1,5 +1,5 @@
 import { and, desc, eq, gte, inArray, isNotNull, isNull, ne, notLike, or, sql } from 'drizzle-orm';
-import { REVIEW_STATES } from '@trails/shared';
+import { BASE_CURRENCY, REVIEW_STATES } from '@trails/shared';
 import type { Db } from '../client';
 import type { Scope } from '../scope';
 import { actionEvents, actions, caseTypes, cases, investigations, ledgerEntries } from '../schema';
@@ -35,6 +35,7 @@ export async function listReviewQueue(db: Db, scope: Scope, limit: number) {
       caseType: caseTypes.name,
       caseTypeVersionId: cases.caseTypeVersionId,
       amountMinor: cases.amountMinor,
+      currency: cases.currency,
       state: cases.state,
       slaDueAt: cases.dueAt,
       createdAt: cases.createdAt,
@@ -50,7 +51,7 @@ export async function reviewTotals(db: Db, scope: Scope) {
   const rows = await db
     .select({
       total: sql<number>`count(*)`,
-      value: sql<number>`coalesce(sum(${cases.amountMinor}), 0)`,
+      value: sql<number>`coalesce(sum(case when ${cases.currency} = ${BASE_CURRENCY} then ${cases.amountMinor} else 0 end), 0)`,
     })
     .from(cases)
     .where(and(eq(cases.workspaceId, scope.workspaceId), inArray(cases.state, [...REVIEW_STATES])));

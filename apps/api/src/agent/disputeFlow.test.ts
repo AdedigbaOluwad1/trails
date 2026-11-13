@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { Currency } from '@trails/shared';
 import { configDefaults, type ConfigValues } from '../config/keys';
 import { failedWithdrawalCaseType } from '../packs/failedWithdrawal';
 import { caseTypeDefinitionSchema } from '../schemas/caseTypes';
@@ -20,6 +21,7 @@ function run(
     evidenceValid?: boolean;
     evidenceCount?: number;
     values?: Partial<ConfigValues>;
+    currency?: Currency;
   } = {},
 ) {
   const decision: GeneratedDecision = {
@@ -43,6 +45,7 @@ function run(
     steps: [],
     facts: { amount_minor: overrides.amountMinor ?? 1_000_000 },
     values: { ...defaults, ...overrides.values },
+    currency: overrides.currency,
   });
 }
 
@@ -72,6 +75,26 @@ describe('dispute disposition from the pack rules and config', () => {
     expect(run({ amountMinor: 200, values: { 'policy.value_cap_minor': 100 } }).reasons).toEqual([
       'above_value_cap',
     ]);
+  });
+
+  it('compares a foreign amount to the cap after converting it to kobo', () => {
+    const values = { 'policy.fx_rates': { USD: 150_000 } };
+    expect(run({ currency: 'USD', amountMinor: 3_000, values })).toMatchObject({
+      disposition: 'auto_resolve',
+      reasons: [],
+    });
+    expect(run({ currency: 'USD', amountMinor: 3_400, values }).reasons).toEqual([
+      'above_value_cap',
+    ]);
+  });
+
+  it('never auto-resolves a foreign case while its exchange rate is missing', () => {
+    const result = run({ currency: 'USD', amountMinor: 100 });
+    expect(result.disposition).toBe('needs_review');
+    expect(result.reasons).toEqual(['fx_rate_missing']);
+    expect(
+      run({ currency: 'GBP', amountMinor: 100, values: { 'policy.fx_rates': { USD: 1 } } }),
+    ).toMatchObject({ disposition: 'needs_review', reasons: ['fx_rate_missing'] });
   });
 
   it('reviews low confidence and follows the configured threshold', () => {

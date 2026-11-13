@@ -87,6 +87,8 @@ export const POLICY_REASON_SENTENCES: Record<PolicyReasonCode, string> = {
   insufficient_evidence: 'Not enough supporting evidence was gathered.',
   recommend_only_mode: 'The system is in recommend-only mode.',
   execution_blocked: 'The fix could not be applied automatically, so a person needs to check it.',
+  fx_rate_missing:
+    'No exchange rate is set for this currency, so the amount caps could not be checked.',
 };
 
 export function decisionHeadline(outcome: AgentOutcome, action: RecommendedAction): string {

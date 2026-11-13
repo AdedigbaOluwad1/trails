@@ -1,4 +1,5 @@
 import { renderToString } from 'react-dom/server';
+import { MemoryRouter } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { describe, expect, it } from 'vitest';
 import type { CaseSupportView } from '~/api/generated/model';
@@ -21,9 +22,11 @@ const view: CaseSupportView = {
 describe('support case view', () => {
   it('renders status and message and nothing from the investigation', () => {
     const html = renderToString(
-      <QueryClientProvider client={new QueryClient()}>
-        <SupportCaseView view={view} />
-      </QueryClientProvider>,
+      <MemoryRouter>
+        <QueryClientProvider client={new QueryClient()}>
+          <SupportCaseView view={view} />
+        </QueryClientProvider>
+      </MemoryRouter>,
     ).toLowerCase();
     expect(html).toContain('we are reversing the debit');
     for (const forbidden of [

@@ -1,6 +1,7 @@
 import type {
   AgentOutcome,
   ClassifiedType,
+  Currency,
   PolicyDisposition,
   PolicyReasonCode,
   RecommendedAction,
@@ -12,6 +13,7 @@ import type { Scope } from '../db/scope';
 import { getCaseTypeByKey } from '../db/repos/caseTypes';
 import { decideDisposition, type GuardrailCode } from '../rules/decide';
 import { buildFacts } from '../rules/facts';
+import { fxRateMissing } from '../rules/fx';
 import type { Rule } from '../rules/types';
 import { recordToolCall } from '../health/record';
 import { importPack } from '../services/packs';
@@ -64,6 +66,7 @@ const GUARDRAIL_REASON: Record<GuardrailCode, PolicyReasonCode> = {
   recommend_only_workspace: 'recommend_only_mode',
   shadow_workspace: 'recommend_only_mode',
   required_tool_red: 'execution_blocked',
+  fx_rate_missing: 'fx_rate_missing',
 };
 
 const KNOWN_REASONS: ReadonlySet<string> = new Set<PolicyReasonCode>([
@@ -92,7 +95,7 @@ export function rulesWithConfig(rules: readonly Rule[], values: ConfigValues): R
       case 'above_value_cap':
         return {
           ...rule,
-          when: { fact: 'case.amount_minor', gt: values['policy.value_cap_minor'] },
+          when: { fact: 'case.amount_base_minor', gt: values['policy.value_cap_minor'] },
         };
       case 'low_confidence':
         return {
@@ -211,9 +214,12 @@ export function dispositionFor(input: {
   steps: (EvidenceStep & { toolName: string | null })[];
   facts: Record<string, unknown>;
   values: ConfigValues;
+  currency?: Currency;
   requiredTools?: readonly { name: string; health: 'unknown' | 'green' | 'amber' | 'red' }[];
 }): DisputeDisposition {
   const { definition, decision, evidence, values } = input;
+  const currency = input.currency ?? definition.intake.currency;
+  const fxRates = values['policy.fx_rates'];
   const result = decideDisposition({
     rules: rulesWithConfig(definition.rules, values),
     default: definition.default,
@@ -222,6 +228,8 @@ export function dispositionFor(input: {
       decision,
       evidence,
       steps: input.steps,
+      currency,
+      fxRates,
     }),
     guardrails: {
       evidence,
@@ -232,6 +240,7 @@ export function dispositionFor(input: {
         shadow: false,
       },
       requiredTools: input.requiredTools ?? [],
+      fxRateMissing: fxRateMissing(currency, fxRates),
     },
   });
   if (result.disposition === 'auto_resolve') {

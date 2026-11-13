@@ -151,6 +151,7 @@ export const caseTypes = createRouter()
         draft: input.draft,
         limit: input.limit,
         since: input.since,
+        fxRates: await c.get('config').get('policy.fx_rates'),
       }),
       200,
     );

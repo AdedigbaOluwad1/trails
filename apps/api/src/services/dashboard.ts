@@ -75,6 +75,7 @@ export async function computeOverview(db: Db, scope: Scope, now: number) {
         reference: row.externalRef ?? row.id,
         case_type: row.caseType,
         amount_minor: row.amountMinor,
+        currency: row.currency,
         state: row.state,
         sla_due_at: row.slaDueAt,
         created_at: row.createdAt,

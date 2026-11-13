@@ -5,6 +5,18 @@ import { rulesWithConfig } from './disputeFlow';
 const values = configDefaults('onprem');
 
 describe('rulesWithConfig', () => {
+  it('compares the value cap against the amount converted to kobo', () => {
+    const rule = {
+      id: 'above_value_cap',
+      when: { fact: 'case.amount_minor', gt: 1 },
+      then: { disposition: 'needs_review' as const, reason: 'above_value_cap' },
+    };
+    expect(rulesWithConfig([rule], { ...values, 'policy.value_cap_minor': 42 })[0]!.when).toEqual({
+      fact: 'case.amount_base_minor',
+      gt: 42,
+    });
+  });
+
   it('leaves a confident_fix rule alone when it names the case type outcomes', () => {
     const rule = {
       id: 'confident_fix',

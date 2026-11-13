@@ -1,4 +1,5 @@
 import { z } from '@hono/zod-openapi';
+import { CURRENCIES } from '@trails/shared';
 
 export const queueItemSchema = z
   .object({
@@ -6,6 +7,7 @@ export const queueItemSchema = z
     reference: z.string(),
     case_type: z.string(),
     amount_minor: z.number().int().nullable(),
+    currency: z.enum(CURRENCIES),
     state: z.string(),
     sla_due_at: z.number().int(),
     created_at: z.number().int(),
@@ -21,7 +23,10 @@ export const overviewSchema = z
     queue: z.array(queueItemSchema),
     awaiting_count: z.number().int(),
     at_risk_count: z.number().int(),
-    value_in_review_minor: z.number().int(),
+    value_in_review_minor: z
+      .number()
+      .int()
+      .openapi({ description: 'Kobo. Counts only cases whose currency is NGN.' }),
     auto_resolved_percent: z.number(),
     auto_resolved_delta: z.number().nullable(),
     trends: z.object({

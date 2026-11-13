@@ -20,7 +20,9 @@ import {
   useUpdateWebhook,
 } from '~/api/generated/settings/settings';
 import { WebhookEndpointEventsItem, type WebhookEndpoint } from '~/api/generated/model';
-import { useProfiles, useTestProfile } from '~/api/hooks';
+import { useConfig, useProfiles, useSaveConfig, useTestProfile } from '~/api/hooks';
+import type { FxRates } from '~/api/generated/model';
+import { CURRENCY_SYMBOLS, FX_CURRENCIES, formatNaira, nairaToMinor } from '@trails/shared';
 import { ApiError } from '~/api/errors';
 import { AppIcon } from '~/components/app-icon';
 import { SecretOnce } from '~/components/settings/secret-once';
@@ -219,6 +221,124 @@ function ModelTab() {
           </>
         }
       />
+    </SectionCard>
+  );
+}
+
+type RateDraft = Record<(typeof FX_CURRENCIES)[number], string>;
+
+function draftFrom(rates: FxRates): RateDraft {
+  return Object.fromEntries(
+    FX_CURRENCIES.map((code) => {
+      const kobo = rates[code];
+      return [code, kobo === undefined ? '' : String(kobo / 100)];
+    }),
+  ) as RateDraft;
+}
+
+function parseRate(text: string): number | null | undefined {
+  const trimmed = text.trim();
+  if (trimmed === '') return undefined;
+  const naira = Number(trimmed);
+  if (!Number.isFinite(naira) || naira <= 0) return null;
+  const kobo = nairaToMinor(naira);
+  return kobo > 0 ? kobo : null;
+}
+
+function FxRatesEditor({ rates }: { rates: FxRates }) {
+  const save = useSaveConfig();
+  const [draft, setDraft] = useState<RateDraft>(() => draftFrom(rates));
+  const [error, setError] = useState<string | null>(null);
+  const parsed = FX_CURRENCIES.map((code) => [code, parseRate(draft[code])] as const);
+  const invalid = parsed.filter(([, value]) => value === null).map(([code]) => code);
+  const next: FxRates = Object.fromEntries(
+    parsed.flatMap(([code, value]) => (typeof value === 'number' ? [[code, value]] : [])),
+  );
+  const unchanged = FX_CURRENCIES.every((code) => rates[code] === next[code]);
+  const none = FX_CURRENCIES.every((code) => rates[code] === undefined);
+
+  return (
+    <form
+      className="flex flex-col gap-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        setError(null);
+        save.mutate(
+          { fx_rates: next },
+          {
+            onSuccess: (config) => {
+              setDraft(draftFrom(config.fx_rates));
+              toast.success('Exchange rates saved.');
+            },
+            onError: (c) => setError(messageOf(c, 'The exchange rates could not be saved.')),
+          },
+        );
+      }}
+    >
+      {error ? <Banner variant="danger">{error}</Banner> : null}
+      {none ? (
+        <p className="text-small text-text-2">
+          No exchange rates are set. Cases in a currency other than naira wait for a person until
+          their rate is entered here.
+        </p>
+      ) : null}
+      <div className="grid grid-cols-3 gap-4 max-md:grid-cols-1">
+        {FX_CURRENCIES.map((code) => {
+          const current = rates[code];
+          return (
+            <Field
+              key={code}
+              label={`Naira per 1 ${CURRENCY_SYMBOLS[code]} (${code})`}
+              hint={current === undefined ? 'No rate set' : `Now ${formatNaira(current)}`}
+              error={invalid.includes(code) ? 'Enter a positive amount in naira.' : undefined}
+            >
+              {({ id, describedBy, invalid: bad }) => (
+                <Input
+                  id={id}
+                  aria-describedby={describedBy}
+                  invalid={bad}
+                  inputMode="decimal"
+                  placeholder="1500"
+                  value={draft[code]}
+                  onChange={(e) => setDraft({ ...draft, [code]: e.target.value })}
+                />
+              )}
+            </Field>
+          );
+        })}
+      </div>
+      <div>
+        <Button
+          type="submit"
+          variant="primary"
+          loading={save.isPending}
+          loadingLabel="Saving…"
+          disabled={invalid.length > 0 || unchanged}
+        >
+          Save rates
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+function PolicyTab() {
+  const config = useConfig();
+  return (
+    <SectionCard
+      title="Exchange rates"
+      description="Caps such as the auto-resolve limit are in naira. A case in another currency is converted with these rates before it is compared. Leave a rate empty to keep that currency out of automatic handling."
+    >
+      {config.isError ? (
+        <ErrorCard
+          message={messageOf(config.error, 'The policy settings could not be loaded.')}
+          onRetry={() => void config.refetch()}
+        />
+      ) : config.isPending ? (
+        <SkeletonCard className="h-32" />
+      ) : (
+        <FxRatesEditor key={JSON.stringify(config.data.fx_rates)} rates={config.data.fx_rates} />
+      )}
     </SectionCard>
   );
 }
@@ -720,12 +840,15 @@ export default function Settings() {
     <>
       <PageHeader
         title="Settings"
-        subtitle="Model, keys, webhooks and outside access for this workspace."
+        subtitle="Model, policy, keys, webhooks and outside access for this workspace."
       />
       <Tabs defaultValue="model">
         <TabsList label="Settings sections">
           {permissions.has('model_profile.manage') ? (
             <TabsTrigger value="model">Model</TabsTrigger>
+          ) : null}
+          {permissions.can('settings.edit') ? (
+            <TabsTrigger value="policy">Policy</TabsTrigger>
           ) : null}
           {permissions.has('api_keys.manage') ? (
             <TabsTrigger value="keys">API keys</TabsTrigger>
@@ -739,6 +862,9 @@ export default function Settings() {
         </TabsList>
         <TabsContent value="model" className="mt-6">
           <ModelTab />
+        </TabsContent>
+        <TabsContent value="policy" className="mt-6">
+          <PolicyTab />
         </TabsContent>
         <TabsContent value="keys" className="mt-6">
           <ApiKeysTab />

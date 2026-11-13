@@ -5,6 +5,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { Action } from './action';
+import type { CaseDetailCurrency } from './caseDetailCurrency';
 import type { CaseDetailIntake } from './caseDetailIntake';
 import type { CaseDetailOutcomesItem } from './caseDetailOutcomesItem';
 import type { CaseDetailResolvedBy } from './caseDetailResolvedBy';
@@ -34,6 +35,7 @@ export interface CaseDetail {
      * @nullable
      */
   amount_minor: number | null;
+  currency: CaseDetailCurrency;
   /** @nullable */
   resolved_by: CaseDetailResolvedBy;
   /**

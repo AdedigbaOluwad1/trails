@@ -160,6 +160,11 @@ export default function ToolFormRoute() {
       className="flex flex-col gap-6"
     >
       <PageHeader
+        back={
+          editing && id
+            ? { to: `/dashboard/tools/${id}`, label: 'Back to the tool' }
+            : { to: '/dashboard/tools', label: 'Back to tools' }
+        }
         title={editing ? `Edit ${form.name}` : 'New tool'}
         subtitle={
           editing

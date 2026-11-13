@@ -66,6 +66,7 @@ export default function Overview() {
         reference: item.reference,
         caseType: item.case_type,
         amountMinor: item.amount_minor,
+        currency: item.currency,
         state: item.state,
         createdAt: item.created_at,
         slaDueAt: item.sla_due_at,

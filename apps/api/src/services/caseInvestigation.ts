@@ -109,6 +109,7 @@ export async function investigateCase(
       steps,
       facts: { ...facts, amount_minor: row.amountMinor ?? facts.amount_minor },
       values,
+      currency: row.currency,
       requiredTools,
     });
 
@@ -158,9 +159,14 @@ export async function investigateCase(
           evidenceValid: evidence.valid,
           requiredToolRed: requiredTools.some((t) => t.health === 'red'),
           amountMinor: row.amountMinor,
+          currency: row.currency,
+          fxRates: values['policy.fx_rates'],
         },
       );
       const settled = await getCaseById(db, scope, caseId);
+      if (settled && OPEN_STATES.includes(settled.state)) {
+        await updateCase(db, scope, caseId, { state: 'awaiting_review' }, now());
+      }
       return {
         outcome: settled?.state === 'resolved' ? 'resolved' : 'needs_review',
         investigationId: run.investigationId,

@@ -32,10 +32,10 @@ export function SummaryTiles({ data }: { data: DashboardData }) {
         chart={<Sparkline data={trends.atRisk} label="Cases at risk, last 7 days" />}
       />
       <KpiCard
-        label="Value in review"
+        label="Value in review (naira)"
         value={data.valueInReviewMinor}
         format={(v) => formatNaira(Math.round(v)).replace(/\.00$/, '')}
-        context={`Across ${data.awaitingCount} ${data.awaitingCount === 1 ? 'case' : 'cases'}`}
+        context={`Naira cases only, across ${data.awaitingCount} ${data.awaitingCount === 1 ? 'case' : 'cases'}`}
       />
       <KpiCard
         label="Auto-resolved"
@@ -98,7 +98,7 @@ export function CasesPanel({
               <th
                 key={index}
                 scope="col"
-                className={cn('px-6 py-2.5 font-medium', header === 'Amount' && 'text-right')}
+                className={cn('px-6 py-2 font-medium', header === 'Amount' && 'text-right')}
               >
                 {header}
               </th>
@@ -135,7 +135,11 @@ export function CasesPanel({
                     {item.amountMinor === null ? (
                       <span className="text-small text-text-3">Not stated</span>
                     ) : (
-                      <Money minor={item.amountMinor} className="text-body font-medium" />
+                      <Money
+                        minor={item.amountMinor}
+                        currency={item.currency}
+                        className="text-body font-medium"
+                      />
                     )}
                   </td>
                   <td className="px-6 py-4">

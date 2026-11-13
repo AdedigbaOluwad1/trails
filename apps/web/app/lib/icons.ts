@@ -56,6 +56,7 @@ export const ICONS = {
   'common.info': 'information-circle',
   'common.first': 'arrow-left-double',
   'common.prev': 'arrow-left-01',
+  'common.back': 'arrow-left-01',
   'common.next': 'arrow-right-01',
   'common.last': 'arrow-right-double',
   'common.logout': 'logout-01',

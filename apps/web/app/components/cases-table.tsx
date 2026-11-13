@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import type { ClassifiedType, DisputeStatus, Resolver } from '@trails/shared';
+import type { ClassifiedType, Currency, DisputeStatus, Resolver } from '@trails/shared';
 import { AppIcon } from '~/components/app-icon';
 import { ConfidenceMeter } from '~/components/ui/confidence-meter';
 import { CopyableId } from '~/components/ui/copyable-id';
@@ -15,6 +15,7 @@ export interface CaseRow {
   customer: string;
   type?: ClassifiedType | null;
   amountMinor: number;
+  currency?: Currency;
   confidence?: number | null;
   status: DisputeStatus;
   resolvedBy?: Resolver | null;
@@ -123,7 +124,7 @@ export function CasesTable({
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-small">
           <thead>
-            <tr className="h-10 border-b border-border bg-surface text-caption text-text-3">
+            <tr className="h-9 border-b border-border bg-surface text-caption text-text-3">
               {HEADERS.map((header) => {
                 const sorted = header.sort && sort === header.sort;
                 return (
@@ -197,7 +198,9 @@ export function CasesTable({
                 <td className="px-3">
                   <CopyableId id={row.id} />
                 </td>
-                <td className="px-3 whitespace-nowrap text-text">{row.customer}</td>
+                <td className="max-w-xs truncate px-3 text-text" title={row.customer}>
+                  {row.customer}
+                </td>
                 <td className="px-3">
                   {row.type ? (
                     <TypeBadge type={row.type} />
@@ -210,7 +213,7 @@ export function CasesTable({
                   )}
                 </td>
                 <td className="tabular pr-8 pl-3 text-right text-text">
-                  <Money minor={row.amountMinor} />
+                  <Money minor={row.amountMinor} currency={row.currency} />
                 </td>
                 <td className="px-3">
                   {row.confidence === undefined || row.confidence === null ? (

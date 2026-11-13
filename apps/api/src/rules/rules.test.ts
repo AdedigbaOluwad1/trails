@@ -266,6 +266,24 @@ describe('buildFacts', () => {
     expect(built.decision).toEqual({ outcome: 'x', confidence: 0.8 });
     expect(built.evidence).toEqual({ count: 3, valid: true, distinct_steps: 2 });
     expect(built.tool).toEqual({ a: { s: 'new' }, c: { n: 1 } });
-    expect(built.case).toEqual({ amount_minor: 5 });
+    expect(built.case).toEqual({ amount_minor: 5, amount_base_minor: 5 });
+  });
+
+  it('adds the amount in kobo for a foreign case only when a rate is known', () => {
+    const base = { decision: {}, evidence, steps: [] };
+    expect(
+      buildFacts({ ...base, caseFields: { amount_minor: 200 }, currency: 'USD' }).case,
+    ).toEqual({ amount_minor: 200 });
+    expect(
+      buildFacts({
+        ...base,
+        caseFields: { amount_minor: 200 },
+        currency: 'USD',
+        fxRates: { USD: 150_000 },
+      }).case,
+    ).toEqual({ amount_minor: 200, amount_base_minor: 300_000 });
+    expect(buildFacts({ ...base, caseFields: { reference: 'x' }, currency: 'EUR' }).case).toEqual({
+      reference: 'x',
+    });
   });
 });

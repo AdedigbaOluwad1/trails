@@ -36,7 +36,16 @@ function resolve(source: string, context: BindingContext): unknown {
   if (source.startsWith('case.')) return readPath(context.facts, source.slice('case.'.length));
   const [, tool = '', ...path] = source.split('.');
   const output = context.toolOutputs.get(tool);
-  return output === undefined ? undefined : readPath(output, path.join('.'));
+  if (output === undefined) return undefined;
+  const joined = path.join('.');
+  if (
+    output !== null &&
+    typeof output === 'object' &&
+    Object.prototype.hasOwnProperty.call(output, joined)
+  ) {
+    return (output as Record<string, unknown>)[joined];
+  }
+  return readPath(output, joined);
 }
 
 export function bindActionParams(

@@ -5,6 +5,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { IntakeField } from './intakeField';
+import type { IntakeSchemaCurrency } from './intakeSchemaCurrency';
 
 export interface IntakeSchema {
   /**
@@ -14,6 +15,8 @@ export interface IntakeSchema {
   fields: IntakeField[];
   /** @pattern ^[a-z][a-z0-9_]{1,63}$ */
   amount_field?: string;
+  /** The currency of the field named by amount_field. */
+  currency?: IntakeSchemaCurrency;
   /** @pattern ^[a-z][a-z0-9_]{1,63}$ */
   reference_field?: string;
 }

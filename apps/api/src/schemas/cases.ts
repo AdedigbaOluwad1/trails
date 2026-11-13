@@ -1,5 +1,5 @@
 import { z } from '@hono/zod-openapi';
-import { CASE_STATES, LEDGER_KINDS, RESOLVERS } from '@trails/shared';
+import { CASE_STATES, CURRENCIES, LEDGER_KINDS, RESOLVERS } from '@trails/shared';
 import { actionSchema } from './actionDefs';
 import { dispositionSchema } from './rules';
 import { decisionEvidenceSchema, decisionSchema } from './caseTypes';
@@ -59,6 +59,7 @@ export const caseListItemSchema = z
     external_ref: z.string().nullable(),
     state: caseStateSchema,
     amount_minor: minorUnits.nullable(),
+    currency: z.enum(CURRENCIES),
     outcome: snakeKey.nullable(),
     confidence: z.number().min(0).max(1).nullable(),
     disposition: dispositionSchema.nullable(),
@@ -127,6 +128,7 @@ export const caseDetailSchema = z
     outcomes: z.array(z.object({ key: snakeKey, label: z.string() })),
     notes: z.array(caseNoteSchema),
     amount_minor: minorUnits.nullable(),
+    currency: z.enum(CURRENCIES),
     resolved_by: z.enum(RESOLVERS).nullable(),
     resolved_at: epochMs.nullable(),
     due_at: epochMs,

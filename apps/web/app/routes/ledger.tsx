@@ -304,7 +304,7 @@ export default function Ledger() {
                     >
                       {anchor.status}
                     </span>
-                    <span className="font-mono text-code text-text-2">
+                    <span className="min-w-0 font-mono text-code wrap-anywhere text-text-2">
                       {anchor.reference ?? 'no reference yet'}
                     </span>
                     {anchor.detail ? <span className="text-danger">{anchor.detail}</span> : null}

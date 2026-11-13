@@ -1,5 +1,41 @@
 import { describe, expect, it } from 'vitest';
-import { formatNaira, minorToNaira, nairaToMinor } from './money';
+import {
+  CURRENCIES,
+  FX_CURRENCIES,
+  MINOR_UNIT_NAMES,
+  formatMoney,
+  formatNaira,
+  isCurrency,
+  minorToNaira,
+  nairaToMinor,
+} from './money';
+
+describe('formatMoney', () => {
+  it('uses the symbol of the currency with two decimals and grouping', () => {
+    expect(formatMoney(1_250_000, 'NGN')).toBe('₦12,500.00');
+    expect(formatMoney(1_250_000, 'USD')).toBe('$12,500.00');
+    expect(formatMoney(1_250_000, 'GBP')).toBe('£12,500.00');
+    expect(formatMoney(1_250_000, 'EUR')).toBe('€12,500.00');
+    expect(formatMoney(5, 'USD')).toBe('$0.05');
+    expect(formatMoney(-1, 'EUR')).toBe('-€0.01');
+  });
+
+  it('names the minor unit of every currency', () => {
+    expect(CURRENCIES).toEqual(['NGN', 'USD', 'GBP', 'EUR']);
+    expect(MINOR_UNIT_NAMES).toEqual({ NGN: 'kobo', USD: 'cents', GBP: 'pence', EUR: 'cents' });
+    expect(FX_CURRENCIES).not.toContain('NGN');
+  });
+
+  it('recognises supported currency codes', () => {
+    expect(isCurrency('USD')).toBe(true);
+    expect(isCurrency('ngn')).toBe(false);
+    expect(isCurrency(1)).toBe(false);
+  });
+
+  it('rejects non-integer input', () => {
+    expect(() => formatMoney(1.5, 'USD')).toThrow(RangeError);
+  });
+});
 
 describe('formatNaira', () => {
   it('formats whole and fractional amounts', () => {

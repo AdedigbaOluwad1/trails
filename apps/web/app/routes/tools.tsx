@@ -44,22 +44,22 @@ export default function Tools() {
             <caption className="sr-only">Tools and their health</caption>
             <thead className="border-b border-border bg-surface-2 text-caption text-text-3">
               <tr>
-                <th scope="col" className="px-4 py-3 font-medium">
+                <th scope="col" className="px-4 py-2 font-medium">
                   Tool
                 </th>
-                <th scope="col" className="px-4 py-3 font-medium">
+                <th scope="col" className="px-4 py-2 font-medium">
                   Connection
                 </th>
-                <th scope="col" className="px-4 py-3 font-medium">
+                <th scope="col" className="px-4 py-2 font-medium">
                   Health
                 </th>
-                <th scope="col" className="px-4 py-3 text-right font-medium">
+                <th scope="col" className="px-4 py-2 text-right font-medium">
                   Latency
                 </th>
-                <th scope="col" className="px-4 py-3 font-medium">
+                <th scope="col" className="px-4 py-2 font-medium">
                   Last checked
                 </th>
-                <th scope="col" className="px-4 py-3 font-medium">
+                <th scope="col" className="px-4 py-2 font-medium">
                   Version
                 </th>
               </tr>
