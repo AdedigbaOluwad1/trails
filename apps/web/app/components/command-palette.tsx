@@ -65,7 +65,9 @@ export function PaletteList({
                   className="flex h-9 cursor-pointer items-center gap-3 rounded-md px-3 text-small text-text-2 data-[selected=true]:bg-accent-soft data-[selected=true]:text-accent-text"
                 >
                   <AppIcon name={item.icon} size={16} />
-                  <span className="flex-1">{item.label}</span>
+                  <span className="min-w-0 flex-1 truncate" title={item.label}>
+                    {item.label}
+                  </span>
                   {item.hint ? <span className="text-caption text-text-3">{item.hint}</span> : null}
                 </Command.Item>
               ))}

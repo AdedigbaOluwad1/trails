@@ -136,7 +136,7 @@ export function Insights({ data, period }: { data: InsightsData; period?: ReactN
                 <th
                   key={header}
                   scope="col"
-                  className={cn('px-6 py-2.5 font-medium', index === 1 && 'text-right')}
+                  className={cn('px-6 py-2 font-medium', index === 1 && 'text-right')}
                 >
                   {header}
                 </th>
@@ -183,7 +183,7 @@ export function Insights({ data, period }: { data: InsightsData; period?: ReactN
           <thead>
             <tr className="bg-surface-2 text-caption text-text-3">
               {['Case', 'Case type', 'Agent said', 'Analyst did', 'Reason'].map((header) => (
-                <th key={header} scope="col" className="px-6 py-2.5 font-medium">
+                <th key={header} scope="col" className="px-6 py-2 font-medium">
                   {header}
                 </th>
               ))}

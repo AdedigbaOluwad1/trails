@@ -124,7 +124,7 @@ export function CasesTable({
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-small">
           <thead>
-            <tr className="h-10 border-b border-border bg-surface text-caption text-text-3">
+            <tr className="h-9 border-b border-border bg-surface text-caption text-text-3">
               {HEADERS.map((header) => {
                 const sorted = header.sort && sort === header.sort;
                 return (
@@ -198,7 +198,9 @@ export function CasesTable({
                 <td className="px-3">
                   <CopyableId id={row.id} />
                 </td>
-                <td className="px-3 whitespace-nowrap text-text">{row.customer}</td>
+                <td className="max-w-xs truncate px-3 text-text" title={row.customer}>
+                  {row.customer}
+                </td>
                 <td className="px-3">
                   {row.type ? (
                     <TypeBadge type={row.type} />

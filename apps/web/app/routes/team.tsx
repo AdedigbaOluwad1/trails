@@ -346,11 +346,11 @@ export default function Team() {
                 <thead>
                   <tr className="border-b border-border text-caption text-text-3">
                     {['Person', 'Staff ID', 'Role', 'Status', 'Last sign-in'].map((label) => (
-                      <th key={label} scope="col" className="h-10 px-3 text-left font-medium">
+                      <th key={label} scope="col" className="h-9 px-3 text-left font-medium">
                         {label}
                       </th>
                     ))}
-                    <th scope="col" className="h-10 px-3">
+                    <th scope="col" className="h-9 px-3">
                       <span className="sr-only">Actions</span>
                     </th>
                   </tr>

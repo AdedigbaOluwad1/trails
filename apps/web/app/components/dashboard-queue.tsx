@@ -98,7 +98,7 @@ export function CasesPanel({
               <th
                 key={index}
                 scope="col"
-                className={cn('px-6 py-2.5 font-medium', header === 'Amount' && 'text-right')}
+                className={cn('px-6 py-2 font-medium', header === 'Amount' && 'text-right')}
               >
                 {header}
               </th>

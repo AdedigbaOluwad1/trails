@@ -50,16 +50,16 @@ export default function CaseTypes() {
             <caption className="sr-only">Case types</caption>
             <thead className="border-b border-border bg-surface-2 text-caption text-text-3">
               <tr>
-                <th scope="col" className="px-4 py-3 font-medium">
+                <th scope="col" className="px-4 py-2 font-medium">
                   Case type
                 </th>
-                <th scope="col" className="px-4 py-3 font-medium">
+                <th scope="col" className="px-4 py-2 font-medium">
                   Version
                 </th>
-                <th scope="col" className="px-4 py-3 text-right font-medium">
+                <th scope="col" className="px-4 py-2 text-right font-medium">
                   Open cases
                 </th>
-                <th scope="col" className="px-4 py-3 font-medium">
+                <th scope="col" className="px-4 py-2 font-medium">
                   Updated
                 </th>
               </tr>

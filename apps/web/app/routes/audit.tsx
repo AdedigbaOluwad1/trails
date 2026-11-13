@@ -55,7 +55,7 @@ function Th({ children, right }: { children: React.ReactNode; right?: boolean })
     <th
       scope="col"
       className={cn(
-        'h-10 px-3 text-caption font-medium text-text-3',
+        'h-9 px-3 text-caption font-medium text-text-3',
         right ? 'text-right' : 'text-left',
       )}
     >
@@ -288,7 +288,9 @@ export default function Audit() {
                     <td className="px-3">
                       <CaseLink id={row.case_id} />
                     </td>
-                    <td className="px-3 whitespace-nowrap text-text">{row.model}</td>
+                    <td className="max-w-xs truncate px-3 text-text" title={row.model}>
+                      {row.model}
+                    </td>
                     <td className="px-3 whitespace-nowrap text-text-2">
                       {row.provider_kind === 'onprem' ? 'On-premise' : 'Hosted'}
                     </td>

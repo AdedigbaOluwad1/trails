@@ -128,29 +128,29 @@ export default function Cases() {
             <caption className="sr-only">Cases</caption>
             <thead className="border-b border-border bg-surface-2 text-caption text-text-3">
               <tr>
-                <th scope="col" className="px-4 py-3 font-medium">
+                <th scope="col" className="px-4 py-2 font-medium">
                   Case
                 </th>
-                <th scope="col" className="px-4 py-3 font-medium">
+                <th scope="col" className="px-4 py-2 font-medium">
                   State
                 </th>
-                <th scope="col" className="px-4 py-3 text-right font-medium">
+                <th scope="col" className="px-4 py-2 text-right font-medium">
                   Amount
                 </th>
-                <th scope="col" className="px-4 py-3 font-medium">
+                <th scope="col" className="px-4 py-2 font-medium">
                   Outcome
                 </th>
                 {content ? (
                   <>
-                    <th scope="col" className="px-4 py-3 text-right font-medium">
+                    <th scope="col" className="px-4 py-2 text-right font-medium">
                       Confidence
                     </th>
-                    <th scope="col" className="px-4 py-3 font-medium">
+                    <th scope="col" className="px-4 py-2 font-medium">
                       Waiting on
                     </th>
                   </>
                 ) : null}
-                <th scope="col" className="px-4 py-3 font-medium">
+                <th scope="col" className="px-4 py-2 font-medium">
                   Due
                 </th>
               </tr>
@@ -188,11 +188,12 @@ export default function Cases() {
                       <td className="px-4 py-3">
                         <Link
                           to={`/dashboard/cases/${item.id}`}
-                          className="font-medium hover:underline focus-visible:underline"
+                          title={item.external_ref ?? item.id}
+                          className="block max-w-xs truncate font-medium hover:underline focus-visible:underline"
                         >
                           {item.external_ref ?? item.id}
                         </Link>
-                        <p className="text-text-3">{item.case_type_name}</p>
+                        <p className="max-w-xs truncate text-text-3">{item.case_type_name}</p>
                       </td>
                       <td className="px-4 py-3">
                         <StatusPill status={item.state} />
@@ -204,7 +205,7 @@ export default function Cases() {
                           <Money minor={item.amount_minor} currency={item.currency} />
                         )}
                       </td>
-                      <td className="px-4 py-3 text-text-2">
+                      <td className="px-4 py-3 whitespace-nowrap text-text-2">
                         {item.outcome?.replaceAll('_', ' ') ?? '—'}
                       </td>
                       {content ? (
