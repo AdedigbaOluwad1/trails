@@ -9,6 +9,8 @@ import {
   type LedgerEntryRow,
 } from '../db/repos/ledger';
 import type { Scope } from '../db/scope';
+import { caseChannel } from '../live/protocol';
+import { publishLive } from '../live/publish';
 import { canonicalJson } from './canonical';
 import { LedgerOrderError, chainEntry, type CaseHead, type WorkspaceHead } from './chain';
 import { limitForStorage, toPlainJson } from './storage';
@@ -186,7 +188,12 @@ export function appendEntry(
   facts: LedgerFacts,
   options: AppendOptions = {},
 ): Promise<LedgerEntryRow> {
-  return serialise(scope.workspaceId, () => appendNow(db, scope, facts, options));
+  return serialise(scope.workspaceId, () => appendNow(db, scope, facts, options)).then(
+    async (row) => {
+      if (facts.caseId) await publishLive(scope, [{ channel: caseChannel(facts.caseId) }]);
+      return row;
+    },
+  );
 }
 
 export interface StepFacts {

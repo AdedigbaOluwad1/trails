@@ -12,7 +12,10 @@ import { workspaceGuard } from './middleware/planes';
 import { logger } from './middleware/logger';
 import { requestId } from './middleware/requestId';
 import { registerContracts } from './contracts';
+import { noticesForRequest } from './live/protocol';
+import { configureLive, publishLive } from './live/publish';
 import { health } from './routes/health';
+import { live } from './routes/live';
 import { ledgerRoutes } from './routes/ledger';
 import { settingsRoutes } from './routes/settings';
 import { audit } from './routes/audit';
@@ -66,6 +69,7 @@ export function createApp(deps: AppDeps = {}) {
     '/api/*',
     createMiddleware<HonoEnv>(async (c, next) => {
       configureLocalEgress(c.env);
+      configureLive(c.env);
       const db = deps.db ?? createDb(c.env.DB);
       c.set('db', db);
       c.set('fetchFn', deps.fetch ?? fetch);
@@ -122,11 +126,25 @@ export function createApp(deps: AppDeps = {}) {
       await next();
     }),
   );
+  app.use(
+    '/api/*',
+    createMiddleware<HonoEnv>(async (c, next) => {
+      await next();
+      const scope = c.get('scope');
+      const notices = noticesForRequest(c.req.method, c.req.path, c.res.status);
+      if (!scope || notices.length === 0) return;
+      const sent = publishLive(scope, notices);
+      const ctx = executionContext(c);
+      if (ctx) ctx.waitUntil(sent);
+      else await sent;
+    }),
+  );
   app.onError(onError);
   app.notFound(notFound);
 
   app.route('/api/v1', health);
   app.route('/api/v1', me);
+  app.route('/api/v1', live);
   app.route('/api/v1', session);
   app.route('/api/v1', adminAuth);
   app.route('/api/v1', disputes);

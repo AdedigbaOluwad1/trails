@@ -35,6 +35,7 @@ import { useCaseShortcuts, type CaseShortcut } from '~/lib/case-shortcuts';
 import { shortId } from '~/lib/format';
 import { Kbd } from '~/components/ui/kbd';
 import { usePermissions } from '~/lib/use-permissions';
+import { useLiveChannel } from '~/lib/live-client';
 
 export function meta() {
   return [{ title: 'Case · trails' }];
@@ -481,6 +482,7 @@ function FullCase({ view }: { view: CaseDetail }) {
 export default function CaseDetailRoute() {
   const { id = '' } = useParams();
   const caseQuery = useGetCase(id);
+  useLiveChannel(id ? `case:${id}` : null);
 
   if (caseQuery.isError) {
     const notFound = caseQuery.error instanceof ApiError && caseQuery.error.status === 404;

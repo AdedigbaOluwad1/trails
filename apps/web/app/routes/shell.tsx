@@ -38,6 +38,7 @@ import {
   markAdminSession,
 } from '~/lib/session';
 import { usePermissions } from '~/lib/use-permissions';
+import { pollEvery, useLiveChannel } from '~/lib/live-client';
 import { allowedAt, entryForPath, navFor } from '~/lib/nav';
 import { Forbidden } from '~/components/forbidden';
 import { ApiError } from '~/api/errors';
@@ -147,11 +148,19 @@ export default function Shell() {
   }, [client, navigate]);
 
   const permissions = usePermissions();
+  const signedIn = Boolean(session.data);
+  useLiveChannel(signedIn ? 'cases' : null);
+  useLiveChannel(signedIn ? 'workspace' : null);
   const isAdmin = permissions.can('settings.edit');
   const granted = useMemo(() => session.data?.permissions ?? [], [session.data]);
   const approvals = useListApprovals(
     { state: 'awaiting_approval', page_size: 1 },
-    { query: { enabled: permissions.has('actions.decide'), refetchInterval: 15_000 } },
+    {
+      query: {
+        enabled: permissions.has('actions.decide'),
+        refetchInterval: () => pollEvery(15_000),
+      },
+    },
   );
   const waiting = approvals.data?.total ?? 0;
 

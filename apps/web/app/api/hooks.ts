@@ -26,6 +26,7 @@ import { getApiV1Me } from './generated/system/system';
 import { getSession } from './generated/session/session';
 import { getApiV1Team, patchApiV1TeamId, postApiV1Team } from './generated/team/team';
 import type { InviteStaff } from './generated/model';
+import { pollEvery } from '~/lib/live-client';
 import type { DisputeQuery, PolicyConfig, TraceResponse } from './types';
 
 const ACTIVE = new Set<string>(['queued', 'investigating']);
@@ -65,7 +66,7 @@ export function useMetrics() {
   return useQuery({
     queryKey: keys.metrics,
     queryFn: () => getApiV1Metrics(),
-    refetchInterval: 8_000,
+    refetchInterval: () => pollEvery(8_000),
   });
 }
 
@@ -73,7 +74,7 @@ export function useOverview() {
   return useQuery({
     queryKey: keys.overview,
     queryFn: () => getApiV1Overview(),
-    refetchInterval: 8_000,
+    refetchInterval: () => pollEvery(8_000),
   });
 }
 
