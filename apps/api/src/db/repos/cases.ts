@@ -1,6 +1,8 @@
 import { and, desc, eq, inArray, lt, or, sql } from 'drizzle-orm';
 import type { Db } from '../client';
 import type { Scope } from '../scope';
+import { caseNotices } from '../../live/protocol';
+import { publishLive } from '../../live/publish';
 import { actionEvents, actions, caseTypes, cases, investigations } from '../schema';
 
 export type CaseRow = typeof cases.$inferSelect;
@@ -8,6 +10,7 @@ export type NewCase = Omit<typeof cases.$inferInsert, 'workspaceId'>;
 
 export async function insertCase(db: Db, scope: Scope, row: NewCase) {
   await db.insert(cases).values({ ...row, workspaceId: scope.workspaceId });
+  await publishLive(scope, caseNotices(row.id));
 }
 
 export async function getCaseByIdempotencyKey(db: Db, scope: Scope, key: string) {
@@ -44,6 +47,7 @@ export async function updateCase(db: Db, scope: Scope, id: string, patch: CasePa
     .update(cases)
     .set({ ...patch, updatedAt: now })
     .where(and(eq(cases.workspaceId, scope.workspaceId), eq(cases.id, id)));
+  await publishLive(scope, caseNotices(id));
 }
 
 export interface CaseListFilter {

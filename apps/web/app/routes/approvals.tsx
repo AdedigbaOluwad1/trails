@@ -24,6 +24,7 @@ import { SectionCard } from '~/components/ui/section-card';
 import { SkeletonCard } from '~/components/ui/skeleton';
 import { Tabs, TabsList, TabsTrigger } from '~/components/ui/tabs';
 import { shortId } from '~/lib/format';
+import { pollEvery } from '~/lib/live-client';
 
 export function meta() {
   return [{ title: 'Approvals · trails' }];
@@ -66,7 +67,7 @@ export default function Approvals() {
     'awaiting_approval') as ViewKey;
   const list = useListApprovals(
     { state: view, page_size: 50 },
-    { query: { refetchInterval: 15_000 } },
+    { query: { refetchInterval: () => pollEvery(15_000) } },
   );
   const approve = useApproveAction();
   const reject = useRejectAction();

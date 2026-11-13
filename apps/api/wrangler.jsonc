@@ -34,6 +34,8 @@
       { "queue": "dispute-investigations-dlq" },
     ],
   },
+  "durable_objects": { "bindings": [{ "name": "LIVE", "class_name": "LiveHub" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["LiveHub"] }],
   "triggers": { "crons": ["* * * * *"] },
   "vars": {
     "AUTH_MODE": "access",
