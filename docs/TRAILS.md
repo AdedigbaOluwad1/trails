@@ -76,8 +76,9 @@ These hold everywhere. Any feature that breaks one is a bug, not a trade-off.
 12. **Operators do not see tenant data.** The platform plane reads aggregate counters only. There is no impersonation. The only way in is a tenant-granted, time-boxed, logged break-glass.
 13. **External actions are off until earned.** Auto-resolve and auto-execution are off by default. Shadow mode comes first. Caps and the kill switch cannot be configured away by a rule.
 14. **Be honest in the interface.** Drift is amber, a failed verification says so and names the entry, a shadow action is labelled, a support user never receives data they should not see.
-15. **Boring infrastructure.** Cloudflare Workers, D1, KV, R2 and Queues. A new moving part needs a use case that forces it.
-16. **Three of six or it waits.** A feature ships in the kernel only if at least three of the six use cases need it. Otherwise it belongs in a pack or is not built.
+15. **Boring infrastructure, one codebase, two shapes.** The same code runs hosted on Cloudflare (Workers, D1, KV, R2, Queues) and self-hosted as a self-contained container in the tenant's network (D-127). A new moving part needs a use case that forces it, in both shapes.
+16. **Three of six or it waits.** A feature ships in the kernel only if at least three of the six use cases need it. Otherwise it belongs in a pack or is not built. The first-market scope (D-128) orders which packs we build first; it does not change this rule.
+17. **The agent is sealed in self-hosted mode.** The model host has no route outside the tenant network. Only the gateway reaches tenant systems, read-only, through the connection allow-list. Nothing in the self-hosted shape needs the internet to investigate a case (D-127).
 
 ---
 
@@ -649,17 +650,28 @@ First packs: `failed-withdrawal` (the demo, the current eight tools), `payment-n
 - **Isolation.** One D1 database with `workspace_id` on every row. Repositories take a scope object from the session. A grep test fails on unscoped queries. A large workspace can later move to its own database because scope is already a parameter.
 - **Secrets.** AES-GCM with a per-workspace key derived from a master secret held as a Worker secret. Write-only through the API.
 - **SSRF.** The model never supplies a destination. Hosts come from the allow-list and are checked against private ranges at call time.
-- **Private APIs.** Banks will not expose internal APIs to the internet. The route is a Cloudflare Tunnel. Verify the current options in Cloudflare's documentation before committing to a design.
+- **Private APIs.** Banks will not expose internal APIs to the internet. Self-hosted, trails sits on the tenant network and reaches them directly through the allow-list. Hosted, the route is a Cloudflare Tunnel; verify the current options in Cloudflare's documentation before committing to a design.
 - **Prompt injection.** Tool output is untrusted and wrapped. Bound inputs mean a hostile record cannot redirect a lookup to another person's data.
-- **PII.** Masked on ingestion per field. Hosted models only see masked values. Workspaces that cannot send data off-site use the on-premise model profile.
+- **PII.** Masked on ingestion per field. Models only see masked values. Self-hosted, case data and the model both stay in the tenant network. Hosted workspaces that cannot send data to a model provider use the on-premise model profile.
 - **Data protection.** Nigeria's data protection law and the 2025 implementation guidance regulate cross-border transfer. Sources describe an adequacy decision, an approved transfer instrument, or another lawful basis such as consent or contractual necessity. Commentary notes gaps in how instruments are issued, and one source says the United States is not recognised as adequate. Offer in-country or on-premise inference, mask before any model, and get legal review before signing a customer. Read the Act itself, not our summary.
 - **Cost control.** Token budget per investigation, step cap, per-workspace monthly limits, and a response cache for identical tool calls.
 - **Logging.** No prompts or tool outputs in production console logs.
-- **Authentication.** Cloudflare Access verifies identity at the edge (signature, audience, issuer, expiry) and the member list decides who gets in and what they can do. MFA for platform operators and admins. Short sessions for operators.
+- **Authentication.** Hosted, Cloudflare Access verifies identity at the edge (signature, audience, issuer, expiry) and the member list decides who gets in and what they can do. Self-hosted, staff sign in through the tenant's own identity provider over OIDC and reach the dashboard through the tenant's VPN or zero-trust gateway (planned, G11 in `docs/GRAND.md`). MFA for platform operators and admins. Short sessions for operators.
 
 ### Two deployment shapes
 
-Hosted multi-tenant, and single-tenant per bank using the same deploy flow. Single tenant is a workspace count of one. Today the on-premise story is an on-premise **model** with the application on Cloudflare. A bank that wants the whole system inside its own network needs a different runtime, which is an open decision (section 20).
+Decided in D-127. The same code serves both.
+
+| Shape       | Who runs it | Where it runs                                                                             | For                                    | Status                                                                                                                          |
+| ----------- | ----------- | ----------------------------------------------------------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Hosted      | Us          | Cloudflare Workers, D1, KV, R2, Queues. Model hosted, or on-premise reached over a tunnel | Unregulated and smaller tenants, demos | Today                                                                                                                           |
+| Self-hosted | The tenant  | Containers in the tenant's network: trails, the model server, its identity provider       | Regulated tenants (the default)        | Planned. Pilot runtime is `workerd` and Miniflare in one container, single node (G06 to G11). A managed-database build is later |
+
+In the self-hosted shape the agent is sealed (law 17): the model sits on a network with no route out, and only the gateway reaches the tenant's systems, read-only, to allow-listed hosts. A single-tenant deployment is a workspace count of one in either shape.
+
+### First-market scope
+
+Decided in D-128. trails is sold first for disputes where the operator already holds the evidence: transfers on its own ledger, cards it issues, and on-chain deposits and withdrawals to and from its own addresses. Then payment processors with APIs, then other banks. A dispute that needs another party's answer becomes a tracked inquiry for a person (G19); trails never claims to decide it on its own.
 
 ---
 
@@ -692,7 +704,7 @@ Rules for every screen: design tokens only, loading, empty and error states, ful
 
 ## 18. Stack and conventions
 
-- **API:** Hono with `@hono/zod-openapi` on Cloudflare Workers, TypeScript strict.
+- **API:** Hono with `@hono/zod-openapi` on Cloudflare Workers, TypeScript strict. Self-hosted, the same Worker runs on `workerd` in a container (D-127).
 - **Data:** D1 via Drizzle, R2 for case files, KV for config cache, Queues for jobs and probes.
 - **AI:** provider-agnostic layer in `apps/api/src/ai/`.
 - **Web:** React Router in SPA mode, TanStack Query and Table, Orval client, Tailwind v4, shadcn/ui, Hugeicons through Iconify only via `AppIcon`.
@@ -731,12 +743,12 @@ Full detail and sources in `docs/BUSINESS-MODEL.md`. Everything marked as an ass
 
 Resolve these on purpose and record the answer in `docs/DECISIONS.md`.
 
-1. **Runtime for a bank that wants everything in its own network.** Requirement or later option?
+1. **Runtime for a bank that wants everything in its own network.** Resolved: a requirement for regulated tenants, self-hosted by default (D-127).
 2. **Pricing unit.** Per case, per investigation or per workspace. Decide before billing metering ships.
 3. **Replay retention.** How long masked responses are kept, and what happens to customers who keep none.
 4. **Approving admins.** Whether any workspace should let admins approve actions by default.
 5. **Whether to sell to banks at all in year one.**
-6. **On-premise as a product tier or a services project.**
+6. **On-premise as a product tier or a services project.** Resolved: a product shape, the default for regulated tenants (D-127). Setup is a one-off fee; the runtime is the product.
 7. **Whether the product name and branding stay as they are once the first customer is known.**
 8. **Which regulatory figures survive a primary-source check.**
 

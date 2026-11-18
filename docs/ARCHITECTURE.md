@@ -598,11 +598,11 @@ The platform plane answers "is the service healthy and how are we doing" and nev
 - **Isolation.** One D1 database with `workspace_id` everywhere to start. The repository layer takes a scope object and every query must use it. A test greps for queries without a scope, in the same way the append-only test works today. Moving a large workspace to its own database is possible later because the scope is already a parameter.
 - **Secrets.** Encrypted with AES-GCM using a per-workspace key derived from a master secret held as a Worker secret. Write-only through the API.
 - **SSRF.** The model never supplies a destination. Hosts come from the connection allow-list and are re-checked at call time against private ranges.
-- **Private APIs.** Banks will not expose internal APIs to the internet. Reach them through Cloudflare Tunnel, and verify the current options in Cloudflare's documentation before committing to a design (project rule 10).
+- **Private APIs.** Banks will not expose internal APIs to the internet. Self-hosted, trails runs on the tenant network and reaches them directly through the allow-list. Hosted, reach them through Cloudflare Tunnel, and verify the current options in Cloudflare's documentation before committing to a design (project rule 10).
 - **Prompt injection.** Tool output is untrusted and wrapped. Bound inputs mean a hostile record cannot redirect a lookup to another person's data.
-- **PII.** Mask on ingestion per field. Hosted models only ever see masked values. Workspaces that cannot send data off-site use the on-premise model profile, which already exists.
+- **PII.** Mask on ingestion per field. Models only ever see masked values. Self-hosted, case data and the model both stay in the tenant network. Hosted workspaces that cannot send data to a model provider use the on-premise model profile, which already exists.
 - **Cost control.** Token budget per investigation, step cap, per-workspace monthly limits, and a response cache for repeated identical tool calls.
-- **Two deployment shapes.** Hosted multi-tenant, and a single-tenant deployment per bank using the existing deploy flow. The same code serves both; single tenant is a workspace count of one.
+- **Two deployment shapes (D-127).** Hosted: multi-tenant on Cloudflare, run by us, which is what exists today. Self-hosted: the whole system, model included, as containers in the tenant's network, run by the tenant; the default for regulated tenants and planned (G06 to G11 in `docs/GRAND.md`). The same code serves both, and a single tenant is a workspace count of one. In the self-hosted shape the agent is sealed (law 17 in `docs/TRAILS.md`): the model host has no route out, and only the gateway reaches tenant systems, read-only, through the allow-list.
 
 ## What stays and what changes
 
@@ -683,6 +683,6 @@ M5 is the one that proves the claim. A demo on our own mock data shows the inter
    3d. **Ledger cost and throughput.** One ordered chain per workspace serialises writes. Batch appends per investigation step, seal on a timer, and measure before choosing block sizes.
 4. **Shape drift** in customer APIs will happen. It is detected and shown. It cannot be prevented.
 5. **Replay data retention.** Replay needs stored masked responses. Retention length is a customer decision, and some will want none, which disables replay for them.
-6. **Cloudflare coupling.** The on-premise story today means an on-premise model, with the app on Cloudflare. A customer that wants the whole system inside its own network needs a different runtime. Decide whether that is a requirement or a later option.
+6. **Cloudflare coupling.** Decided (D-127): self-hosted is a requirement for regulated tenants and their default shape. The pilot runtime is the same Worker on `workerd` and Miniflare in a container, which keeps every binding and the code unchanged; it is single node. The work is G05 to G11 in `docs/GRAND.md` (offline audit, image, scheduler, sealed compose stack, backups, tenant-owned keys, staff SSO). A production build on a managed database is the remaining coupling, planned and not built.
 7. **Pricing unit.** Per case, per investigation, or per workspace. Not an engineering question but it affects metering, so decide before M4.
 8. **Which case type leads the pitch.** Failed withdrawal, which is our best developed. The generality is the second slide.
