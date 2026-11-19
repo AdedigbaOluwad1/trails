@@ -16,4 +16,6 @@ export interface OutcomeDefinition {
   /** @maxLength 300 */
   description?: string;
   auto_eligible: boolean;
+  /** True when the outcome goes against the customer. An adverse outcome always needs a person, whatever the rules say. Unset counts as adverse. */
+  adverse?: boolean;
 }

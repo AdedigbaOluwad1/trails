@@ -266,12 +266,27 @@ export const failedWithdrawalCaseType = {
   },
   tools: failedWithdrawalTools.map((t) => ({ name: t.definition.name })),
   outcomes: [
-    { key: 'reverse_debit', label: 'Reverse the debit', auto_eligible: true },
-    { key: 'refund_duplicate', label: 'Refund the duplicate', auto_eligible: true },
-    { key: 'escalate_unauthorised', label: 'Escalate: unauthorised payment', auto_eligible: false },
-    { key: 'escalate_non_delivery', label: 'Escalate: not delivered', auto_eligible: false },
-    { key: 'reject_legitimate', label: 'Reject: legitimate transaction', auto_eligible: false },
-    { key: 'manual_review', label: 'Manual review', auto_eligible: false },
+    { key: 'reverse_debit', label: 'Reverse the debit', auto_eligible: true, adverse: false },
+    { key: 'refund_duplicate', label: 'Refund the duplicate', auto_eligible: true, adverse: false },
+    {
+      key: 'escalate_unauthorised',
+      label: 'Escalate: unauthorised payment',
+      auto_eligible: false,
+      adverse: false,
+    },
+    {
+      key: 'escalate_non_delivery',
+      label: 'Escalate: not delivered',
+      auto_eligible: false,
+      adverse: false,
+    },
+    {
+      key: 'reject_legitimate',
+      label: 'Reject: legitimate transaction',
+      auto_eligible: false,
+      adverse: true,
+    },
+    { key: 'manual_review', label: 'Manual review', auto_eligible: false, adverse: false },
   ],
   fallback_outcome: 'manual_review',
   actions: [

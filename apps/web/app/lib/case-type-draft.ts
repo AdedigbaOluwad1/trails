@@ -112,8 +112,13 @@ export function buildDefinition(draft: CaseTypeDraft): CaseTypeDefinition {
     },
     tools: draft.tools.map((name) => ({ name, required: true })),
     outcomes: [
-      { key: 'approve', label: 'Approve', auto_eligible: false },
-      { key: 'needs_manual_review', label: 'Needs manual review', auto_eligible: false },
+      { key: 'approve', label: 'Approve', auto_eligible: false, adverse: false },
+      {
+        key: 'needs_manual_review',
+        label: 'Needs manual review',
+        auto_eligible: false,
+        adverse: false,
+      },
     ],
     actions: [],
     rules: [],

@@ -5,6 +5,7 @@ import type { Rule } from './types';
 export const GUARDRAIL_CODES = [
   'invalid_evidence',
   'outcome_not_auto_eligible',
+  'adverse_outcome',
   'recommend_only_workspace',
   'shadow_workspace',
   'required_tool_red',
@@ -17,15 +18,34 @@ export type ToolHealthState = 'unknown' | 'green' | 'amber' | 'red';
 export interface GuardrailInput {
   evidence: Pick<EvidenceCheck, 'valid'>;
   outcomeAutoEligible: boolean;
+  outcomeAdverse: boolean;
   workspace: { recommendOnly: boolean; shadow: boolean };
   requiredTools: readonly { name: string; health: ToolHealthState }[];
   fxRateMissing?: boolean;
+}
+
+export interface OutcomeFlagSource {
+  key: string;
+  auto_eligible: boolean;
+  adverse?: boolean;
+}
+
+export function outcomeGuardrailFlags(
+  outcomes: readonly OutcomeFlagSource[],
+  key: string,
+): Pick<GuardrailInput, 'outcomeAutoEligible' | 'outcomeAdverse'> {
+  const outcome = outcomes.find((o) => o.key === key);
+  return {
+    outcomeAutoEligible: outcome?.auto_eligible ?? false,
+    outcomeAdverse: outcome?.adverse ?? true,
+  };
 }
 
 export function checkGuardrails(input: GuardrailInput): GuardrailCode[] {
   const fired: GuardrailCode[] = [];
   if (!input.evidence.valid) fired.push('invalid_evidence');
   if (!input.outcomeAutoEligible) fired.push('outcome_not_auto_eligible');
+  if (input.outcomeAdverse) fired.push('adverse_outcome');
   if (input.workspace.recommendOnly) fired.push('recommend_only_workspace');
   if (input.workspace.shadow) fired.push('shadow_workspace');
   if (input.requiredTools.some((tool) => tool.health === 'red')) fired.push('required_tool_red');

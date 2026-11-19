@@ -664,6 +664,7 @@
                     "agent_escalated",
                     "low_confidence",
                     "type_not_auto_eligible",
+                    "adverse_requires_human",
                     "action_type_mismatch",
                     "insufficient_evidence",
                     "recommend_only_mode",
@@ -1092,6 +1093,7 @@
                     "agent_escalated",
                     "low_confidence",
                     "type_not_auto_eligible",
+                    "adverse_requires_human",
                     "action_type_mismatch",
                     "insufficient_evidence",
                     "recommend_only_mode",
@@ -3912,6 +3914,11 @@
           },
           "auto_eligible": {
             "type": "boolean"
+          },
+          "adverse": {
+            "type": "boolean",
+            "default": true,
+            "description": "True when the outcome goes against the customer. An adverse outcome always needs a person, whatever the rules say. Unset counts as adverse."
           }
         },
         "required": [

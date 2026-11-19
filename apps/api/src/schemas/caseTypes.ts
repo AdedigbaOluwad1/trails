@@ -66,6 +66,12 @@ export const outcomeDefinitionSchema = z
     label: z.string().trim().min(1).max(80),
     description: z.string().trim().max(300).optional(),
     auto_eligible: z.boolean(),
+    adverse: z
+      .boolean()
+      .default(true)
+      .describe(
+        'True when the outcome goes against the customer. An adverse outcome always needs a person, whatever the rules say. Unset counts as adverse.',
+      ),
   })
   .openapi('OutcomeDefinition');
 

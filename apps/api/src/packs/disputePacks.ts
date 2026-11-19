@@ -79,14 +79,20 @@ export const paymentNotCreditedCaseType = {
   intake,
   tools: paymentNotCreditedTools.map((t) => ({ name: t.definition.name })),
   outcomes: [
-    { key: 'reverse_debit', label: 'Reverse the debit', auto_eligible: true },
-    { key: 'wait_for_settlement', label: 'Wait for settlement', auto_eligible: false },
+    { key: 'reverse_debit', label: 'Reverse the debit', auto_eligible: true, adverse: false },
+    {
+      key: 'wait_for_settlement',
+      label: 'Wait for settlement',
+      auto_eligible: false,
+      adverse: false,
+    },
     {
       key: 'reject_credit_confirmed',
       label: 'Reject: recipient was credited',
       auto_eligible: false,
+      adverse: true,
     },
-    { key: 'manual_review', label: 'Manual review', auto_eligible: false },
+    { key: 'manual_review', label: 'Manual review', auto_eligible: false, adverse: false },
   ],
   fallback_outcome: 'manual_review',
   actions: [
@@ -152,10 +158,25 @@ export const chargebackResponseCaseType = {
   intake,
   tools: chargebackResponseTools.map((t) => ({ name: t.definition.name })),
   outcomes: [
-    { key: 'accept_chargeback', label: 'Accept the chargeback', auto_eligible: true },
-    { key: 'contest_chargeback', label: 'Contest the chargeback', auto_eligible: false },
-    { key: 'escalate_fraud', label: 'Escalate: suspected fraud', auto_eligible: false },
-    { key: 'manual_review', label: 'Manual review', auto_eligible: false },
+    {
+      key: 'accept_chargeback',
+      label: 'Accept the chargeback',
+      auto_eligible: true,
+      adverse: false,
+    },
+    {
+      key: 'contest_chargeback',
+      label: 'Contest the chargeback',
+      auto_eligible: false,
+      adverse: true,
+    },
+    {
+      key: 'escalate_fraud',
+      label: 'Escalate: suspected fraud',
+      auto_eligible: false,
+      adverse: false,
+    },
+    { key: 'manual_review', label: 'Manual review', auto_eligible: false, adverse: false },
   ],
   fallback_outcome: 'manual_review',
   actions: [],

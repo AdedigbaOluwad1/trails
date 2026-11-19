@@ -17,6 +17,7 @@ export const DisputeDetailInvestigationPolicyReasonsItem = {
   agent_escalated: 'agent_escalated',
   low_confidence: 'low_confidence',
   type_not_auto_eligible: 'type_not_auto_eligible',
+  adverse_requires_human: 'adverse_requires_human',
   action_type_mismatch: 'action_type_mismatch',
   insufficient_evidence: 'insufficient_evidence',
   recommend_only_mode: 'recommend_only_mode',

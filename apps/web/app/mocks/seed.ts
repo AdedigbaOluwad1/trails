@@ -247,9 +247,9 @@ export const CASE_TYPE_DEFINITION: CaseTypeDefinition = {
     { name: 'get_settlement_status', required: false },
   ],
   outcomes: [
-    { key: 'reverse_debit', label: 'Reverse the debit', auto_eligible: true },
-    { key: 'no_action', label: 'No action needed', auto_eligible: true },
-    { key: 'manual_review', label: 'Needs a person', auto_eligible: false },
+    { key: 'reverse_debit', label: 'Reverse the debit', auto_eligible: true, adverse: false },
+    { key: 'no_action', label: 'No action needed', auto_eligible: true, adverse: true },
+    { key: 'manual_review', label: 'Needs a person', auto_eligible: false, adverse: false },
   ],
   actions: [
     {

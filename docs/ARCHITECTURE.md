@@ -277,9 +277,9 @@ Rules are data, edited in the dashboard, evaluated in order, first match wins. T
   "key": "failed_withdrawal",
   "sla_hours": 72,
   "outcomes": [
-    { "key": "reverse", "auto_eligible": true },
-    { "key": "reject", "auto_eligible": false },
-    { "key": "escalate", "auto_eligible": false }
+    { "key": "reverse", "auto_eligible": true, "adverse": false },
+    { "key": "reject", "auto_eligible": false, "adverse": true },
+    { "key": "escalate", "auto_eligible": false, "adverse": false }
   ],
   "rules": [
     {
@@ -315,6 +315,7 @@ Facts come from four places: `case.*`, `decision.*`, `evidence.*`, and `tool.<na
 
 - Invalid evidence means `needs_review`.
 - An outcome not marked `auto_eligible` means `needs_review`.
+- An adverse outcome, one that goes against the customer, means `needs_review` with the reason `adverse_requires_human`, even when it is auto-eligible and a rule says `auto_resolve`. Every outcome carries an `adverse` flag; unset counts as adverse (D-129). trails never rejects a customer on its own.
 - A workspace in `recommend_only` mode never auto-resolves.
 - A red required tool means no decision.
 - Rules never see secrets and never change an outcome. They only choose a disposition.

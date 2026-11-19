@@ -49,6 +49,50 @@ function run(
   });
 }
 
+describe('adverse outcomes', () => {
+  const permissive = caseTypeDefinitionSchema.parse({
+    ...failedWithdrawalCaseType,
+    outcomes: failedWithdrawalCaseType.outcomes.map((o) => ({ ...o, auto_eligible: true })),
+    rules: [
+      {
+        id: 'resolve_everything',
+        when: { fact: 'decision.confidence', gte: 0 },
+        then: { disposition: 'auto_resolve', reason: 'all_conditions_met' },
+      },
+    ],
+  });
+
+  function decide(outcome: string) {
+    return dispositionFor({
+      definition: permissive,
+      decision: {
+        outcome,
+        confidence: 0.99,
+        risk_level: 'low',
+        fraud_suspected: false,
+        reasoning: 'r'.repeat(60),
+        evidence: evidenceEntries,
+        customer_message: 'm'.repeat(30),
+      },
+      evidence: { valid: true, problems: [], evidence: evidenceEntries },
+      steps: [],
+      facts: { amount_minor: 1_000 },
+      values: defaults,
+    });
+  }
+
+  it('never auto-resolves a rejection, even when a rule and the outcome both allow it', () => {
+    expect(decide('reject_legitimate')).toMatchObject({
+      disposition: 'needs_review',
+      reasons: ['adverse_requires_human'],
+    });
+  });
+
+  it('still auto-resolves an outcome in the customer favour when the rules allow it', () => {
+    expect(decide('reverse_debit')).toMatchObject({ disposition: 'auto_resolve', reasons: [] });
+  });
+});
+
 describe('dispute disposition from the pack rules and config', () => {
   it('auto-resolves a confident, well-evidenced reversal or refund', () => {
     expect(run()).toMatchObject({ disposition: 'auto_resolve', reasons: [] });
@@ -118,6 +162,7 @@ describe('dispute disposition from the pack rules and config', () => {
     expect(run({ decision: { outcome: 'reject_legitimate' } }).reasons).toEqual([
       'rejection_needs_confirmation',
       'type_not_auto_eligible',
+      'adverse_requires_human',
     ]);
     expect(run({ decision: { outcome: 'manual_review' } }).reasons).toEqual([
       'agent_escalated',

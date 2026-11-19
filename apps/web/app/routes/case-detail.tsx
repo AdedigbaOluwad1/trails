@@ -14,6 +14,7 @@ import { useGetLedgerStatus } from '~/api/generated/ledger/ledger';
 import type { CaseDetail, VerifiedEvidence } from '~/api/generated/model';
 import { ApiError } from '~/api/errors';
 import { ActionStatePill, ShadowBadge } from '~/components/actions/action-state';
+import { AppIcon } from '~/components/app-icon';
 import { NoteForm, NotesList } from '~/components/case/notes';
 import { RevealValue } from '~/components/case/reveal-value';
 import { ReasonDialog } from '~/components/ui/reason-dialog';
@@ -279,6 +280,12 @@ function FullCase({ view }: { view: CaseDetail }) {
                         {investigation.disposition === 'auto_resolve'
                           ? 'Resolves automatically'
                           : 'Needs a person'}
+                      </span>
+                    ) : null}
+                    {investigation?.disposition_reasons.includes('adverse_requires_human') ? (
+                      <span className="flex items-center gap-1 rounded-full bg-warning-soft px-2.5 py-0.5 text-caption text-warning">
+                        <AppIcon name="trace.customer" size={16} />
+                        Human decision required
                       </span>
                     ) : null}
                   </div>

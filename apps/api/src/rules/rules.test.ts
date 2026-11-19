@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { EvidenceCheck } from '../agent/evidence';
 import { ruleSchema } from '../schemas/rules';
-import { decideDisposition, type GuardrailInput } from './decide';
+import { decideDisposition, outcomeGuardrailFlags, type GuardrailInput } from './decide';
 import { evaluateRuleSet, resolveFact, type Facts } from './evaluate';
 import { buildFacts } from './facts';
 import type { Rule } from './types';
@@ -139,6 +139,7 @@ describe('guardrails', () => {
   const clear: GuardrailInput = {
     evidence: { valid: true },
     outcomeAutoEligible: true,
+    outcomeAdverse: false,
     workspace: { recommendOnly: false, shadow: false },
     requiredTools: [{ name: 'check_payment', health: 'green' }],
   };
@@ -161,6 +162,7 @@ describe('guardrails', () => {
   it.each([
     ['invalid_evidence', { evidence: { valid: false } }],
     ['outcome_not_auto_eligible', { outcomeAutoEligible: false }],
+    ['adverse_outcome', { outcomeAdverse: true }],
     ['recommend_only_workspace', { workspace: { recommendOnly: true, shadow: false } }],
     ['shadow_workspace', { workspace: { recommendOnly: false, shadow: true } }],
     ['required_tool_red', { requiredTools: [{ name: 'check_payment', health: 'red' as const }] }],
@@ -170,6 +172,33 @@ describe('guardrails', () => {
     expect(result.rule_disposition).toBe('auto_resolve');
     expect(result.guardrails).toEqual([code]);
     expect(result.reasons).toEqual(['always', code]);
+  });
+
+  it('sends an adverse outcome to a person even when it is marked auto-eligible', () => {
+    const result = decide({ outcomeAutoEligible: true, outcomeAdverse: true });
+    expect(result.disposition).toBe('needs_review');
+    expect(result.guardrails).toEqual(['adverse_outcome']);
+  });
+
+  it('treats an outcome with no adverse flag, or an unknown outcome, as adverse', () => {
+    const outcomes = [
+      { key: 'reverse', auto_eligible: true, adverse: false },
+      { key: 'reject', auto_eligible: true },
+    ];
+    expect(outcomeGuardrailFlags(outcomes, 'reverse')).toEqual({
+      outcomeAutoEligible: true,
+      outcomeAdverse: false,
+    });
+    expect(outcomeGuardrailFlags(outcomes, 'reject')).toEqual({
+      outcomeAutoEligible: true,
+      outcomeAdverse: true,
+    });
+    expect(outcomeGuardrailFlags(outcomes, 'missing')).toEqual({
+      outcomeAutoEligible: false,
+      outcomeAdverse: true,
+    });
+    expect(decide(outcomeGuardrailFlags(outcomes, 'reject')).disposition).toBe('needs_review');
+    expect(decide(outcomeGuardrailFlags(outcomes, 'reverse')).disposition).toBe('auto_resolve');
   });
 
   it('treats amber and unknown tools as not red', () => {

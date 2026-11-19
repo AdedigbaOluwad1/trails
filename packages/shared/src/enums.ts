@@ -85,6 +85,7 @@ export const POLICY_REASON_CODES = [
   'agent_escalated',
   'low_confidence',
   'type_not_auto_eligible',
+  'adverse_requires_human',
   'action_type_mismatch',
   'insufficient_evidence',
   'recommend_only_mode',
