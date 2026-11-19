@@ -1130,3 +1130,11 @@ Pure functions in `apps/api/src/ledger`. No new dependency: SHA-256 and Ed25519 
 - **The model.** `resolveProfile` refuses a profile whose `base_url` is outside the tenant network when sealed, before any request. Selecting such a profile in Settings, or testing it, answers 409 `outside_tenant_network`.
 - **Visible to auditors.** The session reports `deployment_mode`; admins see a "Sealed" badge in the header and the mode on the Safety screen. The first request each process handles for a workspace appends a `system` ledger entry with `deployment_mode: sealed`, and every investigation's first step records the mode it ran in.
 - **Not covered.** The mode is a deployment variable, so whoever controls the container's environment can unset it. That is the tenant's operator, and the change shows in the ledger the next time an investigation starts. Network isolation (G08) is the control that does not depend on configuration.
+
+## D-136 Every trace step reads as a sentence
+
+- `GET /cases/{id}/trace` gives each step a `sentence` (`services/traceSentences.ts`), built on the server because raw payloads no longer reach analysts (D-133).
+- A tool step turns the first clause of the tool's description into what was done ("Get the settlement status…" becomes "Looked up the settlement status of the transaction") and adds up to two key results, preferring status-like fields, formatted in words and in the case currency. A failed lookup says it did not return a result and why.
+- A model turn says which lookups it asked for, or which outcome it proposed (by the case type's label) and with what confidence. It never quotes the model's free text, which stays untrusted (law 5).
+- System steps say the investigation started (and which attempt), that a decision was sent back for failing its checks, or that the case fell back to an outcome a person decides.
+- On the case page each step shows its sentence; the full list of facts is one click away under "Everything it returned".

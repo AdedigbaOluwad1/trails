@@ -461,6 +461,12 @@ export function traceFor(id: string): CaseTrace {
       input: kind === 'tool_call' ? { reference: 'REF-1001' } : null,
       output: kind === 'tool_result' ? { data: { status: 'failed', amount: 250000 } } : null,
       step_ref: kind === 'tool_result' ? 'S1' : null,
+      sentence:
+        kind === 'tool_result'
+          ? 'Looked up the disputed transaction. Transaction status: failed; Amount: ₦2,500.00.'
+          : kind === 'system'
+            ? 'Started the investigation, attempt 1.'
+            : 'Asked for one lookup: get_transaction.',
       tool_ok: kind === 'tool_result' ? true : null,
       tool_error: null,
       facts:

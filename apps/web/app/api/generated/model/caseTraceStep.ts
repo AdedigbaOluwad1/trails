@@ -27,6 +27,8 @@ export interface CaseTraceStep {
   tool_error: string | null;
   /** @nullable */
   facts: TraceFact[] | null;
+  /** What the step did, in plain words, with no codes or JSON */
+  sentence: string;
   input?: unknown;
   output?: unknown;
   latency_ms: number;

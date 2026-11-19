@@ -150,15 +150,18 @@ function Trace({ trace, canSeeRaw }: { trace: TraceQuery; canSeeRaw: boolean }) 
             ) : null}
             <span className="tabular ml-auto text-text-3">{formatDurationMs(step.latency_ms)}</span>
           </div>
-          {step.kind === 'tool_result' ? (
-            step.tool_ok === false ? (
-              <p className="mt-2 text-danger">
-                The lookup did not return a result:{' '}
-                {humanize(step.tool_error ?? 'error').toLowerCase()}.
-              </p>
-            ) : (
+          <p className={cn('mt-2', step.tool_ok === false ? 'text-danger' : 'text-text')}>
+            {step.sentence}
+          </p>
+          {step.kind === 'tool_result' &&
+          step.tool_ok !== false &&
+          (step.facts ?? []).length > 0 ? (
+            <details className="mt-2">
+              <summary className="cursor-pointer text-caption text-text-3">
+                Everything it returned
+              </summary>
               <FactList facts={step.facts ?? []} currency={currency} className="mt-2" />
-            )
+            </details>
           ) : null}
           {canSeeRaw && (step.input !== null || step.output !== null) ? (
             <details className="mt-2">

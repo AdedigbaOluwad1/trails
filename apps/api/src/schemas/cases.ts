@@ -199,6 +199,7 @@ export const traceStepSchema = z
     tool_ok: z.boolean().nullable(),
     tool_error: z.string().nullable(),
     facts: z.array(traceFactSchema).nullable(),
+    sentence: z.string().describe('What the step did, in plain words, with no codes or JSON'),
     input: z.unknown(),
     output: z.unknown(),
     latency_ms: z.number().int(),

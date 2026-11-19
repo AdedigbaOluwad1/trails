@@ -6,7 +6,10 @@ import { listSteps } from '../db/repos/steps';
 import { getToolVersionById } from '../db/repos/tools';
 import type { ResponseField } from '../gateway/shape';
 import { toolDefinitionSchema } from '../schemas/tools';
+import { getCaseTypeVersionById } from '../db/repos/caseTypes';
+import { caseTypeDefinitionSchema } from '../schemas/caseTypes';
 import { factsFrom } from './traceFacts';
+import { stepSentence } from './traceSentences';
 import { HttpError } from '../errors';
 
 function parse(json: string): unknown {
@@ -23,13 +26,22 @@ export async function getCaseTrace(db: Db, scope: Scope, caseId: string, include
   const investigation = await getLatestInvestigationForCase(db, scope, caseId);
   const steps = investigation ? await listSteps(db, scope, investigation.id) : [];
   const fieldsByVersion = new Map<string, ResponseField[]>();
+  const descriptionByVersion = new Map<string, string>();
   for (const id of new Set(steps.map((s) => s.toolVersionId).filter((v): v is string => !!v))) {
     const version = await getToolVersionById(db, scope, id);
     const parsed = version
       ? toolDefinitionSchema.safeParse(parse(version.definitionJson))
       : undefined;
     fieldsByVersion.set(id, parsed?.success ? parsed.data.response.fields : []);
+    if (parsed?.success) descriptionByVersion.set(id, parsed.data.description);
   }
+  const caseTypeVersion = await getCaseTypeVersionById(db, scope, row.caseTypeVersionId);
+  const caseType = caseTypeVersion
+    ? caseTypeDefinitionSchema.safeParse(parse(caseTypeVersion.definitionJson))
+    : undefined;
+  const outcomeLabels = new Map(
+    (caseType?.success ? caseType.data.outcomes : []).map((o) => [o.key, o.label]),
+  );
   let toolIndex = 0;
   return {
     case_id: caseId,
@@ -47,21 +59,37 @@ export async function getCaseTrace(db: Db, scope: Scope, caseId: string, include
           : typeof audit?.error === 'string'
             ? audit.error
             : null;
+      const kind = step.kind === 'tool' ? ('tool_result' as const) : step.kind;
+      const toolOk = audit ? audit.ok === true : null;
+      const toolError = audit && audit.ok !== true ? errorCode : null;
+      const facts = audit
+        ? factsFrom(
+            audit.ok === true ? audit.output : undefined,
+            fieldsByVersion.get(step.toolVersionId ?? '') ?? [],
+          )
+        : null;
       return {
         ws_seq: step.wsSeq,
         seq: step.seq,
-        kind: step.kind === 'tool' ? ('tool_result' as const) : step.kind,
+        kind,
         tool: step.toolName,
         tool_version_id: step.toolVersionId,
         step_ref: step.kind === 'tool' ? `S${++toolIndex}` : null,
-        tool_ok: audit ? audit.ok === true : null,
-        tool_error: audit && audit.ok !== true ? errorCode : null,
-        facts: audit
-          ? factsFrom(
-              audit.ok === true ? audit.output : undefined,
-              fieldsByVersion.get(step.toolVersionId ?? '') ?? [],
-            )
-          : null,
+        tool_ok: toolOk,
+        tool_error: toolError,
+        facts,
+        sentence: stepSentence({
+          kind,
+          input: parse(step.inputJson),
+          output,
+          tool: step.toolName,
+          toolDescription: descriptionByVersion.get(step.toolVersionId ?? ''),
+          facts,
+          toolOk,
+          toolError,
+          outcomeLabels,
+          currency: row.currency,
+        }),
         input: includeRaw ? parse(step.inputJson) : null,
         output: includeRaw ? output : null,
         latency_ms: step.latencyMs,

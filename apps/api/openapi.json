@@ -5766,6 +5766,10 @@
               "$ref": "#/components/schemas/TraceFact"
             }
           },
+          "sentence": {
+            "type": "string",
+            "description": "What the step did, in plain words, with no codes or JSON"
+          },
           "input": {},
           "output": {},
           "latency_ms": {
@@ -5790,6 +5794,7 @@
           "tool_ok",
           "tool_error",
           "facts",
+          "sentence",
           "latency_ms",
           "hash",
           "created_at"
