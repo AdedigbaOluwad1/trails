@@ -4,7 +4,10 @@
  * trails API
  * OpenAPI spec version: 0.1.0
  */
-import { useMutation, useQuery } from '@tanstack/react-query';
+import {
+  useMutation,
+  useQuery
+} from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
@@ -17,7 +20,7 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult,
+  UseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -38,17 +41,20 @@ import type {
   UpdateWebhookBody,
   WebhookDeliveryList,
   WebhookEndpoint,
-  WebhookList,
+  WebhookList
 } from '../model';
 
 import { apiFetch } from '../../fetcher';
-import type { ErrorType, BodyType } from '../../fetcher';
+import type { ErrorType , BodyType } from '../../fetcher';
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
-type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
+      type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
+
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
+
+
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
   const result = { queryKey } as T & { queryKey: K };
@@ -66,140 +72,124 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 };
 
 export const getListApiKeysUrl = () => {
-  return `/api/v1/settings/api-keys`;
-};
+
+
+
+
+  return `/api/v1/settings/api-keys`
+}
 
 /**
  * @summary API keys. The secret is never returned after creation
  */
-export const listApiKeys = async (
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<ApiKeyList> => {
-  return apiFetch<ApiKeyList>(getListApiKeysUrl(), {
+export const listApiKeys = async ( options?: Parameters<typeof apiFetch>[1]): Promise<ApiKeyList> => {
+
+  return apiFetch<ApiKeyList>(getListApiKeysUrl(),
+  {
     ...options,
-    method: 'GET',
-  });
-};
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
 
 export const getListApiKeysQueryKey = () => {
-  return [`/api/v1/settings/api-keys`] as const;
-};
+    return [
+    `/api/v1/settings/api-keys`
+    ] as const;
+    }
 
-export const getListApiKeysQueryOptions = <
-  TData = Awaited<ReturnType<typeof listApiKeys>>,
-  TError = ErrorType<Error>,
->(options?: {
-  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listApiKeys>>, TError, TData>>;
-  request?: SecondParameter<typeof apiFetch>;
-}) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getListApiKeysQueryKey();
+export const getListApiKeysQueryOptions = <TData = Awaited<ReturnType<typeof listApiKeys>>, TError = ErrorType<Error>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listApiKeys>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof listApiKeys>>> = ({ signal }) =>
-    listApiKeys({ signal, ...requestOptions });
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof listApiKeys>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
-};
+  const queryKey =  queryOptions?.queryKey ?? getListApiKeysQueryKey();
 
-export type ListApiKeysQueryResult = NonNullable<Awaited<ReturnType<typeof listApiKeys>>>;
-export type ListApiKeysQueryError = ErrorType<Error>;
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listApiKeys>>> = ({ signal }) => listApiKeys({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listApiKeys>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListApiKeysQueryResult = NonNullable<Awaited<ReturnType<typeof listApiKeys>>>
+export type ListApiKeysQueryError = ErrorType<Error>
+
 
 /** @summary API keys. The secret is never returned after creation */
-export function useListApiKeys<
-  TData = Awaited<ReturnType<typeof listApiKeys>>,
-  TError = ErrorType<Error>,
->(
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listApiKeys>>, TError, TData>> &
-      Pick<
+export function useListApiKeys<TData = Awaited<ReturnType<typeof listApiKeys>>, TError = ErrorType<Error>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listApiKeys>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof listApiKeys>>,
           TError,
           Awaited<ReturnType<typeof listApiKeys>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary API keys. The secret is never returned after creation */
-export function useListApiKeys<
-  TData = Awaited<ReturnType<typeof listApiKeys>>,
-  TError = ErrorType<Error>,
->(
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listApiKeys>>, TError, TData>> &
-      Pick<
+export function useListApiKeys<TData = Awaited<ReturnType<typeof listApiKeys>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listApiKeys>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof listApiKeys>>,
           TError,
           Awaited<ReturnType<typeof listApiKeys>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary API keys. The secret is never returned after creation */
-export function useListApiKeys<
-  TData = Awaited<ReturnType<typeof listApiKeys>>,
-  TError = ErrorType<Error>,
->(
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listApiKeys>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListApiKeys<TData = Awaited<ReturnType<typeof listApiKeys>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listApiKeys>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary API keys. The secret is never returned after creation */
-export function useListApiKeys<
-  TData = Awaited<ReturnType<typeof listApiKeys>>,
-  TError = ErrorType<Error>,
->(
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listApiKeys>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getListApiKeysQueryOptions(options);
+export function useListApiKeys<TData = Awaited<ReturnType<typeof listApiKeys>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listApiKeys>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const queryOptions = getListApiKeysQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
 
+
+
+
+
+
 export const getCreateApiKeyUrl = () => {
-  return `/api/v1/settings/api-keys`;
-};
+
+
+
+
+  return `/api/v1/settings/api-keys`
+}
 
 /**
  * @summary Create an API key. The secret is shown once
  */
-export const createApiKey = async (
-  createApiKeyBody: CreateApiKeyBody,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<CreatedApiKey> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit['headers']>,
-  ): Record<string, string | readonly string[]> => {
+export const createApiKey = async (createApiKeyBody: CreateApiKeyBody, options?: Parameters<typeof apiFetch>[1]): Promise<CreatedApiKey> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -208,308 +198,268 @@ export const createApiKey = async (
     }
     return headers;
   };
-  return apiFetch<CreatedApiKey>(getCreateApiKeyUrl(), {
+return apiFetch<CreatedApiKey>(getCreateApiKeyUrl(),
+  {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(createApiKeyBody),
-  });
-};
+    body: JSON.stringify(createApiKeyBody)
+  }
+);}
+
+
+
+
 
 export const getCreateApiKeyMutationKey = () => ['createApiKey'] as const;
 
-export const getCreateApiKeyMutationOptions = <
-  TError = ErrorType<Error>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof createApiKey>>,
-    TError,
-    CreateApiKeyMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof apiFetch>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof createApiKey>>,
-  TError,
-  CreateApiKeyMutationVariables,
-  TContext
-> => {
-  const mutationKey = getCreateApiKeyMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+export const getCreateApiKeyMutationOptions = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createApiKey>>, TError,CreateApiKeyMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createApiKey>>, TError,CreateApiKeyMutationVariables, TContext> => {
 
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof createApiKey>>,
-    CreateApiKeyMutationVariables
-  > = (props) => {
-    const { data } = props ?? {};
+const mutationKey = getCreateApiKeyMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
 
-    return createApiKey(data, requestOptions);
-  };
 
-  return { mutationFn, ...mutationOptions };
-};
 
-export type CreateApiKeyMutationResult = NonNullable<Awaited<ReturnType<typeof createApiKey>>>;
-export type CreateApiKeyMutationBody = BodyType<CreateApiKeyBody>;
-export type CreateApiKeyMutationError = ErrorType<Error>;
-export type CreateApiKeyMutationVariables = { data: BodyType<CreateApiKeyBody> };
 
-/** @summary Create an API key. The secret is shown once */
-export const useCreateApiKey = <TError = ErrorType<Error>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof createApiKey>>,
-      TError,
-      CreateApiKeyMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof createApiKey>>,
-  TError,
-  CreateApiKeyMutationVariables,
-  TContext
-> => {
-  return useMutation(getCreateApiKeyMutationOptions(options), queryClient);
-};
-export const getRevokeApiKeyUrl = (id: string) => {
-  return `/api/v1/settings/api-keys/${id}`;
-};
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createApiKey>>, CreateApiKeyMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createApiKey(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateApiKeyMutationResult = NonNullable<Awaited<ReturnType<typeof createApiKey>>>
+    export type CreateApiKeyMutationBody = BodyType<CreateApiKeyBody>
+    export type CreateApiKeyMutationError = ErrorType<Error>
+    export type CreateApiKeyMutationVariables = {data: BodyType<CreateApiKeyBody>}
+
+    /** @summary Create an API key. The secret is shown once */
+export const useCreateApiKey = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createApiKey>>, TError,CreateApiKeyMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createApiKey>>,
+        TError,
+        CreateApiKeyMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateApiKeyMutationOptions(options), queryClient);
+    }
+    export const getRevokeApiKeyUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/settings/api-keys/${id}`
+}
 
 /**
  * @summary Revoke an API key
  */
-export const revokeApiKey = async (
-  id: string,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<void> => {
-  return apiFetch<void>(getRevokeApiKeyUrl(id), {
+export const revokeApiKey = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
+
+  return apiFetch<void>(getRevokeApiKeyUrl(id),
+  {
     ...options,
-    method: 'DELETE',
-  });
-};
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
 
 export const getRevokeApiKeyMutationKey = () => ['revokeApiKey'] as const;
 
-export const getRevokeApiKeyMutationOptions = <
-  TError = ErrorType<Error>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof revokeApiKey>>,
-    TError,
-    RevokeApiKeyMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof apiFetch>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof revokeApiKey>>,
-  TError,
-  RevokeApiKeyMutationVariables,
-  TContext
-> => {
-  const mutationKey = getRevokeApiKeyMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+export const getRevokeApiKeyMutationOptions = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeApiKey>>, TError,RevokeApiKeyMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof revokeApiKey>>, TError,RevokeApiKeyMutationVariables, TContext> => {
 
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof revokeApiKey>>,
-    RevokeApiKeyMutationVariables
-  > = (props) => {
-    const { id } = props ?? {};
+const mutationKey = getRevokeApiKeyMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
 
-    return revokeApiKey(id, requestOptions);
-  };
 
-  return { mutationFn, ...mutationOptions };
-};
 
-export type RevokeApiKeyMutationResult = NonNullable<Awaited<ReturnType<typeof revokeApiKey>>>;
 
-export type RevokeApiKeyMutationError = ErrorType<Error>;
-export type RevokeApiKeyMutationVariables = { id: string };
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof revokeApiKey>>, RevokeApiKeyMutationVariables> = (props) => {
+          const {id} = props ?? {};
 
-/** @summary Revoke an API key */
-export const useRevokeApiKey = <TError = ErrorType<Error>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof revokeApiKey>>,
-      TError,
-      RevokeApiKeyMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof revokeApiKey>>,
-  TError,
-  RevokeApiKeyMutationVariables,
-  TContext
-> => {
-  return useMutation(getRevokeApiKeyMutationOptions(options), queryClient);
-};
-export const getGetSafetySettingsUrl = () => {
-  return `/api/v1/settings/safety`;
-};
+          return  revokeApiKey(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RevokeApiKeyMutationResult = NonNullable<Awaited<ReturnType<typeof revokeApiKey>>>
+
+    export type RevokeApiKeyMutationError = ErrorType<Error>
+    export type RevokeApiKeyMutationVariables = {id: string}
+
+    /** @summary Revoke an API key */
+export const useRevokeApiKey = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeApiKey>>, TError,RevokeApiKeyMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof revokeApiKey>>,
+        TError,
+        RevokeApiKeyMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRevokeApiKeyMutationOptions(options), queryClient);
+    }
+    export const getGetSafetySettingsUrl = () => {
+
+
+
+
+  return `/api/v1/settings/safety`
+}
 
 /**
  * Requires safety.manage.
  * @summary Shadow mode, auto-resolve, auto-execution, caps and the kill switch
  */
-export const getSafetySettings = async (
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<SafetySettings> => {
-  return apiFetch<SafetySettings>(getGetSafetySettingsUrl(), {
+export const getSafetySettings = async ( options?: Parameters<typeof apiFetch>[1]): Promise<SafetySettings> => {
+
+  return apiFetch<SafetySettings>(getGetSafetySettingsUrl(),
+  {
     ...options,
-    method: 'GET',
-  });
-};
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
 
 export const getGetSafetySettingsQueryKey = () => {
-  return [`/api/v1/settings/safety`] as const;
-};
+    return [
+    `/api/v1/settings/safety`
+    ] as const;
+    }
 
-export const getGetSafetySettingsQueryOptions = <
-  TData = Awaited<ReturnType<typeof getSafetySettings>>,
-  TError = ErrorType<Error>,
->(options?: {
-  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getSafetySettings>>, TError, TData>>;
-  request?: SecondParameter<typeof apiFetch>;
-}) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getGetSafetySettingsQueryKey();
+export const getGetSafetySettingsQueryOptions = <TData = Awaited<ReturnType<typeof getSafetySettings>>, TError = ErrorType<Error>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSafetySettings>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof getSafetySettings>>> = ({ signal }) =>
-    getSafetySettings({ signal, ...requestOptions });
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof getSafetySettings>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
-};
+  const queryKey =  queryOptions?.queryKey ?? getGetSafetySettingsQueryKey();
 
-export type GetSafetySettingsQueryResult = NonNullable<
-  Awaited<ReturnType<typeof getSafetySettings>>
->;
-export type GetSafetySettingsQueryError = ErrorType<Error>;
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getSafetySettings>>> = ({ signal }) => getSafetySettings({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSafetySettings>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetSafetySettingsQueryResult = NonNullable<Awaited<ReturnType<typeof getSafetySettings>>>
+export type GetSafetySettingsQueryError = ErrorType<Error>
+
 
 /**
  * Requires safety.manage.
  * @summary Shadow mode, auto-resolve, auto-execution, caps and the kill switch
  */
-export function useGetSafetySettings<
-  TData = Awaited<ReturnType<typeof getSafetySettings>>,
-  TError = ErrorType<Error>,
->(
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getSafetySettings>>, TError, TData>> &
-      Pick<
+export function useGetSafetySettings<TData = Awaited<ReturnType<typeof getSafetySettings>>, TError = ErrorType<Error>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSafetySettings>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getSafetySettings>>,
           TError,
           Awaited<ReturnType<typeof getSafetySettings>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Requires safety.manage.
  * @summary Shadow mode, auto-resolve, auto-execution, caps and the kill switch
  */
-export function useGetSafetySettings<
-  TData = Awaited<ReturnType<typeof getSafetySettings>>,
-  TError = ErrorType<Error>,
->(
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getSafetySettings>>, TError, TData>> &
-      Pick<
+export function useGetSafetySettings<TData = Awaited<ReturnType<typeof getSafetySettings>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSafetySettings>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getSafetySettings>>,
           TError,
           Awaited<ReturnType<typeof getSafetySettings>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Requires safety.manage.
  * @summary Shadow mode, auto-resolve, auto-execution, caps and the kill switch
  */
-export function useGetSafetySettings<
-  TData = Awaited<ReturnType<typeof getSafetySettings>>,
-  TError = ErrorType<Error>,
->(
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getSafetySettings>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetSafetySettings<TData = Awaited<ReturnType<typeof getSafetySettings>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSafetySettings>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Requires safety.manage.
  * @summary Shadow mode, auto-resolve, auto-execution, caps and the kill switch
  */
-export function useGetSafetySettings<
-  TData = Awaited<ReturnType<typeof getSafetySettings>>,
-  TError = ErrorType<Error>,
->(
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getSafetySettings>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getGetSafetySettingsQueryOptions(options);
+export function useGetSafetySettings<TData = Awaited<ReturnType<typeof getSafetySettings>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSafetySettings>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const queryOptions = getGetSafetySettingsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
 
+
+
+
+
+
 export const getUpdateSafetySettingsUrl = () => {
-  return `/api/v1/settings/safety`;
-};
+
+
+
+
+  return `/api/v1/settings/safety`
+}
 
 /**
  * Requires safety.manage.
  * @summary Change settings that apply at once: shadow mode, kill switch and caps
  */
-export const updateSafetySettings = async (
-  updateSafetyBody: UpdateSafetyBody,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<SafetySettings> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit['headers']>,
-  ): Record<string, string | readonly string[]> => {
+export const updateSafetySettings = async (updateSafetyBody: UpdateSafetyBody, options?: Parameters<typeof apiFetch>[1]): Promise<SafetySettings> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -518,105 +468,87 @@ export const updateSafetySettings = async (
     }
     return headers;
   };
-  return apiFetch<SafetySettings>(getUpdateSafetySettingsUrl(), {
+return apiFetch<SafetySettings>(getUpdateSafetySettingsUrl(),
+  {
     ...options,
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(updateSafetyBody),
-  });
-};
+    body: JSON.stringify(updateSafetyBody)
+  }
+);}
+
+
+
+
 
 export const getUpdateSafetySettingsMutationKey = () => ['updateSafetySettings'] as const;
 
-export const getUpdateSafetySettingsMutationOptions = <
-  TError = ErrorType<Error>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof updateSafetySettings>>,
-    TError,
-    UpdateSafetySettingsMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof apiFetch>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof updateSafetySettings>>,
-  TError,
-  UpdateSafetySettingsMutationVariables,
-  TContext
-> => {
-  const mutationKey = getUpdateSafetySettingsMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+export const getUpdateSafetySettingsMutationOptions = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateSafetySettings>>, TError,UpdateSafetySettingsMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateSafetySettings>>, TError,UpdateSafetySettingsMutationVariables, TContext> => {
 
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof updateSafetySettings>>,
-    UpdateSafetySettingsMutationVariables
-  > = (props) => {
-    const { data } = props ?? {};
+const mutationKey = getUpdateSafetySettingsMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
 
-    return updateSafetySettings(data, requestOptions);
-  };
 
-  return { mutationFn, ...mutationOptions };
-};
 
-export type UpdateSafetySettingsMutationResult = NonNullable<
-  Awaited<ReturnType<typeof updateSafetySettings>>
->;
-export type UpdateSafetySettingsMutationBody = BodyType<UpdateSafetyBody>;
-export type UpdateSafetySettingsMutationError = ErrorType<Error>;
-export type UpdateSafetySettingsMutationVariables = { data: BodyType<UpdateSafetyBody> };
 
-/**
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateSafetySettings>>, UpdateSafetySettingsMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  updateSafetySettings(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateSafetySettingsMutationResult = NonNullable<Awaited<ReturnType<typeof updateSafetySettings>>>
+    export type UpdateSafetySettingsMutationBody = BodyType<UpdateSafetyBody>
+    export type UpdateSafetySettingsMutationError = ErrorType<Error>
+    export type UpdateSafetySettingsMutationVariables = {data: BodyType<UpdateSafetyBody>}
+
+    /**
  * Requires safety.manage.
  * @summary Change settings that apply at once: shadow mode, kill switch and caps
  */
-export const useUpdateSafetySettings = <TError = ErrorType<Error>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof updateSafetySettings>>,
-      TError,
-      UpdateSafetySettingsMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof updateSafetySettings>>,
-  TError,
-  UpdateSafetySettingsMutationVariables,
-  TContext
-> => {
-  return useMutation(getUpdateSafetySettingsMutationOptions(options), queryClient);
-};
-export const getProposeSafetyChangeUrl = () => {
-  return `/api/v1/settings/safety/proposals`;
-};
+export const useUpdateSafetySettings = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateSafetySettings>>, TError,UpdateSafetySettingsMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateSafetySettings>>,
+        TError,
+        UpdateSafetySettingsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateSafetySettingsMutationOptions(options), queryClient);
+    }
+    export const getProposeSafetyChangeUrl = () => {
+
+
+
+
+  return `/api/v1/settings/safety/proposals`
+}
 
 /**
  * Requires safety.manage.
  * @summary Propose enabling auto-resolve or auto-execution
  */
-export const proposeSafetyChange = async (
-  proposeSafetyChangeBody: ProposeSafetyChangeBody,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<PendingSafetyChange> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit['headers']>,
-  ): Record<string, string | readonly string[]> => {
+export const proposeSafetyChange = async (proposeSafetyChangeBody: ProposeSafetyChangeBody, options?: Parameters<typeof apiFetch>[1]): Promise<PendingSafetyChange> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -625,403 +557,350 @@ export const proposeSafetyChange = async (
     }
     return headers;
   };
-  return apiFetch<PendingSafetyChange>(getProposeSafetyChangeUrl(), {
+return apiFetch<PendingSafetyChange>(getProposeSafetyChangeUrl(),
+  {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(proposeSafetyChangeBody),
-  });
-};
+    body: JSON.stringify(proposeSafetyChangeBody)
+  }
+);}
+
+
+
+
 
 export const getProposeSafetyChangeMutationKey = () => ['proposeSafetyChange'] as const;
 
-export const getProposeSafetyChangeMutationOptions = <
-  TError = ErrorType<Error>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof proposeSafetyChange>>,
-    TError,
-    ProposeSafetyChangeMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof apiFetch>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof proposeSafetyChange>>,
-  TError,
-  ProposeSafetyChangeMutationVariables,
-  TContext
-> => {
-  const mutationKey = getProposeSafetyChangeMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+export const getProposeSafetyChangeMutationOptions = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof proposeSafetyChange>>, TError,ProposeSafetyChangeMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof proposeSafetyChange>>, TError,ProposeSafetyChangeMutationVariables, TContext> => {
 
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof proposeSafetyChange>>,
-    ProposeSafetyChangeMutationVariables
-  > = (props) => {
-    const { data } = props ?? {};
+const mutationKey = getProposeSafetyChangeMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
 
-    return proposeSafetyChange(data, requestOptions);
-  };
 
-  return { mutationFn, ...mutationOptions };
-};
 
-export type ProposeSafetyChangeMutationResult = NonNullable<
-  Awaited<ReturnType<typeof proposeSafetyChange>>
->;
-export type ProposeSafetyChangeMutationBody = BodyType<ProposeSafetyChangeBody>;
-export type ProposeSafetyChangeMutationError = ErrorType<Error>;
-export type ProposeSafetyChangeMutationVariables = { data: BodyType<ProposeSafetyChangeBody> };
 
-/**
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof proposeSafetyChange>>, ProposeSafetyChangeMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  proposeSafetyChange(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ProposeSafetyChangeMutationResult = NonNullable<Awaited<ReturnType<typeof proposeSafetyChange>>>
+    export type ProposeSafetyChangeMutationBody = BodyType<ProposeSafetyChangeBody>
+    export type ProposeSafetyChangeMutationError = ErrorType<Error>
+    export type ProposeSafetyChangeMutationVariables = {data: BodyType<ProposeSafetyChangeBody>}
+
+    /**
  * Requires safety.manage.
  * @summary Propose enabling auto-resolve or auto-execution
  */
-export const useProposeSafetyChange = <TError = ErrorType<Error>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof proposeSafetyChange>>,
-      TError,
-      ProposeSafetyChangeMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof proposeSafetyChange>>,
-  TError,
-  ProposeSafetyChangeMutationVariables,
-  TContext
-> => {
-  return useMutation(getProposeSafetyChangeMutationOptions(options), queryClient);
-};
-export const getConfirmSafetyChangeUrl = (id: string) => {
-  return `/api/v1/settings/safety/proposals/${id}/confirm`;
-};
+export const useProposeSafetyChange = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof proposeSafetyChange>>, TError,ProposeSafetyChangeMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof proposeSafetyChange>>,
+        TError,
+        ProposeSafetyChangeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getProposeSafetyChangeMutationOptions(options), queryClient);
+    }
+    export const getConfirmSafetyChangeUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/settings/safety/proposals/${id}/confirm`
+}
 
 /**
  * Requires safety.manage.
  * @summary Confirm a proposal. It must be a different admin from the proposer
  */
-export const confirmSafetyChange = async (
-  id: string,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<SafetySettings> => {
-  return apiFetch<SafetySettings>(getConfirmSafetyChangeUrl(id), {
+export const confirmSafetyChange = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<SafetySettings> => {
+
+  return apiFetch<SafetySettings>(getConfirmSafetyChangeUrl(id),
+  {
     ...options,
-    method: 'POST',
-  });
-};
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
 
 export const getConfirmSafetyChangeMutationKey = () => ['confirmSafetyChange'] as const;
 
-export const getConfirmSafetyChangeMutationOptions = <
-  TError = ErrorType<Error>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof confirmSafetyChange>>,
-    TError,
-    ConfirmSafetyChangeMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof apiFetch>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof confirmSafetyChange>>,
-  TError,
-  ConfirmSafetyChangeMutationVariables,
-  TContext
-> => {
-  const mutationKey = getConfirmSafetyChangeMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+export const getConfirmSafetyChangeMutationOptions = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof confirmSafetyChange>>, TError,ConfirmSafetyChangeMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof confirmSafetyChange>>, TError,ConfirmSafetyChangeMutationVariables, TContext> => {
 
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof confirmSafetyChange>>,
-    ConfirmSafetyChangeMutationVariables
-  > = (props) => {
-    const { id } = props ?? {};
+const mutationKey = getConfirmSafetyChangeMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
 
-    return confirmSafetyChange(id, requestOptions);
-  };
 
-  return { mutationFn, ...mutationOptions };
-};
 
-export type ConfirmSafetyChangeMutationResult = NonNullable<
-  Awaited<ReturnType<typeof confirmSafetyChange>>
->;
 
-export type ConfirmSafetyChangeMutationError = ErrorType<Error>;
-export type ConfirmSafetyChangeMutationVariables = { id: string };
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof confirmSafetyChange>>, ConfirmSafetyChangeMutationVariables> = (props) => {
+          const {id} = props ?? {};
 
-/**
+          return  confirmSafetyChange(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ConfirmSafetyChangeMutationResult = NonNullable<Awaited<ReturnType<typeof confirmSafetyChange>>>
+
+    export type ConfirmSafetyChangeMutationError = ErrorType<Error>
+    export type ConfirmSafetyChangeMutationVariables = {id: string}
+
+    /**
  * Requires safety.manage.
  * @summary Confirm a proposal. It must be a different admin from the proposer
  */
-export const useConfirmSafetyChange = <TError = ErrorType<Error>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof confirmSafetyChange>>,
-      TError,
-      ConfirmSafetyChangeMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof confirmSafetyChange>>,
-  TError,
-  ConfirmSafetyChangeMutationVariables,
-  TContext
-> => {
-  return useMutation(getConfirmSafetyChangeMutationOptions(options), queryClient);
-};
-export const getCancelSafetyChangeUrl = (id: string) => {
-  return `/api/v1/settings/safety/proposals/${id}`;
-};
+export const useConfirmSafetyChange = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof confirmSafetyChange>>, TError,ConfirmSafetyChangeMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof confirmSafetyChange>>,
+        TError,
+        ConfirmSafetyChangeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getConfirmSafetyChangeMutationOptions(options), queryClient);
+    }
+    export const getCancelSafetyChangeUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/settings/safety/proposals/${id}`
+}
 
 /**
  * Requires safety.manage.
  * @summary Withdraw a pending proposal
  */
-export const cancelSafetyChange = async (
-  id: string,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<void> => {
-  return apiFetch<void>(getCancelSafetyChangeUrl(id), {
+export const cancelSafetyChange = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
+
+  return apiFetch<void>(getCancelSafetyChangeUrl(id),
+  {
     ...options,
-    method: 'DELETE',
-  });
-};
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
 
 export const getCancelSafetyChangeMutationKey = () => ['cancelSafetyChange'] as const;
 
-export const getCancelSafetyChangeMutationOptions = <
-  TError = ErrorType<Error>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof cancelSafetyChange>>,
-    TError,
-    CancelSafetyChangeMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof apiFetch>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof cancelSafetyChange>>,
-  TError,
-  CancelSafetyChangeMutationVariables,
-  TContext
-> => {
-  const mutationKey = getCancelSafetyChangeMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+export const getCancelSafetyChangeMutationOptions = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelSafetyChange>>, TError,CancelSafetyChangeMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof cancelSafetyChange>>, TError,CancelSafetyChangeMutationVariables, TContext> => {
 
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof cancelSafetyChange>>,
-    CancelSafetyChangeMutationVariables
-  > = (props) => {
-    const { id } = props ?? {};
+const mutationKey = getCancelSafetyChangeMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
 
-    return cancelSafetyChange(id, requestOptions);
-  };
 
-  return { mutationFn, ...mutationOptions };
-};
 
-export type CancelSafetyChangeMutationResult = NonNullable<
-  Awaited<ReturnType<typeof cancelSafetyChange>>
->;
 
-export type CancelSafetyChangeMutationError = ErrorType<Error>;
-export type CancelSafetyChangeMutationVariables = { id: string };
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cancelSafetyChange>>, CancelSafetyChangeMutationVariables> = (props) => {
+          const {id} = props ?? {};
 
-/**
+          return  cancelSafetyChange(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CancelSafetyChangeMutationResult = NonNullable<Awaited<ReturnType<typeof cancelSafetyChange>>>
+
+    export type CancelSafetyChangeMutationError = ErrorType<Error>
+    export type CancelSafetyChangeMutationVariables = {id: string}
+
+    /**
  * Requires safety.manage.
  * @summary Withdraw a pending proposal
  */
-export const useCancelSafetyChange = <TError = ErrorType<Error>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof cancelSafetyChange>>,
-      TError,
-      CancelSafetyChangeMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof cancelSafetyChange>>,
-  TError,
-  CancelSafetyChangeMutationVariables,
-  TContext
-> => {
-  return useMutation(getCancelSafetyChangeMutationOptions(options), queryClient);
-};
-export const getListWebhooksUrl = () => {
-  return `/api/v1/settings/webhooks`;
-};
+export const useCancelSafetyChange = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelSafetyChange>>, TError,CancelSafetyChangeMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof cancelSafetyChange>>,
+        TError,
+        CancelSafetyChangeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCancelSafetyChangeMutationOptions(options), queryClient);
+    }
+    export const getListWebhooksUrl = () => {
+
+
+
+
+  return `/api/v1/settings/webhooks`
+}
 
 /**
  * Requires webhooks.manage.
  * @summary Outbound webhook endpoints
  */
-export const listWebhooks = async (
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<WebhookList> => {
-  return apiFetch<WebhookList>(getListWebhooksUrl(), {
+export const listWebhooks = async ( options?: Parameters<typeof apiFetch>[1]): Promise<WebhookList> => {
+
+  return apiFetch<WebhookList>(getListWebhooksUrl(),
+  {
     ...options,
-    method: 'GET',
-  });
-};
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
 
 export const getListWebhooksQueryKey = () => {
-  return [`/api/v1/settings/webhooks`] as const;
-};
+    return [
+    `/api/v1/settings/webhooks`
+    ] as const;
+    }
 
-export const getListWebhooksQueryOptions = <
-  TData = Awaited<ReturnType<typeof listWebhooks>>,
-  TError = ErrorType<Error>,
->(options?: {
-  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listWebhooks>>, TError, TData>>;
-  request?: SecondParameter<typeof apiFetch>;
-}) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getListWebhooksQueryKey();
+export const getListWebhooksQueryOptions = <TData = Awaited<ReturnType<typeof listWebhooks>>, TError = ErrorType<Error>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listWebhooks>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof listWebhooks>>> = ({ signal }) =>
-    listWebhooks({ signal, ...requestOptions });
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof listWebhooks>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
-};
+  const queryKey =  queryOptions?.queryKey ?? getListWebhooksQueryKey();
 
-export type ListWebhooksQueryResult = NonNullable<Awaited<ReturnType<typeof listWebhooks>>>;
-export type ListWebhooksQueryError = ErrorType<Error>;
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listWebhooks>>> = ({ signal }) => listWebhooks({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listWebhooks>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListWebhooksQueryResult = NonNullable<Awaited<ReturnType<typeof listWebhooks>>>
+export type ListWebhooksQueryError = ErrorType<Error>
+
 
 /**
  * Requires webhooks.manage.
  * @summary Outbound webhook endpoints
  */
-export function useListWebhooks<
-  TData = Awaited<ReturnType<typeof listWebhooks>>,
-  TError = ErrorType<Error>,
->(
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listWebhooks>>, TError, TData>> &
-      Pick<
+export function useListWebhooks<TData = Awaited<ReturnType<typeof listWebhooks>>, TError = ErrorType<Error>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listWebhooks>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof listWebhooks>>,
           TError,
           Awaited<ReturnType<typeof listWebhooks>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Requires webhooks.manage.
  * @summary Outbound webhook endpoints
  */
-export function useListWebhooks<
-  TData = Awaited<ReturnType<typeof listWebhooks>>,
-  TError = ErrorType<Error>,
->(
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listWebhooks>>, TError, TData>> &
-      Pick<
+export function useListWebhooks<TData = Awaited<ReturnType<typeof listWebhooks>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listWebhooks>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof listWebhooks>>,
           TError,
           Awaited<ReturnType<typeof listWebhooks>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Requires webhooks.manage.
  * @summary Outbound webhook endpoints
  */
-export function useListWebhooks<
-  TData = Awaited<ReturnType<typeof listWebhooks>>,
-  TError = ErrorType<Error>,
->(
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listWebhooks>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListWebhooks<TData = Awaited<ReturnType<typeof listWebhooks>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listWebhooks>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Requires webhooks.manage.
  * @summary Outbound webhook endpoints
  */
-export function useListWebhooks<
-  TData = Awaited<ReturnType<typeof listWebhooks>>,
-  TError = ErrorType<Error>,
->(
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listWebhooks>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getListWebhooksQueryOptions(options);
+export function useListWebhooks<TData = Awaited<ReturnType<typeof listWebhooks>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listWebhooks>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const queryOptions = getListWebhooksQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
 
+
+
+
+
+
 export const getCreateWebhookUrl = () => {
-  return `/api/v1/settings/webhooks`;
-};
+
+
+
+
+  return `/api/v1/settings/webhooks`
+}
 
 /**
  * Requires webhooks.manage.
  * @summary Register an outbound endpoint. The signing secret is shown once
  */
-export const createWebhook = async (
-  createWebhookBody: CreateWebhookBody,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<CreatedWebhook> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit['headers']>,
-  ): Record<string, string | readonly string[]> => {
+export const createWebhook = async (createWebhookBody: CreateWebhookBody, options?: Parameters<typeof apiFetch>[1]): Promise<CreatedWebhook> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -1030,104 +909,88 @@ export const createWebhook = async (
     }
     return headers;
   };
-  return apiFetch<CreatedWebhook>(getCreateWebhookUrl(), {
+return apiFetch<CreatedWebhook>(getCreateWebhookUrl(),
+  {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(createWebhookBody),
-  });
-};
+    body: JSON.stringify(createWebhookBody)
+  }
+);}
+
+
+
+
 
 export const getCreateWebhookMutationKey = () => ['createWebhook'] as const;
 
-export const getCreateWebhookMutationOptions = <
-  TError = ErrorType<Error>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof createWebhook>>,
-    TError,
-    CreateWebhookMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof apiFetch>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof createWebhook>>,
-  TError,
-  CreateWebhookMutationVariables,
-  TContext
-> => {
-  const mutationKey = getCreateWebhookMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+export const getCreateWebhookMutationOptions = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createWebhook>>, TError,CreateWebhookMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createWebhook>>, TError,CreateWebhookMutationVariables, TContext> => {
 
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof createWebhook>>,
-    CreateWebhookMutationVariables
-  > = (props) => {
-    const { data } = props ?? {};
+const mutationKey = getCreateWebhookMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
 
-    return createWebhook(data, requestOptions);
-  };
 
-  return { mutationFn, ...mutationOptions };
-};
 
-export type CreateWebhookMutationResult = NonNullable<Awaited<ReturnType<typeof createWebhook>>>;
-export type CreateWebhookMutationBody = BodyType<CreateWebhookBody>;
-export type CreateWebhookMutationError = ErrorType<Error>;
-export type CreateWebhookMutationVariables = { data: BodyType<CreateWebhookBody> };
 
-/**
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createWebhook>>, CreateWebhookMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createWebhook(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateWebhookMutationResult = NonNullable<Awaited<ReturnType<typeof createWebhook>>>
+    export type CreateWebhookMutationBody = BodyType<CreateWebhookBody>
+    export type CreateWebhookMutationError = ErrorType<Error>
+    export type CreateWebhookMutationVariables = {data: BodyType<CreateWebhookBody>}
+
+    /**
  * Requires webhooks.manage.
  * @summary Register an outbound endpoint. The signing secret is shown once
  */
-export const useCreateWebhook = <TError = ErrorType<Error>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof createWebhook>>,
-      TError,
-      CreateWebhookMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof createWebhook>>,
-  TError,
-  CreateWebhookMutationVariables,
-  TContext
-> => {
-  return useMutation(getCreateWebhookMutationOptions(options), queryClient);
-};
-export const getUpdateWebhookUrl = (id: string) => {
-  return `/api/v1/settings/webhooks/${id}`;
-};
+export const useCreateWebhook = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createWebhook>>, TError,CreateWebhookMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createWebhook>>,
+        TError,
+        CreateWebhookMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateWebhookMutationOptions(options), queryClient);
+    }
+    export const getUpdateWebhookUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/settings/webhooks/${id}`
+}
 
 /**
  * Requires webhooks.manage.
  * @summary Change the events or disable an endpoint
  */
-export const updateWebhook = async (
-  id: string,
-  updateWebhookBody: UpdateWebhookBody,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<WebhookEndpoint> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit['headers']>,
-  ): Record<string, string | readonly string[]> => {
+export const updateWebhook = async (id: string,
+    updateWebhookBody: UpdateWebhookBody, options?: Parameters<typeof apiFetch>[1]): Promise<WebhookEndpoint> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -1136,462 +999,388 @@ export const updateWebhook = async (
     }
     return headers;
   };
-  return apiFetch<WebhookEndpoint>(getUpdateWebhookUrl(id), {
+return apiFetch<WebhookEndpoint>(getUpdateWebhookUrl(id),
+  {
     ...options,
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(updateWebhookBody),
-  });
-};
+    body: JSON.stringify(updateWebhookBody)
+  }
+);}
+
+
+
+
 
 export const getUpdateWebhookMutationKey = () => ['updateWebhook'] as const;
 
-export const getUpdateWebhookMutationOptions = <
-  TError = ErrorType<Error>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof updateWebhook>>,
-    TError,
-    UpdateWebhookMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof apiFetch>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof updateWebhook>>,
-  TError,
-  UpdateWebhookMutationVariables,
-  TContext
-> => {
-  const mutationKey = getUpdateWebhookMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+export const getUpdateWebhookMutationOptions = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateWebhook>>, TError,UpdateWebhookMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateWebhook>>, TError,UpdateWebhookMutationVariables, TContext> => {
 
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof updateWebhook>>,
-    UpdateWebhookMutationVariables
-  > = (props) => {
-    const { id, data } = props ?? {};
+const mutationKey = getUpdateWebhookMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
 
-    return updateWebhook(id, data, requestOptions);
-  };
 
-  return { mutationFn, ...mutationOptions };
-};
 
-export type UpdateWebhookMutationResult = NonNullable<Awaited<ReturnType<typeof updateWebhook>>>;
-export type UpdateWebhookMutationBody = BodyType<UpdateWebhookBody>;
-export type UpdateWebhookMutationError = ErrorType<Error>;
-export type UpdateWebhookMutationVariables = { id: string; data: BodyType<UpdateWebhookBody> };
 
-/**
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateWebhook>>, UpdateWebhookMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateWebhook(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateWebhookMutationResult = NonNullable<Awaited<ReturnType<typeof updateWebhook>>>
+    export type UpdateWebhookMutationBody = BodyType<UpdateWebhookBody>
+    export type UpdateWebhookMutationError = ErrorType<Error>
+    export type UpdateWebhookMutationVariables = {id: string;data: BodyType<UpdateWebhookBody>}
+
+    /**
  * Requires webhooks.manage.
  * @summary Change the events or disable an endpoint
  */
-export const useUpdateWebhook = <TError = ErrorType<Error>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof updateWebhook>>,
-      TError,
-      UpdateWebhookMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof updateWebhook>>,
-  TError,
-  UpdateWebhookMutationVariables,
-  TContext
-> => {
-  return useMutation(getUpdateWebhookMutationOptions(options), queryClient);
-};
-export const getDeleteWebhookUrl = (id: string) => {
-  return `/api/v1/settings/webhooks/${id}`;
-};
+export const useUpdateWebhook = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateWebhook>>, TError,UpdateWebhookMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateWebhook>>,
+        TError,
+        UpdateWebhookMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateWebhookMutationOptions(options), queryClient);
+    }
+    export const getDeleteWebhookUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/settings/webhooks/${id}`
+}
 
 /**
  * Requires webhooks.manage.
  * @summary Remove an endpoint
  */
-export const deleteWebhook = async (
-  id: string,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<void> => {
-  return apiFetch<void>(getDeleteWebhookUrl(id), {
+export const deleteWebhook = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
+
+  return apiFetch<void>(getDeleteWebhookUrl(id),
+  {
     ...options,
-    method: 'DELETE',
-  });
-};
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
 
 export const getDeleteWebhookMutationKey = () => ['deleteWebhook'] as const;
 
-export const getDeleteWebhookMutationOptions = <
-  TError = ErrorType<Error>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof deleteWebhook>>,
-    TError,
-    DeleteWebhookMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof apiFetch>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof deleteWebhook>>,
-  TError,
-  DeleteWebhookMutationVariables,
-  TContext
-> => {
-  const mutationKey = getDeleteWebhookMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+export const getDeleteWebhookMutationOptions = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteWebhook>>, TError,DeleteWebhookMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteWebhook>>, TError,DeleteWebhookMutationVariables, TContext> => {
 
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof deleteWebhook>>,
-    DeleteWebhookMutationVariables
-  > = (props) => {
-    const { id } = props ?? {};
+const mutationKey = getDeleteWebhookMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
 
-    return deleteWebhook(id, requestOptions);
-  };
 
-  return { mutationFn, ...mutationOptions };
-};
 
-export type DeleteWebhookMutationResult = NonNullable<Awaited<ReturnType<typeof deleteWebhook>>>;
 
-export type DeleteWebhookMutationError = ErrorType<Error>;
-export type DeleteWebhookMutationVariables = { id: string };
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteWebhook>>, DeleteWebhookMutationVariables> = (props) => {
+          const {id} = props ?? {};
 
-/**
+          return  deleteWebhook(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteWebhookMutationResult = NonNullable<Awaited<ReturnType<typeof deleteWebhook>>>
+
+    export type DeleteWebhookMutationError = ErrorType<Error>
+    export type DeleteWebhookMutationVariables = {id: string}
+
+    /**
  * Requires webhooks.manage.
  * @summary Remove an endpoint
  */
-export const useDeleteWebhook = <TError = ErrorType<Error>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof deleteWebhook>>,
-      TError,
-      DeleteWebhookMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof deleteWebhook>>,
-  TError,
-  DeleteWebhookMutationVariables,
-  TContext
-> => {
-  return useMutation(getDeleteWebhookMutationOptions(options), queryClient);
-};
-export const getListWebhookDeliveriesUrl = (id: string) => {
-  return `/api/v1/settings/webhooks/${id}/deliveries`;
-};
+export const useDeleteWebhook = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteWebhook>>, TError,DeleteWebhookMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteWebhook>>,
+        TError,
+        DeleteWebhookMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteWebhookMutationOptions(options), queryClient);
+    }
+    export const getListWebhookDeliveriesUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/settings/webhooks/${id}/deliveries`
+}
 
 /**
  * Requires webhooks.manage.
  * @summary Recent deliveries for an endpoint
  */
-export const listWebhookDeliveries = async (
-  id: string,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<WebhookDeliveryList> => {
-  return apiFetch<WebhookDeliveryList>(getListWebhookDeliveriesUrl(id), {
+export const listWebhookDeliveries = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<WebhookDeliveryList> => {
+
+  return apiFetch<WebhookDeliveryList>(getListWebhookDeliveriesUrl(id),
+  {
     ...options,
-    method: 'GET',
-  });
-};
+    method: 'GET'
 
-export const getListWebhookDeliveriesQueryKey = (id: string) => {
-  return [`/api/v1/settings/webhooks/${id}/deliveries`] as const;
-};
 
-export const getListWebhookDeliveriesQueryOptions = <
-  TData = Awaited<ReturnType<typeof listWebhookDeliveries>>,
-  TError = ErrorType<Error>,
->(
-  id: string,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof listWebhookDeliveries>>, TError, TData>
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
+  }
+);}
+
+
+
+
+
+export const getListWebhookDeliveriesQueryKey = (id: string,) => {
+    return [
+    `/api/v1/settings/webhooks/${id}/deliveries`
+    ] as const;
+    }
+
+
+export const getListWebhookDeliveriesQueryOptions = <TData = Awaited<ReturnType<typeof listWebhookDeliveries>>, TError = ErrorType<Error>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listWebhookDeliveries>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getListWebhookDeliveriesQueryKey(id);
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof listWebhookDeliveries>>> = ({ signal }) =>
-    listWebhookDeliveries(id, { signal, ...requestOptions });
+  const queryKey =  queryOptions?.queryKey ?? getListWebhookDeliveriesQueryKey(id);
 
-  return {
-    queryKey,
-    queryFn,
-    enabled: id !== null && id !== undefined,
-    ...queryOptions,
-  } as UseQueryOptions<Awaited<ReturnType<typeof listWebhookDeliveries>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
-};
 
-export type ListWebhookDeliveriesQueryResult = NonNullable<
-  Awaited<ReturnType<typeof listWebhookDeliveries>>
->;
-export type ListWebhookDeliveriesQueryError = ErrorType<Error>;
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listWebhookDeliveries>>> = ({ signal }) => listWebhookDeliveries(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listWebhookDeliveries>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListWebhookDeliveriesQueryResult = NonNullable<Awaited<ReturnType<typeof listWebhookDeliveries>>>
+export type ListWebhookDeliveriesQueryError = ErrorType<Error>
+
 
 /**
  * Requires webhooks.manage.
  * @summary Recent deliveries for an endpoint
  */
-export function useListWebhookDeliveries<
-  TData = Awaited<ReturnType<typeof listWebhookDeliveries>>,
-  TError = ErrorType<Error>,
->(
-  id: string,
-  options: {
-    query: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof listWebhookDeliveries>>, TError, TData>
-    > &
-      Pick<
+export function useListWebhookDeliveries<TData = Awaited<ReturnType<typeof listWebhookDeliveries>>, TError = ErrorType<Error>>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listWebhookDeliveries>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof listWebhookDeliveries>>,
           TError,
           Awaited<ReturnType<typeof listWebhookDeliveries>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Requires webhooks.manage.
  * @summary Recent deliveries for an endpoint
  */
-export function useListWebhookDeliveries<
-  TData = Awaited<ReturnType<typeof listWebhookDeliveries>>,
-  TError = ErrorType<Error>,
->(
-  id: string,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof listWebhookDeliveries>>, TError, TData>
-    > &
-      Pick<
+export function useListWebhookDeliveries<TData = Awaited<ReturnType<typeof listWebhookDeliveries>>, TError = ErrorType<Error>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listWebhookDeliveries>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof listWebhookDeliveries>>,
           TError,
           Awaited<ReturnType<typeof listWebhookDeliveries>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Requires webhooks.manage.
  * @summary Recent deliveries for an endpoint
  */
-export function useListWebhookDeliveries<
-  TData = Awaited<ReturnType<typeof listWebhookDeliveries>>,
-  TError = ErrorType<Error>,
->(
-  id: string,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof listWebhookDeliveries>>, TError, TData>
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListWebhookDeliveries<TData = Awaited<ReturnType<typeof listWebhookDeliveries>>, TError = ErrorType<Error>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listWebhookDeliveries>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Requires webhooks.manage.
  * @summary Recent deliveries for an endpoint
  */
-export function useListWebhookDeliveries<
-  TData = Awaited<ReturnType<typeof listWebhookDeliveries>>,
-  TError = ErrorType<Error>,
->(
-  id: string,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof listWebhookDeliveries>>, TError, TData>
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getListWebhookDeliveriesQueryOptions(id, options);
+export function useListWebhookDeliveries<TData = Awaited<ReturnType<typeof listWebhookDeliveries>>, TError = ErrorType<Error>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listWebhookDeliveries>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const queryOptions = getListWebhookDeliveriesQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
+
+
+
+
+
 
 export const getGetModelProfileUrl = () => {
-  return `/api/v1/settings/model-profile`;
-};
+
+
+
+
+  return `/api/v1/settings/model-profile`
+}
 
 /**
  * Requires model_profile.manage.
  * @summary The active model profile for the workspace
  */
-export const getModelProfile = async (
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<ModelProfileSelection> => {
-  return apiFetch<ModelProfileSelection>(getGetModelProfileUrl(), {
+export const getModelProfile = async ( options?: Parameters<typeof apiFetch>[1]): Promise<ModelProfileSelection> => {
+
+  return apiFetch<ModelProfileSelection>(getGetModelProfileUrl(),
+  {
     ...options,
-    method: 'GET',
-  });
-};
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
 
 export const getGetModelProfileQueryKey = () => {
-  return [`/api/v1/settings/model-profile`] as const;
-};
+    return [
+    `/api/v1/settings/model-profile`
+    ] as const;
+    }
 
-export const getGetModelProfileQueryOptions = <
-  TData = Awaited<ReturnType<typeof getModelProfile>>,
-  TError = ErrorType<Error>,
->(options?: {
-  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getModelProfile>>, TError, TData>>;
-  request?: SecondParameter<typeof apiFetch>;
-}) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getGetModelProfileQueryKey();
+export const getGetModelProfileQueryOptions = <TData = Awaited<ReturnType<typeof getModelProfile>>, TError = ErrorType<Error>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getModelProfile>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof getModelProfile>>> = ({ signal }) =>
-    getModelProfile({ signal, ...requestOptions });
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof getModelProfile>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
-};
+  const queryKey =  queryOptions?.queryKey ?? getGetModelProfileQueryKey();
 
-export type GetModelProfileQueryResult = NonNullable<Awaited<ReturnType<typeof getModelProfile>>>;
-export type GetModelProfileQueryError = ErrorType<Error>;
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getModelProfile>>> = ({ signal }) => getModelProfile({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getModelProfile>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetModelProfileQueryResult = NonNullable<Awaited<ReturnType<typeof getModelProfile>>>
+export type GetModelProfileQueryError = ErrorType<Error>
+
 
 /**
  * Requires model_profile.manage.
  * @summary The active model profile for the workspace
  */
-export function useGetModelProfile<
-  TData = Awaited<ReturnType<typeof getModelProfile>>,
-  TError = ErrorType<Error>,
->(
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getModelProfile>>, TError, TData>> &
-      Pick<
+export function useGetModelProfile<TData = Awaited<ReturnType<typeof getModelProfile>>, TError = ErrorType<Error>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getModelProfile>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getModelProfile>>,
           TError,
           Awaited<ReturnType<typeof getModelProfile>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Requires model_profile.manage.
  * @summary The active model profile for the workspace
  */
-export function useGetModelProfile<
-  TData = Awaited<ReturnType<typeof getModelProfile>>,
-  TError = ErrorType<Error>,
->(
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getModelProfile>>, TError, TData>> &
-      Pick<
+export function useGetModelProfile<TData = Awaited<ReturnType<typeof getModelProfile>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getModelProfile>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getModelProfile>>,
           TError,
           Awaited<ReturnType<typeof getModelProfile>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Requires model_profile.manage.
  * @summary The active model profile for the workspace
  */
-export function useGetModelProfile<
-  TData = Awaited<ReturnType<typeof getModelProfile>>,
-  TError = ErrorType<Error>,
->(
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getModelProfile>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetModelProfile<TData = Awaited<ReturnType<typeof getModelProfile>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getModelProfile>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Requires model_profile.manage.
  * @summary The active model profile for the workspace
  */
-export function useGetModelProfile<
-  TData = Awaited<ReturnType<typeof getModelProfile>>,
-  TError = ErrorType<Error>,
->(
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getModelProfile>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getGetModelProfileQueryOptions(options);
+export function useGetModelProfile<TData = Awaited<ReturnType<typeof getModelProfile>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getModelProfile>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const queryOptions = getGetModelProfileQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
 
+
+
+
+
+
 export const getSetModelProfileUrl = () => {
-  return `/api/v1/settings/model-profile`;
-};
+
+
+
+
+  return `/api/v1/settings/model-profile`
+}
 
 /**
  * Requires model_profile.manage.
  * @summary Switch the active model profile
  */
-export const setModelProfile = async (
-  modelProfileSelection: ModelProfileSelection,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<ModelProfileSelection> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit['headers']>,
-  ): Record<string, string | readonly string[]> => {
+export const setModelProfile = async (modelProfileSelection: ModelProfileSelection, options?: Parameters<typeof apiFetch>[1]): Promise<ModelProfileSelection> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -1600,241 +1389,200 @@ export const setModelProfile = async (
     }
     return headers;
   };
-  return apiFetch<ModelProfileSelection>(getSetModelProfileUrl(), {
+return apiFetch<ModelProfileSelection>(getSetModelProfileUrl(),
+  {
     ...options,
     method: 'PUT',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(modelProfileSelection),
-  });
-};
+    body: JSON.stringify(modelProfileSelection)
+  }
+);}
+
+
+
+
 
 export const getSetModelProfileMutationKey = () => ['setModelProfile'] as const;
 
-export const getSetModelProfileMutationOptions = <
-  TError = ErrorType<Error>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof setModelProfile>>,
-    TError,
-    SetModelProfileMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof apiFetch>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof setModelProfile>>,
-  TError,
-  SetModelProfileMutationVariables,
-  TContext
-> => {
-  const mutationKey = getSetModelProfileMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+export const getSetModelProfileMutationOptions = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setModelProfile>>, TError,SetModelProfileMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof setModelProfile>>, TError,SetModelProfileMutationVariables, TContext> => {
 
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof setModelProfile>>,
-    SetModelProfileMutationVariables
-  > = (props) => {
-    const { data } = props ?? {};
+const mutationKey = getSetModelProfileMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
 
-    return setModelProfile(data, requestOptions);
-  };
 
-  return { mutationFn, ...mutationOptions };
-};
 
-export type SetModelProfileMutationResult = NonNullable<
-  Awaited<ReturnType<typeof setModelProfile>>
->;
-export type SetModelProfileMutationBody = BodyType<ModelProfileSelection>;
-export type SetModelProfileMutationError = ErrorType<Error>;
-export type SetModelProfileMutationVariables = { data: BodyType<ModelProfileSelection> };
 
-/**
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof setModelProfile>>, SetModelProfileMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  setModelProfile(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SetModelProfileMutationResult = NonNullable<Awaited<ReturnType<typeof setModelProfile>>>
+    export type SetModelProfileMutationBody = BodyType<ModelProfileSelection>
+    export type SetModelProfileMutationError = ErrorType<Error>
+    export type SetModelProfileMutationVariables = {data: BodyType<ModelProfileSelection>}
+
+    /**
  * Requires model_profile.manage.
  * @summary Switch the active model profile
  */
-export const useSetModelProfile = <TError = ErrorType<Error>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof setModelProfile>>,
-      TError,
-      SetModelProfileMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof setModelProfile>>,
-  TError,
-  SetModelProfileMutationVariables,
-  TContext
-> => {
-  return useMutation(getSetModelProfileMutationOptions(options), queryClient);
-};
-export const getListBreakGlassGrantsUrl = () => {
-  return `/api/v1/settings/break-glass`;
-};
+export const useSetModelProfile = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setModelProfile>>, TError,SetModelProfileMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof setModelProfile>>,
+        TError,
+        SetModelProfileMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSetModelProfileMutationOptions(options), queryClient);
+    }
+    export const getListBreakGlassGrantsUrl = () => {
+
+
+
+
+  return `/api/v1/settings/break-glass`
+}
 
 /**
  * Requires break_glass.grant.
  * @summary Grants given to platform operators, with how often each was used
  */
-export const listBreakGlassGrants = async (
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<BreakGlassList> => {
-  return apiFetch<BreakGlassList>(getListBreakGlassGrantsUrl(), {
+export const listBreakGlassGrants = async ( options?: Parameters<typeof apiFetch>[1]): Promise<BreakGlassList> => {
+
+  return apiFetch<BreakGlassList>(getListBreakGlassGrantsUrl(),
+  {
     ...options,
-    method: 'GET',
-  });
-};
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
 
 export const getListBreakGlassGrantsQueryKey = () => {
-  return [`/api/v1/settings/break-glass`] as const;
-};
+    return [
+    `/api/v1/settings/break-glass`
+    ] as const;
+    }
 
-export const getListBreakGlassGrantsQueryOptions = <
-  TData = Awaited<ReturnType<typeof listBreakGlassGrants>>,
-  TError = ErrorType<Error>,
->(options?: {
-  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listBreakGlassGrants>>, TError, TData>>;
-  request?: SecondParameter<typeof apiFetch>;
-}) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getListBreakGlassGrantsQueryKey();
+export const getListBreakGlassGrantsQueryOptions = <TData = Awaited<ReturnType<typeof listBreakGlassGrants>>, TError = ErrorType<Error>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listBreakGlassGrants>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof listBreakGlassGrants>>> = ({ signal }) =>
-    listBreakGlassGrants({ signal, ...requestOptions });
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof listBreakGlassGrants>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
-};
+  const queryKey =  queryOptions?.queryKey ?? getListBreakGlassGrantsQueryKey();
 
-export type ListBreakGlassGrantsQueryResult = NonNullable<
-  Awaited<ReturnType<typeof listBreakGlassGrants>>
->;
-export type ListBreakGlassGrantsQueryError = ErrorType<Error>;
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listBreakGlassGrants>>> = ({ signal }) => listBreakGlassGrants({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listBreakGlassGrants>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListBreakGlassGrantsQueryResult = NonNullable<Awaited<ReturnType<typeof listBreakGlassGrants>>>
+export type ListBreakGlassGrantsQueryError = ErrorType<Error>
+
 
 /**
  * Requires break_glass.grant.
  * @summary Grants given to platform operators, with how often each was used
  */
-export function useListBreakGlassGrants<
-  TData = Awaited<ReturnType<typeof listBreakGlassGrants>>,
-  TError = ErrorType<Error>,
->(
-  options: {
-    query: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof listBreakGlassGrants>>, TError, TData>
-    > &
-      Pick<
+export function useListBreakGlassGrants<TData = Awaited<ReturnType<typeof listBreakGlassGrants>>, TError = ErrorType<Error>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listBreakGlassGrants>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof listBreakGlassGrants>>,
           TError,
           Awaited<ReturnType<typeof listBreakGlassGrants>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Requires break_glass.grant.
  * @summary Grants given to platform operators, with how often each was used
  */
-export function useListBreakGlassGrants<
-  TData = Awaited<ReturnType<typeof listBreakGlassGrants>>,
-  TError = ErrorType<Error>,
->(
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof listBreakGlassGrants>>, TError, TData>
-    > &
-      Pick<
+export function useListBreakGlassGrants<TData = Awaited<ReturnType<typeof listBreakGlassGrants>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listBreakGlassGrants>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof listBreakGlassGrants>>,
           TError,
           Awaited<ReturnType<typeof listBreakGlassGrants>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Requires break_glass.grant.
  * @summary Grants given to platform operators, with how often each was used
  */
-export function useListBreakGlassGrants<
-  TData = Awaited<ReturnType<typeof listBreakGlassGrants>>,
-  TError = ErrorType<Error>,
->(
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof listBreakGlassGrants>>, TError, TData>
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListBreakGlassGrants<TData = Awaited<ReturnType<typeof listBreakGlassGrants>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listBreakGlassGrants>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Requires break_glass.grant.
  * @summary Grants given to platform operators, with how often each was used
  */
-export function useListBreakGlassGrants<
-  TData = Awaited<ReturnType<typeof listBreakGlassGrants>>,
-  TError = ErrorType<Error>,
->(
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof listBreakGlassGrants>>, TError, TData>
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getListBreakGlassGrantsQueryOptions(options);
+export function useListBreakGlassGrants<TData = Awaited<ReturnType<typeof listBreakGlassGrants>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listBreakGlassGrants>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const queryOptions = getListBreakGlassGrantsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
 
+
+
+
+
+
 export const getCreateBreakGlassGrantUrl = () => {
-  return `/api/v1/settings/break-glass`;
-};
+
+
+
+
+  return `/api/v1/settings/break-glass`
+}
 
 /**
  * Requires break_glass.grant.
  * @summary Give a named operator time-boxed, read-only access to named cases
  */
-export const createBreakGlassGrant = async (
-  createBreakGlassBody: CreateBreakGlassBody,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<BreakGlassGrant> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit['headers']>,
-  ): Record<string, string | readonly string[]> => {
+export const createBreakGlassGrant = async (createBreakGlassBody: CreateBreakGlassBody, options?: Parameters<typeof apiFetch>[1]): Promise<BreakGlassGrant> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -1843,165 +1591,139 @@ export const createBreakGlassGrant = async (
     }
     return headers;
   };
-  return apiFetch<BreakGlassGrant>(getCreateBreakGlassGrantUrl(), {
+return apiFetch<BreakGlassGrant>(getCreateBreakGlassGrantUrl(),
+  {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(createBreakGlassBody),
-  });
-};
+    body: JSON.stringify(createBreakGlassBody)
+  }
+);}
+
+
+
+
 
 export const getCreateBreakGlassGrantMutationKey = () => ['createBreakGlassGrant'] as const;
 
-export const getCreateBreakGlassGrantMutationOptions = <
-  TError = ErrorType<Error>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof createBreakGlassGrant>>,
-    TError,
-    CreateBreakGlassGrantMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof apiFetch>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof createBreakGlassGrant>>,
-  TError,
-  CreateBreakGlassGrantMutationVariables,
-  TContext
-> => {
-  const mutationKey = getCreateBreakGlassGrantMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+export const getCreateBreakGlassGrantMutationOptions = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createBreakGlassGrant>>, TError,CreateBreakGlassGrantMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createBreakGlassGrant>>, TError,CreateBreakGlassGrantMutationVariables, TContext> => {
 
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof createBreakGlassGrant>>,
-    CreateBreakGlassGrantMutationVariables
-  > = (props) => {
-    const { data } = props ?? {};
+const mutationKey = getCreateBreakGlassGrantMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
 
-    return createBreakGlassGrant(data, requestOptions);
-  };
 
-  return { mutationFn, ...mutationOptions };
-};
 
-export type CreateBreakGlassGrantMutationResult = NonNullable<
-  Awaited<ReturnType<typeof createBreakGlassGrant>>
->;
-export type CreateBreakGlassGrantMutationBody = BodyType<CreateBreakGlassBody>;
-export type CreateBreakGlassGrantMutationError = ErrorType<Error>;
-export type CreateBreakGlassGrantMutationVariables = { data: BodyType<CreateBreakGlassBody> };
 
-/**
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createBreakGlassGrant>>, CreateBreakGlassGrantMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createBreakGlassGrant(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateBreakGlassGrantMutationResult = NonNullable<Awaited<ReturnType<typeof createBreakGlassGrant>>>
+    export type CreateBreakGlassGrantMutationBody = BodyType<CreateBreakGlassBody>
+    export type CreateBreakGlassGrantMutationError = ErrorType<Error>
+    export type CreateBreakGlassGrantMutationVariables = {data: BodyType<CreateBreakGlassBody>}
+
+    /**
  * Requires break_glass.grant.
  * @summary Give a named operator time-boxed, read-only access to named cases
  */
-export const useCreateBreakGlassGrant = <TError = ErrorType<Error>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof createBreakGlassGrant>>,
-      TError,
-      CreateBreakGlassGrantMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof createBreakGlassGrant>>,
-  TError,
-  CreateBreakGlassGrantMutationVariables,
-  TContext
-> => {
-  return useMutation(getCreateBreakGlassGrantMutationOptions(options), queryClient);
-};
-export const getRevokeBreakGlassGrantUrl = (id: string) => {
-  return `/api/v1/settings/break-glass/${id}/revoke`;
-};
+export const useCreateBreakGlassGrant = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createBreakGlassGrant>>, TError,CreateBreakGlassGrantMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createBreakGlassGrant>>,
+        TError,
+        CreateBreakGlassGrantMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateBreakGlassGrantMutationOptions(options), queryClient);
+    }
+    export const getRevokeBreakGlassGrantUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/settings/break-glass/${id}/revoke`
+}
 
 /**
  * Requires break_glass.grant.
  * @summary End a grant now
  */
-export const revokeBreakGlassGrant = async (
-  id: string,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<BreakGlassGrant> => {
-  return apiFetch<BreakGlassGrant>(getRevokeBreakGlassGrantUrl(id), {
+export const revokeBreakGlassGrant = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<BreakGlassGrant> => {
+
+  return apiFetch<BreakGlassGrant>(getRevokeBreakGlassGrantUrl(id),
+  {
     ...options,
-    method: 'POST',
-  });
-};
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
 
 export const getRevokeBreakGlassGrantMutationKey = () => ['revokeBreakGlassGrant'] as const;
 
-export const getRevokeBreakGlassGrantMutationOptions = <
-  TError = ErrorType<Error>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof revokeBreakGlassGrant>>,
-    TError,
-    RevokeBreakGlassGrantMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof apiFetch>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof revokeBreakGlassGrant>>,
-  TError,
-  RevokeBreakGlassGrantMutationVariables,
-  TContext
-> => {
-  const mutationKey = getRevokeBreakGlassGrantMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+export const getRevokeBreakGlassGrantMutationOptions = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeBreakGlassGrant>>, TError,RevokeBreakGlassGrantMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof revokeBreakGlassGrant>>, TError,RevokeBreakGlassGrantMutationVariables, TContext> => {
 
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof revokeBreakGlassGrant>>,
-    RevokeBreakGlassGrantMutationVariables
-  > = (props) => {
-    const { id } = props ?? {};
+const mutationKey = getRevokeBreakGlassGrantMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
 
-    return revokeBreakGlassGrant(id, requestOptions);
-  };
 
-  return { mutationFn, ...mutationOptions };
-};
 
-export type RevokeBreakGlassGrantMutationResult = NonNullable<
-  Awaited<ReturnType<typeof revokeBreakGlassGrant>>
->;
 
-export type RevokeBreakGlassGrantMutationError = ErrorType<Error>;
-export type RevokeBreakGlassGrantMutationVariables = { id: string };
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof revokeBreakGlassGrant>>, RevokeBreakGlassGrantMutationVariables> = (props) => {
+          const {id} = props ?? {};
 
-/**
+          return  revokeBreakGlassGrant(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RevokeBreakGlassGrantMutationResult = NonNullable<Awaited<ReturnType<typeof revokeBreakGlassGrant>>>
+
+    export type RevokeBreakGlassGrantMutationError = ErrorType<Error>
+    export type RevokeBreakGlassGrantMutationVariables = {id: string}
+
+    /**
  * Requires break_glass.grant.
  * @summary End a grant now
  */
-export const useRevokeBreakGlassGrant = <TError = ErrorType<Error>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof revokeBreakGlassGrant>>,
-      TError,
-      RevokeBreakGlassGrantMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof revokeBreakGlassGrant>>,
-  TError,
-  RevokeBreakGlassGrantMutationVariables,
-  TContext
-> => {
-  return useMutation(getRevokeBreakGlassGrantMutationOptions(options), queryClient);
-};
+export const useRevokeBreakGlassGrant = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeBreakGlassGrant>>, TError,RevokeBreakGlassGrantMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof revokeBreakGlassGrant>>,
+        TError,
+        RevokeBreakGlassGrantMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRevokeBreakGlassGrantMutationOptions(options), queryClient);
+    }

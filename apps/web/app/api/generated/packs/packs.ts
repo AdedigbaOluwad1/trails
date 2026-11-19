@@ -4,7 +4,10 @@
  * trails API
  * OpenAPI spec version: 0.1.0
  */
-import { useMutation, useQuery } from '@tanstack/react-query';
+import {
+  useMutation,
+  useQuery
+} from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
@@ -17,19 +20,27 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult,
+  UseQueryResult
 } from '@tanstack/react-query';
 
-import type { Error, ImportPackBody, ImportPackResult, PackList } from '../model';
+import type {
+  Error,
+  ImportPackBody,
+  ImportPackResult,
+  PackList
+} from '../model';
 
 import { apiFetch } from '../../fetcher';
-import type { ErrorType, BodyType } from '../../fetcher';
+import type { ErrorType , BodyType } from '../../fetcher';
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
-type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
+      type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
+
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
+
+
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
   const result = { queryKey } as T & { queryKey: K };
@@ -47,139 +58,125 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 };
 
 export const getListPacksUrl = () => {
-  return `/api/v1/packs`;
-};
+
+
+
+
+  return `/api/v1/packs`
+}
 
 /**
  * @summary Packs that can be imported
  */
-export const listPacks = async (options?: Parameters<typeof apiFetch>[1]): Promise<PackList> => {
-  return apiFetch<PackList>(getListPacksUrl(), {
+export const listPacks = async ( options?: Parameters<typeof apiFetch>[1]): Promise<PackList> => {
+
+  return apiFetch<PackList>(getListPacksUrl(),
+  {
     ...options,
-    method: 'GET',
-  });
-};
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
 
 export const getListPacksQueryKey = () => {
-  return [`/api/v1/packs`] as const;
-};
+    return [
+    `/api/v1/packs`
+    ] as const;
+    }
 
-export const getListPacksQueryOptions = <
-  TData = Awaited<ReturnType<typeof listPacks>>,
-  TError = ErrorType<Error>,
->(options?: {
-  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPacks>>, TError, TData>>;
-  request?: SecondParameter<typeof apiFetch>;
-}) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getListPacksQueryKey();
+export const getListPacksQueryOptions = <TData = Awaited<ReturnType<typeof listPacks>>, TError = ErrorType<Error>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPacks>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof listPacks>>> = ({ signal }) =>
-    listPacks({ signal, ...requestOptions });
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof listPacks>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
-};
+  const queryKey =  queryOptions?.queryKey ?? getListPacksQueryKey();
 
-export type ListPacksQueryResult = NonNullable<Awaited<ReturnType<typeof listPacks>>>;
-export type ListPacksQueryError = ErrorType<Error>;
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listPacks>>> = ({ signal }) => listPacks({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listPacks>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListPacksQueryResult = NonNullable<Awaited<ReturnType<typeof listPacks>>>
+export type ListPacksQueryError = ErrorType<Error>
+
 
 /** @summary Packs that can be imported */
-export function useListPacks<
-  TData = Awaited<ReturnType<typeof listPacks>>,
-  TError = ErrorType<Error>,
->(
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPacks>>, TError, TData>> &
-      Pick<
+export function useListPacks<TData = Awaited<ReturnType<typeof listPacks>>, TError = ErrorType<Error>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPacks>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof listPacks>>,
           TError,
           Awaited<ReturnType<typeof listPacks>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Packs that can be imported */
-export function useListPacks<
-  TData = Awaited<ReturnType<typeof listPacks>>,
-  TError = ErrorType<Error>,
->(
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPacks>>, TError, TData>> &
-      Pick<
+export function useListPacks<TData = Awaited<ReturnType<typeof listPacks>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPacks>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof listPacks>>,
           TError,
           Awaited<ReturnType<typeof listPacks>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Packs that can be imported */
-export function useListPacks<
-  TData = Awaited<ReturnType<typeof listPacks>>,
-  TError = ErrorType<Error>,
->(
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPacks>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListPacks<TData = Awaited<ReturnType<typeof listPacks>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPacks>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Packs that can be imported */
-export function useListPacks<
-  TData = Awaited<ReturnType<typeof listPacks>>,
-  TError = ErrorType<Error>,
->(
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPacks>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getListPacksQueryOptions(options);
+export function useListPacks<TData = Awaited<ReturnType<typeof listPacks>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPacks>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const queryOptions = getListPacksQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-export const getImportPackUrl = (key: string) => {
-  return `/api/v1/packs/${key}/import`;
-};
+
+
+
+
+
+export const getImportPackUrl = (key: string,) => {
+
+
+
+
+  return `/api/v1/packs/${key}/import`
+}
 
 /**
  * @summary Import a pack: its tools and its case type
  */
-export const importPack = async (
-  key: string,
-  importPackBody: ImportPackBody,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<ImportPackResult> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit['headers']>,
-  ): Record<string, string | readonly string[]> => {
+export const importPack = async (key: string,
+    importPackBody: ImportPackBody, options?: Parameters<typeof apiFetch>[1]): Promise<ImportPackResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -188,74 +185,61 @@ export const importPack = async (
     }
     return headers;
   };
-  return apiFetch<ImportPackResult>(getImportPackUrl(key), {
+return apiFetch<ImportPackResult>(getImportPackUrl(key),
+  {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(importPackBody),
-  });
-};
+    body: JSON.stringify(importPackBody)
+  }
+);}
+
+
+
+
 
 export const getImportPackMutationKey = () => ['importPack'] as const;
 
-export const getImportPackMutationOptions = <
-  TError = ErrorType<Error>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof importPack>>,
-    TError,
-    ImportPackMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof apiFetch>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof importPack>>,
-  TError,
-  ImportPackMutationVariables,
-  TContext
-> => {
-  const mutationKey = getImportPackMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+export const getImportPackMutationOptions = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof importPack>>, TError,ImportPackMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof importPack>>, TError,ImportPackMutationVariables, TContext> => {
 
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof importPack>>,
-    ImportPackMutationVariables
-  > = (props) => {
-    const { key, data } = props ?? {};
+const mutationKey = getImportPackMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
 
-    return importPack(key, data, requestOptions);
-  };
 
-  return { mutationFn, ...mutationOptions };
-};
 
-export type ImportPackMutationResult = NonNullable<Awaited<ReturnType<typeof importPack>>>;
-export type ImportPackMutationBody = BodyType<ImportPackBody>;
-export type ImportPackMutationError = ErrorType<Error>;
-export type ImportPackMutationVariables = { key: string; data: BodyType<ImportPackBody> };
 
-/** @summary Import a pack: its tools and its case type */
-export const useImportPack = <TError = ErrorType<Error>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof importPack>>,
-      TError,
-      ImportPackMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof importPack>>,
-  TError,
-  ImportPackMutationVariables,
-  TContext
-> => {
-  return useMutation(getImportPackMutationOptions(options), queryClient);
-};
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof importPack>>, ImportPackMutationVariables> = (props) => {
+          const {key,data} = props ?? {};
+
+          return  importPack(key,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ImportPackMutationResult = NonNullable<Awaited<ReturnType<typeof importPack>>>
+    export type ImportPackMutationBody = BodyType<ImportPackBody>
+    export type ImportPackMutationError = ErrorType<Error>
+    export type ImportPackMutationVariables = {key: string;data: BodyType<ImportPackBody>}
+
+    /** @summary Import a pack: its tools and its case type */
+export const useImportPack = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof importPack>>, TError,ImportPackMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof importPack>>,
+        TError,
+        ImportPackMutationVariables,
+        TContext
+      > => {
+      return useMutation(getImportPackMutationOptions(options), queryClient);
+    }

@@ -14,10 +14,10 @@ export interface WorkspaceMetrics {
   /** @minimum 0 */
   tokens: number;
   /**
-   * @minimum 0
-   * @maximum 1
-   * @nullable
-   */
+     * @minimum 0
+     * @maximum 1
+     * @nullable
+     */
   auto_resolve_rate: number | null;
   tool_health: ToolHealthCounts;
   /** @minimum 0 */

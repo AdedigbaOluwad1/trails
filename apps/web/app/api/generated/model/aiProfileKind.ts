@@ -5,7 +5,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type AiProfileKind = (typeof AiProfileKind)[keyof typeof AiProfileKind];
+export type AiProfileKind = typeof AiProfileKind[keyof typeof AiProfileKind];
+
 
 export const AiProfileKind = {
   hosted: 'hosted',

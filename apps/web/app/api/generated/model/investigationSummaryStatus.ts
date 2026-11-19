@@ -5,8 +5,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type InvestigationSummaryStatus =
-  (typeof InvestigationSummaryStatus)[keyof typeof InvestigationSummaryStatus];
+export type InvestigationSummaryStatus = typeof InvestigationSummaryStatus[keyof typeof InvestigationSummaryStatus];
+
 
 export const InvestigationSummaryStatus = {
   running: 'running',

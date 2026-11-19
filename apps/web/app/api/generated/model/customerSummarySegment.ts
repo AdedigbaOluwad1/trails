@@ -5,8 +5,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type CustomerSummarySegment =
-  (typeof CustomerSummarySegment)[keyof typeof CustomerSummarySegment];
+export type CustomerSummarySegment = typeof CustomerSummarySegment[keyof typeof CustomerSummarySegment];
+
 
 export const CustomerSummarySegment = {
   retail: 'retail',

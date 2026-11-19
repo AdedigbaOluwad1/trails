@@ -5,8 +5,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type SessionWorkspaceStatus =
-  (typeof SessionWorkspaceStatus)[keyof typeof SessionWorkspaceStatus];
+export type SessionWorkspaceStatus = typeof SessionWorkspaceStatus[keyof typeof SessionWorkspaceStatus];
+
 
 export const SessionWorkspaceStatus = {
   active: 'active',

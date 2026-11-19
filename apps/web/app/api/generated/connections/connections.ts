@@ -4,7 +4,10 @@
  * trails API
  * OpenAPI spec version: 0.1.0
  */
-import { useMutation, useQuery } from '@tanstack/react-query';
+import {
+  useMutation,
+  useQuery
+} from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
@@ -17,7 +20,7 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult,
+  UseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -27,17 +30,20 @@ import type {
   CreateConnectionBody,
   Error,
   SetSecretBody,
-  UpdateConnectionBody,
+  UpdateConnectionBody
 } from '../model';
 
 import { apiFetch } from '../../fetcher';
-import type { ErrorType, BodyType } from '../../fetcher';
+import type { ErrorType , BodyType } from '../../fetcher';
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
-type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
+      type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
+
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
+
+
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
   const result = { queryKey } as T & { queryKey: K };
@@ -55,140 +61,124 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 };
 
 export const getListConnectionsUrl = () => {
-  return `/api/v1/connections`;
-};
+
+
+
+
+  return `/api/v1/connections`
+}
 
 /**
  * @summary List connections. Secrets are never returned
  */
-export const listConnections = async (
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<ConnectionList> => {
-  return apiFetch<ConnectionList>(getListConnectionsUrl(), {
+export const listConnections = async ( options?: Parameters<typeof apiFetch>[1]): Promise<ConnectionList> => {
+
+  return apiFetch<ConnectionList>(getListConnectionsUrl(),
+  {
     ...options,
-    method: 'GET',
-  });
-};
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
 
 export const getListConnectionsQueryKey = () => {
-  return [`/api/v1/connections`] as const;
-};
+    return [
+    `/api/v1/connections`
+    ] as const;
+    }
 
-export const getListConnectionsQueryOptions = <
-  TData = Awaited<ReturnType<typeof listConnections>>,
-  TError = ErrorType<Error>,
->(options?: {
-  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listConnections>>, TError, TData>>;
-  request?: SecondParameter<typeof apiFetch>;
-}) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getListConnectionsQueryKey();
+export const getListConnectionsQueryOptions = <TData = Awaited<ReturnType<typeof listConnections>>, TError = ErrorType<Error>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listConnections>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof listConnections>>> = ({ signal }) =>
-    listConnections({ signal, ...requestOptions });
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof listConnections>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
-};
+  const queryKey =  queryOptions?.queryKey ?? getListConnectionsQueryKey();
 
-export type ListConnectionsQueryResult = NonNullable<Awaited<ReturnType<typeof listConnections>>>;
-export type ListConnectionsQueryError = ErrorType<Error>;
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listConnections>>> = ({ signal }) => listConnections({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listConnections>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListConnectionsQueryResult = NonNullable<Awaited<ReturnType<typeof listConnections>>>
+export type ListConnectionsQueryError = ErrorType<Error>
+
 
 /** @summary List connections. Secrets are never returned */
-export function useListConnections<
-  TData = Awaited<ReturnType<typeof listConnections>>,
-  TError = ErrorType<Error>,
->(
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listConnections>>, TError, TData>> &
-      Pick<
+export function useListConnections<TData = Awaited<ReturnType<typeof listConnections>>, TError = ErrorType<Error>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listConnections>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof listConnections>>,
           TError,
           Awaited<ReturnType<typeof listConnections>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary List connections. Secrets are never returned */
-export function useListConnections<
-  TData = Awaited<ReturnType<typeof listConnections>>,
-  TError = ErrorType<Error>,
->(
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listConnections>>, TError, TData>> &
-      Pick<
+export function useListConnections<TData = Awaited<ReturnType<typeof listConnections>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listConnections>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof listConnections>>,
           TError,
           Awaited<ReturnType<typeof listConnections>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary List connections. Secrets are never returned */
-export function useListConnections<
-  TData = Awaited<ReturnType<typeof listConnections>>,
-  TError = ErrorType<Error>,
->(
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listConnections>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListConnections<TData = Awaited<ReturnType<typeof listConnections>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listConnections>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary List connections. Secrets are never returned */
-export function useListConnections<
-  TData = Awaited<ReturnType<typeof listConnections>>,
-  TError = ErrorType<Error>,
->(
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listConnections>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getListConnectionsQueryOptions(options);
+export function useListConnections<TData = Awaited<ReturnType<typeof listConnections>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listConnections>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const queryOptions = getListConnectionsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
 
+
+
+
+
+
 export const getCreateConnectionUrl = () => {
-  return `/api/v1/connections`;
-};
+
+
+
+
+  return `/api/v1/connections`
+}
 
 /**
  * @summary Create a connection with its host allow-list and credential
  */
-export const createConnection = async (
-  createConnectionBody: CreateConnectionBody,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<Connection> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit['headers']>,
-  ): Record<string, string | readonly string[]> => {
+export const createConnection = async (createConnectionBody: CreateConnectionBody, options?: Parameters<typeof apiFetch>[1]): Promise<Connection> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -197,226 +187,184 @@ export const createConnection = async (
     }
     return headers;
   };
-  return apiFetch<Connection>(getCreateConnectionUrl(), {
+return apiFetch<Connection>(getCreateConnectionUrl(),
+  {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(createConnectionBody),
-  });
-};
+    body: JSON.stringify(createConnectionBody)
+  }
+);}
+
+
+
+
 
 export const getCreateConnectionMutationKey = () => ['createConnection'] as const;
 
-export const getCreateConnectionMutationOptions = <
-  TError = ErrorType<Error>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof createConnection>>,
-    TError,
-    CreateConnectionMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof apiFetch>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof createConnection>>,
-  TError,
-  CreateConnectionMutationVariables,
-  TContext
-> => {
-  const mutationKey = getCreateConnectionMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+export const getCreateConnectionMutationOptions = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createConnection>>, TError,CreateConnectionMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createConnection>>, TError,CreateConnectionMutationVariables, TContext> => {
 
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof createConnection>>,
-    CreateConnectionMutationVariables
-  > = (props) => {
-    const { data } = props ?? {};
+const mutationKey = getCreateConnectionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
 
-    return createConnection(data, requestOptions);
-  };
 
-  return { mutationFn, ...mutationOptions };
-};
 
-export type CreateConnectionMutationResult = NonNullable<
-  Awaited<ReturnType<typeof createConnection>>
->;
-export type CreateConnectionMutationBody = BodyType<CreateConnectionBody>;
-export type CreateConnectionMutationError = ErrorType<Error>;
-export type CreateConnectionMutationVariables = { data: BodyType<CreateConnectionBody> };
 
-/** @summary Create a connection with its host allow-list and credential */
-export const useCreateConnection = <TError = ErrorType<Error>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof createConnection>>,
-      TError,
-      CreateConnectionMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof createConnection>>,
-  TError,
-  CreateConnectionMutationVariables,
-  TContext
-> => {
-  return useMutation(getCreateConnectionMutationOptions(options), queryClient);
-};
-export const getGetConnectionUrl = (id: string) => {
-  return `/api/v1/connections/${id}`;
-};
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createConnection>>, CreateConnectionMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createConnection(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateConnectionMutationResult = NonNullable<Awaited<ReturnType<typeof createConnection>>>
+    export type CreateConnectionMutationBody = BodyType<CreateConnectionBody>
+    export type CreateConnectionMutationError = ErrorType<Error>
+    export type CreateConnectionMutationVariables = {data: BodyType<CreateConnectionBody>}
+
+    /** @summary Create a connection with its host allow-list and credential */
+export const useCreateConnection = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createConnection>>, TError,CreateConnectionMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createConnection>>,
+        TError,
+        CreateConnectionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateConnectionMutationOptions(options), queryClient);
+    }
+    export const getGetConnectionUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/connections/${id}`
+}
 
 /**
  * @summary One connection
  */
-export const getConnection = async (
-  id: string,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<Connection> => {
-  return apiFetch<Connection>(getGetConnectionUrl(id), {
+export const getConnection = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<Connection> => {
+
+  return apiFetch<Connection>(getGetConnectionUrl(id),
+  {
     ...options,
-    method: 'GET',
-  });
-};
+    method: 'GET'
 
-export const getGetConnectionQueryKey = (id: string) => {
-  return [`/api/v1/connections/${id}`] as const;
-};
 
-export const getGetConnectionQueryOptions = <
-  TData = Awaited<ReturnType<typeof getConnection>>,
-  TError = ErrorType<Error>,
->(
-  id: string,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getConnection>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
+  }
+);}
+
+
+
+
+
+export const getGetConnectionQueryKey = (id: string,) => {
+    return [
+    `/api/v1/connections/${id}`
+    ] as const;
+    }
+
+
+export const getGetConnectionQueryOptions = <TData = Awaited<ReturnType<typeof getConnection>>, TError = ErrorType<Error>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getConnection>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getGetConnectionQueryKey(id);
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof getConnection>>> = ({ signal }) =>
-    getConnection(id, { signal, ...requestOptions });
+  const queryKey =  queryOptions?.queryKey ?? getGetConnectionQueryKey(id);
 
-  return {
-    queryKey,
-    queryFn,
-    enabled: id !== null && id !== undefined,
-    ...queryOptions,
-  } as UseQueryOptions<Awaited<ReturnType<typeof getConnection>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
-};
 
-export type GetConnectionQueryResult = NonNullable<Awaited<ReturnType<typeof getConnection>>>;
-export type GetConnectionQueryError = ErrorType<Error>;
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getConnection>>> = ({ signal }) => getConnection(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getConnection>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetConnectionQueryResult = NonNullable<Awaited<ReturnType<typeof getConnection>>>
+export type GetConnectionQueryError = ErrorType<Error>
+
 
 /** @summary One connection */
-export function useGetConnection<
-  TData = Awaited<ReturnType<typeof getConnection>>,
-  TError = ErrorType<Error>,
->(
-  id: string,
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getConnection>>, TError, TData>> &
-      Pick<
+export function useGetConnection<TData = Awaited<ReturnType<typeof getConnection>>, TError = ErrorType<Error>>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getConnection>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getConnection>>,
           TError,
           Awaited<ReturnType<typeof getConnection>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary One connection */
-export function useGetConnection<
-  TData = Awaited<ReturnType<typeof getConnection>>,
-  TError = ErrorType<Error>,
->(
-  id: string,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getConnection>>, TError, TData>> &
-      Pick<
+export function useGetConnection<TData = Awaited<ReturnType<typeof getConnection>>, TError = ErrorType<Error>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getConnection>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getConnection>>,
           TError,
           Awaited<ReturnType<typeof getConnection>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary One connection */
-export function useGetConnection<
-  TData = Awaited<ReturnType<typeof getConnection>>,
-  TError = ErrorType<Error>,
->(
-  id: string,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getConnection>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetConnection<TData = Awaited<ReturnType<typeof getConnection>>, TError = ErrorType<Error>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getConnection>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary One connection */
-export function useGetConnection<
-  TData = Awaited<ReturnType<typeof getConnection>>,
-  TError = ErrorType<Error>,
->(
-  id: string,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getConnection>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getGetConnectionQueryOptions(id, options);
+export function useGetConnection<TData = Awaited<ReturnType<typeof getConnection>>, TError = ErrorType<Error>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getConnection>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const queryOptions = getGetConnectionQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-export const getUpdateConnectionUrl = (id: string) => {
-  return `/api/v1/connections/${id}`;
-};
+
+
+
+
+
+export const getUpdateConnectionUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/connections/${id}`
+}
 
 /**
  * @summary Change the name, base URL, test path, allow-list or auth header name
  */
-export const updateConnection = async (
-  id: string,
-  updateConnectionBody: UpdateConnectionBody,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<Connection> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit['headers']>,
-  ): Record<string, string | readonly string[]> => {
+export const updateConnection = async (id: string,
+    updateConnectionBody: UpdateConnectionBody, options?: Parameters<typeof apiFetch>[1]): Promise<Connection> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -425,187 +373,155 @@ export const updateConnection = async (
     }
     return headers;
   };
-  return apiFetch<Connection>(getUpdateConnectionUrl(id), {
+return apiFetch<Connection>(getUpdateConnectionUrl(id),
+  {
     ...options,
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(updateConnectionBody),
-  });
-};
+    body: JSON.stringify(updateConnectionBody)
+  }
+);}
+
+
+
+
 
 export const getUpdateConnectionMutationKey = () => ['updateConnection'] as const;
 
-export const getUpdateConnectionMutationOptions = <
-  TError = ErrorType<Error>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof updateConnection>>,
-    TError,
-    UpdateConnectionMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof apiFetch>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof updateConnection>>,
-  TError,
-  UpdateConnectionMutationVariables,
-  TContext
-> => {
-  const mutationKey = getUpdateConnectionMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+export const getUpdateConnectionMutationOptions = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateConnection>>, TError,UpdateConnectionMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateConnection>>, TError,UpdateConnectionMutationVariables, TContext> => {
 
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof updateConnection>>,
-    UpdateConnectionMutationVariables
-  > = (props) => {
-    const { id, data } = props ?? {};
+const mutationKey = getUpdateConnectionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
 
-    return updateConnection(id, data, requestOptions);
-  };
 
-  return { mutationFn, ...mutationOptions };
-};
 
-export type UpdateConnectionMutationResult = NonNullable<
-  Awaited<ReturnType<typeof updateConnection>>
->;
-export type UpdateConnectionMutationBody = BodyType<UpdateConnectionBody>;
-export type UpdateConnectionMutationError = ErrorType<Error>;
-export type UpdateConnectionMutationVariables = {
-  id: string;
-  data: BodyType<UpdateConnectionBody>;
-};
 
-/** @summary Change the name, base URL, test path, allow-list or auth header name */
-export const useUpdateConnection = <TError = ErrorType<Error>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof updateConnection>>,
-      TError,
-      UpdateConnectionMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof updateConnection>>,
-  TError,
-  UpdateConnectionMutationVariables,
-  TContext
-> => {
-  return useMutation(getUpdateConnectionMutationOptions(options), queryClient);
-};
-export const getDeleteConnectionUrl = (id: string) => {
-  return `/api/v1/connections/${id}`;
-};
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateConnection>>, UpdateConnectionMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateConnection(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateConnectionMutationResult = NonNullable<Awaited<ReturnType<typeof updateConnection>>>
+    export type UpdateConnectionMutationBody = BodyType<UpdateConnectionBody>
+    export type UpdateConnectionMutationError = ErrorType<Error>
+    export type UpdateConnectionMutationVariables = {id: string;data: BodyType<UpdateConnectionBody>}
+
+    /** @summary Change the name, base URL, test path, allow-list or auth header name */
+export const useUpdateConnection = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateConnection>>, TError,UpdateConnectionMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateConnection>>,
+        TError,
+        UpdateConnectionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateConnectionMutationOptions(options), queryClient);
+    }
+    export const getDeleteConnectionUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/connections/${id}`
+}
 
 /**
  * @summary Delete a connection that no tool refers to
  */
-export const deleteConnection = async (
-  id: string,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<void> => {
-  return apiFetch<void>(getDeleteConnectionUrl(id), {
+export const deleteConnection = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
+
+  return apiFetch<void>(getDeleteConnectionUrl(id),
+  {
     ...options,
-    method: 'DELETE',
-  });
-};
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
 
 export const getDeleteConnectionMutationKey = () => ['deleteConnection'] as const;
 
-export const getDeleteConnectionMutationOptions = <
-  TError = ErrorType<Error>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof deleteConnection>>,
-    TError,
-    DeleteConnectionMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof apiFetch>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof deleteConnection>>,
-  TError,
-  DeleteConnectionMutationVariables,
-  TContext
-> => {
-  const mutationKey = getDeleteConnectionMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+export const getDeleteConnectionMutationOptions = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteConnection>>, TError,DeleteConnectionMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteConnection>>, TError,DeleteConnectionMutationVariables, TContext> => {
 
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof deleteConnection>>,
-    DeleteConnectionMutationVariables
-  > = (props) => {
-    const { id } = props ?? {};
+const mutationKey = getDeleteConnectionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
 
-    return deleteConnection(id, requestOptions);
-  };
 
-  return { mutationFn, ...mutationOptions };
-};
 
-export type DeleteConnectionMutationResult = NonNullable<
-  Awaited<ReturnType<typeof deleteConnection>>
->;
 
-export type DeleteConnectionMutationError = ErrorType<Error>;
-export type DeleteConnectionMutationVariables = { id: string };
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteConnection>>, DeleteConnectionMutationVariables> = (props) => {
+          const {id} = props ?? {};
 
-/** @summary Delete a connection that no tool refers to */
-export const useDeleteConnection = <TError = ErrorType<Error>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof deleteConnection>>,
-      TError,
-      DeleteConnectionMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof deleteConnection>>,
-  TError,
-  DeleteConnectionMutationVariables,
-  TContext
-> => {
-  return useMutation(getDeleteConnectionMutationOptions(options), queryClient);
-};
-export const getSetConnectionSecretUrl = (id: string) => {
-  return `/api/v1/connections/${id}/secret`;
-};
+          return  deleteConnection(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteConnectionMutationResult = NonNullable<Awaited<ReturnType<typeof deleteConnection>>>
+
+    export type DeleteConnectionMutationError = ErrorType<Error>
+    export type DeleteConnectionMutationVariables = {id: string}
+
+    /** @summary Delete a connection that no tool refers to */
+export const useDeleteConnection = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteConnection>>, TError,DeleteConnectionMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteConnection>>,
+        TError,
+        DeleteConnectionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteConnectionMutationOptions(options), queryClient);
+    }
+    export const getSetConnectionSecretUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/connections/${id}/secret`
+}
 
 /**
  * @summary Replace the stored credential. Write-only
  */
-export const setConnectionSecret = async (
-  id: string,
-  setSecretBody: SetSecretBody,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<void> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit['headers']>,
-  ): Record<string, string | readonly string[]> => {
+export const setConnectionSecret = async (id: string,
+    setSecretBody: SetSecretBody, options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -614,156 +530,132 @@ export const setConnectionSecret = async (
     }
     return headers;
   };
-  return apiFetch<void>(getSetConnectionSecretUrl(id), {
+return apiFetch<void>(getSetConnectionSecretUrl(id),
+  {
     ...options,
     method: 'PUT',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(setSecretBody),
-  });
-};
+    body: JSON.stringify(setSecretBody)
+  }
+);}
+
+
+
+
 
 export const getSetConnectionSecretMutationKey = () => ['setConnectionSecret'] as const;
 
-export const getSetConnectionSecretMutationOptions = <
-  TError = ErrorType<Error>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof setConnectionSecret>>,
-    TError,
-    SetConnectionSecretMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof apiFetch>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof setConnectionSecret>>,
-  TError,
-  SetConnectionSecretMutationVariables,
-  TContext
-> => {
-  const mutationKey = getSetConnectionSecretMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+export const getSetConnectionSecretMutationOptions = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setConnectionSecret>>, TError,SetConnectionSecretMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof setConnectionSecret>>, TError,SetConnectionSecretMutationVariables, TContext> => {
 
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof setConnectionSecret>>,
-    SetConnectionSecretMutationVariables
-  > = (props) => {
-    const { id, data } = props ?? {};
+const mutationKey = getSetConnectionSecretMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
 
-    return setConnectionSecret(id, data, requestOptions);
-  };
 
-  return { mutationFn, ...mutationOptions };
-};
 
-export type SetConnectionSecretMutationResult = NonNullable<
-  Awaited<ReturnType<typeof setConnectionSecret>>
->;
-export type SetConnectionSecretMutationBody = BodyType<SetSecretBody>;
-export type SetConnectionSecretMutationError = ErrorType<Error>;
-export type SetConnectionSecretMutationVariables = { id: string; data: BodyType<SetSecretBody> };
 
-/** @summary Replace the stored credential. Write-only */
-export const useSetConnectionSecret = <TError = ErrorType<Error>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof setConnectionSecret>>,
-      TError,
-      SetConnectionSecretMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof setConnectionSecret>>,
-  TError,
-  SetConnectionSecretMutationVariables,
-  TContext
-> => {
-  return useMutation(getSetConnectionSecretMutationOptions(options), queryClient);
-};
-export const getTestConnectionUrl = (id: string) => {
-  return `/api/v1/connections/${id}/test`;
-};
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof setConnectionSecret>>, SetConnectionSecretMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  setConnectionSecret(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SetConnectionSecretMutationResult = NonNullable<Awaited<ReturnType<typeof setConnectionSecret>>>
+    export type SetConnectionSecretMutationBody = BodyType<SetSecretBody>
+    export type SetConnectionSecretMutationError = ErrorType<Error>
+    export type SetConnectionSecretMutationVariables = {id: string;data: BodyType<SetSecretBody>}
+
+    /** @summary Replace the stored credential. Write-only */
+export const useSetConnectionSecret = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setConnectionSecret>>, TError,SetConnectionSecretMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof setConnectionSecret>>,
+        TError,
+        SetConnectionSecretMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSetConnectionSecretMutationOptions(options), queryClient);
+    }
+    export const getTestConnectionUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/connections/${id}/test`
+}
 
 /**
  * @summary Check that the host is reachable with the stored credential
  */
-export const testConnection = async (
-  id: string,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<ConnectionTestResult> => {
-  return apiFetch<ConnectionTestResult>(getTestConnectionUrl(id), {
+export const testConnection = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<ConnectionTestResult> => {
+
+  return apiFetch<ConnectionTestResult>(getTestConnectionUrl(id),
+  {
     ...options,
-    method: 'POST',
-  });
-};
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
 
 export const getTestConnectionMutationKey = () => ['testConnection'] as const;
 
-export const getTestConnectionMutationOptions = <
-  TError = ErrorType<Error>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof testConnection>>,
-    TError,
-    TestConnectionMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof apiFetch>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof testConnection>>,
-  TError,
-  TestConnectionMutationVariables,
-  TContext
-> => {
-  const mutationKey = getTestConnectionMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+export const getTestConnectionMutationOptions = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof testConnection>>, TError,TestConnectionMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof testConnection>>, TError,TestConnectionMutationVariables, TContext> => {
 
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof testConnection>>,
-    TestConnectionMutationVariables
-  > = (props) => {
-    const { id } = props ?? {};
+const mutationKey = getTestConnectionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
 
-    return testConnection(id, requestOptions);
-  };
 
-  return { mutationFn, ...mutationOptions };
-};
 
-export type TestConnectionMutationResult = NonNullable<Awaited<ReturnType<typeof testConnection>>>;
 
-export type TestConnectionMutationError = ErrorType<Error>;
-export type TestConnectionMutationVariables = { id: string };
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof testConnection>>, TestConnectionMutationVariables> = (props) => {
+          const {id} = props ?? {};
 
-/** @summary Check that the host is reachable with the stored credential */
-export const useTestConnection = <TError = ErrorType<Error>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof testConnection>>,
-      TError,
-      TestConnectionMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof testConnection>>,
-  TError,
-  TestConnectionMutationVariables,
-  TContext
-> => {
-  return useMutation(getTestConnectionMutationOptions(options), queryClient);
-};
+          return  testConnection(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type TestConnectionMutationResult = NonNullable<Awaited<ReturnType<typeof testConnection>>>
+
+    export type TestConnectionMutationError = ErrorType<Error>
+    export type TestConnectionMutationVariables = {id: string}
+
+    /** @summary Check that the host is reachable with the stored credential */
+export const useTestConnection = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof testConnection>>, TError,TestConnectionMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof testConnection>>,
+        TError,
+        TestConnectionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getTestConnectionMutationOptions(options), queryClient);
+    }

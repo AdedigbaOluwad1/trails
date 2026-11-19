@@ -9,9 +9,9 @@ import type { LedgerBlock } from './ledgerBlock';
 
 export interface LedgerStatus {
   /**
-   * @minimum 0
-   * @nullable
-   */
+     * @minimum 0
+     * @nullable
+     */
   last_verified_at: number | null;
   /** @nullable */
   last_verification_ok: boolean | null;
@@ -20,9 +20,9 @@ export interface LedgerStatus {
   /** @minimum 0 */
   unsealed_entries: number;
   /**
-   * @nullable
-   * @pattern ^[0-9a-f]{64}$
-   */
+     * @nullable
+     * @pattern ^[0-9a-f]{64}$
+     */
   head_hash: string | null;
   /** @minimum 0 */
   head_ws_seq: number;

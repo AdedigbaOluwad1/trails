@@ -4,7 +4,9 @@
  * trails API
  * OpenAPI spec version: 0.1.0
  */
-import { useQuery } from '@tanstack/react-query';
+import {
+  useQuery
+} from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
@@ -14,7 +16,7 @@ import type {
   QueryKey,
   UndefinedInitialDataOptions,
   UseQueryOptions,
-  UseQueryResult,
+  UseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -25,7 +27,7 @@ import type {
   ListLedgerEntriesParams,
   ProofBundle,
   VerifyLedgerParams,
-  VerifyResult,
+  VerifyResult
 } from '../model';
 
 import { apiFetch } from '../../fetcher';
@@ -33,9 +35,12 @@ import type { ErrorType } from '../../fetcher';
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
-type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
+      type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
+
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
+
+
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
   const result = { queryKey } as T & { queryKey: K };
@@ -53,684 +58,581 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 };
 
 export const getGetLedgerStatusUrl = () => {
-  return `/api/v1/ledger/status`;
-};
+
+
+
+
+  return `/api/v1/ledger/status`
+}
 
 /**
  * Requires ledger.view.
  * @summary Last verification, last block and last anchor of each kind
  */
-export const getLedgerStatus = async (
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<LedgerStatus> => {
-  return apiFetch<LedgerStatus>(getGetLedgerStatusUrl(), {
+export const getLedgerStatus = async ( options?: Parameters<typeof apiFetch>[1]): Promise<LedgerStatus> => {
+
+  return apiFetch<LedgerStatus>(getGetLedgerStatusUrl(),
+  {
     ...options,
-    method: 'GET',
-  });
-};
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
 
 export const getGetLedgerStatusQueryKey = () => {
-  return [`/api/v1/ledger/status`] as const;
-};
+    return [
+    `/api/v1/ledger/status`
+    ] as const;
+    }
 
-export const getGetLedgerStatusQueryOptions = <
-  TData = Awaited<ReturnType<typeof getLedgerStatus>>,
-  TError = ErrorType<Error>,
->(options?: {
-  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getLedgerStatus>>, TError, TData>>;
-  request?: SecondParameter<typeof apiFetch>;
-}) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getGetLedgerStatusQueryKey();
+export const getGetLedgerStatusQueryOptions = <TData = Awaited<ReturnType<typeof getLedgerStatus>>, TError = ErrorType<Error>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLedgerStatus>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof getLedgerStatus>>> = ({ signal }) =>
-    getLedgerStatus({ signal, ...requestOptions });
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof getLedgerStatus>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
-};
+  const queryKey =  queryOptions?.queryKey ?? getGetLedgerStatusQueryKey();
 
-export type GetLedgerStatusQueryResult = NonNullable<Awaited<ReturnType<typeof getLedgerStatus>>>;
-export type GetLedgerStatusQueryError = ErrorType<Error>;
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getLedgerStatus>>> = ({ signal }) => getLedgerStatus({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLedgerStatus>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetLedgerStatusQueryResult = NonNullable<Awaited<ReturnType<typeof getLedgerStatus>>>
+export type GetLedgerStatusQueryError = ErrorType<Error>
+
 
 /**
  * Requires ledger.view.
  * @summary Last verification, last block and last anchor of each kind
  */
-export function useGetLedgerStatus<
-  TData = Awaited<ReturnType<typeof getLedgerStatus>>,
-  TError = ErrorType<Error>,
->(
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getLedgerStatus>>, TError, TData>> &
-      Pick<
+export function useGetLedgerStatus<TData = Awaited<ReturnType<typeof getLedgerStatus>>, TError = ErrorType<Error>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLedgerStatus>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getLedgerStatus>>,
           TError,
           Awaited<ReturnType<typeof getLedgerStatus>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Requires ledger.view.
  * @summary Last verification, last block and last anchor of each kind
  */
-export function useGetLedgerStatus<
-  TData = Awaited<ReturnType<typeof getLedgerStatus>>,
-  TError = ErrorType<Error>,
->(
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getLedgerStatus>>, TError, TData>> &
-      Pick<
+export function useGetLedgerStatus<TData = Awaited<ReturnType<typeof getLedgerStatus>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLedgerStatus>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getLedgerStatus>>,
           TError,
           Awaited<ReturnType<typeof getLedgerStatus>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Requires ledger.view.
  * @summary Last verification, last block and last anchor of each kind
  */
-export function useGetLedgerStatus<
-  TData = Awaited<ReturnType<typeof getLedgerStatus>>,
-  TError = ErrorType<Error>,
->(
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getLedgerStatus>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetLedgerStatus<TData = Awaited<ReturnType<typeof getLedgerStatus>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLedgerStatus>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Requires ledger.view.
  * @summary Last verification, last block and last anchor of each kind
  */
-export function useGetLedgerStatus<
-  TData = Awaited<ReturnType<typeof getLedgerStatus>>,
-  TError = ErrorType<Error>,
->(
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getLedgerStatus>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getGetLedgerStatusQueryOptions(options);
+export function useGetLedgerStatus<TData = Awaited<ReturnType<typeof getLedgerStatus>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLedgerStatus>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const queryOptions = getGetLedgerStatusQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-export const getVerifyLedgerUrl = (params?: VerifyLedgerParams) => {
+
+
+
+
+
+export const getVerifyLedgerUrl = (params?: VerifyLedgerParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
+
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value));
+      normalizedParams.append(key, value === null ? 'null' : String(value))
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0
-    ? `/api/v1/ledger/verify?${stringifiedParams}`
-    : `/api/v1/ledger/verify`;
-};
+  return stringifiedParams.length > 0 ? `/api/v1/ledger/verify?${stringifiedParams}` : `/api/v1/ledger/verify`
+}
 
 /**
  * Requires ledger.verify.
  * @summary Verify both chains, blocks, signatures and anchors over a range
  */
-export const verifyLedger = async (
-  params?: VerifyLedgerParams,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<VerifyResult> => {
-  return apiFetch<VerifyResult>(getVerifyLedgerUrl(params), {
+export const verifyLedger = async (params?: VerifyLedgerParams, options?: Parameters<typeof apiFetch>[1]): Promise<VerifyResult> => {
+
+  return apiFetch<VerifyResult>(getVerifyLedgerUrl(params),
+  {
     ...options,
-    method: 'GET',
-  });
-};
+    method: 'GET'
 
-export const getVerifyLedgerQueryKey = (params?: VerifyLedgerParams) => {
-  return [`/api/v1/ledger/verify`, ...(params ? [params] : [])] as const;
-};
 
-export const getVerifyLedgerQueryOptions = <
-  TData = Awaited<ReturnType<typeof verifyLedger>>,
-  TError = ErrorType<Error>,
->(
-  params?: VerifyLedgerParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof verifyLedger>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
+  }
+);}
+
+
+
+
+
+export const getVerifyLedgerQueryKey = (params?: VerifyLedgerParams,) => {
+    return [
+    `/api/v1/ledger/verify`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getVerifyLedgerQueryOptions = <TData = Awaited<ReturnType<typeof verifyLedger>>, TError = ErrorType<Error>>(params?: VerifyLedgerParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof verifyLedger>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getVerifyLedgerQueryKey(params);
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof verifyLedger>>> = ({ signal }) =>
-    verifyLedger(params, { signal, ...requestOptions });
+  const queryKey =  queryOptions?.queryKey ?? getVerifyLedgerQueryKey(params);
 
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof verifyLedger>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
-};
 
-export type VerifyLedgerQueryResult = NonNullable<Awaited<ReturnType<typeof verifyLedger>>>;
-export type VerifyLedgerQueryError = ErrorType<Error>;
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof verifyLedger>>> = ({ signal }) => verifyLedger(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof verifyLedger>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type VerifyLedgerQueryResult = NonNullable<Awaited<ReturnType<typeof verifyLedger>>>
+export type VerifyLedgerQueryError = ErrorType<Error>
+
 
 /**
  * Requires ledger.verify.
  * @summary Verify both chains, blocks, signatures and anchors over a range
  */
-export function useVerifyLedger<
-  TData = Awaited<ReturnType<typeof verifyLedger>>,
-  TError = ErrorType<Error>,
->(
-  params: undefined | VerifyLedgerParams,
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof verifyLedger>>, TError, TData>> &
-      Pick<
+export function useVerifyLedger<TData = Awaited<ReturnType<typeof verifyLedger>>, TError = ErrorType<Error>>(
+ params: undefined |  VerifyLedgerParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof verifyLedger>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof verifyLedger>>,
           TError,
           Awaited<ReturnType<typeof verifyLedger>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Requires ledger.verify.
  * @summary Verify both chains, blocks, signatures and anchors over a range
  */
-export function useVerifyLedger<
-  TData = Awaited<ReturnType<typeof verifyLedger>>,
-  TError = ErrorType<Error>,
->(
-  params?: VerifyLedgerParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof verifyLedger>>, TError, TData>> &
-      Pick<
+export function useVerifyLedger<TData = Awaited<ReturnType<typeof verifyLedger>>, TError = ErrorType<Error>>(
+ params?: VerifyLedgerParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof verifyLedger>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof verifyLedger>>,
           TError,
           Awaited<ReturnType<typeof verifyLedger>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Requires ledger.verify.
  * @summary Verify both chains, blocks, signatures and anchors over a range
  */
-export function useVerifyLedger<
-  TData = Awaited<ReturnType<typeof verifyLedger>>,
-  TError = ErrorType<Error>,
->(
-  params?: VerifyLedgerParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof verifyLedger>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useVerifyLedger<TData = Awaited<ReturnType<typeof verifyLedger>>, TError = ErrorType<Error>>(
+ params?: VerifyLedgerParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof verifyLedger>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Requires ledger.verify.
  * @summary Verify both chains, blocks, signatures and anchors over a range
  */
-export function useVerifyLedger<
-  TData = Awaited<ReturnType<typeof verifyLedger>>,
-  TError = ErrorType<Error>,
->(
-  params?: VerifyLedgerParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof verifyLedger>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getVerifyLedgerQueryOptions(params, options);
+export function useVerifyLedger<TData = Awaited<ReturnType<typeof verifyLedger>>, TError = ErrorType<Error>>(
+ params?: VerifyLedgerParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof verifyLedger>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const queryOptions = getVerifyLedgerQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-export const getListLedgerEntriesUrl = (params?: ListLedgerEntriesParams) => {
+
+
+
+
+
+export const getListLedgerEntriesUrl = (params?: ListLedgerEntriesParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
+
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value));
+      normalizedParams.append(key, value === null ? 'null' : String(value))
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0
-    ? `/api/v1/ledger/entries?${stringifiedParams}`
-    : `/api/v1/ledger/entries`;
-};
+  return stringifiedParams.length > 0 ? `/api/v1/ledger/entries?${stringifiedParams}` : `/api/v1/ledger/entries`
+}
 
 /**
  * Requires ledger.view.
  * @summary Ledger entries (hashes and metadata only)
  */
-export const listLedgerEntries = async (
-  params?: ListLedgerEntriesParams,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<LedgerEntryPage> => {
-  return apiFetch<LedgerEntryPage>(getListLedgerEntriesUrl(params), {
+export const listLedgerEntries = async (params?: ListLedgerEntriesParams, options?: Parameters<typeof apiFetch>[1]): Promise<LedgerEntryPage> => {
+
+  return apiFetch<LedgerEntryPage>(getListLedgerEntriesUrl(params),
+  {
     ...options,
-    method: 'GET',
-  });
-};
+    method: 'GET'
 
-export const getListLedgerEntriesQueryKey = (params?: ListLedgerEntriesParams) => {
-  return [`/api/v1/ledger/entries`, ...(params ? [params] : [])] as const;
-};
 
-export const getListLedgerEntriesQueryOptions = <
-  TData = Awaited<ReturnType<typeof listLedgerEntries>>,
-  TError = ErrorType<Error>,
->(
-  params?: ListLedgerEntriesParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listLedgerEntries>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
+  }
+);}
+
+
+
+
+
+export const getListLedgerEntriesQueryKey = (params?: ListLedgerEntriesParams,) => {
+    return [
+    `/api/v1/ledger/entries`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListLedgerEntriesQueryOptions = <TData = Awaited<ReturnType<typeof listLedgerEntries>>, TError = ErrorType<Error>>(params?: ListLedgerEntriesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listLedgerEntries>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getListLedgerEntriesQueryKey(params);
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof listLedgerEntries>>> = ({ signal }) =>
-    listLedgerEntries(params, { signal, ...requestOptions });
+  const queryKey =  queryOptions?.queryKey ?? getListLedgerEntriesQueryKey(params);
 
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof listLedgerEntries>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
-};
 
-export type ListLedgerEntriesQueryResult = NonNullable<
-  Awaited<ReturnType<typeof listLedgerEntries>>
->;
-export type ListLedgerEntriesQueryError = ErrorType<Error>;
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listLedgerEntries>>> = ({ signal }) => listLedgerEntries(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listLedgerEntries>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListLedgerEntriesQueryResult = NonNullable<Awaited<ReturnType<typeof listLedgerEntries>>>
+export type ListLedgerEntriesQueryError = ErrorType<Error>
+
 
 /**
  * Requires ledger.view.
  * @summary Ledger entries (hashes and metadata only)
  */
-export function useListLedgerEntries<
-  TData = Awaited<ReturnType<typeof listLedgerEntries>>,
-  TError = ErrorType<Error>,
->(
-  params: undefined | ListLedgerEntriesParams,
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listLedgerEntries>>, TError, TData>> &
-      Pick<
+export function useListLedgerEntries<TData = Awaited<ReturnType<typeof listLedgerEntries>>, TError = ErrorType<Error>>(
+ params: undefined |  ListLedgerEntriesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listLedgerEntries>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof listLedgerEntries>>,
           TError,
           Awaited<ReturnType<typeof listLedgerEntries>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Requires ledger.view.
  * @summary Ledger entries (hashes and metadata only)
  */
-export function useListLedgerEntries<
-  TData = Awaited<ReturnType<typeof listLedgerEntries>>,
-  TError = ErrorType<Error>,
->(
-  params?: ListLedgerEntriesParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listLedgerEntries>>, TError, TData>> &
-      Pick<
+export function useListLedgerEntries<TData = Awaited<ReturnType<typeof listLedgerEntries>>, TError = ErrorType<Error>>(
+ params?: ListLedgerEntriesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listLedgerEntries>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof listLedgerEntries>>,
           TError,
           Awaited<ReturnType<typeof listLedgerEntries>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Requires ledger.view.
  * @summary Ledger entries (hashes and metadata only)
  */
-export function useListLedgerEntries<
-  TData = Awaited<ReturnType<typeof listLedgerEntries>>,
-  TError = ErrorType<Error>,
->(
-  params?: ListLedgerEntriesParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listLedgerEntries>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListLedgerEntries<TData = Awaited<ReturnType<typeof listLedgerEntries>>, TError = ErrorType<Error>>(
+ params?: ListLedgerEntriesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listLedgerEntries>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Requires ledger.view.
  * @summary Ledger entries (hashes and metadata only)
  */
-export function useListLedgerEntries<
-  TData = Awaited<ReturnType<typeof listLedgerEntries>>,
-  TError = ErrorType<Error>,
->(
-  params?: ListLedgerEntriesParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listLedgerEntries>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getListLedgerEntriesQueryOptions(params, options);
+export function useListLedgerEntries<TData = Awaited<ReturnType<typeof listLedgerEntries>>, TError = ErrorType<Error>>(
+ params?: ListLedgerEntriesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listLedgerEntries>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const queryOptions = getListLedgerEntriesQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
+
+
+
+
+
 
 export const getListLedgerBlocksUrl = () => {
-  return `/api/v1/ledger/blocks`;
-};
+
+
+
+
+  return `/api/v1/ledger/blocks`
+}
 
 /**
  * Requires ledger.view.
  * @summary Sealed blocks, newest first
  */
-export const listLedgerBlocks = async (
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<LedgerBlockList> => {
-  return apiFetch<LedgerBlockList>(getListLedgerBlocksUrl(), {
+export const listLedgerBlocks = async ( options?: Parameters<typeof apiFetch>[1]): Promise<LedgerBlockList> => {
+
+  return apiFetch<LedgerBlockList>(getListLedgerBlocksUrl(),
+  {
     ...options,
-    method: 'GET',
-  });
-};
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
 
 export const getListLedgerBlocksQueryKey = () => {
-  return [`/api/v1/ledger/blocks`] as const;
-};
+    return [
+    `/api/v1/ledger/blocks`
+    ] as const;
+    }
 
-export const getListLedgerBlocksQueryOptions = <
-  TData = Awaited<ReturnType<typeof listLedgerBlocks>>,
-  TError = ErrorType<Error>,
->(options?: {
-  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listLedgerBlocks>>, TError, TData>>;
-  request?: SecondParameter<typeof apiFetch>;
-}) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getListLedgerBlocksQueryKey();
-
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof listLedgerBlocks>>> = ({ signal }) =>
-    listLedgerBlocks({ signal, ...requestOptions });
-
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof listLedgerBlocks>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
-};
-
-export type ListLedgerBlocksQueryResult = NonNullable<Awaited<ReturnType<typeof listLedgerBlocks>>>;
-export type ListLedgerBlocksQueryError = ErrorType<Error>;
-
-/**
- * Requires ledger.view.
- * @summary Sealed blocks, newest first
- */
-export function useListLedgerBlocks<
-  TData = Awaited<ReturnType<typeof listLedgerBlocks>>,
-  TError = ErrorType<Error>,
->(
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listLedgerBlocks>>, TError, TData>> &
-      Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listLedgerBlocks>>,
-          TError,
-          Awaited<ReturnType<typeof listLedgerBlocks>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * Requires ledger.view.
- * @summary Sealed blocks, newest first
- */
-export function useListLedgerBlocks<
-  TData = Awaited<ReturnType<typeof listLedgerBlocks>>,
-  TError = ErrorType<Error>,
->(
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listLedgerBlocks>>, TError, TData>> &
-      Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listLedgerBlocks>>,
-          TError,
-          Awaited<ReturnType<typeof listLedgerBlocks>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * Requires ledger.view.
- * @summary Sealed blocks, newest first
- */
-export function useListLedgerBlocks<
-  TData = Awaited<ReturnType<typeof listLedgerBlocks>>,
-  TError = ErrorType<Error>,
->(
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listLedgerBlocks>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * Requires ledger.view.
- * @summary Sealed blocks, newest first
- */
-export function useListLedgerBlocks<
-  TData = Awaited<ReturnType<typeof listLedgerBlocks>>,
-  TError = ErrorType<Error>,
->(
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listLedgerBlocks>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getListLedgerBlocksQueryOptions(options);
-
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-export const getGetCaseProofUrl = (id: string) => {
-  return `/api/v1/cases/${id}/proof`;
-};
-
-/**
- * Requires proof.download.
- * @summary Proof bundle for one case, verifiable offline
- */
-export const getCaseProof = async (
-  id: string,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<ProofBundle> => {
-  return apiFetch<ProofBundle>(getGetCaseProofUrl(id), {
-    ...options,
-    method: 'GET',
-  });
-};
-
-export const getGetCaseProofQueryKey = (id: string) => {
-  return [`/api/v1/cases/${id}/proof`] as const;
-};
-
-export const getGetCaseProofQueryOptions = <
-  TData = Awaited<ReturnType<typeof getCaseProof>>,
-  TError = ErrorType<Error>,
->(
-  id: string,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCaseProof>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
+export const getListLedgerBlocksQueryOptions = <TData = Awaited<ReturnType<typeof listLedgerBlocks>>, TError = ErrorType<Error>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listLedgerBlocks>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getGetCaseProofQueryKey(id);
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof getCaseProof>>> = ({ signal }) =>
-    getCaseProof(id, { signal, ...requestOptions });
+  const queryKey =  queryOptions?.queryKey ?? getListLedgerBlocksQueryKey();
 
-  return {
-    queryKey,
-    queryFn,
-    enabled: id !== null && id !== undefined,
-    ...queryOptions,
-  } as UseQueryOptions<Awaited<ReturnType<typeof getCaseProof>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
-};
 
-export type GetCaseProofQueryResult = NonNullable<Awaited<ReturnType<typeof getCaseProof>>>;
-export type GetCaseProofQueryError = ErrorType<Error>;
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listLedgerBlocks>>> = ({ signal }) => listLedgerBlocks({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listLedgerBlocks>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListLedgerBlocksQueryResult = NonNullable<Awaited<ReturnType<typeof listLedgerBlocks>>>
+export type ListLedgerBlocksQueryError = ErrorType<Error>
+
+
+/**
+ * Requires ledger.view.
+ * @summary Sealed blocks, newest first
+ */
+export function useListLedgerBlocks<TData = Awaited<ReturnType<typeof listLedgerBlocks>>, TError = ErrorType<Error>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listLedgerBlocks>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listLedgerBlocks>>,
+          TError,
+          Awaited<ReturnType<typeof listLedgerBlocks>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Requires ledger.view.
+ * @summary Sealed blocks, newest first
+ */
+export function useListLedgerBlocks<TData = Awaited<ReturnType<typeof listLedgerBlocks>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listLedgerBlocks>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listLedgerBlocks>>,
+          TError,
+          Awaited<ReturnType<typeof listLedgerBlocks>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Requires ledger.view.
+ * @summary Sealed blocks, newest first
+ */
+export function useListLedgerBlocks<TData = Awaited<ReturnType<typeof listLedgerBlocks>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listLedgerBlocks>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Requires ledger.view.
+ * @summary Sealed blocks, newest first
+ */
+export function useListLedgerBlocks<TData = Awaited<ReturnType<typeof listLedgerBlocks>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listLedgerBlocks>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListLedgerBlocksQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getGetCaseProofUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/cases/${id}/proof`
+}
 
 /**
  * Requires proof.download.
  * @summary Proof bundle for one case, verifiable offline
  */
-export function useGetCaseProof<
-  TData = Awaited<ReturnType<typeof getCaseProof>>,
-  TError = ErrorType<Error>,
->(
-  id: string,
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCaseProof>>, TError, TData>> &
-      Pick<
+export const getCaseProof = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<ProofBundle> => {
+
+  return apiFetch<ProofBundle>(getGetCaseProofUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCaseProofQueryKey = (id: string,) => {
+    return [
+    `/api/v1/cases/${id}/proof`
+    ] as const;
+    }
+
+
+export const getGetCaseProofQueryOptions = <TData = Awaited<ReturnType<typeof getCaseProof>>, TError = ErrorType<Error>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCaseProof>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCaseProofQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCaseProof>>> = ({ signal }) => getCaseProof(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCaseProof>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetCaseProofQueryResult = NonNullable<Awaited<ReturnType<typeof getCaseProof>>>
+export type GetCaseProofQueryError = ErrorType<Error>
+
+
+/**
+ * Requires proof.download.
+ * @summary Proof bundle for one case, verifiable offline
+ */
+export function useGetCaseProof<TData = Awaited<ReturnType<typeof getCaseProof>>, TError = ErrorType<Error>>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCaseProof>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getCaseProof>>,
           TError,
           Awaited<ReturnType<typeof getCaseProof>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Requires proof.download.
  * @summary Proof bundle for one case, verifiable offline
  */
-export function useGetCaseProof<
-  TData = Awaited<ReturnType<typeof getCaseProof>>,
-  TError = ErrorType<Error>,
->(
-  id: string,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCaseProof>>, TError, TData>> &
-      Pick<
+export function useGetCaseProof<TData = Awaited<ReturnType<typeof getCaseProof>>, TError = ErrorType<Error>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCaseProof>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getCaseProof>>,
           TError,
           Awaited<ReturnType<typeof getCaseProof>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Requires proof.download.
  * @summary Proof bundle for one case, verifiable offline
  */
-export function useGetCaseProof<
-  TData = Awaited<ReturnType<typeof getCaseProof>>,
-  TError = ErrorType<Error>,
->(
-  id: string,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCaseProof>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetCaseProof<TData = Awaited<ReturnType<typeof getCaseProof>>, TError = ErrorType<Error>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCaseProof>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Requires proof.download.
  * @summary Proof bundle for one case, verifiable offline
  */
-export function useGetCaseProof<
-  TData = Awaited<ReturnType<typeof getCaseProof>>,
-  TError = ErrorType<Error>,
->(
-  id: string,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCaseProof>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getGetCaseProofQueryOptions(id, options);
+export function useGetCaseProof<TData = Awaited<ReturnType<typeof getCaseProof>>, TError = ErrorType<Error>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCaseProof>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const queryOptions = getGetCaseProofQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
+
+
+
+
+
+

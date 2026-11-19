@@ -5,7 +5,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type InviteStaffRole = (typeof InviteStaffRole)[keyof typeof InviteStaffRole];
+export type InviteStaffRole = typeof InviteStaffRole[keyof typeof InviteStaffRole];
+
 
 export const InviteStaffRole = {
   admin: 'admin',

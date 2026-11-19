@@ -8,9 +8,8 @@
 /**
  * @nullable
  */
-export type TraceResponseInvestigationClassifiedType =
-  | (typeof TraceResponseInvestigationClassifiedType)[keyof typeof TraceResponseInvestigationClassifiedType]
-  | null;
+export type TraceResponseInvestigationClassifiedType = typeof TraceResponseInvestigationClassifiedType[keyof typeof TraceResponseInvestigationClassifiedType] | null;
+
 
 export const TraceResponseInvestigationClassifiedType = {
   failed_transfer_debit: 'failed_transfer_debit',

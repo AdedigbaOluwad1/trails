@@ -7,13 +7,13 @@
 
 export interface ChangePassword {
   /**
-   * @minLength 1
-   * @maxLength 200
-   */
+     * @minLength 1
+     * @maxLength 200
+     */
   current_password: string;
   /**
-   * @minLength 10
-   * @maxLength 200
-   */
+     * @minLength 10
+     * @maxLength 200
+     */
   new_password: string;
 }

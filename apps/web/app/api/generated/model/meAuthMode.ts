@@ -5,7 +5,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type MeAuthMode = (typeof MeAuthMode)[keyof typeof MeAuthMode];
+export type MeAuthMode = typeof MeAuthMode[keyof typeof MeAuthMode];
+
 
 export const MeAuthMode = {
   dev: 'dev',

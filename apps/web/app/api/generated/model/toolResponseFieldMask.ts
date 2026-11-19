@@ -5,8 +5,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ToolResponseFieldMask =
-  (typeof ToolResponseFieldMask)[keyof typeof ToolResponseFieldMask];
+export type ToolResponseFieldMask = typeof ToolResponseFieldMask[keyof typeof ToolResponseFieldMask];
+
 
 export const ToolResponseFieldMask = {
   none: 'none',

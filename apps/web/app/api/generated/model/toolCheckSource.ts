@@ -5,7 +5,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ToolCheckSource = (typeof ToolCheckSource)[keyof typeof ToolCheckSource];
+export type ToolCheckSource = typeof ToolCheckSource[keyof typeof ToolCheckSource];
+
 
 export const ToolCheckSource = {
   probe: 'probe',

@@ -4,7 +4,10 @@
  * trails API
  * OpenAPI spec version: 0.1.0
  */
-import { useMutation, useQuery } from '@tanstack/react-query';
+import {
+  useMutation,
+  useQuery
+} from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
@@ -17,7 +20,7 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult,
+  UseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -35,17 +38,20 @@ import type {
   ListCasesParams,
   OverrideCaseBody,
   RevealBody,
-  RevealResult,
+  RevealResult
 } from '../model';
 
 import { apiFetch } from '../../fetcher';
-import type { ErrorType, BodyType } from '../../fetcher';
+import type { ErrorType , BodyType } from '../../fetcher';
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
-type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
+      type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
+
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
+
+
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
   const result = { queryKey } as T & { queryKey: K };
@@ -62,159 +68,132 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export const getListCasesUrl = (params?: ListCasesParams) => {
+export const getListCasesUrl = (params?: ListCasesParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
+
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value));
+      normalizedParams.append(key, value === null ? 'null' : String(value))
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/api/v1/cases?${stringifiedParams}` : `/api/v1/cases`;
-};
+  return stringifiedParams.length > 0 ? `/api/v1/cases?${stringifiedParams}` : `/api/v1/cases`
+}
 
 /**
  * @summary Case queue with filters
  */
-export const listCases = async (
-  params?: ListCasesParams,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<CasePage> => {
-  return apiFetch<CasePage>(getListCasesUrl(params), {
+export const listCases = async (params?: ListCasesParams, options?: Parameters<typeof apiFetch>[1]): Promise<CasePage> => {
+
+  return apiFetch<CasePage>(getListCasesUrl(params),
+  {
     ...options,
-    method: 'GET',
-  });
-};
+    method: 'GET'
 
-export const getListCasesQueryKey = (params?: ListCasesParams) => {
-  return [`/api/v1/cases`, ...(params ? [params] : [])] as const;
-};
 
-export const getListCasesQueryOptions = <
-  TData = Awaited<ReturnType<typeof listCases>>,
-  TError = ErrorType<Error>,
->(
-  params?: ListCasesParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listCases>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
+  }
+);}
+
+
+
+
+
+export const getListCasesQueryKey = (params?: ListCasesParams,) => {
+    return [
+    `/api/v1/cases`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListCasesQueryOptions = <TData = Awaited<ReturnType<typeof listCases>>, TError = ErrorType<Error>>(params?: ListCasesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCases>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getListCasesQueryKey(params);
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof listCases>>> = ({ signal }) =>
-    listCases(params, { signal, ...requestOptions });
+  const queryKey =  queryOptions?.queryKey ?? getListCasesQueryKey(params);
 
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof listCases>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
-};
 
-export type ListCasesQueryResult = NonNullable<Awaited<ReturnType<typeof listCases>>>;
-export type ListCasesQueryError = ErrorType<Error>;
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listCases>>> = ({ signal }) => listCases(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listCases>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListCasesQueryResult = NonNullable<Awaited<ReturnType<typeof listCases>>>
+export type ListCasesQueryError = ErrorType<Error>
+
 
 /** @summary Case queue with filters */
-export function useListCases<
-  TData = Awaited<ReturnType<typeof listCases>>,
-  TError = ErrorType<Error>,
->(
-  params: undefined | ListCasesParams,
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listCases>>, TError, TData>> &
-      Pick<
+export function useListCases<TData = Awaited<ReturnType<typeof listCases>>, TError = ErrorType<Error>>(
+ params: undefined |  ListCasesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCases>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof listCases>>,
           TError,
           Awaited<ReturnType<typeof listCases>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Case queue with filters */
-export function useListCases<
-  TData = Awaited<ReturnType<typeof listCases>>,
-  TError = ErrorType<Error>,
->(
-  params?: ListCasesParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listCases>>, TError, TData>> &
-      Pick<
+export function useListCases<TData = Awaited<ReturnType<typeof listCases>>, TError = ErrorType<Error>>(
+ params?: ListCasesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCases>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof listCases>>,
           TError,
           Awaited<ReturnType<typeof listCases>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Case queue with filters */
-export function useListCases<
-  TData = Awaited<ReturnType<typeof listCases>>,
-  TError = ErrorType<Error>,
->(
-  params?: ListCasesParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listCases>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListCases<TData = Awaited<ReturnType<typeof listCases>>, TError = ErrorType<Error>>(
+ params?: ListCasesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCases>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Case queue with filters */
-export function useListCases<
-  TData = Awaited<ReturnType<typeof listCases>>,
-  TError = ErrorType<Error>,
->(
-  params?: ListCasesParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listCases>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getListCasesQueryOptions(params, options);
+export function useListCases<TData = Awaited<ReturnType<typeof listCases>>, TError = ErrorType<Error>>(
+ params?: ListCasesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCases>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const queryOptions = getListCasesQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
 
+
+
+
+
+
 export const getCreateCaseUrl = () => {
-  return `/api/v1/cases`;
-};
+
+
+
+
+  return `/api/v1/cases`
+}
 
 /**
  * @summary Create a case. Repeating the idempotency key returns the first case
  */
-export const createCase = async (
-  createCaseBody: CreateCaseBody,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<CreateCaseResult> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit['headers']>,
-  ): Record<string, string | readonly string[]> => {
+export const createCase = async (createCaseBody: CreateCaseBody, options?: Parameters<typeof apiFetch>[1]): Promise<CreateCaseResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -223,418 +202,355 @@ export const createCase = async (
     }
     return headers;
   };
-  return apiFetch<CreateCaseResult>(getCreateCaseUrl(), {
+return apiFetch<CreateCaseResult>(getCreateCaseUrl(),
+  {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(createCaseBody),
-  });
-};
+    body: JSON.stringify(createCaseBody)
+  }
+);}
+
+
+
+
 
 export const getCreateCaseMutationKey = () => ['createCase'] as const;
 
-export const getCreateCaseMutationOptions = <
-  TError = ErrorType<Error>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof createCase>>,
-    TError,
-    CreateCaseMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof apiFetch>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof createCase>>,
-  TError,
-  CreateCaseMutationVariables,
-  TContext
-> => {
-  const mutationKey = getCreateCaseMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+export const getCreateCaseMutationOptions = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCase>>, TError,CreateCaseMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createCase>>, TError,CreateCaseMutationVariables, TContext> => {
 
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof createCase>>,
-    CreateCaseMutationVariables
-  > = (props) => {
-    const { data } = props ?? {};
+const mutationKey = getCreateCaseMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
 
-    return createCase(data, requestOptions);
-  };
 
-  return { mutationFn, ...mutationOptions };
-};
 
-export type CreateCaseMutationResult = NonNullable<Awaited<ReturnType<typeof createCase>>>;
-export type CreateCaseMutationBody = BodyType<CreateCaseBody>;
-export type CreateCaseMutationError = ErrorType<Error>;
-export type CreateCaseMutationVariables = { data: BodyType<CreateCaseBody> };
 
-/** @summary Create a case. Repeating the idempotency key returns the first case */
-export const useCreateCase = <TError = ErrorType<Error>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof createCase>>,
-      TError,
-      CreateCaseMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof createCase>>,
-  TError,
-  CreateCaseMutationVariables,
-  TContext
-> => {
-  return useMutation(getCreateCaseMutationOptions(options), queryClient);
-};
-export const getRetryCaseInvestigationUrl = (id: string) => {
-  return `/api/v1/cases/${id}/retry`;
-};
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createCase>>, CreateCaseMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createCase(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateCaseMutationResult = NonNullable<Awaited<ReturnType<typeof createCase>>>
+    export type CreateCaseMutationBody = BodyType<CreateCaseBody>
+    export type CreateCaseMutationError = ErrorType<Error>
+    export type CreateCaseMutationVariables = {data: BodyType<CreateCaseBody>}
+
+    /** @summary Create a case. Repeating the idempotency key returns the first case */
+export const useCreateCase = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCase>>, TError,CreateCaseMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createCase>>,
+        TError,
+        CreateCaseMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateCaseMutationOptions(options), queryClient);
+    }
+    export const getRetryCaseInvestigationUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/cases/${id}/retry`
+}
 
 /**
  * @summary Start a new investigation attempt
  */
-export const retryCaseInvestigation = async (
-  id: string,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<CaseView> => {
-  return apiFetch<CaseView>(getRetryCaseInvestigationUrl(id), {
+export const retryCaseInvestigation = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<CaseView> => {
+
+  return apiFetch<CaseView>(getRetryCaseInvestigationUrl(id),
+  {
     ...options,
-    method: 'POST',
-  });
-};
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
 
 export const getRetryCaseInvestigationMutationKey = () => ['retryCaseInvestigation'] as const;
 
-export const getRetryCaseInvestigationMutationOptions = <
-  TError = ErrorType<Error>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof retryCaseInvestigation>>,
-    TError,
-    RetryCaseInvestigationMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof apiFetch>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof retryCaseInvestigation>>,
-  TError,
-  RetryCaseInvestigationMutationVariables,
-  TContext
-> => {
-  const mutationKey = getRetryCaseInvestigationMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+export const getRetryCaseInvestigationMutationOptions = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof retryCaseInvestigation>>, TError,RetryCaseInvestigationMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof retryCaseInvestigation>>, TError,RetryCaseInvestigationMutationVariables, TContext> => {
 
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof retryCaseInvestigation>>,
-    RetryCaseInvestigationMutationVariables
-  > = (props) => {
-    const { id } = props ?? {};
+const mutationKey = getRetryCaseInvestigationMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
 
-    return retryCaseInvestigation(id, requestOptions);
-  };
 
-  return { mutationFn, ...mutationOptions };
-};
 
-export type RetryCaseInvestigationMutationResult = NonNullable<
-  Awaited<ReturnType<typeof retryCaseInvestigation>>
->;
 
-export type RetryCaseInvestigationMutationError = ErrorType<Error>;
-export type RetryCaseInvestigationMutationVariables = { id: string };
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof retryCaseInvestigation>>, RetryCaseInvestigationMutationVariables> = (props) => {
+          const {id} = props ?? {};
 
-/** @summary Start a new investigation attempt */
-export const useRetryCaseInvestigation = <TError = ErrorType<Error>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof retryCaseInvestigation>>,
-      TError,
-      RetryCaseInvestigationMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof retryCaseInvestigation>>,
-  TError,
-  RetryCaseInvestigationMutationVariables,
-  TContext
-> => {
-  return useMutation(getRetryCaseInvestigationMutationOptions(options), queryClient);
-};
-export const getGetCaseUrl = (id: string) => {
-  return `/api/v1/cases/${id}`;
-};
+          return  retryCaseInvestigation(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RetryCaseInvestigationMutationResult = NonNullable<Awaited<ReturnType<typeof retryCaseInvestigation>>>
+
+    export type RetryCaseInvestigationMutationError = ErrorType<Error>
+    export type RetryCaseInvestigationMutationVariables = {id: string}
+
+    /** @summary Start a new investigation attempt */
+export const useRetryCaseInvestigation = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof retryCaseInvestigation>>, TError,RetryCaseInvestigationMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof retryCaseInvestigation>>,
+        TError,
+        RetryCaseInvestigationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRetryCaseInvestigationMutationOptions(options), queryClient);
+    }
+    export const getGetCaseUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/cases/${id}`
+}
 
 /**
  * @summary Case detail. Support receives the reduced view
  */
-export const getCase = async (
-  id: string,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<CaseView> => {
-  return apiFetch<CaseView>(getGetCaseUrl(id), {
+export const getCase = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<CaseView> => {
+
+  return apiFetch<CaseView>(getGetCaseUrl(id),
+  {
     ...options,
-    method: 'GET',
-  });
-};
+    method: 'GET'
 
-export const getGetCaseQueryKey = (id: string) => {
-  return [`/api/v1/cases/${id}`] as const;
-};
 
-export const getGetCaseQueryOptions = <
-  TData = Awaited<ReturnType<typeof getCase>>,
-  TError = ErrorType<Error>,
->(
-  id: string,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCase>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
+  }
+);}
+
+
+
+
+
+export const getGetCaseQueryKey = (id: string,) => {
+    return [
+    `/api/v1/cases/${id}`
+    ] as const;
+    }
+
+
+export const getGetCaseQueryOptions = <TData = Awaited<ReturnType<typeof getCase>>, TError = ErrorType<Error>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCase>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getGetCaseQueryKey(id);
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof getCase>>> = ({ signal }) =>
-    getCase(id, { signal, ...requestOptions });
+  const queryKey =  queryOptions?.queryKey ?? getGetCaseQueryKey(id);
 
-  return {
-    queryKey,
-    queryFn,
-    enabled: id !== null && id !== undefined,
-    ...queryOptions,
-  } as UseQueryOptions<Awaited<ReturnType<typeof getCase>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
-};
 
-export type GetCaseQueryResult = NonNullable<Awaited<ReturnType<typeof getCase>>>;
-export type GetCaseQueryError = ErrorType<Error>;
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCase>>> = ({ signal }) => getCase(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCase>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetCaseQueryResult = NonNullable<Awaited<ReturnType<typeof getCase>>>
+export type GetCaseQueryError = ErrorType<Error>
+
 
 /** @summary Case detail. Support receives the reduced view */
 export function useGetCase<TData = Awaited<ReturnType<typeof getCase>>, TError = ErrorType<Error>>(
-  id: string,
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCase>>, TError, TData>> &
-      Pick<
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCase>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getCase>>,
           TError,
           Awaited<ReturnType<typeof getCase>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Case detail. Support receives the reduced view */
 export function useGetCase<TData = Awaited<ReturnType<typeof getCase>>, TError = ErrorType<Error>>(
-  id: string,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCase>>, TError, TData>> &
-      Pick<
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCase>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getCase>>,
           TError,
           Awaited<ReturnType<typeof getCase>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Case detail. Support receives the reduced view */
 export function useGetCase<TData = Awaited<ReturnType<typeof getCase>>, TError = ErrorType<Error>>(
-  id: string,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCase>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCase>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Case detail. Support receives the reduced view */
 export function useGetCase<TData = Awaited<ReturnType<typeof getCase>>, TError = ErrorType<Error>>(
-  id: string,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCase>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getGetCaseQueryOptions(id, options);
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCase>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const queryOptions = getGetCaseQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-export const getGetCaseTraceUrl = (id: string) => {
-  return `/api/v1/cases/${id}/trace`;
-};
+
+
+
+
+
+export const getGetCaseTraceUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/cases/${id}/trace`
+}
 
 /**
  * @summary The masked investigation trace for a case
  */
-export const getCaseTrace = async (
-  id: string,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<CaseTrace> => {
-  return apiFetch<CaseTrace>(getGetCaseTraceUrl(id), {
+export const getCaseTrace = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<CaseTrace> => {
+
+  return apiFetch<CaseTrace>(getGetCaseTraceUrl(id),
+  {
     ...options,
-    method: 'GET',
-  });
-};
+    method: 'GET'
 
-export const getGetCaseTraceQueryKey = (id: string) => {
-  return [`/api/v1/cases/${id}/trace`] as const;
-};
 
-export const getGetCaseTraceQueryOptions = <
-  TData = Awaited<ReturnType<typeof getCaseTrace>>,
-  TError = ErrorType<Error>,
->(
-  id: string,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCaseTrace>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
+  }
+);}
+
+
+
+
+
+export const getGetCaseTraceQueryKey = (id: string,) => {
+    return [
+    `/api/v1/cases/${id}/trace`
+    ] as const;
+    }
+
+
+export const getGetCaseTraceQueryOptions = <TData = Awaited<ReturnType<typeof getCaseTrace>>, TError = ErrorType<Error>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCaseTrace>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getGetCaseTraceQueryKey(id);
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof getCaseTrace>>> = ({ signal }) =>
-    getCaseTrace(id, { signal, ...requestOptions });
+  const queryKey =  queryOptions?.queryKey ?? getGetCaseTraceQueryKey(id);
 
-  return {
-    queryKey,
-    queryFn,
-    enabled: id !== null && id !== undefined,
-    ...queryOptions,
-  } as UseQueryOptions<Awaited<ReturnType<typeof getCaseTrace>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
-};
 
-export type GetCaseTraceQueryResult = NonNullable<Awaited<ReturnType<typeof getCaseTrace>>>;
-export type GetCaseTraceQueryError = ErrorType<Error>;
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCaseTrace>>> = ({ signal }) => getCaseTrace(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCaseTrace>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetCaseTraceQueryResult = NonNullable<Awaited<ReturnType<typeof getCaseTrace>>>
+export type GetCaseTraceQueryError = ErrorType<Error>
+
 
 /** @summary The masked investigation trace for a case */
-export function useGetCaseTrace<
-  TData = Awaited<ReturnType<typeof getCaseTrace>>,
-  TError = ErrorType<Error>,
->(
-  id: string,
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCaseTrace>>, TError, TData>> &
-      Pick<
+export function useGetCaseTrace<TData = Awaited<ReturnType<typeof getCaseTrace>>, TError = ErrorType<Error>>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCaseTrace>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getCaseTrace>>,
           TError,
           Awaited<ReturnType<typeof getCaseTrace>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary The masked investigation trace for a case */
-export function useGetCaseTrace<
-  TData = Awaited<ReturnType<typeof getCaseTrace>>,
-  TError = ErrorType<Error>,
->(
-  id: string,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCaseTrace>>, TError, TData>> &
-      Pick<
+export function useGetCaseTrace<TData = Awaited<ReturnType<typeof getCaseTrace>>, TError = ErrorType<Error>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCaseTrace>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getCaseTrace>>,
           TError,
           Awaited<ReturnType<typeof getCaseTrace>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary The masked investigation trace for a case */
-export function useGetCaseTrace<
-  TData = Awaited<ReturnType<typeof getCaseTrace>>,
-  TError = ErrorType<Error>,
->(
-  id: string,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCaseTrace>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetCaseTrace<TData = Awaited<ReturnType<typeof getCaseTrace>>, TError = ErrorType<Error>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCaseTrace>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary The masked investigation trace for a case */
-export function useGetCaseTrace<
-  TData = Awaited<ReturnType<typeof getCaseTrace>>,
-  TError = ErrorType<Error>,
->(
-  id: string,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCaseTrace>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getGetCaseTraceQueryOptions(id, options);
+export function useGetCaseTrace<TData = Awaited<ReturnType<typeof getCaseTrace>>, TError = ErrorType<Error>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCaseTrace>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const queryOptions = getGetCaseTraceQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-export const getOverrideCaseDecisionUrl = (id: string) => {
-  return `/api/v1/cases/${id}/override`;
-};
+
+
+
+
+
+export const getOverrideCaseDecisionUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/cases/${id}/override`
+}
 
 /**
  * @summary Replace the proposed outcome. A reason is required
  */
-export const overrideCaseDecision = async (
-  id: string,
-  overrideCaseBody: OverrideCaseBody,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<CaseView> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit['headers']>,
-  ): Record<string, string | readonly string[]> => {
+export const overrideCaseDecision = async (id: string,
+    overrideCaseBody: OverrideCaseBody, options?: Parameters<typeof apiFetch>[1]): Promise<CaseView> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -643,105 +559,84 @@ export const overrideCaseDecision = async (
     }
     return headers;
   };
-  return apiFetch<CaseView>(getOverrideCaseDecisionUrl(id), {
+return apiFetch<CaseView>(getOverrideCaseDecisionUrl(id),
+  {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(overrideCaseBody),
-  });
-};
+    body: JSON.stringify(overrideCaseBody)
+  }
+);}
+
+
+
+
 
 export const getOverrideCaseDecisionMutationKey = () => ['overrideCaseDecision'] as const;
 
-export const getOverrideCaseDecisionMutationOptions = <
-  TError = ErrorType<Error>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof overrideCaseDecision>>,
-    TError,
-    OverrideCaseDecisionMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof apiFetch>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof overrideCaseDecision>>,
-  TError,
-  OverrideCaseDecisionMutationVariables,
-  TContext
-> => {
-  const mutationKey = getOverrideCaseDecisionMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+export const getOverrideCaseDecisionMutationOptions = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof overrideCaseDecision>>, TError,OverrideCaseDecisionMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof overrideCaseDecision>>, TError,OverrideCaseDecisionMutationVariables, TContext> => {
 
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof overrideCaseDecision>>,
-    OverrideCaseDecisionMutationVariables
-  > = (props) => {
-    const { id, data } = props ?? {};
+const mutationKey = getOverrideCaseDecisionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
 
-    return overrideCaseDecision(id, data, requestOptions);
-  };
 
-  return { mutationFn, ...mutationOptions };
-};
 
-export type OverrideCaseDecisionMutationResult = NonNullable<
-  Awaited<ReturnType<typeof overrideCaseDecision>>
->;
-export type OverrideCaseDecisionMutationBody = BodyType<OverrideCaseBody>;
-export type OverrideCaseDecisionMutationError = ErrorType<Error>;
-export type OverrideCaseDecisionMutationVariables = {
-  id: string;
-  data: BodyType<OverrideCaseBody>;
-};
 
-/** @summary Replace the proposed outcome. A reason is required */
-export const useOverrideCaseDecision = <TError = ErrorType<Error>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof overrideCaseDecision>>,
-      TError,
-      OverrideCaseDecisionMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof overrideCaseDecision>>,
-  TError,
-  OverrideCaseDecisionMutationVariables,
-  TContext
-> => {
-  return useMutation(getOverrideCaseDecisionMutationOptions(options), queryClient);
-};
-export const getEscalateCaseUrl = (id: string) => {
-  return `/api/v1/cases/${id}/escalate`;
-};
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof overrideCaseDecision>>, OverrideCaseDecisionMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  overrideCaseDecision(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type OverrideCaseDecisionMutationResult = NonNullable<Awaited<ReturnType<typeof overrideCaseDecision>>>
+    export type OverrideCaseDecisionMutationBody = BodyType<OverrideCaseBody>
+    export type OverrideCaseDecisionMutationError = ErrorType<Error>
+    export type OverrideCaseDecisionMutationVariables = {id: string;data: BodyType<OverrideCaseBody>}
+
+    /** @summary Replace the proposed outcome. A reason is required */
+export const useOverrideCaseDecision = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof overrideCaseDecision>>, TError,OverrideCaseDecisionMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof overrideCaseDecision>>,
+        TError,
+        OverrideCaseDecisionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getOverrideCaseDecisionMutationOptions(options), queryClient);
+    }
+    export const getEscalateCaseUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/cases/${id}/escalate`
+}
 
 /**
  * @summary Escalate a case. Support can only request
  */
-export const escalateCase = async (
-  id: string,
-  escalateCaseBody: EscalateCaseBody,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<CaseView> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit['headers']>,
-  ): Record<string, string | readonly string[]> => {
+export const escalateCase = async (id: string,
+    escalateCaseBody: EscalateCaseBody, options?: Parameters<typeof apiFetch>[1]): Promise<CaseView> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -750,100 +645,84 @@ export const escalateCase = async (
     }
     return headers;
   };
-  return apiFetch<CaseView>(getEscalateCaseUrl(id), {
+return apiFetch<CaseView>(getEscalateCaseUrl(id),
+  {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(escalateCaseBody),
-  });
-};
+    body: JSON.stringify(escalateCaseBody)
+  }
+);}
+
+
+
+
 
 export const getEscalateCaseMutationKey = () => ['escalateCase'] as const;
 
-export const getEscalateCaseMutationOptions = <
-  TError = ErrorType<Error>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof escalateCase>>,
-    TError,
-    EscalateCaseMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof apiFetch>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof escalateCase>>,
-  TError,
-  EscalateCaseMutationVariables,
-  TContext
-> => {
-  const mutationKey = getEscalateCaseMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+export const getEscalateCaseMutationOptions = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof escalateCase>>, TError,EscalateCaseMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof escalateCase>>, TError,EscalateCaseMutationVariables, TContext> => {
 
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof escalateCase>>,
-    EscalateCaseMutationVariables
-  > = (props) => {
-    const { id, data } = props ?? {};
+const mutationKey = getEscalateCaseMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
 
-    return escalateCase(id, data, requestOptions);
-  };
 
-  return { mutationFn, ...mutationOptions };
-};
 
-export type EscalateCaseMutationResult = NonNullable<Awaited<ReturnType<typeof escalateCase>>>;
-export type EscalateCaseMutationBody = BodyType<EscalateCaseBody>;
-export type EscalateCaseMutationError = ErrorType<Error>;
-export type EscalateCaseMutationVariables = { id: string; data: BodyType<EscalateCaseBody> };
 
-/** @summary Escalate a case. Support can only request */
-export const useEscalateCase = <TError = ErrorType<Error>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof escalateCase>>,
-      TError,
-      EscalateCaseMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof escalateCase>>,
-  TError,
-  EscalateCaseMutationVariables,
-  TContext
-> => {
-  return useMutation(getEscalateCaseMutationOptions(options), queryClient);
-};
-export const getAddCaseNoteUrl = (id: string) => {
-  return `/api/v1/cases/${id}/notes`;
-};
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof escalateCase>>, EscalateCaseMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  escalateCase(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type EscalateCaseMutationResult = NonNullable<Awaited<ReturnType<typeof escalateCase>>>
+    export type EscalateCaseMutationBody = BodyType<EscalateCaseBody>
+    export type EscalateCaseMutationError = ErrorType<Error>
+    export type EscalateCaseMutationVariables = {id: string;data: BodyType<EscalateCaseBody>}
+
+    /** @summary Escalate a case. Support can only request */
+export const useEscalateCase = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof escalateCase>>, TError,EscalateCaseMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof escalateCase>>,
+        TError,
+        EscalateCaseMutationVariables,
+        TContext
+      > => {
+      return useMutation(getEscalateCaseMutationOptions(options), queryClient);
+    }
+    export const getAddCaseNoteUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/cases/${id}/notes`
+}
 
 /**
  * @summary Add a staff note
  */
-export const addCaseNote = async (
-  id: string,
-  caseNoteBody: CaseNoteBody,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<CaseNote> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit['headers']>,
-  ): Record<string, string | readonly string[]> => {
+export const addCaseNote = async (id: string,
+    caseNoteBody: CaseNoteBody, options?: Parameters<typeof apiFetch>[1]): Promise<CaseNote> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -852,100 +731,84 @@ export const addCaseNote = async (
     }
     return headers;
   };
-  return apiFetch<CaseNote>(getAddCaseNoteUrl(id), {
+return apiFetch<CaseNote>(getAddCaseNoteUrl(id),
+  {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(caseNoteBody),
-  });
-};
+    body: JSON.stringify(caseNoteBody)
+  }
+);}
+
+
+
+
 
 export const getAddCaseNoteMutationKey = () => ['addCaseNote'] as const;
 
-export const getAddCaseNoteMutationOptions = <
-  TError = ErrorType<Error>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof addCaseNote>>,
-    TError,
-    AddCaseNoteMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof apiFetch>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof addCaseNote>>,
-  TError,
-  AddCaseNoteMutationVariables,
-  TContext
-> => {
-  const mutationKey = getAddCaseNoteMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+export const getAddCaseNoteMutationOptions = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addCaseNote>>, TError,AddCaseNoteMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof addCaseNote>>, TError,AddCaseNoteMutationVariables, TContext> => {
 
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof addCaseNote>>,
-    AddCaseNoteMutationVariables
-  > = (props) => {
-    const { id, data } = props ?? {};
+const mutationKey = getAddCaseNoteMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
 
-    return addCaseNote(id, data, requestOptions);
-  };
 
-  return { mutationFn, ...mutationOptions };
-};
 
-export type AddCaseNoteMutationResult = NonNullable<Awaited<ReturnType<typeof addCaseNote>>>;
-export type AddCaseNoteMutationBody = BodyType<CaseNoteBody>;
-export type AddCaseNoteMutationError = ErrorType<Error>;
-export type AddCaseNoteMutationVariables = { id: string; data: BodyType<CaseNoteBody> };
 
-/** @summary Add a staff note */
-export const useAddCaseNote = <TError = ErrorType<Error>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof addCaseNote>>,
-      TError,
-      AddCaseNoteMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof addCaseNote>>,
-  TError,
-  AddCaseNoteMutationVariables,
-  TContext
-> => {
-  return useMutation(getAddCaseNoteMutationOptions(options), queryClient);
-};
-export const getRevealCaseValueUrl = (id: string) => {
-  return `/api/v1/cases/${id}/reveal`;
-};
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof addCaseNote>>, AddCaseNoteMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  addCaseNote(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AddCaseNoteMutationResult = NonNullable<Awaited<ReturnType<typeof addCaseNote>>>
+    export type AddCaseNoteMutationBody = BodyType<CaseNoteBody>
+    export type AddCaseNoteMutationError = ErrorType<Error>
+    export type AddCaseNoteMutationVariables = {id: string;data: BodyType<CaseNoteBody>}
+
+    /** @summary Add a staff note */
+export const useAddCaseNote = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addCaseNote>>, TError,AddCaseNoteMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof addCaseNote>>,
+        TError,
+        AddCaseNoteMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAddCaseNoteMutationOptions(options), queryClient);
+    }
+    export const getRevealCaseValueUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/cases/${id}/reveal`
+}
 
 /**
  * @summary Reveal one masked value. Needs a reason and is logged
  */
-export const revealCaseValue = async (
-  id: string,
-  revealBody: RevealBody,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<RevealResult> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit['headers']>,
-  ): Record<string, string | readonly string[]> => {
+export const revealCaseValue = async (id: string,
+    revealBody: RevealBody, options?: Parameters<typeof apiFetch>[1]): Promise<RevealResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -954,101 +817,83 @@ export const revealCaseValue = async (
     }
     return headers;
   };
-  return apiFetch<RevealResult>(getRevealCaseValueUrl(id), {
+return apiFetch<RevealResult>(getRevealCaseValueUrl(id),
+  {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(revealBody),
-  });
-};
+    body: JSON.stringify(revealBody)
+  }
+);}
+
+
+
+
 
 export const getRevealCaseValueMutationKey = () => ['revealCaseValue'] as const;
 
-export const getRevealCaseValueMutationOptions = <
-  TError = ErrorType<Error>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof revealCaseValue>>,
-    TError,
-    RevealCaseValueMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof apiFetch>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof revealCaseValue>>,
-  TError,
-  RevealCaseValueMutationVariables,
-  TContext
-> => {
-  const mutationKey = getRevealCaseValueMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+export const getRevealCaseValueMutationOptions = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revealCaseValue>>, TError,RevealCaseValueMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof revealCaseValue>>, TError,RevealCaseValueMutationVariables, TContext> => {
 
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof revealCaseValue>>,
-    RevealCaseValueMutationVariables
-  > = (props) => {
-    const { id, data } = props ?? {};
+const mutationKey = getRevealCaseValueMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
 
-    return revealCaseValue(id, data, requestOptions);
-  };
 
-  return { mutationFn, ...mutationOptions };
-};
 
-export type RevealCaseValueMutationResult = NonNullable<
-  Awaited<ReturnType<typeof revealCaseValue>>
->;
-export type RevealCaseValueMutationBody = BodyType<RevealBody>;
-export type RevealCaseValueMutationError = ErrorType<Error>;
-export type RevealCaseValueMutationVariables = { id: string; data: BodyType<RevealBody> };
 
-/** @summary Reveal one masked value. Needs a reason and is logged */
-export const useRevealCaseValue = <TError = ErrorType<Error>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof revealCaseValue>>,
-      TError,
-      RevealCaseValueMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof revealCaseValue>>,
-  TError,
-  RevealCaseValueMutationVariables,
-  TContext
-> => {
-  return useMutation(getRevealCaseValueMutationOptions(options), queryClient);
-};
-export const getImportCasesCsvUrl = () => {
-  return `/api/v1/cases/import-csv`;
-};
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof revealCaseValue>>, RevealCaseValueMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  revealCaseValue(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RevealCaseValueMutationResult = NonNullable<Awaited<ReturnType<typeof revealCaseValue>>>
+    export type RevealCaseValueMutationBody = BodyType<RevealBody>
+    export type RevealCaseValueMutationError = ErrorType<Error>
+    export type RevealCaseValueMutationVariables = {id: string;data: BodyType<RevealBody>}
+
+    /** @summary Reveal one masked value. Needs a reason and is logged */
+export const useRevealCaseValue = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revealCaseValue>>, TError,RevealCaseValueMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof revealCaseValue>>,
+        TError,
+        RevealCaseValueMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRevealCaseValueMutationOptions(options), queryClient);
+    }
+    export const getImportCasesCsvUrl = () => {
+
+
+
+
+  return `/api/v1/cases/import-csv`
+}
 
 /**
  * @summary Create cases from a CSV backlog
  */
-export const importCasesCsv = async (
-  csvImportBody: CsvImportBody,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<CsvImportResult> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit['headers']>,
-  ): Record<string, string | readonly string[]> => {
+export const importCasesCsv = async (csvImportBody: CsvImportBody, options?: Parameters<typeof apiFetch>[1]): Promise<CsvImportResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -1057,74 +902,61 @@ export const importCasesCsv = async (
     }
     return headers;
   };
-  return apiFetch<CsvImportResult>(getImportCasesCsvUrl(), {
+return apiFetch<CsvImportResult>(getImportCasesCsvUrl(),
+  {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(csvImportBody),
-  });
-};
+    body: JSON.stringify(csvImportBody)
+  }
+);}
+
+
+
+
 
 export const getImportCasesCsvMutationKey = () => ['importCasesCsv'] as const;
 
-export const getImportCasesCsvMutationOptions = <
-  TError = ErrorType<Error>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof importCasesCsv>>,
-    TError,
-    ImportCasesCsvMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof apiFetch>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof importCasesCsv>>,
-  TError,
-  ImportCasesCsvMutationVariables,
-  TContext
-> => {
-  const mutationKey = getImportCasesCsvMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+export const getImportCasesCsvMutationOptions = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof importCasesCsv>>, TError,ImportCasesCsvMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof importCasesCsv>>, TError,ImportCasesCsvMutationVariables, TContext> => {
 
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof importCasesCsv>>,
-    ImportCasesCsvMutationVariables
-  > = (props) => {
-    const { data } = props ?? {};
+const mutationKey = getImportCasesCsvMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
 
-    return importCasesCsv(data, requestOptions);
-  };
 
-  return { mutationFn, ...mutationOptions };
-};
 
-export type ImportCasesCsvMutationResult = NonNullable<Awaited<ReturnType<typeof importCasesCsv>>>;
-export type ImportCasesCsvMutationBody = BodyType<CsvImportBody>;
-export type ImportCasesCsvMutationError = ErrorType<Error>;
-export type ImportCasesCsvMutationVariables = { data: BodyType<CsvImportBody> };
 
-/** @summary Create cases from a CSV backlog */
-export const useImportCasesCsv = <TError = ErrorType<Error>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof importCasesCsv>>,
-      TError,
-      ImportCasesCsvMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof importCasesCsv>>,
-  TError,
-  ImportCasesCsvMutationVariables,
-  TContext
-> => {
-  return useMutation(getImportCasesCsvMutationOptions(options), queryClient);
-};
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof importCasesCsv>>, ImportCasesCsvMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  importCasesCsv(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ImportCasesCsvMutationResult = NonNullable<Awaited<ReturnType<typeof importCasesCsv>>>
+    export type ImportCasesCsvMutationBody = BodyType<CsvImportBody>
+    export type ImportCasesCsvMutationError = ErrorType<Error>
+    export type ImportCasesCsvMutationVariables = {data: BodyType<CsvImportBody>}
+
+    /** @summary Create cases from a CSV backlog */
+export const useImportCasesCsv = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof importCasesCsv>>, TError,ImportCasesCsvMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof importCasesCsv>>,
+        TError,
+        ImportCasesCsvMutationVariables,
+        TContext
+      > => {
+      return useMutation(getImportCasesCsvMutationOptions(options), queryClient);
+    }

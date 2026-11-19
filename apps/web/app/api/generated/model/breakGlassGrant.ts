@@ -19,9 +19,9 @@ export interface BreakGlassGrant {
   /** @minimum 0 */
   expires_at: number;
   /**
-   * @minimum 0
-   * @nullable
-   */
+     * @minimum 0
+     * @nullable
+     */
   revoked_at: number | null;
   status: BreakGlassGrantStatus;
   /** @minimum 0 */

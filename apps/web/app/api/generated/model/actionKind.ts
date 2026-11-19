@@ -5,7 +5,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ActionKind = (typeof ActionKind)[keyof typeof ActionKind];
+export type ActionKind = typeof ActionKind[keyof typeof ActionKind];
+
 
 export const ActionKind = {
   external: 'external',

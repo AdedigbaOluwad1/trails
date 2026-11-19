@@ -5,7 +5,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type TraceFactKind = (typeof TraceFactKind)[keyof typeof TraceFactKind];
+export type TraceFactKind = typeof TraceFactKind[keyof typeof TraceFactKind];
+
 
 export const TraceFactKind = {
   text: 'text',

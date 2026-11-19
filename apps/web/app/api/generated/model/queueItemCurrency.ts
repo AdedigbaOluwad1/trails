@@ -5,7 +5,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type QueueItemCurrency = (typeof QueueItemCurrency)[keyof typeof QueueItemCurrency];
+export type QueueItemCurrency = typeof QueueItemCurrency[keyof typeof QueueItemCurrency];
+
 
 export const QueueItemCurrency = {
   NGN: 'NGN',

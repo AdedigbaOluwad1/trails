@@ -5,8 +5,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type DisputeDetailInvestigationPolicyReasonsItem =
-  (typeof DisputeDetailInvestigationPolicyReasonsItem)[keyof typeof DisputeDetailInvestigationPolicyReasonsItem];
+export type DisputeDetailInvestigationPolicyReasonsItem = typeof DisputeDetailInvestigationPolicyReasonsItem[keyof typeof DisputeDetailInvestigationPolicyReasonsItem];
+
 
 export const DisputeDetailInvestigationPolicyReasonsItem = {
   evidence_validation_failed: 'evidence_validation_failed',

@@ -5,8 +5,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type DisputeListItemReasonCode =
-  (typeof DisputeListItemReasonCode)[keyof typeof DisputeListItemReasonCode];
+export type DisputeListItemReasonCode = typeof DisputeListItemReasonCode[keyof typeof DisputeListItemReasonCode];
+
 
 export const DisputeListItemReasonCode = {
   unauthorised: 'unauthorised',

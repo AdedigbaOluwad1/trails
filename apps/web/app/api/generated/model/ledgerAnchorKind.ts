@@ -5,7 +5,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type LedgerAnchorKind = (typeof LedgerAnchorKind)[keyof typeof LedgerAnchorKind];
+export type LedgerAnchorKind = typeof LedgerAnchorKind[keyof typeof LedgerAnchorKind];
+
 
 export const LedgerAnchorKind = {
   webhook: 'webhook',

@@ -433,6 +433,7 @@ const routes: Route[] = [
         mfa_enrolled: true,
         must_change_password: false,
         expires_at: Date.now() + (platform ? 3_600_000 : 8 * 3_600_000),
+        deployment_mode: 'hosted',
       };
     },
   },
@@ -1222,6 +1223,7 @@ const routes: Route[] = [
       mfa_enrolled: true,
       must_change_password: false,
       expires_at: Date.now() + 900_000,
+      deployment_mode: 'hosted',
     }),
   },
   {

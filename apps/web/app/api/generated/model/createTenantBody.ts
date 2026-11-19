@@ -9,9 +9,9 @@ import type { CreateTenantBodyRegion } from './createTenantBodyRegion';
 
 export interface CreateTenantBody {
   /**
-   * @minLength 2
-   * @maxLength 100
-   */
+     * @minLength 2
+     * @maxLength 100
+     */
   name: string;
   /** @pattern ^[a-z][a-z0-9-]{1,63}$ */
   slug: string;
@@ -19,8 +19,8 @@ export interface CreateTenantBody {
   region: CreateTenantBodyRegion;
   first_admin_email: string;
   /**
-   * @minLength 2
-   * @maxLength 100
-   */
+     * @minLength 2
+     * @maxLength 100
+     */
   first_admin_name: string;
 }

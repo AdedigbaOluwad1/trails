@@ -11,9 +11,9 @@ export interface TenantUsage {
   investigations: BucketedCount;
   tokens: BucketedCount;
   /**
-   * @minimum 0
-   * @nullable
-   */
+     * @minimum 0
+     * @nullable
+     */
   cost_minor: number | null;
   actions_sent: BucketedCount;
 }

@@ -8,9 +8,8 @@
 /**
  * @nullable
  */
-export type DisputeDetailInvestigationClassifiedType =
-  | (typeof DisputeDetailInvestigationClassifiedType)[keyof typeof DisputeDetailInvestigationClassifiedType]
-  | null;
+export type DisputeDetailInvestigationClassifiedType = typeof DisputeDetailInvestigationClassifiedType[keyof typeof DisputeDetailInvestigationClassifiedType] | null;
+
 
 export const DisputeDetailInvestigationClassifiedType = {
   failed_transfer_debit: 'failed_transfer_debit',

@@ -5,7 +5,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type TenantStatus = (typeof TenantStatus)[keyof typeof TenantStatus];
+export type TenantStatus = typeof TenantStatus[keyof typeof TenantStatus];
+
 
 export const TenantStatus = {
   active: 'active',

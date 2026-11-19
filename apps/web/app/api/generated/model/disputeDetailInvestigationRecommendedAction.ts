@@ -8,9 +8,8 @@
 /**
  * @nullable
  */
-export type DisputeDetailInvestigationRecommendedAction =
-  | (typeof DisputeDetailInvestigationRecommendedAction)[keyof typeof DisputeDetailInvestigationRecommendedAction]
-  | null;
+export type DisputeDetailInvestigationRecommendedAction = typeof DisputeDetailInvestigationRecommendedAction[keyof typeof DisputeDetailInvestigationRecommendedAction] | null;
+
 
 export const DisputeDetailInvestigationRecommendedAction = {
   reverse_debit: 'reverse_debit',

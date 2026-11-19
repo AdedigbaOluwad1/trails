@@ -272,6 +272,7 @@ export default function Shell() {
       />
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar
+          sealed={session.data?.deployment_mode === 'sealed' && permissions.has('safety.manage')}
           provider={active ?? { name: 'loading', kind: 'onprem', model: 'loading' }}
           profiles={profiles.data}
           onTestProvider={

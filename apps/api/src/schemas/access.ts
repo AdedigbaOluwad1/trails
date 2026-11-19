@@ -39,6 +39,7 @@ export const sessionSchema = z
     mfa_enrolled: z.boolean(),
     must_change_password: z.boolean(),
     expires_at: z.number().int(),
+    deployment_mode: z.enum(['hosted', 'sealed']),
   })
   .openapi('Session');
 

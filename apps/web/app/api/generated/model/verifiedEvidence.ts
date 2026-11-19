@@ -6,10 +6,10 @@
  */
 import type { DecisionEvidence } from './decisionEvidence';
 
-export type VerifiedEvidence = DecisionEvidence & {
+export type VerifiedEvidence = DecisionEvidence & ({
   verified: boolean;
   /** @nullable */
   problem: string | null;
   /** @nullable */
   value: string | null;
-};
+});

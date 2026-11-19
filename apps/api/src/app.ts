@@ -2,7 +2,8 @@ import { OpenAPIHono } from '@hono/zod-openapi';
 import { APP_NAME } from '@trails/shared';
 import type { Context } from 'hono';
 import { createMiddleware } from 'hono/factory';
-import { configureLocalEgress } from './security/egress';
+import { recordDeploymentMode } from './security/deploymentRecord';
+import { configureEgress } from './security/egress';
 import { enqueueCaseInvestigation, enqueueInvestigation } from './queue/producer';
 import { createDb, type Db } from './db/client';
 import { notFound, onError, validationHook } from './errors';
@@ -68,7 +69,7 @@ export function createApp(deps: AppDeps = {}) {
   app.use(
     '/api/*',
     createMiddleware<HonoEnv>(async (c, next) => {
-      configureLocalEgress(c.env);
+      configureEgress(c.env);
       configureLive(c.env);
       const db = deps.db ?? createDb(c.env.DB);
       c.set('db', db);
@@ -102,6 +103,7 @@ export function createApp(deps: AppDeps = {}) {
       const scope = c.get('scope');
       if (scope) {
         const db = c.get('db');
+        await recordDeploymentMode(db, scope);
         c.set(
           'config',
           new ConfigService({

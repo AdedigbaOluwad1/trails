@@ -4,7 +4,9 @@
  * trails API
  * OpenAPI spec version: 0.1.0
  */
-import { useQuery } from '@tanstack/react-query';
+import {
+  useQuery
+} from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
@@ -14,7 +16,7 @@ import type {
   QueryKey,
   UndefinedInitialDataOptions,
   UseQueryOptions,
-  UseQueryResult,
+  UseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -25,7 +27,7 @@ import type {
   Error,
   GetApiV1DisputesIdTraceParams,
   GetApiV1DisputesParams,
-  TraceResponse,
+  TraceResponse
 } from '../model';
 
 import { apiFetch } from '../../fetcher';
@@ -33,9 +35,12 @@ import type { ErrorType } from '../../fetcher';
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
-type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
+      type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
+
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
+
+
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
   const result = { queryKey } as T & { queryKey: K };
@@ -52,11 +57,11 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export const getGetApiV1DisputesUrl = (params?: GetApiV1DisputesParams) => {
+export const getGetApiV1DisputesUrl = (params?: GetApiV1DisputesParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
-    const explodeParameters = ['status', 'type'];
+    const explodeParameters = ["status","type"];
 
     if (Array.isArray(value) && explodeParameters.includes(key)) {
       value.forEach((v) => {
@@ -66,693 +71,519 @@ export const getGetApiV1DisputesUrl = (params?: GetApiV1DisputesParams) => {
     }
 
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value));
+      normalizedParams.append(key, value === null ? 'null' : String(value))
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0
-    ? `/api/v1/disputes?${stringifiedParams}`
-    : `/api/v1/disputes`;
-};
+  return stringifiedParams.length > 0 ? `/api/v1/disputes?${stringifiedParams}` : `/api/v1/disputes`
+}
 
 /**
  * @summary List disputes
  */
-export const getApiV1Disputes = async (
-  params?: GetApiV1DisputesParams,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<DisputePage> => {
-  return apiFetch<DisputePage>(getGetApiV1DisputesUrl(params), {
+export const getApiV1Disputes = async (params?: GetApiV1DisputesParams, options?: Parameters<typeof apiFetch>[1]): Promise<DisputePage> => {
+
+  return apiFetch<DisputePage>(getGetApiV1DisputesUrl(params),
+  {
     ...options,
-    method: 'GET',
-  });
-};
+    method: 'GET'
 
-export const getGetApiV1DisputesQueryKey = (params?: GetApiV1DisputesParams) => {
-  return [`/api/v1/disputes`, ...(params ? [params] : [])] as const;
-};
 
-export const getGetApiV1DisputesQueryOptions = <
-  TData = Awaited<ReturnType<typeof getApiV1Disputes>>,
-  TError = ErrorType<Error>,
->(
-  params?: GetApiV1DisputesParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Disputes>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
+  }
+);}
+
+
+
+
+
+export const getGetApiV1DisputesQueryKey = (params?: GetApiV1DisputesParams,) => {
+    return [
+    `/api/v1/disputes`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetApiV1DisputesQueryOptions = <TData = Awaited<ReturnType<typeof getApiV1Disputes>>, TError = ErrorType<Error>>(params?: GetApiV1DisputesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Disputes>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getGetApiV1DisputesQueryKey(params);
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiV1Disputes>>> = ({ signal }) =>
-    getApiV1Disputes(params, { signal, ...requestOptions });
+  const queryKey =  queryOptions?.queryKey ?? getGetApiV1DisputesQueryKey(params);
 
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof getApiV1Disputes>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
-};
 
-export type GetApiV1DisputesQueryResult = NonNullable<Awaited<ReturnType<typeof getApiV1Disputes>>>;
-export type GetApiV1DisputesQueryError = ErrorType<Error>;
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiV1Disputes>>> = ({ signal }) => getApiV1Disputes(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiV1Disputes>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetApiV1DisputesQueryResult = NonNullable<Awaited<ReturnType<typeof getApiV1Disputes>>>
+export type GetApiV1DisputesQueryError = ErrorType<Error>
+
 
 /** @summary List disputes */
-export function useGetApiV1Disputes<
-  TData = Awaited<ReturnType<typeof getApiV1Disputes>>,
-  TError = ErrorType<Error>,
->(
-  params: undefined | GetApiV1DisputesParams,
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Disputes>>, TError, TData>> &
-      Pick<
+export function useGetApiV1Disputes<TData = Awaited<ReturnType<typeof getApiV1Disputes>>, TError = ErrorType<Error>>(
+ params: undefined |  GetApiV1DisputesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Disputes>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiV1Disputes>>,
           TError,
           Awaited<ReturnType<typeof getApiV1Disputes>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary List disputes */
-export function useGetApiV1Disputes<
-  TData = Awaited<ReturnType<typeof getApiV1Disputes>>,
-  TError = ErrorType<Error>,
->(
-  params?: GetApiV1DisputesParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Disputes>>, TError, TData>> &
-      Pick<
+export function useGetApiV1Disputes<TData = Awaited<ReturnType<typeof getApiV1Disputes>>, TError = ErrorType<Error>>(
+ params?: GetApiV1DisputesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Disputes>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiV1Disputes>>,
           TError,
           Awaited<ReturnType<typeof getApiV1Disputes>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary List disputes */
-export function useGetApiV1Disputes<
-  TData = Awaited<ReturnType<typeof getApiV1Disputes>>,
-  TError = ErrorType<Error>,
->(
-  params?: GetApiV1DisputesParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Disputes>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetApiV1Disputes<TData = Awaited<ReturnType<typeof getApiV1Disputes>>, TError = ErrorType<Error>>(
+ params?: GetApiV1DisputesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Disputes>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary List disputes */
-export function useGetApiV1Disputes<
-  TData = Awaited<ReturnType<typeof getApiV1Disputes>>,
-  TError = ErrorType<Error>,
->(
-  params?: GetApiV1DisputesParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Disputes>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getGetApiV1DisputesQueryOptions(params, options);
+export function useGetApiV1Disputes<TData = Awaited<ReturnType<typeof getApiV1Disputes>>, TError = ErrorType<Error>>(
+ params?: GetApiV1DisputesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Disputes>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const queryOptions = getGetApiV1DisputesQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-export const getGetApiV1DisputesIdUrl = (id: string) => {
-  return `/api/v1/disputes/${id}`;
-};
+
+
+
+
+
+export const getGetApiV1DisputesIdUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/disputes/${id}`
+}
 
 /**
  * @summary Get a dispute
  */
-export const getApiV1DisputesId = async (
-  id: string,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<DisputeDetail> => {
-  return apiFetch<DisputeDetail>(getGetApiV1DisputesIdUrl(id), {
+export const getApiV1DisputesId = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<DisputeDetail> => {
+
+  return apiFetch<DisputeDetail>(getGetApiV1DisputesIdUrl(id),
+  {
     ...options,
-    method: 'GET',
-  });
-};
+    method: 'GET'
 
-export const getGetApiV1DisputesIdQueryKey = (id: string) => {
-  return [`/api/v1/disputes/${id}`] as const;
-};
 
-export const getGetApiV1DisputesIdQueryOptions = <
-  TData = Awaited<ReturnType<typeof getApiV1DisputesId>>,
-  TError = ErrorType<Error>,
->(
-  id: string,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1DisputesId>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
+  }
+);}
+
+
+
+
+
+export const getGetApiV1DisputesIdQueryKey = (id: string,) => {
+    return [
+    `/api/v1/disputes/${id}`
+    ] as const;
+    }
+
+
+export const getGetApiV1DisputesIdQueryOptions = <TData = Awaited<ReturnType<typeof getApiV1DisputesId>>, TError = ErrorType<Error>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1DisputesId>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getGetApiV1DisputesIdQueryKey(id);
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiV1DisputesId>>> = ({ signal }) =>
-    getApiV1DisputesId(id, { signal, ...requestOptions });
+  const queryKey =  queryOptions?.queryKey ?? getGetApiV1DisputesIdQueryKey(id);
 
-  return {
-    queryKey,
-    queryFn,
-    enabled: id !== null && id !== undefined,
-    ...queryOptions,
-  } as UseQueryOptions<Awaited<ReturnType<typeof getApiV1DisputesId>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
-};
 
-export type GetApiV1DisputesIdQueryResult = NonNullable<
-  Awaited<ReturnType<typeof getApiV1DisputesId>>
->;
-export type GetApiV1DisputesIdQueryError = ErrorType<Error>;
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiV1DisputesId>>> = ({ signal }) => getApiV1DisputesId(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiV1DisputesId>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetApiV1DisputesIdQueryResult = NonNullable<Awaited<ReturnType<typeof getApiV1DisputesId>>>
+export type GetApiV1DisputesIdQueryError = ErrorType<Error>
+
 
 /** @summary Get a dispute */
-export function useGetApiV1DisputesId<
-  TData = Awaited<ReturnType<typeof getApiV1DisputesId>>,
-  TError = ErrorType<Error>,
->(
-  id: string,
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1DisputesId>>, TError, TData>> &
-      Pick<
+export function useGetApiV1DisputesId<TData = Awaited<ReturnType<typeof getApiV1DisputesId>>, TError = ErrorType<Error>>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1DisputesId>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiV1DisputesId>>,
           TError,
           Awaited<ReturnType<typeof getApiV1DisputesId>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get a dispute */
-export function useGetApiV1DisputesId<
-  TData = Awaited<ReturnType<typeof getApiV1DisputesId>>,
-  TError = ErrorType<Error>,
->(
-  id: string,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof getApiV1DisputesId>>, TError, TData>
-    > &
-      Pick<
+export function useGetApiV1DisputesId<TData = Awaited<ReturnType<typeof getApiV1DisputesId>>, TError = ErrorType<Error>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1DisputesId>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiV1DisputesId>>,
           TError,
           Awaited<ReturnType<typeof getApiV1DisputesId>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get a dispute */
-export function useGetApiV1DisputesId<
-  TData = Awaited<ReturnType<typeof getApiV1DisputesId>>,
-  TError = ErrorType<Error>,
->(
-  id: string,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1DisputesId>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetApiV1DisputesId<TData = Awaited<ReturnType<typeof getApiV1DisputesId>>, TError = ErrorType<Error>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1DisputesId>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get a dispute */
-export function useGetApiV1DisputesId<
-  TData = Awaited<ReturnType<typeof getApiV1DisputesId>>,
-  TError = ErrorType<Error>,
->(
-  id: string,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1DisputesId>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getGetApiV1DisputesIdQueryOptions(id, options);
+export function useGetApiV1DisputesId<TData = Awaited<ReturnType<typeof getApiV1DisputesId>>, TError = ErrorType<Error>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1DisputesId>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const queryOptions = getGetApiV1DisputesIdQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-export const getGetApiV1DisputesIdTraceUrl = (
-  id: string,
-  params?: GetApiV1DisputesIdTraceParams,
-) => {
+
+
+
+
+
+export const getGetApiV1DisputesIdTraceUrl = (id: string,
+    params?: GetApiV1DisputesIdTraceParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
+
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value));
+      normalizedParams.append(key, value === null ? 'null' : String(value))
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0
-    ? `/api/v1/disputes/${id}/trace?${stringifiedParams}`
-    : `/api/v1/disputes/${id}/trace`;
-};
+  return stringifiedParams.length > 0 ? `/api/v1/disputes/${id}/trace?${stringifiedParams}` : `/api/v1/disputes/${id}/trace`
+}
 
 /**
  * @summary Get the reasoning trace of the latest investigation
  */
-export const getApiV1DisputesIdTrace = async (
-  id: string,
-  params?: GetApiV1DisputesIdTraceParams,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<TraceResponse> => {
-  return apiFetch<TraceResponse>(getGetApiV1DisputesIdTraceUrl(id, params), {
+export const getApiV1DisputesIdTrace = async (id: string,
+    params?: GetApiV1DisputesIdTraceParams, options?: Parameters<typeof apiFetch>[1]): Promise<TraceResponse> => {
+
+  return apiFetch<TraceResponse>(getGetApiV1DisputesIdTraceUrl(id,params),
+  {
     ...options,
-    method: 'GET',
-  });
-};
+    method: 'GET'
 
-export const getGetApiV1DisputesIdTraceQueryKey = (
-  id: string,
-  params?: GetApiV1DisputesIdTraceParams,
+
+  }
+);}
+
+
+
+
+
+export const getGetApiV1DisputesIdTraceQueryKey = (id: string,
+    params?: GetApiV1DisputesIdTraceParams,) => {
+    return [
+    `/api/v1/disputes/${id}/trace`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetApiV1DisputesIdTraceQueryOptions = <TData = Awaited<ReturnType<typeof getApiV1DisputesIdTrace>>, TError = ErrorType<Error>>(id: string,
+    params?: GetApiV1DisputesIdTraceParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1DisputesIdTrace>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
-  return [`/api/v1/disputes/${id}/trace`, ...(params ? [params] : [])] as const;
-};
 
-export const getGetApiV1DisputesIdTraceQueryOptions = <
-  TData = Awaited<ReturnType<typeof getApiV1DisputesIdTrace>>,
-  TError = ErrorType<Error>,
->(
-  id: string,
-  params?: GetApiV1DisputesIdTraceParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof getApiV1DisputesIdTrace>>, TError, TData>
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getGetApiV1DisputesIdTraceQueryKey(id, params);
+  const queryKey =  queryOptions?.queryKey ?? getGetApiV1DisputesIdTraceQueryKey(id,params);
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiV1DisputesIdTrace>>> = ({
-    signal,
-  }) => getApiV1DisputesIdTrace(id, params, { signal, ...requestOptions });
 
-  return {
-    queryKey,
-    queryFn,
-    enabled: id !== null && id !== undefined,
-    ...queryOptions,
-  } as UseQueryOptions<Awaited<ReturnType<typeof getApiV1DisputesIdTrace>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
-};
 
-export type GetApiV1DisputesIdTraceQueryResult = NonNullable<
-  Awaited<ReturnType<typeof getApiV1DisputesIdTrace>>
->;
-export type GetApiV1DisputesIdTraceQueryError = ErrorType<Error>;
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiV1DisputesIdTrace>>> = ({ signal }) => getApiV1DisputesIdTrace(id,params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiV1DisputesIdTrace>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetApiV1DisputesIdTraceQueryResult = NonNullable<Awaited<ReturnType<typeof getApiV1DisputesIdTrace>>>
+export type GetApiV1DisputesIdTraceQueryError = ErrorType<Error>
+
 
 /** @summary Get the reasoning trace of the latest investigation */
-export function useGetApiV1DisputesIdTrace<
-  TData = Awaited<ReturnType<typeof getApiV1DisputesIdTrace>>,
-  TError = ErrorType<Error>,
->(
-  id: string,
-  params: undefined | GetApiV1DisputesIdTraceParams,
-  options: {
-    query: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof getApiV1DisputesIdTrace>>, TError, TData>
-    > &
-      Pick<
+export function useGetApiV1DisputesIdTrace<TData = Awaited<ReturnType<typeof getApiV1DisputesIdTrace>>, TError = ErrorType<Error>>(
+ id: string,
+    params: undefined |  GetApiV1DisputesIdTraceParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1DisputesIdTrace>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiV1DisputesIdTrace>>,
           TError,
           Awaited<ReturnType<typeof getApiV1DisputesIdTrace>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get the reasoning trace of the latest investigation */
-export function useGetApiV1DisputesIdTrace<
-  TData = Awaited<ReturnType<typeof getApiV1DisputesIdTrace>>,
-  TError = ErrorType<Error>,
->(
-  id: string,
-  params?: GetApiV1DisputesIdTraceParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof getApiV1DisputesIdTrace>>, TError, TData>
-    > &
-      Pick<
+export function useGetApiV1DisputesIdTrace<TData = Awaited<ReturnType<typeof getApiV1DisputesIdTrace>>, TError = ErrorType<Error>>(
+ id: string,
+    params?: GetApiV1DisputesIdTraceParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1DisputesIdTrace>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiV1DisputesIdTrace>>,
           TError,
           Awaited<ReturnType<typeof getApiV1DisputesIdTrace>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get the reasoning trace of the latest investigation */
-export function useGetApiV1DisputesIdTrace<
-  TData = Awaited<ReturnType<typeof getApiV1DisputesIdTrace>>,
-  TError = ErrorType<Error>,
->(
-  id: string,
-  params?: GetApiV1DisputesIdTraceParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof getApiV1DisputesIdTrace>>, TError, TData>
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetApiV1DisputesIdTrace<TData = Awaited<ReturnType<typeof getApiV1DisputesIdTrace>>, TError = ErrorType<Error>>(
+ id: string,
+    params?: GetApiV1DisputesIdTraceParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1DisputesIdTrace>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get the reasoning trace of the latest investigation */
-export function useGetApiV1DisputesIdTrace<
-  TData = Awaited<ReturnType<typeof getApiV1DisputesIdTrace>>,
-  TError = ErrorType<Error>,
->(
-  id: string,
-  params?: GetApiV1DisputesIdTraceParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof getApiV1DisputesIdTrace>>, TError, TData>
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getGetApiV1DisputesIdTraceQueryOptions(id, params, options);
+export function useGetApiV1DisputesIdTrace<TData = Awaited<ReturnType<typeof getApiV1DisputesIdTrace>>, TError = ErrorType<Error>>(
+ id: string,
+    params?: GetApiV1DisputesIdTraceParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1DisputesIdTrace>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const queryOptions = getGetApiV1DisputesIdTraceQueryOptions(id,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-export const getGetApiV1DisputesIdCaseFileUrl = (id: string) => {
-  return `/api/v1/disputes/${id}/case-file`;
-};
+
+
+
+
+
+export const getGetApiV1DisputesIdCaseFileUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/disputes/${id}/case-file`
+}
 
 /**
  * @summary Download the case file
  */
-export const getApiV1DisputesIdCaseFile = async (
-  id: string,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<CaseFile> => {
-  return apiFetch<CaseFile>(getGetApiV1DisputesIdCaseFileUrl(id), {
+export const getApiV1DisputesIdCaseFile = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<CaseFile> => {
+
+  return apiFetch<CaseFile>(getGetApiV1DisputesIdCaseFileUrl(id),
+  {
     ...options,
-    method: 'GET',
-  });
-};
+    method: 'GET'
 
-export const getGetApiV1DisputesIdCaseFileQueryKey = (id: string) => {
-  return [`/api/v1/disputes/${id}/case-file`] as const;
-};
 
-export const getGetApiV1DisputesIdCaseFileQueryOptions = <
-  TData = Awaited<ReturnType<typeof getApiV1DisputesIdCaseFile>>,
-  TError = ErrorType<Error>,
->(
-  id: string,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof getApiV1DisputesIdCaseFile>>, TError, TData>
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
+  }
+);}
+
+
+
+
+
+export const getGetApiV1DisputesIdCaseFileQueryKey = (id: string,) => {
+    return [
+    `/api/v1/disputes/${id}/case-file`
+    ] as const;
+    }
+
+
+export const getGetApiV1DisputesIdCaseFileQueryOptions = <TData = Awaited<ReturnType<typeof getApiV1DisputesIdCaseFile>>, TError = ErrorType<Error>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1DisputesIdCaseFile>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getGetApiV1DisputesIdCaseFileQueryKey(id);
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiV1DisputesIdCaseFile>>> = ({
-    signal,
-  }) => getApiV1DisputesIdCaseFile(id, { signal, ...requestOptions });
+  const queryKey =  queryOptions?.queryKey ?? getGetApiV1DisputesIdCaseFileQueryKey(id);
 
-  return {
-    queryKey,
-    queryFn,
-    enabled: id !== null && id !== undefined,
-    ...queryOptions,
-  } as UseQueryOptions<Awaited<ReturnType<typeof getApiV1DisputesIdCaseFile>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
-};
 
-export type GetApiV1DisputesIdCaseFileQueryResult = NonNullable<
-  Awaited<ReturnType<typeof getApiV1DisputesIdCaseFile>>
->;
-export type GetApiV1DisputesIdCaseFileQueryError = ErrorType<Error>;
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiV1DisputesIdCaseFile>>> = ({ signal }) => getApiV1DisputesIdCaseFile(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiV1DisputesIdCaseFile>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetApiV1DisputesIdCaseFileQueryResult = NonNullable<Awaited<ReturnType<typeof getApiV1DisputesIdCaseFile>>>
+export type GetApiV1DisputesIdCaseFileQueryError = ErrorType<Error>
+
 
 /** @summary Download the case file */
-export function useGetApiV1DisputesIdCaseFile<
-  TData = Awaited<ReturnType<typeof getApiV1DisputesIdCaseFile>>,
-  TError = ErrorType<Error>,
->(
-  id: string,
-  options: {
-    query: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof getApiV1DisputesIdCaseFile>>, TError, TData>
-    > &
-      Pick<
+export function useGetApiV1DisputesIdCaseFile<TData = Awaited<ReturnType<typeof getApiV1DisputesIdCaseFile>>, TError = ErrorType<Error>>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1DisputesIdCaseFile>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiV1DisputesIdCaseFile>>,
           TError,
           Awaited<ReturnType<typeof getApiV1DisputesIdCaseFile>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Download the case file */
-export function useGetApiV1DisputesIdCaseFile<
-  TData = Awaited<ReturnType<typeof getApiV1DisputesIdCaseFile>>,
-  TError = ErrorType<Error>,
->(
-  id: string,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof getApiV1DisputesIdCaseFile>>, TError, TData>
-    > &
-      Pick<
+export function useGetApiV1DisputesIdCaseFile<TData = Awaited<ReturnType<typeof getApiV1DisputesIdCaseFile>>, TError = ErrorType<Error>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1DisputesIdCaseFile>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiV1DisputesIdCaseFile>>,
           TError,
           Awaited<ReturnType<typeof getApiV1DisputesIdCaseFile>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Download the case file */
-export function useGetApiV1DisputesIdCaseFile<
-  TData = Awaited<ReturnType<typeof getApiV1DisputesIdCaseFile>>,
-  TError = ErrorType<Error>,
->(
-  id: string,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof getApiV1DisputesIdCaseFile>>, TError, TData>
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetApiV1DisputesIdCaseFile<TData = Awaited<ReturnType<typeof getApiV1DisputesIdCaseFile>>, TError = ErrorType<Error>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1DisputesIdCaseFile>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Download the case file */
-export function useGetApiV1DisputesIdCaseFile<
-  TData = Awaited<ReturnType<typeof getApiV1DisputesIdCaseFile>>,
-  TError = ErrorType<Error>,
->(
-  id: string,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof getApiV1DisputesIdCaseFile>>, TError, TData>
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getGetApiV1DisputesIdCaseFileQueryOptions(id, options);
+export function useGetApiV1DisputesIdCaseFile<TData = Awaited<ReturnType<typeof getApiV1DisputesIdCaseFile>>, TError = ErrorType<Error>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1DisputesIdCaseFile>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const queryOptions = getGetApiV1DisputesIdCaseFileQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-export const getGetApiV1DisputesIdVerifyUrl = (id: string) => {
-  return `/api/v1/disputes/${id}/verify`;
-};
+
+
+
+
+
+export const getGetApiV1DisputesIdVerifyUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/disputes/${id}/verify`
+}
 
 /**
  * @summary Verify the audit chain of the latest investigation
  */
-export const getApiV1DisputesIdVerify = async (
-  id: string,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<ChainVerification> => {
-  return apiFetch<ChainVerification>(getGetApiV1DisputesIdVerifyUrl(id), {
+export const getApiV1DisputesIdVerify = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<ChainVerification> => {
+
+  return apiFetch<ChainVerification>(getGetApiV1DisputesIdVerifyUrl(id),
+  {
     ...options,
-    method: 'GET',
-  });
-};
+    method: 'GET'
 
-export const getGetApiV1DisputesIdVerifyQueryKey = (id: string) => {
-  return [`/api/v1/disputes/${id}/verify`] as const;
-};
 
-export const getGetApiV1DisputesIdVerifyQueryOptions = <
-  TData = Awaited<ReturnType<typeof getApiV1DisputesIdVerify>>,
-  TError = ErrorType<Error>,
->(
-  id: string,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof getApiV1DisputesIdVerify>>, TError, TData>
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
+  }
+);}
+
+
+
+
+
+export const getGetApiV1DisputesIdVerifyQueryKey = (id: string,) => {
+    return [
+    `/api/v1/disputes/${id}/verify`
+    ] as const;
+    }
+
+
+export const getGetApiV1DisputesIdVerifyQueryOptions = <TData = Awaited<ReturnType<typeof getApiV1DisputesIdVerify>>, TError = ErrorType<Error>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1DisputesIdVerify>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getGetApiV1DisputesIdVerifyQueryKey(id);
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiV1DisputesIdVerify>>> = ({
-    signal,
-  }) => getApiV1DisputesIdVerify(id, { signal, ...requestOptions });
+  const queryKey =  queryOptions?.queryKey ?? getGetApiV1DisputesIdVerifyQueryKey(id);
 
-  return {
-    queryKey,
-    queryFn,
-    enabled: id !== null && id !== undefined,
-    ...queryOptions,
-  } as UseQueryOptions<Awaited<ReturnType<typeof getApiV1DisputesIdVerify>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
-};
 
-export type GetApiV1DisputesIdVerifyQueryResult = NonNullable<
-  Awaited<ReturnType<typeof getApiV1DisputesIdVerify>>
->;
-export type GetApiV1DisputesIdVerifyQueryError = ErrorType<Error>;
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiV1DisputesIdVerify>>> = ({ signal }) => getApiV1DisputesIdVerify(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiV1DisputesIdVerify>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetApiV1DisputesIdVerifyQueryResult = NonNullable<Awaited<ReturnType<typeof getApiV1DisputesIdVerify>>>
+export type GetApiV1DisputesIdVerifyQueryError = ErrorType<Error>
+
 
 /** @summary Verify the audit chain of the latest investigation */
-export function useGetApiV1DisputesIdVerify<
-  TData = Awaited<ReturnType<typeof getApiV1DisputesIdVerify>>,
-  TError = ErrorType<Error>,
->(
-  id: string,
-  options: {
-    query: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof getApiV1DisputesIdVerify>>, TError, TData>
-    > &
-      Pick<
+export function useGetApiV1DisputesIdVerify<TData = Awaited<ReturnType<typeof getApiV1DisputesIdVerify>>, TError = ErrorType<Error>>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1DisputesIdVerify>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiV1DisputesIdVerify>>,
           TError,
           Awaited<ReturnType<typeof getApiV1DisputesIdVerify>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Verify the audit chain of the latest investigation */
-export function useGetApiV1DisputesIdVerify<
-  TData = Awaited<ReturnType<typeof getApiV1DisputesIdVerify>>,
-  TError = ErrorType<Error>,
->(
-  id: string,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof getApiV1DisputesIdVerify>>, TError, TData>
-    > &
-      Pick<
+export function useGetApiV1DisputesIdVerify<TData = Awaited<ReturnType<typeof getApiV1DisputesIdVerify>>, TError = ErrorType<Error>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1DisputesIdVerify>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiV1DisputesIdVerify>>,
           TError,
           Awaited<ReturnType<typeof getApiV1DisputesIdVerify>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Verify the audit chain of the latest investigation */
-export function useGetApiV1DisputesIdVerify<
-  TData = Awaited<ReturnType<typeof getApiV1DisputesIdVerify>>,
-  TError = ErrorType<Error>,
->(
-  id: string,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof getApiV1DisputesIdVerify>>, TError, TData>
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetApiV1DisputesIdVerify<TData = Awaited<ReturnType<typeof getApiV1DisputesIdVerify>>, TError = ErrorType<Error>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1DisputesIdVerify>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Verify the audit chain of the latest investigation */
-export function useGetApiV1DisputesIdVerify<
-  TData = Awaited<ReturnType<typeof getApiV1DisputesIdVerify>>,
-  TError = ErrorType<Error>,
->(
-  id: string,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof getApiV1DisputesIdVerify>>, TError, TData>
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getGetApiV1DisputesIdVerifyQueryOptions(id, options);
+export function useGetApiV1DisputesIdVerify<TData = Awaited<ReturnType<typeof getApiV1DisputesIdVerify>>, TError = ErrorType<Error>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1DisputesIdVerify>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const queryOptions = getGetApiV1DisputesIdVerifyQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
+
+
+
+
+
+

@@ -5,8 +5,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type WebhookEndpointStatus =
-  (typeof WebhookEndpointStatus)[keyof typeof WebhookEndpointStatus];
+export type WebhookEndpointStatus = typeof WebhookEndpointStatus[keyof typeof WebhookEndpointStatus];
+
 
 export const WebhookEndpointStatus = {
   active: 'active',

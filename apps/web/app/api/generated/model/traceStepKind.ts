@@ -5,7 +5,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type TraceStepKind = (typeof TraceStepKind)[keyof typeof TraceStepKind];
+export type TraceStepKind = typeof TraceStepKind[keyof typeof TraceStepKind];
+
 
 export const TraceStepKind = {
   model: 'model',

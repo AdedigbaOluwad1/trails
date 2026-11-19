@@ -5,7 +5,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type InsightsKpiUnit = (typeof InsightsKpiUnit)[keyof typeof InsightsKpiUnit];
+export type InsightsKpiUnit = typeof InsightsKpiUnit[keyof typeof InsightsKpiUnit];
+
 
 export const InsightsKpiUnit = {
   percent: 'percent',

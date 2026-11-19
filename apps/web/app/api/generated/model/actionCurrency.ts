@@ -8,7 +8,8 @@
 /**
  * The currency of amount_minor.
  */
-export type ActionCurrency = (typeof ActionCurrency)[keyof typeof ActionCurrency];
+export type ActionCurrency = typeof ActionCurrency[keyof typeof ActionCurrency];
+
 
 export const ActionCurrency = {
   NGN: 'NGN',

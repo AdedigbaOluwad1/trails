@@ -5,8 +5,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type TransactionSummaryType =
-  (typeof TransactionSummaryType)[keyof typeof TransactionSummaryType];
+export type TransactionSummaryType = typeof TransactionSummaryType[keyof typeof TransactionSummaryType];
+
 
 export const TransactionSummaryType = {
   card_payment: 'card_payment',

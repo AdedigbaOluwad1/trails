@@ -271,6 +271,7 @@ export * from './ruleSet';
 export * from './safetySettings';
 export * from './safetySwitch';
 export * from './session';
+export * from './sessionDeploymentMode';
 export * from './sessionUser';
 export * from './sessionWorkspace';
 export * from './sessionWorkspaceStatus';

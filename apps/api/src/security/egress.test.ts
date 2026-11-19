@@ -1,5 +1,14 @@
-import { describe, expect, it } from 'vitest';
-import { checkEgress, EgressError, isPrivateHost } from './egress';
+import { afterEach, describe, expect, it } from 'vitest';
+import {
+  assertSealedEndpoint,
+  checkEgress,
+  configureEgress,
+  deploymentMode,
+  EgressError,
+  isPrivateHost,
+  isTenantNetworkHost,
+  type EgressEnv,
+} from './egress';
 
 const ALLOWED = ['api.paystack.co', 'Gateway.Example.com'];
 
@@ -115,5 +124,70 @@ describe('private ranges', () => {
 
   it('refuses private ranges before it checks the allow-list', () => {
     expect(reason('https://10.0.0.1/x', [])).toBe('private_address');
+  });
+});
+
+describe('sealed mode', () => {
+  const sealed = (extra: Partial<EgressEnv> = {}) =>
+    configureEgress({ TRAILS_MODE: 'sealed', ...extra });
+  afterEach(() => configureEgress({}));
+
+  it('reports the deployment mode', () => {
+    expect(deploymentMode()).toBe('hosted');
+    sealed();
+    expect(deploymentMode()).toBe('sealed');
+  });
+
+  it('reaches allow-listed hosts on the tenant network, over http and on any port', () => {
+    sealed();
+    expect(reason('http://cleva-mock:8808/v1/users/u', ['cleva-mock'])).toBeNull();
+    expect(reason('http://10.0.4.12:8080/x', ['10.0.4.12'])).toBeNull();
+    expect(reason('https://core.bank.internal/x', ['core.bank.internal'])).toBeNull();
+    expect(reason('http://192.168.1.20:11434/v1', ['192.168.1.20'])).toBeNull();
+  });
+
+  it('still needs the connection allow-list on the tenant network', () => {
+    sealed();
+    expect(reason('http://cleva-mock:8808/x', ['other-service'])).toBe('not_allow_listed');
+  });
+
+  it('refuses the public internet unless the host is explicitly allowed', () => {
+    sealed();
+    expect(reason('https://api.paystack.co/x')).toBe('outside_tenant_network');
+    sealed({ SEALED_ALLOWED_HOSTS: 'api.paystack.co, other.example' });
+    expect(reason('https://api.paystack.co/x')).toBeNull();
+    expect(reason('http://api.paystack.co/x')).toBe('not_https');
+    expect(reason('https://api.paystack.co:8443/x')).toBe('port_not_allowed');
+  });
+
+  it('never reaches metadata, link-local or multicast addresses', () => {
+    sealed();
+    for (const url of [
+      'http://169.254.169.254/latest/meta-data',
+      'http://metadata.google.internal/computeMetadata',
+      'http://[fe80::1]/x',
+      'http://0.0.0.0/x',
+      'http://224.0.0.1/x',
+    ]) {
+      expect(reason(url, [new URL(url).hostname.replace(/^\[|\]$/g, '')]), url).toBe(
+        'outside_tenant_network',
+      );
+    }
+  });
+
+  it('refuses credentials in the address', () => {
+    sealed();
+    expect(reason('http://user:pw@cleva-mock/x', ['cleva-mock'])).toBe('credentials_in_url');
+  });
+
+  it('checks model endpoints the same way', () => {
+    expect(() => assertSealedEndpoint('https://gateway.ai.cloudflare.com/v1/x')).not.toThrow();
+    sealed();
+    expect(() => assertSealedEndpoint('http://ollama:11434/v1')).not.toThrow();
+    expect(() => assertSealedEndpoint('https://gateway.ai.cloudflare.com/v1/x')).toThrow(
+      EgressError,
+    );
+    expect(isTenantNetworkHost('ollama')).toBe(true);
+    expect(isTenantNetworkHost('api.openai.com')).toBe(false);
   });
 });

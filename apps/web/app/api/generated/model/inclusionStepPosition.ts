@@ -5,8 +5,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type InclusionStepPosition =
-  (typeof InclusionStepPosition)[keyof typeof InclusionStepPosition];
+export type InclusionStepPosition = typeof InclusionStepPosition[keyof typeof InclusionStepPosition];
+
 
 export const InclusionStepPosition = {
   left: 'left',

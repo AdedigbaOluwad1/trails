@@ -8,9 +8,8 @@
 /**
  * @nullable
  */
-export type TraceResponseInvestigationRiskLevel =
-  | (typeof TraceResponseInvestigationRiskLevel)[keyof typeof TraceResponseInvestigationRiskLevel]
-  | null;
+export type TraceResponseInvestigationRiskLevel = typeof TraceResponseInvestigationRiskLevel[keyof typeof TraceResponseInvestigationRiskLevel] | null;
+
 
 export const TraceResponseInvestigationRiskLevel = {
   low: 'low',

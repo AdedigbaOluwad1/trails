@@ -18,21 +18,21 @@ export interface CaseListItem {
   external_ref: string | null;
   state: CaseState;
   /**
-   * @minimum 0
-   * @nullable
-   */
+     * @minimum 0
+     * @nullable
+     */
   amount_minor: number | null;
   currency: CaseListItemCurrency;
   /**
-   * @nullable
-   * @pattern ^[a-z][a-z0-9_]{1,63}$
-   */
+     * @nullable
+     * @pattern ^[a-z][a-z0-9_]{1,63}$
+     */
   outcome: string | null;
   /**
-   * @minimum 0
-   * @maximum 1
-   * @nullable
-   */
+     * @minimum 0
+     * @maximum 1
+     * @nullable
+     */
   confidence: number | null;
   disposition: Disposition & (string | null);
   pending_action: boolean;

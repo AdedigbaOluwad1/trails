@@ -5,8 +5,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type TraceResponseInvestigationStatus =
-  (typeof TraceResponseInvestigationStatus)[keyof typeof TraceResponseInvestigationStatus];
+export type TraceResponseInvestigationStatus = typeof TraceResponseInvestigationStatus[keyof typeof TraceResponseInvestigationStatus];
+
 
 export const TraceResponseInvestigationStatus = {
   running: 'running',

@@ -4,7 +4,9 @@
  * trails API
  * OpenAPI spec version: 0.1.0
  */
-import { useQuery } from '@tanstack/react-query';
+import {
+  useQuery
+} from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
@@ -14,19 +16,25 @@ import type {
   QueryKey,
   UndefinedInitialDataOptions,
   UseQueryOptions,
-  UseQueryResult,
+  UseQueryResult
 } from '@tanstack/react-query';
 
-import type { Error, Metrics } from '../model';
+import type {
+  Error,
+  Metrics
+} from '../model';
 
 import { apiFetch } from '../../fetcher';
 import type { ErrorType } from '../../fetcher';
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
-type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
+      type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
+
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
+
+
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
   const result = { queryKey } as T & { queryKey: K };
@@ -44,114 +52,102 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 };
 
 export const getGetApiV1MetricsUrl = () => {
-  return `/api/v1/metrics`;
-};
+
+
+
+
+  return `/api/v1/metrics`
+}
 
 /**
  * @summary Dashboard metrics
  */
-export const getApiV1Metrics = async (
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<Metrics> => {
-  return apiFetch<Metrics>(getGetApiV1MetricsUrl(), {
+export const getApiV1Metrics = async ( options?: Parameters<typeof apiFetch>[1]): Promise<Metrics> => {
+
+  return apiFetch<Metrics>(getGetApiV1MetricsUrl(),
+  {
     ...options,
-    method: 'GET',
-  });
-};
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
 
 export const getGetApiV1MetricsQueryKey = () => {
-  return [`/api/v1/metrics`] as const;
-};
+    return [
+    `/api/v1/metrics`
+    ] as const;
+    }
 
-export const getGetApiV1MetricsQueryOptions = <
-  TData = Awaited<ReturnType<typeof getApiV1Metrics>>,
-  TError = ErrorType<Error>,
->(options?: {
-  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Metrics>>, TError, TData>>;
-  request?: SecondParameter<typeof apiFetch>;
-}) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getGetApiV1MetricsQueryKey();
+export const getGetApiV1MetricsQueryOptions = <TData = Awaited<ReturnType<typeof getApiV1Metrics>>, TError = ErrorType<Error>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Metrics>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiV1Metrics>>> = ({ signal }) =>
-    getApiV1Metrics({ signal, ...requestOptions });
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof getApiV1Metrics>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
-};
+  const queryKey =  queryOptions?.queryKey ?? getGetApiV1MetricsQueryKey();
 
-export type GetApiV1MetricsQueryResult = NonNullable<Awaited<ReturnType<typeof getApiV1Metrics>>>;
-export type GetApiV1MetricsQueryError = ErrorType<Error>;
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiV1Metrics>>> = ({ signal }) => getApiV1Metrics({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiV1Metrics>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetApiV1MetricsQueryResult = NonNullable<Awaited<ReturnType<typeof getApiV1Metrics>>>
+export type GetApiV1MetricsQueryError = ErrorType<Error>
+
 
 /** @summary Dashboard metrics */
-export function useGetApiV1Metrics<
-  TData = Awaited<ReturnType<typeof getApiV1Metrics>>,
-  TError = ErrorType<Error>,
->(
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Metrics>>, TError, TData>> &
-      Pick<
+export function useGetApiV1Metrics<TData = Awaited<ReturnType<typeof getApiV1Metrics>>, TError = ErrorType<Error>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Metrics>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiV1Metrics>>,
           TError,
           Awaited<ReturnType<typeof getApiV1Metrics>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Dashboard metrics */
-export function useGetApiV1Metrics<
-  TData = Awaited<ReturnType<typeof getApiV1Metrics>>,
-  TError = ErrorType<Error>,
->(
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Metrics>>, TError, TData>> &
-      Pick<
+export function useGetApiV1Metrics<TData = Awaited<ReturnType<typeof getApiV1Metrics>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Metrics>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiV1Metrics>>,
           TError,
           Awaited<ReturnType<typeof getApiV1Metrics>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Dashboard metrics */
-export function useGetApiV1Metrics<
-  TData = Awaited<ReturnType<typeof getApiV1Metrics>>,
-  TError = ErrorType<Error>,
->(
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Metrics>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetApiV1Metrics<TData = Awaited<ReturnType<typeof getApiV1Metrics>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Metrics>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Dashboard metrics */
-export function useGetApiV1Metrics<
-  TData = Awaited<ReturnType<typeof getApiV1Metrics>>,
-  TError = ErrorType<Error>,
->(
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Metrics>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getGetApiV1MetricsQueryOptions(options);
+export function useGetApiV1Metrics<TData = Awaited<ReturnType<typeof getApiV1Metrics>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Metrics>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const queryOptions = getGetApiV1MetricsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
+
+
+
+
+
+

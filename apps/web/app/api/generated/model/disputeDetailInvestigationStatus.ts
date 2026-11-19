@@ -5,8 +5,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type DisputeDetailInvestigationStatus =
-  (typeof DisputeDetailInvestigationStatus)[keyof typeof DisputeDetailInvestigationStatus];
+export type DisputeDetailInvestigationStatus = typeof DisputeDetailInvestigationStatus[keyof typeof DisputeDetailInvestigationStatus];
+
 
 export const DisputeDetailInvestigationStatus = {
   running: 'running',

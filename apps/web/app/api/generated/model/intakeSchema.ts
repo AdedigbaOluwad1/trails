@@ -9,9 +9,9 @@ import type { IntakeSchemaCurrency } from './intakeSchemaCurrency';
 
 export interface IntakeSchema {
   /**
-   * @minItems 1
-   * @maxItems 40
-   */
+     * @minItems 1
+     * @maxItems 40
+     */
   fields: IntakeField[];
   /** @pattern ^[a-z][a-z0-9_]{1,63}$ */
   amount_field?: string;

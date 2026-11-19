@@ -9,13 +9,13 @@ export interface UpdateSafetyBody {
   shadow_mode?: boolean;
   kill_switch?: boolean;
   /**
-   * @minimum 0
-   * @nullable
-   */
+     * @minimum 0
+     * @nullable
+     */
   daily_amount_cap_minor?: number | null;
   /**
-   * @exclusiveMinimum 0
-   * @nullable
-   */
+     * @exclusiveMinimum 0
+     * @nullable
+     */
   daily_action_limit?: number | null;
 }

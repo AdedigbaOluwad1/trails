@@ -8,8 +8,8 @@
 /**
  * Applied to the value read from the path: trim, lowercase, uppercase, or number (digits with commas or spaces become a number).
  */
-export type IntakeMappingEntryTransform =
-  (typeof IntakeMappingEntryTransform)[keyof typeof IntakeMappingEntryTransform];
+export type IntakeMappingEntryTransform = typeof IntakeMappingEntryTransform[keyof typeof IntakeMappingEntryTransform];
+
 
 export const IntakeMappingEntryTransform = {
   trim: 'trim',

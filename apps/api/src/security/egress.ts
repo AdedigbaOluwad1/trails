@@ -4,7 +4,8 @@ export type EgressReason =
   | 'credentials_in_url'
   | 'port_not_allowed'
   | 'private_address'
-  | 'not_allow_listed';
+  | 'not_allow_listed'
+  | 'outside_tenant_network';
 
 export class EgressError extends Error {
   constructor(
@@ -88,10 +89,75 @@ function isPrivateIpv6(groups: number[]): boolean {
 }
 
 let localEgress = false;
+let sealed = false;
+let sealedAllowed: string[] = [];
 const LOCAL_NAMES = new Set(['localhost', '127.0.0.1']);
 
-export function configureLocalEgress(env: { AUTH_MODE?: string; ALLOW_LOCAL_EGRESS?: string }) {
+export type DeploymentMode = 'hosted' | 'sealed';
+
+export interface EgressEnv {
+  AUTH_MODE?: string;
+  ALLOW_LOCAL_EGRESS?: string;
+  TRAILS_MODE?: string;
+  SEALED_ALLOWED_HOSTS?: string;
+}
+
+export function configureEgress(env: EgressEnv) {
   localEgress = env.AUTH_MODE === 'dev' && env.ALLOW_LOCAL_EGRESS === 'true';
+  sealed = env.TRAILS_MODE === 'sealed';
+  sealedAllowed = (env.SEALED_ALLOWED_HOSTS ?? '')
+    .split(',')
+    .map((host) => normaliseHost(host.trim()))
+    .filter(Boolean);
+}
+
+export function deploymentMode(): DeploymentMode {
+  return sealed ? 'sealed' : 'hosted';
+}
+
+const NEVER_REACHABLE_SUFFIXES = ['metadata.google.internal'];
+
+function neverReachable(host: string): boolean {
+  if (NEVER_REACHABLE_SUFFIXES.some((name) => host === name)) return true;
+  const v4 = ipv4Octets(host);
+  if (v4) {
+    const [a = 0, b = 0] = v4;
+    return a === 0 || (a === 169 && b === 254) || a >= 224;
+  }
+  const v6 = ipv6Groups(host);
+  if (v6) {
+    const g0 = v6[0] ?? 0;
+    return (g0 & 0xffc0) === 0xfe80 || (g0 & 0xff00) === 0xff00;
+  }
+  return false;
+}
+
+export function isTenantNetworkHost(rawHost: string): boolean {
+  const host = normaliseHost(rawHost.replace(/^\[|\]$/g, ''));
+  if (host === '' || neverReachable(host)) return false;
+  if (!host.includes('.') && !host.includes(':') && /^[a-z0-9-]+$/.test(host)) return true;
+  return isPrivateHost(host);
+}
+
+function sealedHostAllowed(host: string): { allowed: boolean; internal: boolean } {
+  const internal = isTenantNetworkHost(host);
+  return { allowed: internal || sealedAllowed.includes(host), internal };
+}
+
+export function assertSealedEndpoint(rawUrl: string) {
+  if (!sealed) return;
+  let url: URL;
+  try {
+    url = new URL(rawUrl);
+  } catch {
+    throw new EgressError('invalid_url', 'The address is not a valid URL.');
+  }
+  if (!sealedHostAllowed(normaliseHost(url.hostname)).allowed) {
+    throw new EgressError(
+      'outside_tenant_network',
+      `${url.hostname} is outside the tenant network, and this deployment is sealed.`,
+    );
+  }
 }
 
 export function isPrivateHost(rawHost: string): boolean {
@@ -118,6 +184,7 @@ export function checkEgress(rawUrl: string, allowedHosts: readonly string[]): UR
   } catch {
     throw new EgressError('invalid_url', 'The address is not a valid URL.');
   }
+  if (sealed) return checkSealedEgress(url, allowedHosts);
   const local = localEgress && LOCAL_NAMES.has(normaliseHost(url.hostname));
   if (url.protocol !== 'https:' && !(local && url.protocol === 'http:')) {
     throw new EgressError('not_https', 'Only https addresses can be called.');
@@ -134,6 +201,33 @@ export function checkEgress(rawUrl: string, allowedHosts: readonly string[]): UR
   }
   const allowed = allowedHosts.map(normaliseHost);
   if (!allowed.includes(host)) {
+    throw new EgressError('not_allow_listed', `${host} is not on this connection's allow-list.`);
+  }
+  return url;
+}
+
+function checkSealedEgress(url: URL, allowedHosts: readonly string[]): URL {
+  const host = normaliseHost(url.hostname);
+  const { allowed, internal } = sealedHostAllowed(host);
+  if (!allowed) {
+    throw new EgressError(
+      'outside_tenant_network',
+      `${host} is outside the tenant network, and this deployment is sealed.`,
+    );
+  }
+  if (url.protocol !== 'https:' && !(internal && url.protocol === 'http:')) {
+    throw new EgressError(
+      'not_https',
+      'Only https addresses can be called outside the tenant network.',
+    );
+  }
+  if (url.username !== '' || url.password !== '') {
+    throw new EgressError('credentials_in_url', 'The address must not contain credentials.');
+  }
+  if (!internal && url.port !== '' && url.port !== '443') {
+    throw new EgressError('port_not_allowed', 'Only the default https port can be called.');
+  }
+  if (!allowedHosts.map(normaliseHost).includes(host)) {
     throw new EgressError('not_allow_listed', `${host} is not on this connection's allow-list.`);
   }
   return url;

@@ -8,8 +8,8 @@
 /**
  * @nullable
  */
-export type DisputeListItemResolvedBy =
-  (typeof DisputeListItemResolvedBy)[keyof typeof DisputeListItemResolvedBy] | null;
+export type DisputeListItemResolvedBy = typeof DisputeListItemResolvedBy[keyof typeof DisputeListItemResolvedBy] | null;
+
 
 export const DisputeListItemResolvedBy = {
   agent: 'agent',

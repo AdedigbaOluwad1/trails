@@ -35,17 +35,17 @@ export interface CaseDetail {
   outcomes: CaseDetailOutcomesItem[];
   notes: CaseNote[];
   /**
-   * @minimum 0
-   * @nullable
-   */
+     * @minimum 0
+     * @nullable
+     */
   amount_minor: number | null;
   currency: CaseDetailCurrency;
   /** @nullable */
   resolved_by: CaseDetailResolvedBy;
   /**
-   * @minimum 0
-   * @nullable
-   */
+     * @minimum 0
+     * @nullable
+     */
   resolved_at: number | null;
   /** @minimum 0 */
   due_at: number;

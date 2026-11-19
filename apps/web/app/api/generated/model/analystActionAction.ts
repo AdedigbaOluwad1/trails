@@ -5,7 +5,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type AnalystActionAction = (typeof AnalystActionAction)[keyof typeof AnalystActionAction];
+export type AnalystActionAction = typeof AnalystActionAction[keyof typeof AnalystActionAction];
+
 
 export const AnalystActionAction = {
   approve: 'approve',

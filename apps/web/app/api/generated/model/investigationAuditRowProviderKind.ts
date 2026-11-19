@@ -8,8 +8,8 @@
 /**
  * @nullable
  */
-export type InvestigationAuditRowProviderKind =
-  (typeof InvestigationAuditRowProviderKind)[keyof typeof InvestigationAuditRowProviderKind] | null;
+export type InvestigationAuditRowProviderKind = typeof InvestigationAuditRowProviderKind[keyof typeof InvestigationAuditRowProviderKind] | null;
+
 
 export const InvestigationAuditRowProviderKind = {
   hosted: 'hosted',

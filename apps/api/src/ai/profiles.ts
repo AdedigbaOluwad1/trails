@@ -3,6 +3,7 @@ import { AI_PROFILE_KINDS, type AiProfileKind } from '@trails/shared';
 import type { AppEnv } from '../env';
 import type { LLMProvider } from './provider';
 import { createOpenAiCompatibleProvider } from './providers/openai-compatible';
+import { assertSealedEndpoint } from '../security/egress';
 
 const profileSchema = z.object({
   name: z.string().min(1),
@@ -87,6 +88,7 @@ export interface ResolvedProfile {
 export function resolveProfile(env: AppEnv, name: string): ResolvedProfile {
   const profile = parseProfiles(env.AI_PROFILES).find((p) => p.name === name);
   if (!profile) throw new ProfileNotFoundError(name);
+  assertSealedEndpoint(profile.base_url);
   const apiKey = env[apiKeyEnvName(name)] || undefined;
   const gatewayToken =
     profile.kind === 'hosted' ? env.AI_GATEWAY_AUTH_TOKEN || undefined : undefined;
