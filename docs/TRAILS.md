@@ -11,6 +11,7 @@ Other documents have narrower jobs:
 | `docs/USE-CASES.md`         | The six real businesses the design is tested against, with sources and open facts    |
 | `docs/BUSINESS-MODEL.md`    | Who pays, pricing, unit economics, regulatory pressure, risks                        |
 | `docs/DECISIONS.md`         | Every deliberate deviation or choice, with a reason                                  |
+| `docs/COMPLIANCE.md`        | Data protection roles, lawful basis, automated decisions, transfers, DPIA starter    |
 | `CONTRIBUTING.md`           | Branches, commits, pull requests, formatting                                         |
 
 ## How to use this document
