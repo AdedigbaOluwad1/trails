@@ -83,6 +83,8 @@ export const POLICY_REASON_SENTENCES: Record<PolicyReasonCode, string> = {
   agent_escalated: 'The agent chose to escalate.',
   low_confidence: 'Confidence is below the auto-resolve threshold.',
   type_not_auto_eligible: "This type isn't eligible for auto-resolution.",
+  adverse_requires_human:
+    'This outcome goes against the customer, so a person must make the decision.',
   action_type_mismatch: "The recommended action doesn't match the dispute type.",
   insufficient_evidence: 'Not enough supporting evidence was gathered.',
   recommend_only_mode: 'The system is in recommend-only mode.',

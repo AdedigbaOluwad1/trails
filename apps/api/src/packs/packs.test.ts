@@ -12,6 +12,7 @@ import { importPack, listAllPacks } from '../services/packs';
 import { getToolDetail } from '../services/tools';
 import { createTestDb } from '../test/db';
 import { failedWithdrawalCaseType, failedWithdrawalTools } from './failedWithdrawal';
+import { PACKS } from './index';
 
 const NOW = Date.UTC(2026, 9, 10, 12);
 let db: ReturnType<typeof createTestDb>['db'];
@@ -253,5 +254,15 @@ describe('check values on imported tools', () => {
     const tool = (await listTools(db, DEMO_SCOPE)).find((t) => t.name === 'get_settlement_status');
     const detail = await getToolDetail(deps(), tool!.id);
     expect(detail.current.definition.health).toBeUndefined();
+  });
+});
+
+describe('shipped packs', () => {
+  it('mark every outcome as adverse or not, explicitly', () => {
+    for (const pack of PACKS) {
+      for (const outcome of pack.case_type.outcomes) {
+        expect(typeof (outcome as { adverse?: unknown }).adverse, outcome.key).toBe('boolean');
+      }
+    }
   });
 });

@@ -11,7 +11,7 @@ import { createDemoBank, createDemoFetch } from '../demoBank/app';
 import type { Db } from '../db/client';
 import type { Scope } from '../db/scope';
 import { getCaseTypeByKey } from '../db/repos/caseTypes';
-import { decideDisposition, type GuardrailCode } from '../rules/decide';
+import { decideDisposition, outcomeGuardrailFlags, type GuardrailCode } from '../rules/decide';
 import { buildFacts } from '../rules/facts';
 import { fxRateMissing } from '../rules/fx';
 import type { Rule } from '../rules/types';
@@ -63,6 +63,7 @@ export function meaningOf(outcome: string): OutcomeMeaning {
 const GUARDRAIL_REASON: Record<GuardrailCode, PolicyReasonCode> = {
   invalid_evidence: 'evidence_validation_failed',
   outcome_not_auto_eligible: 'type_not_auto_eligible',
+  adverse_outcome: 'adverse_requires_human',
   recommend_only_workspace: 'recommend_only_mode',
   shadow_workspace: 'recommend_only_mode',
   required_tool_red: 'execution_blocked',
@@ -233,8 +234,7 @@ export function dispositionFor(input: {
     }),
     guardrails: {
       evidence,
-      outcomeAutoEligible:
-        definition.outcomes.find((o) => o.key === decision.outcome)?.auto_eligible ?? false,
+      ...outcomeGuardrailFlags(definition.outcomes, decision.outcome),
       workspace: {
         recommendOnly: values['policy.execution_mode'] === 'recommend_only',
         shadow: false,

@@ -569,14 +569,17 @@ export default function CaseTypeDetail() {
         <TabsContent value="outcomes" className="mt-6">
           <SectionCard
             title="Outcomes"
-            description="What the agent can decide. Only outcomes marked auto-eligible may resolve without a person."
+            description="What the agent can decide. Only outcomes marked auto-eligible may resolve without a person, and an outcome that goes against the customer always needs one."
             action={
               <Button
                 variant="secondary"
                 size="sm"
                 onClick={() =>
                   set({
-                    outcomes: [...draft.outcomes, { key: '', label: '', auto_eligible: false }],
+                    outcomes: [
+                      ...draft.outcomes,
+                      { key: '', label: '', auto_eligible: false, adverse: true },
+                    ],
                   })
                 }
               >
@@ -594,7 +597,7 @@ export default function CaseTypeDetail() {
               {draft.outcomes.map((outcome, i) => (
                 <li
                   key={i}
-                  className="grid grid-cols-[1fr_1fr_auto_auto] items-start gap-3 max-md:grid-cols-1"
+                  className="grid grid-cols-[1fr_1fr_auto_auto_auto] items-start gap-3 max-md:grid-cols-1"
                 >
                   <Field label="Key" error={errors[`outcomes.${i}.key`]}>
                     {({ id: fid, describedBy, invalid }) => (
@@ -626,6 +629,21 @@ export default function CaseTypeDetail() {
                     />
                     Auto-eligible
                   </label>
+                  <div className="mt-5.5 flex flex-col gap-1 max-md:mt-0">
+                    <label className="flex h-9 items-center gap-2 text-small">
+                      <Checkbox
+                        checked={outcome.adverse ?? true}
+                        onCheckedChange={(checked) => setOutcome(i, { adverse: checked })}
+                      />
+                      Goes against the customer
+                    </label>
+                    {(outcome.adverse ?? true) ? (
+                      <span className="flex items-center gap-1 text-caption text-text-2">
+                        <AppIcon name="trace.customer" size={16} />
+                        Human decision required
+                      </span>
+                    ) : null}
+                  </div>
                   <Button
                     variant="ghost"
                     className="mt-5.5 max-md:mt-0"

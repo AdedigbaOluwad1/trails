@@ -7,7 +7,7 @@ import { getDisputeById } from '../db/repos/disputes';
 import { listCompletedForCaseType } from '../db/repos/investigations';
 import { listSteps } from '../db/repos/steps';
 import { HttpError } from '../errors';
-import { decideDisposition } from '../rules/decide';
+import { decideDisposition, outcomeGuardrailFlags } from '../rules/decide';
 import { buildFacts } from '../rules/facts';
 import { fxRateMissing, type FxRateTable } from '../rules/fx';
 import type { Rule } from '../rules/types';
@@ -123,8 +123,10 @@ export async function simulateRules(deps: SimulatorDeps, caseTypeId: string, inp
     });
     const guardrails = {
       evidence,
-      outcomeAutoEligible:
-        definition.outcomes.find((o) => o.key === stored.decision.outcome)?.auto_eligible ?? false,
+      ...outcomeGuardrailFlags(
+        definition.outcomes,
+        typeof stored.decision.outcome === 'string' ? stored.decision.outcome : '',
+      ),
       workspace: { recommendOnly: false, shadow: false },
       requiredTools: [],
       fxRateMissing: fxRateMissing(currency, input.fxRates ?? {}),

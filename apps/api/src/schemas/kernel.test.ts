@@ -236,6 +236,16 @@ describe('case type definition', () => {
     expect(parsed.default).toEqual({ disposition: 'needs_review', reason: 'no_rule_matched' });
   });
 
+  it('treats an outcome with no adverse flag as adverse', () => {
+    const parsed = caseTypeDefinitionSchema.parse(caseType);
+    expect(parsed.outcomes.every((o) => o.adverse)).toBe(true);
+    const marked = caseTypeDefinitionSchema.parse({
+      ...caseType,
+      outcomes: [{ ...caseType.outcomes[0]!, adverse: false }, ...caseType.outcomes.slice(1)],
+    });
+    expect(marked.outcomes[0]!.adverse).toBe(false);
+  });
+
   it('rejects an action that names a missing outcome', () => {
     const result = caseTypeDefinitionSchema.safeParse({
       ...caseType,

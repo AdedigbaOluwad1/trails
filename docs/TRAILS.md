@@ -413,6 +413,7 @@ In code, cannot be configured away:
 
 - Invalid evidence means `needs_review`.
 - An outcome not marked `auto_eligible` means `needs_review`.
+- An adverse outcome, one that goes against the customer, means `needs_review` with the reason `adverse_requires_human`, even when it is auto-eligible and a rule says `auto_resolve`. Every outcome carries an `adverse` flag; unset counts as adverse (D-129). trails never rejects a customer on its own.
 - A workspace in `recommend_only` or `shadow` mode never auto-resolves or sends.
 - A red required tool means no decision.
 
