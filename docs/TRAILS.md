@@ -434,6 +434,7 @@ Investigation and resolution are two separate mechanisms. The model investigates
 | --------------- | -------------------------------------------------- | ----------------------------------- | --------------------------- |
 | Read tool       | status lookup, ledger, settlement, switch response | the model, freely                   | none                        |
 | Internal action | escalate, reject, close, assign, add note          | the executor, after the disposition | none by default             |
+| Inquiry         | ask another bank or provider a fixed question      | the executor, after the disposition | always a person (D-141)     |
 | External action | reversal, refund, hold funds, block card           | the executor, after the disposition | analyst approval by default |
 
 ### Action definitions

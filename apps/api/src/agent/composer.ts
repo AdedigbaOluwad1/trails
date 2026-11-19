@@ -69,9 +69,22 @@ export function composeUserMessage(
   def: CaseTypeDefinitionData,
   caseId: string,
   facts: Record<string, unknown>,
+  inquiries: Readonly<Record<string, string>> = {},
 ): string {
   const lines = def.intake.fields
     .filter((field) => !field.sensitive)
     .map((field) => `${field.key}: ${renderValue(def, field, facts[field.key])}`);
-  return ['Investigate this case.', `case_id: ${caseId}`, ...lines].join('\n');
+  const answered = Object.entries(inquiries).map(([key, answer]) => {
+    const party = def.actions.find((a) => a.key === key && a.kind === 'internal');
+    const who = party && party.kind === 'internal' ? party.inquiry?.party : undefined;
+    return `inquiry ${key}${who ? ` (${who})` : ''} answered: ${answer}`;
+  });
+  return [
+    'Investigate this case.',
+    `case_id: ${caseId}`,
+    ...lines,
+    ...(answered.length > 0
+      ? ['Answers recorded by staff from outside parties:', ...answered]
+      : []),
+  ].join('\n');
 }

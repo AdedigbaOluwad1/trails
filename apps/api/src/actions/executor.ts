@@ -110,9 +110,11 @@ export async function proposeActions(deps: ExecutorDeps, input: ProposeInput) {
     if (await getCaseActionByKey(deps.db, deps.scope, input.caseId, definition.key)) continue;
     const id = newId(ID_PREFIXES.action, now());
     let params: Record<string, string | number | boolean> = {};
-    if (definition.kind === 'external') {
+    const bindings =
+      definition.kind === 'external' ? definition.params : definition.inquiry?.params;
+    if (bindings) {
       try {
-        params = bindActionParams(definition.params, {
+        params = bindActionParams(bindings, {
           actionId: id,
           facts: { ...input.facts, amount_minor: input.amountMinor ?? input.facts.amount_minor },
           toolOutputs: toolOutputs(input.steps),
@@ -121,6 +123,12 @@ export async function proposeActions(deps: ExecutorDeps, input: ProposeInput) {
         if (error instanceof BindingError) continue;
         throw error;
       }
+    }
+    if (definition.kind === 'internal' && definition.inquiry) {
+      params = {
+        ...params,
+        follow_up_by: now() + definition.inquiry.follow_up_hours * 3_600_000,
+      };
     }
     const payloadHash = await sha256Hex(
       canonicalJson({
@@ -153,22 +161,28 @@ export async function proposeActions(deps: ExecutorDeps, input: ProposeInput) {
     created.push(row);
     await transitionAction(deps, row, 'proposed', AGENT);
 
-    const verdict = evaluateSafety({
-      workspace,
-      disposition: input.disposition,
-      evidenceValid: input.evidenceValid,
-      requiredToolRed: input.requiredToolRed,
-      requiresApproval,
-      amountMinor: input.amountMinor,
-      amountBaseMinor,
-      maxAmountMinor: definition.kind === 'external' ? (definition.max_amount_minor ?? null) : null,
-      usedToday: await approvedTotalsSince(
-        deps.db,
-        deps.scope,
-        now() - MS_PER_DAY,
-        (amount, code) => toBaseMinor(amount, code, fxRates),
-      ),
-    });
+    const isInquiry = definition.kind === 'internal' && definition.operation === 'inquiry';
+    const verdict = isInquiry
+      ? workspace.status === 'active'
+        ? { mode: 'approval' as const, reasons: ['inquiry_needs_a_person'] }
+        : { mode: 'blocked' as const, reasons: ['workspace_suspended'] }
+      : evaluateSafety({
+          workspace,
+          disposition: input.disposition,
+          evidenceValid: input.evidenceValid,
+          requiredToolRed: input.requiredToolRed,
+          requiresApproval,
+          amountMinor: input.amountMinor,
+          amountBaseMinor,
+          maxAmountMinor:
+            definition.kind === 'external' ? (definition.max_amount_minor ?? null) : null,
+          usedToday: await approvedTotalsSince(
+            deps.db,
+            deps.scope,
+            now() - MS_PER_DAY,
+            (amount, code) => toBaseMinor(amount, code, fxRates),
+          ),
+        });
     const reason = verdict.reasons.join(',') || undefined;
     if (verdict.mode === 'blocked') {
       await transitionAction(deps, row, 'rejected', AGENT, { reason });
@@ -251,6 +265,10 @@ async function runInternal(
   const events = await listActionEvents(deps.db, deps.scope, action.id);
   const approver = events.find((e) => e.state === 'approved')?.actor ?? AGENT;
   const resolver = approver === AGENT ? ('agent' as const) : ('analyst' as const);
+  if (definition.operation === 'inquiry') {
+    await transitionAction(deps, action, 'sent', approver, { reason: 'inquiry_open' });
+    return;
+  }
   if (definition.operation === 'escalate') {
     await updateCase(deps.db, deps.scope, row.id, { state: 'escalated' }, now);
     await emitEvent(deps, { type: 'case.escalated', caseId: row.id, data: { reason: 'action' } });
@@ -413,7 +431,14 @@ export async function confirmAction(deps: ExecutorDeps, id: string) {
 export async function settleCase(deps: ExecutorDeps, caseId: string) {
   const row = await getCaseById(deps.db, deps.scope, caseId);
   if (!row || !['queued', 'investigating', 'awaiting_review'].includes(row.state)) return;
-  const all = (await listWorkspaceActions(deps.db, deps.scope)).filter((a) => a.caseId === caseId);
+  const inquiries = new Set(
+    (await loadDefinition(deps, row)).actions
+      .filter((a) => a.kind === 'internal' && a.operation === 'inquiry')
+      .map((a) => a.key),
+  );
+  const all = (await listWorkspaceActions(deps.db, deps.scope)).filter(
+    (a) => a.caseId === caseId && !inquiries.has(a.actionKey),
+  );
   if (all.length === 0) return;
   const events = await listEventsForActions(
     deps.db,
@@ -444,4 +469,63 @@ export async function settleCase(deps: ExecutorDeps, caseId: string) {
   if (row.state !== 'awaiting_review') {
     await updateCase(deps.db, deps.scope, caseId, { state: 'awaiting_review' }, now);
   }
+}
+
+export interface InquiryAnswer {
+  answer: string;
+  note?: string;
+}
+
+export async function answerInquiry(
+  deps: ExecutorDeps,
+  id: string,
+  actor: string,
+  body: InquiryAnswer,
+) {
+  const action = await requireAction(deps, id);
+  const { row, definition } = await definitionOf(deps, action);
+  if (definition.kind !== 'internal' || !definition.inquiry) {
+    throw new HttpError(409, 'not_an_inquiry', 'Only an inquiry can be answered.');
+  }
+  const state = stateOf(await listActionEvents(deps.db, deps.scope, id));
+  if (state !== 'sent') {
+    throw new HttpError(409, 'invalid_state', `An inquiry in ${state} cannot be answered.`);
+  }
+  if (!definition.inquiry.answers.includes(body.answer)) {
+    throw new HttpError(400, 'validation_error', 'That is not one of the allowed answers.', {
+      allowed: definition.inquiry.answers,
+    });
+  }
+  await transitionAction(deps, action, 'confirmed', actor, {
+    reason: `answer:${body.answer}${body.note ? ` ${body.note}` : ''}`,
+  });
+  const now = (deps.now ?? Date.now)();
+  if (['awaiting_review', 'escalated'].includes(row.state)) {
+    await updateCase(deps.db, deps.scope, row.id, { state: 'queued' }, now);
+  }
+  return requireAction(deps, id);
+}
+
+export async function inquiryAnswers(
+  deps: Pick<ExecutorDeps, 'db' | 'scope'>,
+  caseId: string,
+  definition: CaseTypeDefinitionData,
+): Promise<Record<string, string>> {
+  const keys = new Set(
+    definition.actions
+      .filter((a) => a.kind === 'internal' && a.operation === 'inquiry')
+      .map((a) => a.key),
+  );
+  if (keys.size === 0) return {};
+  const mine = (await listWorkspaceActions(deps.db, deps.scope)).filter(
+    (a) => a.caseId === caseId && keys.has(a.actionKey),
+  );
+  const answers: Record<string, string> = {};
+  for (const action of mine) {
+    const events = await listActionEvents(deps.db, deps.scope, action.id);
+    const confirmed = events.find((e) => e.state === 'confirmed');
+    const answer = confirmed?.reason?.match(/^answer:([a-z0-9_]+)/)?.[1];
+    if (answer) answers[action.actionKey] = answer;
+  }
+  return answers;
 }

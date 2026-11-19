@@ -220,6 +220,7 @@ export function dispositionFor(input: {
   values: ConfigValues;
   currency?: Currency;
   requiredTools?: readonly { name: string; health: 'unknown' | 'green' | 'amber' | 'red' }[];
+  inquiries?: Readonly<Record<string, string>>;
 }): DisputeDisposition {
   const { definition, decision, evidence, values } = input;
   const currency = input.currency ?? definition.intake.currency;
@@ -231,6 +232,7 @@ export function dispositionFor(input: {
     steps: input.steps,
     currency,
     fxRates,
+    inquiries: input.inquiries,
   });
   const sensitive = definition.sensitive_when
     ? matchesExpression(definition.sensitive_when, facts)

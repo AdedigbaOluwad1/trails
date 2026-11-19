@@ -835,6 +835,24 @@ const routes: Route[] = [
   },
   {
     method: 'POST',
+    pattern: /^\/actions\/(?<id>[^/]+)\/answer$/,
+    permission: 'actions.decide',
+    plane: 'workspace',
+    run: ({ params, body, email }) => {
+      const a = findAction(params.id!);
+      if (!a.inquiry) fail(409, 'not_an_inquiry', 'Only an inquiry can be answered.');
+      if (a.state !== 'sent')
+        fail(409, 'invalid_state', 'This inquiry is not waiting for an answer.');
+      const answer = String(body.answer);
+      if (!a.inquiry!.answers.includes(answer)) {
+        fail(400, 'validation_error', 'That is not one of the allowed answers.');
+      }
+      const note = typeof body.note === 'string' && body.note ? ` ${body.note}` : '';
+      return decide(a, 'confirmed', email, `answer:${answer}${note}`);
+    },
+  },
+  {
+    method: 'POST',
     pattern: /^\/actions\/(?<id>[^/]+)\/reject$/,
     permission: 'actions.decide',
     plane: 'workspace',

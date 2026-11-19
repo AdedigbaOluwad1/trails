@@ -1,3 +1,4 @@
+import type { z } from '@hono/zod-openapi';
 import { BASE_CURRENCY, type CaseQueue, type CaseState, type Currency } from '@trails/shared';
 import { inspectEvidence } from '../agent/evidence';
 import type { Db } from '../db/client';
@@ -169,14 +170,43 @@ async function investigationSummary(db: Db, scope: Scope, investigation: Investi
   };
 }
 
+export interface InquiryInfo {
+  party: string;
+  question: string;
+  answers: string[];
+}
+
+export function inquiriesOf(
+  actions: readonly z.infer<typeof caseTypeDefinitionSchema>['actions'][number][],
+) {
+  return new Map(
+    actions.flatMap((action) =>
+      action.kind === 'internal' && action.inquiry
+        ? [
+            [
+              action.key,
+              {
+                party: action.inquiry.party,
+                question: action.inquiry.question,
+                answers: action.inquiry.answers,
+              },
+            ] as const,
+          ]
+        : [],
+    ),
+  );
+}
+
 export function presentAction(
   item: CaseAction,
   kind: 'external' | 'internal',
   summary: string,
   caseRef: string | null = null,
   currency: Currency = BASE_CURRENCY,
+  inquiry: InquiryInfo | null = null,
 ) {
   return {
+    inquiry,
     id: item.action.id,
     case_id: item.action.caseId,
     case_ref: caseRef,
@@ -290,6 +320,7 @@ export async function getCaseView(
   const kinds = new Map(
     (definition?.success ? definition.data.actions : []).map((action) => [action.key, action.kind]),
   );
+  const inquiries = inquiriesOf(definition?.success ? definition.data.actions : []);
   const sensitive = new Set(
     (definition?.success ? definition.data.intake.fields : [])
       .filter((field) => field.sensitive)
@@ -340,6 +371,7 @@ export async function getCaseView(
         latest?.reasoning ?? '',
         row.externalRef,
         row.currency,
+        inquiries.get(item.action.actionKey) ?? null,
       ),
     ),
     message_to_requester: latest?.customerMessage ?? null,

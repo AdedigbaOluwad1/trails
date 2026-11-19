@@ -525,6 +525,7 @@ function action(
 ): Action {
   const payload = { reference: `REF-${caseId.slice(4)}`, amount_minor: amount, currency: 'NGN' };
   return {
+    inquiry: null,
     id,
     case_id: caseId,
     case_ref: null,

@@ -1717,6 +1717,22 @@
           "at_risk_count": {
             "type": "integer"
           },
+          "inquiries": {
+            "type": "object",
+            "properties": {
+              "open": {
+                "type": "integer"
+              },
+              "overdue": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "open",
+              "overdue"
+            ],
+            "description": "Inquiries with outside parties waiting for an answer, and those past follow-up"
+          },
           "value_in_review_minor": {
             "type": "integer",
             "description": "Kobo. Counts only cases whose currency is NGN."
@@ -1764,6 +1780,7 @@
           "queue",
           "awaiting_count",
           "at_risk_count",
+          "inquiries",
           "value_in_review_minor",
           "auto_resolved_percent",
           "auto_resolved_delta",
@@ -4082,7 +4099,7 @@
             "properties": {
               "fact": {
                 "type": "string",
-                "pattern": "^(?:(?:case|decision|evidence)\\.[a-z][a-z0-9_]*(?:\\.[a-z0-9_]+)*|tool\\.[a-z][a-z0-9_]*(?:\\.[A-Za-z0-9_]+(?:\\[\\d+\\])?)+)$",
+                "pattern": "^(?:(?:case|decision|evidence)\\.[a-z][a-z0-9_]*(?:\\.[a-z0-9_]+)*|tool\\.[a-z][a-z0-9_]*(?:\\.[A-Za-z0-9_]+(?:\\[\\d+\\])?)+|inquiry\\.[a-z][a-z0-9_]*\\.result)$",
                 "example": "decision.confidence"
               },
               "eq": {
@@ -4113,7 +4130,7 @@
             "properties": {
               "fact": {
                 "type": "string",
-                "pattern": "^(?:(?:case|decision|evidence)\\.[a-z][a-z0-9_]*(?:\\.[a-z0-9_]+)*|tool\\.[a-z][a-z0-9_]*(?:\\.[A-Za-z0-9_]+(?:\\[\\d+\\])?)+)$",
+                "pattern": "^(?:(?:case|decision|evidence)\\.[a-z][a-z0-9_]*(?:\\.[a-z0-9_]+)*|tool\\.[a-z][a-z0-9_]*(?:\\.[A-Za-z0-9_]+(?:\\[\\d+\\])?)+|inquiry\\.[a-z][a-z0-9_]*\\.result)$",
                 "example": "decision.confidence"
               },
               "neq": {
@@ -4144,7 +4161,7 @@
             "properties": {
               "fact": {
                 "type": "string",
-                "pattern": "^(?:(?:case|decision|evidence)\\.[a-z][a-z0-9_]*(?:\\.[a-z0-9_]+)*|tool\\.[a-z][a-z0-9_]*(?:\\.[A-Za-z0-9_]+(?:\\[\\d+\\])?)+)$",
+                "pattern": "^(?:(?:case|decision|evidence)\\.[a-z][a-z0-9_]*(?:\\.[a-z0-9_]+)*|tool\\.[a-z][a-z0-9_]*(?:\\.[A-Za-z0-9_]+(?:\\[\\d+\\])?)+|inquiry\\.[a-z][a-z0-9_]*\\.result)$",
                 "example": "decision.confidence"
               },
               "gt": {
@@ -4162,7 +4179,7 @@
             "properties": {
               "fact": {
                 "type": "string",
-                "pattern": "^(?:(?:case|decision|evidence)\\.[a-z][a-z0-9_]*(?:\\.[a-z0-9_]+)*|tool\\.[a-z][a-z0-9_]*(?:\\.[A-Za-z0-9_]+(?:\\[\\d+\\])?)+)$",
+                "pattern": "^(?:(?:case|decision|evidence)\\.[a-z][a-z0-9_]*(?:\\.[a-z0-9_]+)*|tool\\.[a-z][a-z0-9_]*(?:\\.[A-Za-z0-9_]+(?:\\[\\d+\\])?)+|inquiry\\.[a-z][a-z0-9_]*\\.result)$",
                 "example": "decision.confidence"
               },
               "gte": {
@@ -4180,7 +4197,7 @@
             "properties": {
               "fact": {
                 "type": "string",
-                "pattern": "^(?:(?:case|decision|evidence)\\.[a-z][a-z0-9_]*(?:\\.[a-z0-9_]+)*|tool\\.[a-z][a-z0-9_]*(?:\\.[A-Za-z0-9_]+(?:\\[\\d+\\])?)+)$",
+                "pattern": "^(?:(?:case|decision|evidence)\\.[a-z][a-z0-9_]*(?:\\.[a-z0-9_]+)*|tool\\.[a-z][a-z0-9_]*(?:\\.[A-Za-z0-9_]+(?:\\[\\d+\\])?)+|inquiry\\.[a-z][a-z0-9_]*\\.result)$",
                 "example": "decision.confidence"
               },
               "lt": {
@@ -4198,7 +4215,7 @@
             "properties": {
               "fact": {
                 "type": "string",
-                "pattern": "^(?:(?:case|decision|evidence)\\.[a-z][a-z0-9_]*(?:\\.[a-z0-9_]+)*|tool\\.[a-z][a-z0-9_]*(?:\\.[A-Za-z0-9_]+(?:\\[\\d+\\])?)+)$",
+                "pattern": "^(?:(?:case|decision|evidence)\\.[a-z][a-z0-9_]*(?:\\.[a-z0-9_]+)*|tool\\.[a-z][a-z0-9_]*(?:\\.[A-Za-z0-9_]+(?:\\[\\d+\\])?)+|inquiry\\.[a-z][a-z0-9_]*\\.result)$",
                 "example": "decision.confidence"
               },
               "lte": {
@@ -4216,7 +4233,7 @@
             "properties": {
               "fact": {
                 "type": "string",
-                "pattern": "^(?:(?:case|decision|evidence)\\.[a-z][a-z0-9_]*(?:\\.[a-z0-9_]+)*|tool\\.[a-z][a-z0-9_]*(?:\\.[A-Za-z0-9_]+(?:\\[\\d+\\])?)+)$",
+                "pattern": "^(?:(?:case|decision|evidence)\\.[a-z][a-z0-9_]*(?:\\.[a-z0-9_]+)*|tool\\.[a-z][a-z0-9_]*(?:\\.[A-Za-z0-9_]+(?:\\[\\d+\\])?)+|inquiry\\.[a-z][a-z0-9_]*\\.result)$",
                 "example": "decision.confidence"
               },
               "in": {
@@ -4434,12 +4451,16 @@
                   "reject",
                   "close",
                   "assign",
-                  "note"
+                  "note",
+                  "inquiry"
                 ]
               },
               "requires_approval": {
                 "type": "boolean",
                 "default": false
+              },
+              "inquiry": {
+                "$ref": "#/components/schemas/Inquiry"
               }
             },
             "required": [
@@ -4492,6 +4513,51 @@
             "additionalProperties": false
           }
         ]
+      },
+      "Inquiry": {
+        "type": "object",
+        "properties": {
+          "party": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80,
+            "example": "the beneficiary bank"
+          },
+          "question": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 300,
+            "description": "Written by the case type author. Never taken from the model."
+          },
+          "params": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ActionBinding"
+            }
+          },
+          "answers": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{1,63}$"
+            },
+            "minItems": 2,
+            "maxItems": 6
+          },
+          "follow_up_hours": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 720
+          }
+        },
+        "required": [
+          "party",
+          "question",
+          "params",
+          "answers",
+          "follow_up_hours"
+        ],
+        "additionalProperties": false
       },
       "Rule": {
         "type": "object",
@@ -5610,6 +5676,33 @@
           "evidence_summary": {
             "type": "string"
           },
+          "inquiry": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "party": {
+                "type": "string"
+              },
+              "question": {
+                "type": "string"
+              },
+              "answers": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]{1,63}$"
+                }
+              }
+            },
+            "required": [
+              "party",
+              "question",
+              "answers"
+            ],
+            "description": "Set when the action is an inquiry with an outside party"
+          },
           "events": {
             "type": "array",
             "items": {
@@ -5643,6 +5736,7 @@
           "payload",
           "payload_hash",
           "evidence_summary",
+          "inquiry",
           "events",
           "created_at",
           "updated_at"
@@ -6133,6 +6227,22 @@
         },
         "required": [
           "reason"
+        ]
+      },
+      "AnswerInquiryBody": {
+        "type": "object",
+        "properties": {
+          "answer": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,63}$"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "answer"
         ]
       },
       "OverrideCaseBody": {
@@ -12538,6 +12648,89 @@
         "responses": {
           "200": {
             "description": "The action after rejection",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Action"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not permitted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Not allowed in the current state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/actions/{id}/answer": {
+      "post": {
+        "operationId": "answerInquiry",
+        "tags": [
+          "Approvals"
+        ],
+        "summary": "Record the answer to an inquiry with an outside party; the investigation continues",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnswerInquiryBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The inquiry after the answer",
             "content": {
               "application/json": {
                 "schema": {

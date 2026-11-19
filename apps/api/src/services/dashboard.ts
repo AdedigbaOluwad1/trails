@@ -1,6 +1,8 @@
 import { verifyInvestigationChain } from '../ledger/investigation';
 import type { Db } from '../db/client';
 import type { Scope } from '../db/scope';
+import { stateOf } from '../actions/transitions';
+import { listEventsForActions, listWorkspaceActions } from '../db/repos/caseActions';
 import { getCaseById } from '../db/repos/cases';
 import { buildOperations } from './operations';
 import { getCaseTypeVersionById } from '../db/repos/caseTypes';
@@ -93,6 +95,7 @@ export async function computeOverview(
       };
     }),
     awaiting_count: totals.count,
+    inquiries: await openInquiries(db, scope, now),
     at_risk_count: sla.atRisk + sla.breached,
     value_in_review_minor: totals.valueMinor,
     auto_resolved_percent: trends.autoResolvedPercent,
@@ -202,4 +205,24 @@ export async function computeIntegrity(db: Db, scope: Scope, now: number) {
     checked_at: now,
     broken: broken ? { investigation_id: broken.id, seq: broken.result.broken_at_seq ?? 0 } : null,
   };
+}
+
+async function openInquiries(db: Db, scope: Scope, now: number) {
+  const all = await listWorkspaceActions(db, scope);
+  const inquiries = all.filter((action) => action.paramsJson.includes('"follow_up_by"'));
+  if (inquiries.length === 0) return { open: 0, overdue: 0 };
+  const events = await listEventsForActions(
+    db,
+    scope,
+    inquiries.map((a) => a.id),
+  );
+  let open = 0;
+  let overdue = 0;
+  for (const action of inquiries) {
+    if (stateOf(events.filter((e) => e.actionId === action.id)) !== 'sent') continue;
+    open += 1;
+    const followUpBy = (JSON.parse(action.paramsJson) as { follow_up_by?: unknown }).follow_up_by;
+    if (typeof followUpBy === 'number' && followUpBy < now) overdue += 1;
+  }
+  return { open, overdue };
 }

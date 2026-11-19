@@ -6,7 +6,12 @@ import { getCaseTypeVersionById } from '../db/repos/caseTypes';
 import { getLatestInvestigationForCase } from '../db/repos/investigations';
 import { HttpError } from '../errors';
 import { caseTypeDefinitionSchema } from '../schemas/caseTypes';
-import { canViewSensitive, presentAction, type CaseViewerPermission } from './caseView';
+import {
+  canViewSensitive,
+  inquiriesOf,
+  presentAction,
+  type CaseViewerPermission,
+} from './caseView';
 import { stateOf } from '../actions/transitions';
 
 type ApprovalState = 'awaiting_approval' | 'shadow' | 'all';
@@ -17,9 +22,11 @@ async function actionKinds(db: Db, scope: Scope, caseId: string) {
   const parsed = version
     ? caseTypeDefinitionSchema.safeParse(JSON.parse(version.definitionJson))
     : null;
-  return new Map(
-    (parsed?.success ? parsed.data.actions : []).map((action) => [action.key, action.kind]),
-  );
+  const actions = parsed?.success ? parsed.data.actions : [];
+  return {
+    kinds: new Map(actions.map((action) => [action.key, action.kind])),
+    inquiries: inquiriesOf(actions),
+  };
 }
 
 async function view(
@@ -27,16 +34,17 @@ async function view(
   scope: Scope,
   action: Awaited<ReturnType<typeof getCaseAction>> & object,
   events: Awaited<ReturnType<typeof listEventsForActions>>,
-  kinds: Map<string, 'external' | 'internal'>,
+  definitions: Awaited<ReturnType<typeof actionKinds>>,
 ) {
   const investigation = await getLatestInvestigationForCase(db, scope, action.caseId);
   const row = await getCaseById(db, scope, action.caseId);
   return presentAction(
     { action, events },
-    kinds.get(action.actionKey) ?? 'internal',
+    definitions.kinds.get(action.actionKey) ?? 'internal',
     investigation?.reasoning ?? '',
     row?.externalRef ?? null,
     row?.currency,
+    definitions.inquiries.get(action.actionKey) ?? null,
   );
 }
 

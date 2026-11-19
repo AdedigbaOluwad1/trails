@@ -5,6 +5,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { ActionBinding } from './actionBinding';
+import type { Inquiry } from './inquiry';
 
 export type ActionDefinition = {
   /** @pattern ^[a-z][a-z0-9_]{1,63}$ */
@@ -43,6 +44,7 @@ export type ActionDefinition = {
   /** @maxLength 300 */
   description?: string;
   kind: 'internal';
-  operation: 'escalate' | 'reject' | 'close' | 'assign' | 'note';
+  operation: 'escalate' | 'reject' | 'close' | 'assign' | 'note' | 'inquiry';
   requires_approval?: boolean;
+  inquiry?: Inquiry;
 };

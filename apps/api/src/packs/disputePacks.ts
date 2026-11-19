@@ -66,6 +66,7 @@ Process:
 Pick the one outcome that fits the evidence:
 - reverse_debit: a debit entry exists, there is no credit or reversal, and the settlement failed.
 - wait_for_settlement: the settlement is still pending and the transaction is recent, so the money may still arrive.
+- ask_receiving_bank: the debit exists but the settlement record cannot say whether the receiving bank credited the beneficiary, for example a timeout or an unknown status. A person asks the receiving bank. When the case lists an answer from the receiving bank, use it: confirmed_not_credited supports reverse_debit, confirmed_credited supports reject_credit_confirmed, and no_response means manual_review.
 - reject_credit_confirmed: the settlement succeeded and a credit entry exists, so the recipient was credited.
 - manual_review: the evidence is insufficient or contradicts itself.
 
@@ -92,6 +93,12 @@ export const paymentNotCreditedCaseType = {
       auto_eligible: false,
       adverse: true,
     },
+    {
+      key: 'ask_receiving_bank',
+      label: 'Ask the receiving bank',
+      auto_eligible: false,
+      adverse: false,
+    },
     { key: 'manual_review', label: 'Manual review', auto_eligible: false, adverse: false },
   ],
   fallback_outcome: 'manual_review',
@@ -109,11 +116,44 @@ export const paymentNotCreditedCaseType = {
       },
       requires_approval: true,
     },
+    {
+      key: 'ask_receiving_bank',
+      kind: 'internal',
+      operation: 'inquiry',
+      on_outcome: 'ask_receiving_bank',
+      description: 'Ask the receiving bank whether the beneficiary was credited.',
+      requires_approval: true,
+      inquiry: {
+        party: 'the receiving bank',
+        question:
+          'Please confirm whether this transfer was credited to the beneficiary account, and if so when.',
+        params: {
+          transaction_id: { from: 'case.transaction_id' },
+          amount_minor: { from: 'case.amount_minor' },
+          settlement_status: { from: 'tool.get_settlement_status.status' },
+        },
+        answers: ['confirmed_credited', 'confirmed_not_credited', 'no_response'],
+        follow_up_hours: 24,
+      },
+    },
   ],
-  rules: sharedRules(
-    ['reverse_debit'],
-    ['wait_for_settlement', 'reject_credit_confirmed', 'manual_review'],
-  ),
+  rules: [
+    {
+      id: 'bank_says_credited',
+      description: 'Never reverse when the receiving bank confirmed the credit',
+      when: {
+        all: [
+          { fact: 'decision.outcome', eq: 'reverse_debit' },
+          { fact: 'inquiry.ask_receiving_bank.result', eq: 'confirmed_credited' },
+        ],
+      },
+      then: { disposition: 'needs_review', reason: 'agent_escalated' },
+    },
+    ...sharedRules(
+      ['reverse_debit'],
+      ['wait_for_settlement', 'reject_credit_confirmed', 'ask_receiving_bank', 'manual_review'],
+    ),
+  ],
   default: { disposition: 'needs_review', reason: 'type_not_auto_eligible' },
 };
 

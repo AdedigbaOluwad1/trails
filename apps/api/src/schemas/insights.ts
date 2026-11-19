@@ -23,6 +23,9 @@ export const overviewSchema = z
     queue: z.array(queueItemSchema),
     awaiting_count: z.number().int(),
     at_risk_count: z.number().int(),
+    inquiries: z
+      .object({ open: z.number().int(), overdue: z.number().int() })
+      .describe('Inquiries with outside parties waiting for an answer, and those past follow-up'),
     value_in_review_minor: z
       .number()
       .int()

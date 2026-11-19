@@ -6,6 +6,7 @@
  */
 import type { ActionCurrency } from './actionCurrency';
 import type { ActionEvent } from './actionEvent';
+import type { ActionInquiry } from './actionInquiry';
 import type { ActionKind } from './actionKind';
 import type { ActionPayload } from './actionPayload';
 import type { ActionState } from './actionState';
@@ -36,6 +37,11 @@ export interface Action {
   /** @pattern ^[0-9a-f]{64}$ */
   payload_hash: string;
   evidence_summary: string;
+  /**
+     * Set when the action is an inquiry with an outside party
+     * @nullable
+     */
+  inquiry: ActionInquiry;
   events: ActionEvent[];
   /** @minimum 0 */
   created_at: number;

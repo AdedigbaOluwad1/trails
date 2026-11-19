@@ -14,6 +14,7 @@ export interface FactInput {
   steps: readonly FactStep[];
   currency?: Currency;
   fxRates?: FxRateTable;
+  inquiries?: Readonly<Record<string, string>>;
 }
 
 function toolOutputs(steps: readonly FactStep[]): Facts['tool'] {
@@ -60,5 +61,8 @@ export function buildFacts(input: FactInput): Facts {
       distinct_steps: new Set(input.evidence.evidence.map((e) => e.tool_call_id)).size,
     },
     tool: toolOutputs(input.steps),
+    inquiry: Object.fromEntries(
+      Object.entries(input.inquiries ?? {}).map(([key, result]) => [key, { result }]),
+    ),
   };
 }

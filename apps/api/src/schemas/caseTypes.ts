@@ -114,6 +114,18 @@ export const caseTypeDefinitionSchema = z
           message: 'The action names an outcome this case type does not have.',
         });
       }
+      if (action.kind === 'internal') {
+        const isInquiry = action.operation === 'inquiry';
+        if (isInquiry !== (action.inquiry !== undefined)) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['actions', index, 'inquiry'],
+            message: isInquiry
+              ? 'An inquiry needs the party, question, answers and follow-up time.'
+              : 'Only an inquiry action takes inquiry settings.',
+          });
+        }
+      }
     });
     const ruleIds = new Set<string>();
     def.rules.forEach((rule, index) => {

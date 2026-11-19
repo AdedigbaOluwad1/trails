@@ -27,6 +27,7 @@ const OPERATION_LABELS: Record<Internal['operation'], string> = {
   close: 'Close the case',
   assign: 'Assign the case',
   note: 'Add a note',
+  inquiry: 'Ask an outside party (set in the pack file)',
 };
 
 function modeOf(binding: Binding): Mode {
@@ -194,6 +195,9 @@ export function ActionsEditor({
                       }}
                     >
                       <option value="external">Send a webhook</option>
+                      {action.kind === 'internal' && action.operation === 'inquiry' ? (
+                        <option value="inquiry">{OPERATION_LABELS.inquiry}</option>
+                      ) : null}
                       {INTERNAL_OPERATIONS.map((op) => (
                         <option key={op} value={op}>
                           {OPERATION_LABELS[op]}

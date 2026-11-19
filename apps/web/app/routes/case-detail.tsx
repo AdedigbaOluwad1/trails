@@ -38,6 +38,7 @@ import { formatFact, humanize } from '~/lib/fact-format';
 import { POLICY_REASON_SENTENCES } from '~/lib/labels';
 import { FactList } from '~/components/case/fact-list';
 import { MoneyTimeline } from '~/components/case/money-timeline';
+import { InquiryPanel } from '~/components/case/inquiry-panel';
 import { Kbd } from '~/components/ui/kbd';
 import { usePermissions } from '~/lib/use-permissions';
 import { useLiveChannel } from '~/lib/live-client';
@@ -477,6 +478,13 @@ function FullCase({ view }: { view: CaseDetail }) {
                       </Link>
                     ) : null}
                     <RelativeTime at={action.updated_at} className="ml-auto text-text-3" />
+                    {action.inquiry ? (
+                      <InquiryPanel
+                        action={action}
+                        caseId={view.id}
+                        canAnswer={permissions.has('actions.decide')}
+                      />
+                    ) : null}
                   </li>
                 ))}
               </ul>

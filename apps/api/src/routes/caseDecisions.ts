@@ -1,10 +1,11 @@
 import { createRoute, z } from '@hono/zod-openapi';
 import type { Context } from 'hono';
-import { approveAction, rejectAction } from '../actions/executor';
+import { answerInquiry, approveAction, rejectAction } from '../actions/executor';
 import { COMMON_ERRORS, errorResponse, HttpError } from '../errors';
 import { requireWorkspacePermission } from '../middleware/auth';
 import {
   actionSchema,
+  answerInquiryBodySchema,
   approveActionBodySchema,
   rejectActionBodySchema,
 } from '../schemas/actionDefs';
@@ -23,6 +24,7 @@ import { getActionView, listApprovals } from '../services/approvals';
 import { addNote, escalateCase, overrideCase, revealValue } from '../services/caseDecisions';
 import { assertCaseContentVisible, getCaseView } from '../services/caseView';
 import { getCaseAction } from '../db/repos/caseActions';
+import { getCaseById } from '../db/repos/cases';
 import { sessionPermissions } from '../services/session';
 import type { HonoEnv } from '../types';
 import { createRouter } from './router';
@@ -118,6 +120,17 @@ const rejectRoute = createRoute({
   responses: { 200: json('The action after rejection', actionSchema), ...failures },
 });
 
+const answerRoute = createRoute({
+  method: 'post',
+  path: '/actions/{id}/answer',
+  operationId: 'answerInquiry',
+  tags: ['Approvals'],
+  summary: 'Record the answer to an inquiry with an outside party; the investigation continues',
+  middleware: [requireWorkspacePermission('actions.decide')],
+  request: { params: idParam, body: body(answerInquiryBodySchema) },
+  responses: { 200: json('The inquiry after the answer', actionSchema), ...failures },
+});
+
 const overrideRoute = createRoute({
   method: 'post',
   path: '/cases/{id}/override',
@@ -192,6 +205,15 @@ export const caseDecisionRoutes = createRouter()
     await assertActionVisible(c, id);
     const d = deps(c);
     await rejectAction(d, id, d.actor, c.req.valid('json').reason);
+    return c.json(await getActionView(d.db, d.scope, id), 200);
+  })
+  .openapi(answerRoute, async (c) => {
+    const { id } = c.req.valid('param');
+    await assertActionVisible(c, id);
+    const d = deps(c);
+    const answered = await answerInquiry(d, id, d.actor, c.req.valid('json'));
+    const caseRow = await getCaseById(d.db, d.scope, answered.caseId);
+    if (caseRow?.state === 'queued') await c.get('enqueueCase')(d.scope, answered.caseId);
     return c.json(await getActionView(d.db, d.scope, id), 200);
   })
   .openapi(overrideRoute, async (c) => {

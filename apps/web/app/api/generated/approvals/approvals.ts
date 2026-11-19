@@ -25,6 +25,7 @@ import type {
 
 import type {
   Action,
+  AnswerInquiryBody,
   ApprovalPage,
   ApproveActionBody,
   Error,
@@ -437,4 +438,90 @@ export const useRejectAction = <TError = ErrorType<Error>,
         TContext
       > => {
       return useMutation(getRejectActionMutationOptions(options), queryClient);
+    }
+    export const getAnswerInquiryUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/actions/${id}/answer`
+}
+
+/**
+ * @summary Record the answer to an inquiry with an outside party; the investigation continues
+ */
+export const answerInquiry = async (id: string,
+    answerInquiryBody: AnswerInquiryBody, options?: Parameters<typeof apiFetch>[1]): Promise<Action> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return apiFetch<Action>(getAnswerInquiryUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(answerInquiryBody)
+  }
+);}
+
+
+
+
+
+export const getAnswerInquiryMutationKey = () => ['answerInquiry'] as const;
+
+export const getAnswerInquiryMutationOptions = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof answerInquiry>>, TError,AnswerInquiryMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof answerInquiry>>, TError,AnswerInquiryMutationVariables, TContext> => {
+
+const mutationKey = getAnswerInquiryMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof answerInquiry>>, AnswerInquiryMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  answerInquiry(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AnswerInquiryMutationResult = NonNullable<Awaited<ReturnType<typeof answerInquiry>>>
+    export type AnswerInquiryMutationBody = BodyType<AnswerInquiryBody>
+    export type AnswerInquiryMutationError = ErrorType<Error>
+    export type AnswerInquiryMutationVariables = {id: string;data: BodyType<AnswerInquiryBody>}
+
+    /** @summary Record the answer to an inquiry with an outside party; the investigation continues */
+export const useAnswerInquiry = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof answerInquiry>>, TError,AnswerInquiryMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof answerInquiry>>,
+        TError,
+        AnswerInquiryMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAnswerInquiryMutationOptions(options), queryClient);
     }
