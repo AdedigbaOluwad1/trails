@@ -37,6 +37,7 @@ import { shortId } from '~/lib/format';
 import { Kbd } from '~/components/ui/kbd';
 import { usePermissions } from '~/lib/use-permissions';
 import { useLiveChannel } from '~/lib/live-client';
+import { inertText } from '~/lib/model-text';
 
 export function meta() {
   return [{ title: 'Case · trails' }];
@@ -61,7 +62,7 @@ function EvidenceRow({ item }: { item: VerifiedEvidence }) {
           {item.verified ? 'Verified against the stored result' : 'Could not be verified'}
         </span>
       </div>
-      <p className="mt-1 text-text-2">{item.supports}</p>
+      <p className="mt-1 text-text-2">{inertText(item.supports)}</p>
       {item.quote ? <p className="mt-1 text-text-3">Quoted: “{item.quote}”</p> : null}
       {item.verified && item.value !== null ? (
         <p className="mt-1 text-text-3">Stored value: {item.value}</p>
@@ -295,7 +296,7 @@ function FullCase({ view }: { view: CaseDetail }) {
                       </span>
                     ) : null}
                   </div>
-                  <p>{decision.summary}</p>
+                  <p>{inertText(decision.summary)}</p>
                   {investigation && investigation.disposition_reasons.length > 0 ? (
                     <p className="text-text-2">
                       Why:{' '}
@@ -310,7 +311,7 @@ function FullCase({ view }: { view: CaseDetail }) {
                   ) : null}
                   {decision.message_to_requester ? (
                     <blockquote className="border-l-4 border-border-strong pl-4 text-text-2">
-                      {decision.message_to_requester}
+                      {inertText(decision.message_to_requester)}
                     </blockquote>
                   ) : null}
                 </div>

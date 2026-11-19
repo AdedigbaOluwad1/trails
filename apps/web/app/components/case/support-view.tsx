@@ -4,6 +4,7 @@ import { RelativeTime } from '~/components/ui/relative-time';
 import { SectionCard } from '~/components/ui/section-card';
 import { StatusPill } from '~/components/ui/status-pill';
 import { NoteForm } from './notes';
+import { inertText } from '~/lib/model-text';
 
 export function SupportCaseView({ view }: { view: CaseSupportView }) {
   return (
@@ -24,7 +25,7 @@ export function SupportCaseView({ view }: { view: CaseSupportView }) {
             </div>
             {view.message_to_requester ? (
               <blockquote className="border-l-4 border-border-strong pl-4 text-body">
-                {view.message_to_requester}
+                {inertText(view.message_to_requester)}
               </blockquote>
             ) : (
               <p className="text-text-2">There is no message for the customer yet.</p>

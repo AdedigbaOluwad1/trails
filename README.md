@@ -262,23 +262,24 @@ To start over, stop the app and run `pnpm db:reset:local`. It clears the local d
 
 ## Commands
 
-| Command                          | What it does                                                              |
-| -------------------------------- | ------------------------------------------------------------------------- |
-| `pnpm dev`                       | Runs the API and the dashboard together                                   |
-| `pnpm typecheck`                 | Type-checks every package                                                 |
-| `pnpm lint`                      | Runs ESLint                                                               |
-| `pnpm test`                      | Runs the unit and route tests                                             |
-| `pnpm db:migrate:local`          | Applies database migrations to the local database                         |
-| `pnpm --filter api db:generate`  | Generates a new migration after you change `schema.ts`                    |
-| `pnpm db:reset:local`            | Clears the local database and migrates it                                 |
-| `pnpm openapi:export`            | Writes `apps/api/openapi.json`                                            |
-| `pnpm --filter web api:generate` | Regenerates the typed API client from `openapi.json`                      |
-| `pnpm --filter web icons:check`  | Confirms every icon name used in the app exists                           |
-| `pnpm --filter web icons:build`  | Builds the offline icon bundle                                            |
-| `pnpm docs:dev`                  | Previews the product documentation site (see Product documentation)       |
-| `pnpm docs:sync`                 | Copies `openapi.json` into the documentation site                         |
-| `pnpm tamper-demo`               | Changes a stored value and shows the ledger check and the anchor catch it |
-| `pnpm run deploy`                | Builds the dashboard and deploys everything (see Deploying)               |
+| Command                           | What it does                                                                                                                                                                                                                     |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm dev`                        | Runs the API and the dashboard together                                                                                                                                                                                          |
+| `pnpm typecheck`                  | Type-checks every package                                                                                                                                                                                                        |
+| `pnpm lint`                       | Runs ESLint                                                                                                                                                                                                                      |
+| `pnpm test`                       | Runs the unit and route tests                                                                                                                                                                                                    |
+| `pnpm db:migrate:local`           | Applies database migrations to the local database                                                                                                                                                                                |
+| `pnpm --filter api db:generate`   | Generates a new migration after you change `schema.ts`                                                                                                                                                                           |
+| `pnpm db:reset:local`             | Clears the local database and migrates it                                                                                                                                                                                        |
+| `pnpm openapi:export`             | Writes `apps/api/openapi.json`                                                                                                                                                                                                   |
+| `pnpm --filter web api:generate`  | Regenerates the typed API client from `openapi.json`                                                                                                                                                                             |
+| `pnpm --filter web icons:check`   | Confirms every icon name used in the app exists                                                                                                                                                                                  |
+| `pnpm --filter web icons:build`   | Builds the offline icon bundle                                                                                                                                                                                                   |
+| `pnpm docs:dev`                   | Previews the product documentation site (see Product documentation)                                                                                                                                                              |
+| `pnpm docs:sync`                  | Copies `openapi.json` into the documentation site                                                                                                                                                                                |
+| `pnpm tamper-demo`                | Changes a stored value and shows the ledger check and the anchor catch it                                                                                                                                                        |
+| `pnpm --filter api injection:run` | Runs the prompt-injection setups against a real model and writes `docs/research/INJECTION-RUN.md`. `INJECTION_PROFILE` picks the profile from `AI_PROFILES` (default `onprem`), `INJECTION_RUNS` sets runs per setup (default 3) |
+| `pnpm run deploy`                 | Builds the dashboard and deploys everything (see Deploying)                                                                                                                                                                      |
 
 After changing an API route or schema, run `pnpm openapi:export` and then `pnpm --filter web api:generate`.
 
