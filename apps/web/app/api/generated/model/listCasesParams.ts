@@ -4,6 +4,7 @@
  * trails API
  * OpenAPI spec version: 0.1.0
  */
+import type { ListCasesQueue } from './listCasesQueue';
 
 export type ListCasesParams = {
   /** One state, or several separated by commas */
@@ -14,6 +15,8 @@ export type ListCasesParams = {
   q?: string;
   /** @nullable */
   due_before?: number | null;
+  /** Only cases in this queue. The compliance queue needs cases.view_sensitive. */
+  queue?: ListCasesQueue;
   /** @minimum 1 */
   page?: number;
   /**

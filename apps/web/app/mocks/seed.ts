@@ -324,6 +324,7 @@ export const CASES: CaseListItem[] = STATES.map((state, i): CaseListItem => ({
       ? 'needs_review'
       : null) as CaseListItem['disposition'],
   pending_action: i < 2,
+  queue: null,
   due_at: NOW + (72 - i * 9) * HOUR,
   created_at: NOW - (i + 1) * 5 * HOUR,
 }));
@@ -339,6 +340,8 @@ export function fullCase(item: CaseListItem): CaseDetail {
     case_type_version: 1,
     external_ref: item.external_ref,
     state: item.state,
+    sensitive: false,
+    queue: null,
     masked_fields: [],
     outcomes: [
       { key: 'reverse_debit', label: 'Reverse the debit' },

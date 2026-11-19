@@ -6,7 +6,7 @@ import { getCaseTypeVersionById } from '../db/repos/caseTypes';
 import { getLatestInvestigationForCase } from '../db/repos/investigations';
 import { HttpError } from '../errors';
 import { caseTypeDefinitionSchema } from '../schemas/caseTypes';
-import { presentAction } from './caseView';
+import { canViewSensitive, presentAction, type CaseViewerPermission } from './caseView';
 import { stateOf } from '../actions/transitions';
 
 type ApprovalState = 'awaiting_approval' | 'shadow' | 'all';
@@ -44,8 +44,16 @@ export async function listApprovals(
   db: Db,
   scope: Scope,
   query: { state: ApprovalState; page: number; page_size: number },
+  permissions: readonly CaseViewerPermission[],
 ) {
-  const all = await listWorkspaceActions(db, scope);
+  const actions = await listWorkspaceActions(db, scope);
+  const hiddenCases = new Set<string>();
+  if (!canViewSensitive(permissions)) {
+    for (const caseId of new Set(actions.map((a) => a.caseId))) {
+      if ((await getCaseById(db, scope, caseId))?.sensitive) hiddenCases.add(caseId);
+    }
+  }
+  const all = actions.filter((action) => !hiddenCases.has(action.caseId));
   const events = await listEventsForActions(
     db,
     scope,

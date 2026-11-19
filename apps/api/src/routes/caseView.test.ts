@@ -16,7 +16,9 @@ import {
 } from '../test/fakeProvider';
 import { handleQueue, type ConsumerDeps } from '../queue/consumer';
 import { INVESTIGATION_QUEUE } from '../queue/names';
-import { cases, staff } from '../db/schema';
+import { cases, staff, webhookDeliveries, webhookEndpoints } from '../db/schema';
+import { NEUTRAL_CUSTOMER_MESSAGE } from '../services/caseView';
+import { emitEvent, NEUTRAL_EVENT_DATA } from '../services/webhookEvents';
 import { eq } from 'drizzle-orm';
 
 const NOW = Date.UTC(2026, 9, 10, 12);
@@ -335,5 +337,125 @@ describe('POST /cases/{id}/retry', () => {
     await markFailed(made.id);
     expect((await retry(made.id, '810003')).status).toBe(403);
     expect((await retry('cas_missing', '810002')).status).toBe(404);
+  });
+});
+
+describe('sensitive cases', () => {
+  async function sensitiveCase() {
+    const made = await create('case-key-0001');
+    await investigate(made.id, 0.96);
+    await db
+      .update(cases)
+      .set({ sensitive: true, queue: 'compliance' })
+      .where(eq(cases.id, made.id));
+    return made.id;
+  }
+
+  it('shows support and analysts only a neutral status', async () => {
+    const id = await sensitiveCase();
+    for (const user of ['810002', '810003']) {
+      const body = await json(await call(`/cases/${id}`, user));
+      expect(body).toMatchObject({
+        view: 'support',
+        outcome: null,
+        message_to_requester: NEUTRAL_CUSTOMER_MESSAGE,
+      });
+      expect(JSON.stringify(body)).not.toContain('returning the money');
+      expect(JSON.stringify(body)).not.toContain('compliance');
+    }
+  });
+
+  it('gives holders of cases.view_sensitive the full view', async () => {
+    const id = await sensitiveCase();
+    const body = await json(await call(`/cases/${id}`, '810001'));
+    expect(body).toMatchObject({ view: 'full', sensitive: true, queue: 'compliance' });
+    expect(body.message_to_requester).toContain('returning the money');
+  });
+
+  it('hides the outcome in the list and keeps the compliance queue to those allowed', async () => {
+    const id = await sensitiveCase();
+    const listed = await json(await call('/cases', '810003'));
+    expect(listed.items.find((i: { id: string }) => i.id === id)).toMatchObject({
+      outcome: null,
+      confidence: null,
+      disposition: null,
+      queue: null,
+    });
+    expect((await json(await call('/cases?queue=compliance', '810002'))).items).toEqual([]);
+    const queue = await json(await call('/cases?queue=compliance', '810001'));
+    expect(queue.items.map((i: { id: string }) => i.id)).toEqual([id]);
+    expect(queue.items[0]).toMatchObject({ outcome: 'reverse_debit', queue: 'compliance' });
+  });
+
+  it('refuses the trace, the proof and the actions to those not allowed', async () => {
+    const id = await sensitiveCase();
+    expect((await call(`/cases/${id}/trace`, '810002')).status).toBe(404);
+    expect((await call(`/cases/${id}/trace`, '810003')).status).toBe(404);
+    expect((await call(`/cases/${id}/proof`, '810002')).status).toBe(404);
+    expect((await call(`/cases/${id}/trace`, '810001')).status).toBe(200);
+
+    const full = await json(await call(`/cases/${id}`, '810001'));
+    const actionId = full.actions[0].id;
+    expect((await call(`/actions/${actionId}`, '810002')).status).toBe(404);
+    const approvals = await json(await call('/approvals?state=all', '810002'));
+    expect(approvals.items.map((a: { case_id: string }) => a.case_id)).not.toContain(id);
+  });
+
+  it('hides the outcome on the overview queue', async () => {
+    const id = await sensitiveCase();
+    const overview = await json(await call('/overview', '810003'));
+    const row = overview.queue.find((r: { id: string }) => r.id === id);
+    expect(row).toMatchObject({ outcome_key: null, outcome_label: null, confidence: null });
+  });
+
+  it('hides the outcome and reason of analyst actions in the audit log', async () => {
+    const id = await sensitiveCase();
+    const escalated = await createApp({
+      db,
+      fetch: fixtureFetch(db, DEMO_SCOPE, () => NOW),
+    }).request(
+      `/api/v1/cases/${id}/escalate`,
+      {
+        method: 'POST',
+        headers: { 'x-dev-user': '810001', 'content-type': 'application/json' },
+        body: JSON.stringify({ reason: 'AML review of the source of funds' }),
+      },
+      { ...env(), AUTH_MODE: 'dev' } as AppEnv,
+    );
+    expect(escalated.status).toBe(200);
+    const asSupport = await json(await call('/audit/actions', '810003'));
+    const row = asSupport.items.find((r: { case_id: string }) => r.case_id === id);
+    expect(row).toMatchObject({ outcome: null, reason: null });
+    const asAdmin = await json(await call('/audit/actions', '810001'));
+    expect(asAdmin.items.find((r: { case_id: string }) => r.case_id === id).reason).toContain(
+      'AML',
+    );
+  });
+
+  it('sends only a neutral status in outbound events', async () => {
+    const id = await sensitiveCase();
+    await db.insert(webhookEndpoints).values({
+      id: 'whe_test',
+      workspaceId: DEMO_SCOPE.workspaceId,
+      name: 'helpdesk',
+      url: 'https://helpdesk.example/hooks',
+      eventsJson: JSON.stringify(['case.decided', 'case.escalated']),
+      secretCiphertext: 'x',
+      secretIv: 'x',
+      createdAt: NOW,
+      updatedAt: NOW,
+    });
+    const deps = { db, scope: DEMO_SCOPE, now: () => NOW };
+    await emitEvent(deps, {
+      type: 'case.decided',
+      caseId: id,
+      data: { outcome: 'hold_for_compliance', confidence: 0.9, disposition: 'needs_review' },
+    });
+    await emitEvent(deps, { type: 'case.escalated', caseId: id, data: { reason: 'AML review' } });
+    const rows = await db.select().from(webhookDeliveries);
+    expect(rows.map((r) => JSON.parse(r.payloadJson))).toEqual([
+      { case_id: id, ...NEUTRAL_EVENT_DATA },
+      { case_id: id, ...NEUTRAL_EVENT_DATA },
+    ]);
   });
 });

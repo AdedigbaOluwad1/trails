@@ -9,6 +9,7 @@ import type { CaseTypeToolRef } from './caseTypeToolRef';
 import type { IntakeSchema } from './intakeSchema';
 import type { OutcomeDefinition } from './outcomeDefinition';
 import type { Rule } from './rule';
+import type { RuleExpression } from './ruleExpression';
 import type { RuleOutcome } from './ruleOutcome';
 
 export interface CaseTypeDefinition {
@@ -42,6 +43,7 @@ export interface CaseTypeDefinition {
   outcomes: OutcomeDefinition[];
   /** @pattern ^[a-z][a-z0-9_]{1,63}$ */
   fallback_outcome?: string;
+  sensitive_when?: RuleExpression;
   /** @maxItems 30 */
   actions?: ActionDefinition[];
   /** @maxItems 50 */

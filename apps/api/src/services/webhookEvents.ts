@@ -3,6 +3,7 @@ import { deliverSigned } from '../actions/delivery';
 import type { Db } from '../db/client';
 import { newId } from '../db/ids';
 import type { Scope } from '../db/scope';
+import { getCaseById } from '../db/repos/cases';
 import { insertDelivery, listActiveEndpoints, updateDelivery } from '../db/repos/webhookDeliveries';
 import { canonicalJson } from '../ledger/canonical';
 import { deriveWorkspaceKey, openSecret, secretContext } from '../security/secrets';
@@ -37,14 +38,23 @@ export interface EmitResult {
   eventIds: string[];
 }
 
+export const NEUTRAL_EVENT_DATA = { status: 'under_review' } as const;
+
+async function outwardEvent(deps: EventDeps, event: OutboundEvent): Promise<OutboundEvent> {
+  if (!event.caseId) return event;
+  const row = await getCaseById(deps.db, deps.scope, event.caseId);
+  return row?.sensitive ? { ...event, data: { ...NEUTRAL_EVENT_DATA } } : event;
+}
+
 export async function emitEvent(deps: EventDeps, event: OutboundEvent): Promise<EmitResult> {
   const result: EmitResult = { attempted: 0, delivered: 0, eventIds: [] };
   try {
     const endpoints = (await listActiveEndpoints(deps.db, deps.scope)).filter((e) =>
       subscribed(e.eventsJson, event.type),
     );
+    const outward = endpoints.length > 0 ? await outwardEvent(deps, event) : event;
     for (const endpoint of endpoints) {
-      const outcome = await deliverTo(deps, endpoint, event);
+      const outcome = await deliverTo(deps, endpoint, outward);
       result.attempted += 1;
       if (outcome.delivered) result.delivered += 1;
       result.eventIds.push(outcome.eventId);

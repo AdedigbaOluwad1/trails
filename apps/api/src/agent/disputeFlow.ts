@@ -12,6 +12,7 @@ import type { Db } from '../db/client';
 import type { Scope } from '../db/scope';
 import { getCaseTypeByKey } from '../db/repos/caseTypes';
 import { decideDisposition, outcomeGuardrailFlags, type GuardrailCode } from '../rules/decide';
+import { matchesExpression } from '../rules/evaluate';
 import { buildFacts } from '../rules/facts';
 import { fxRateMissing } from '../rules/fx';
 import type { Rule } from '../rules/types';
@@ -68,6 +69,7 @@ const GUARDRAIL_REASON: Record<GuardrailCode, PolicyReasonCode> = {
   shadow_workspace: 'recommend_only_mode',
   required_tool_red: 'execution_blocked',
   fx_rate_missing: 'fx_rate_missing',
+  sensitive_hold: 'compliance_review',
 };
 
 const KNOWN_REASONS: ReadonlySet<string> = new Set<PolicyReasonCode>([
@@ -206,6 +208,7 @@ export interface DisputeDisposition {
   disposition: PolicyDisposition;
   reasons: PolicyReasonCode[];
   ruleId: string | null;
+  sensitive: boolean;
 }
 
 export function dispositionFor(input: {
@@ -221,17 +224,21 @@ export function dispositionFor(input: {
   const { definition, decision, evidence, values } = input;
   const currency = input.currency ?? definition.intake.currency;
   const fxRates = values['policy.fx_rates'];
+  const facts = buildFacts({
+    caseFields: input.facts,
+    decision,
+    evidence,
+    steps: input.steps,
+    currency,
+    fxRates,
+  });
+  const sensitive = definition.sensitive_when
+    ? matchesExpression(definition.sensitive_when, facts)
+    : false;
   const result = decideDisposition({
     rules: rulesWithConfig(definition.rules, values),
     default: definition.default,
-    facts: buildFacts({
-      caseFields: input.facts,
-      decision,
-      evidence,
-      steps: input.steps,
-      currency,
-      fxRates,
-    }),
+    facts,
     guardrails: {
       evidence,
       ...outcomeGuardrailFlags(definition.outcomes, decision.outcome),
@@ -241,10 +248,11 @@ export function dispositionFor(input: {
       },
       requiredTools: input.requiredTools ?? [],
       fxRateMissing: fxRateMissing(currency, fxRates),
+      sensitiveHold: sensitive,
     },
   });
   if (result.disposition === 'auto_resolve') {
-    return { disposition: 'auto_resolve', reasons: [], ruleId: result.rule_id };
+    return { disposition: 'auto_resolve', reasons: [], ruleId: result.rule_id, sensitive };
   }
   const ruleReason = KNOWN_REASONS.has(result.reasons[0] ?? '')
     ? [result.reasons[0] as PolicyReasonCode]
@@ -256,5 +264,6 @@ export function dispositionFor(input: {
     disposition: 'needs_review',
     reasons: [...new Set([...ruleReason, ...guardrails])],
     ruleId: result.rule_id,
+    sensitive,
   };
 }

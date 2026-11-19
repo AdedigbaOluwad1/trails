@@ -113,6 +113,10 @@ export async function investigateCase(
       requiredTools,
     });
 
+    if (policy.sensitive) {
+      await updateCase(db, scope, caseId, { sensitive: true, queue: 'compliance' }, now());
+    }
+
     await updateInvestigation(db, scope, run.investigationId, {
       status: 'completed',
       outcomeKey: decision.outcome,

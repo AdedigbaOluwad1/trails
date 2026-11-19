@@ -85,6 +85,7 @@ export const POLICY_REASON_SENTENCES: Record<PolicyReasonCode, string> = {
   type_not_auto_eligible: "This type isn't eligible for auto-resolution.",
   adverse_requires_human:
     'This outcome goes against the customer, so a person must make the decision.',
+  compliance_review: 'This case is held for a compliance review, so a compliance officer decides.',
   action_type_mismatch: "The recommended action doesn't match the dispute type.",
   insufficient_evidence: 'Not enough supporting evidence was gathered.',
   recommend_only_mode: 'The system is in recommend-only mode.',

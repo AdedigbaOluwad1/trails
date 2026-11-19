@@ -1,5 +1,5 @@
 import { z } from '@hono/zod-openapi';
-import { CASE_STATES, CURRENCIES, LEDGER_KINDS, RESOLVERS } from '@trails/shared';
+import { CASE_QUEUES, CASE_STATES, CURRENCIES, LEDGER_KINDS, RESOLVERS } from '@trails/shared';
 import { actionSchema } from './actionDefs';
 import { dispositionSchema } from './rules';
 import { decisionEvidenceSchema, decisionSchema } from './caseTypes';
@@ -47,6 +47,10 @@ export const caseListQuerySchema = z.object({
   case_type: kebabKey.optional(),
   q: z.string().trim().max(100).optional(),
   due_before: z.coerce.number().int().optional(),
+  queue: z
+    .enum(CASE_QUEUES)
+    .optional()
+    .describe('Only cases in this queue. The compliance queue needs cases.view_sensitive.'),
   page: z.coerce.number().int().min(1).default(1),
   page_size: z.coerce.number().int().min(1).max(100).default(25),
 });
@@ -64,6 +68,7 @@ export const caseListItemSchema = z
     confidence: z.number().min(0).max(1).nullable(),
     disposition: dispositionSchema.nullable(),
     pending_action: z.boolean(),
+    queue: z.enum(CASE_QUEUES).nullable(),
     due_at: epochMs,
     created_at: epochMs,
   })
@@ -123,6 +128,8 @@ export const caseDetailSchema = z
     case_type_version: z.number().int().nullable(),
     external_ref: z.string().nullable(),
     state: caseStateSchema,
+    sensitive: z.boolean(),
+    queue: z.enum(CASE_QUEUES).nullable(),
     intake: jsonRecord,
     masked_fields: z.array(z.string()),
     outcomes: z.array(z.object({ key: snakeKey, label: z.string() })),

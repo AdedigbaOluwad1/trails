@@ -5,6 +5,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { CaseListItemCurrency } from './caseListItemCurrency';
+import type { CaseListItemQueue } from './caseListItemQueue';
 import type { CaseState } from './caseState';
 import type { Disposition } from './disposition';
 
@@ -35,6 +36,8 @@ export interface CaseListItem {
   confidence: number | null;
   disposition: Disposition & (string | null);
   pending_action: boolean;
+  /** @nullable */
+  queue: CaseListItemQueue;
   /** @minimum 0 */
   due_at: number;
   /** @minimum 0 */

@@ -8,6 +8,8 @@ import {
   overviewSchema,
 } from '../schemas/insights';
 import { computeInsights, computeIntegrity, computeOverview } from '../services/dashboard';
+import { canViewSensitive } from '../services/caseView';
+import { sessionPermissions } from '../services/session';
 import { createRouter } from './router';
 
 const overviewRoute = createRoute({
@@ -65,11 +67,28 @@ const integrityRoute = createRoute({
 
 export const insights = createRouter()
   .openapi(overviewRoute, async (c) =>
-    c.json(await computeOverview(c.get('db'), c.get('scope'), Date.now()), 200),
+    c.json(
+      await computeOverview(
+        c.get('db'),
+        c.get('scope'),
+        Date.now(),
+        canViewSensitive(sessionPermissions(c.get('user').role)),
+      ),
+      200,
+    ),
   )
   .openapi(insightsRoute, async (c) => {
     const { days } = c.req.valid('query');
-    return c.json(await computeInsights(c.get('db'), c.get('scope'), Date.now(), days), 200);
+    return c.json(
+      await computeInsights(
+        c.get('db'),
+        c.get('scope'),
+        Date.now(),
+        days,
+        canViewSensitive(sessionPermissions(c.get('user').role)),
+      ),
+      200,
+    );
   })
   .openapi(integrityRoute, async (c) =>
     c.json(await computeIntegrity(c.get('db'), c.get('scope'), Date.now()), 200),

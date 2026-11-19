@@ -12,7 +12,12 @@ import {
   createCaseBodySchema,
   createCaseResultSchema,
 } from '../schemas/cases';
-import { getCaseView, listCaseItems, retryCase } from '../services/caseView';
+import {
+  assertCaseContentVisible,
+  getCaseView,
+  listCaseItems,
+  retryCase,
+} from '../services/caseView';
 import { sessionPermissions } from '../services/session';
 import { getCaseTrace } from '../services/caseTrace';
 import { createCase } from '../services/cases';
@@ -131,7 +136,15 @@ const traceRoute = createRoute({
 
 export const caseRoutes = createRouter()
   .openapi(listRoute, async (c) =>
-    c.json(await listCaseItems(c.get('db'), c.get('scope'), c.req.valid('query')), 200),
+    c.json(
+      await listCaseItems(
+        c.get('db'),
+        c.get('scope'),
+        c.req.valid('query'),
+        sessionPermissions(c.get('user').role),
+      ),
+      200,
+    ),
   )
   .openapi(retryRoute, async (c) =>
     c.json(
@@ -158,9 +171,16 @@ export const caseRoutes = createRouter()
       200,
     ),
   )
-  .openapi(traceRoute, async (c) =>
-    c.json(await getCaseTrace(c.get('db'), c.get('scope'), c.req.valid('param').id), 200),
-  )
+  .openapi(traceRoute, async (c) => {
+    const id = c.req.valid('param').id;
+    await assertCaseContentVisible(
+      c.get('db'),
+      c.get('scope'),
+      id,
+      sessionPermissions(c.get('user').role),
+    );
+    return c.json(await getCaseTrace(c.get('db'), c.get('scope'), id), 200);
+  })
   .openapi(createCaseRoute, async (c) => {
     const body = c.req.valid('json');
     const result = await createCase(

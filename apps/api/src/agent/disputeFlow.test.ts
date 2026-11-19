@@ -49,6 +49,43 @@ function run(
   });
 }
 
+describe('sensitive holds', () => {
+  const definitionWithHold = caseTypeDefinitionSchema.parse({
+    ...failedWithdrawalCaseType,
+    sensitive_when: { fact: 'case.hold_class', eq: 'compliance' },
+  });
+
+  function decide(holdClass: string) {
+    return dispositionFor({
+      definition: definitionWithHold,
+      decision: {
+        outcome: 'refund_duplicate',
+        confidence: 0.95,
+        risk_level: 'low',
+        fraud_suspected: false,
+        reasoning: 'r'.repeat(60),
+        evidence: evidenceEntries,
+        customer_message: 'm'.repeat(30),
+      },
+      evidence: { valid: true, problems: [], evidence: evidenceEntries },
+      steps: [],
+      facts: { amount_minor: 1_000, hold_class: holdClass },
+      values: defaults,
+    });
+  }
+
+  it('sends a matching case to compliance review and marks it sensitive', () => {
+    const result = decide('compliance');
+    expect(result.sensitive).toBe(true);
+    expect(result.disposition).toBe('needs_review');
+    expect(result.reasons).toContain('compliance_review');
+  });
+
+  it('leaves other cases alone', () => {
+    expect(decide('kyc_tier')).toMatchObject({ sensitive: false, disposition: 'auto_resolve' });
+  });
+});
+
 describe('adverse outcomes', () => {
   const permissive = caseTypeDefinitionSchema.parse({
     ...failedWithdrawalCaseType,

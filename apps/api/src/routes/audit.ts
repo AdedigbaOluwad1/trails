@@ -2,6 +2,7 @@ import { createRoute } from '@hono/zod-openapi';
 import { profileKind } from '../ai/profiles';
 import { listAccessEvents } from '../db/repos/accessEvents';
 import { listActionAudit, listInvestigationAudit } from '../db/repos/audit';
+import { getCaseById } from '../db/repos/cases';
 import { COMMON_ERRORS, errorResponse } from '../errors';
 import { requirePermission } from '../middleware/auth';
 import {
@@ -10,6 +11,8 @@ import {
   investigationAuditPageSchema,
 } from '../schemas/audit';
 import { accessEventPageSchema } from '../schemas/team';
+import { canViewSensitive } from '../services/caseView';
+import { sessionPermissions } from '../services/session';
 import { createRouter } from './router';
 
 const failures = {
@@ -92,6 +95,12 @@ export const audit = createRouter()
   .openapi(actionsRoute, async (c) => {
     const { page, pageSize } = c.req.valid('query');
     const result = await listActionAudit(c.get('db'), c.get('scope'), page, pageSize);
+    const hidden = new Set<string>();
+    if (!canViewSensitive(sessionPermissions(c.get('user').role))) {
+      for (const caseId of new Set(result.items.map((row) => row.caseId))) {
+        if ((await getCaseById(c.get('db'), c.get('scope'), caseId))?.sensitive) hidden.add(caseId);
+      }
+    }
     return c.json(
       {
         ...result,
@@ -101,8 +110,8 @@ export const audit = createRouter()
           case_type: row.caseType,
           actor_email: row.actor,
           action: row.action,
-          outcome: row.outcome,
-          reason: row.reason,
+          outcome: hidden.has(row.caseId) ? null : row.outcome,
+          reason: hidden.has(row.caseId) ? null : row.reason,
           created_at: row.createdAt,
         })),
       },

@@ -288,6 +288,12 @@ function FullCase({ view }: { view: CaseDetail }) {
                         Human decision required
                       </span>
                     ) : null}
+                    {view.sensitive ? (
+                      <span className="flex items-center gap-1 rounded-full bg-danger-soft px-2.5 py-0.5 text-caption text-danger">
+                        <AppIcon name="common.shield_alert" size={16} />
+                        Compliance review. Never share the reason with the customer
+                      </span>
+                    ) : null}
                   </div>
                   <p>{decision.summary}</p>
                   {investigation && investigation.disposition_reasons.length > 0 ? (
