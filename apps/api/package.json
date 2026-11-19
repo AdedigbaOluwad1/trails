@@ -12,7 +12,8 @@
     "openapi:export": "tsx src/scripts/export-openapi.ts",
     "db:reset:local": "rm -rf .wrangler/state && pnpm db:migrate:local",
     "deploy:prepare": "tsx src/scripts/prepare-deploy.ts",
-    "deploy:release": "wrangler d1 migrations apply DB --remote --config wrangler.deploy.json && wrangler deploy --config wrangler.deploy.json && ([ ! -f secrets.deploy.json ] || wrangler secret bulk secrets.deploy.json --config wrangler.deploy.json); status=$?; rm -f secrets.deploy.json; exit $status"
+    "deploy:release": "wrangler d1 migrations apply DB --remote --config wrangler.deploy.json && wrangler deploy --config wrangler.deploy.json && ([ ! -f secrets.deploy.json ] || wrangler secret bulk secrets.deploy.json --config wrangler.deploy.json); status=$?; rm -f secrets.deploy.json; exit $status",
+    "injection:run": "tsx src/scripts/injection-run.ts"
   },
   "dependencies": {
     "@hono/zod-openapi": "1.6.3",

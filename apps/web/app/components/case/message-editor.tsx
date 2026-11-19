@@ -3,6 +3,7 @@ import { AppIcon } from '~/components/app-icon';
 import { Button } from '~/components/ui/button';
 import { Textarea } from '~/components/ui/field';
 import { cn } from '~/lib/cn';
+import { inertText } from '~/lib/model-text';
 
 const MIN = 20;
 const MAX = 800;
@@ -14,7 +15,13 @@ interface MessageEditorProps {
   onSave: (message: string) => void;
 }
 
-export function MessageEditor({ message, editable, saving, onSave }: MessageEditorProps) {
+export function MessageEditor({
+  message: modelMessage,
+  editable,
+  saving,
+  onSave,
+}: MessageEditorProps) {
+  const message = inertText(modelMessage);
   const [draft, setDraft] = useState(message ?? '');
   const [copied, setCopied] = useState(false);
   const dirty = draft !== (message ?? '');

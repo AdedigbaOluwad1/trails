@@ -4,6 +4,7 @@ import { Button } from '~/components/ui/button';
 import { formatDurationMs } from '~/lib/format';
 import type { IconKey } from '~/lib/icons';
 import { cn } from '~/lib/cn';
+import { inertText } from '~/lib/model-text';
 
 export interface TraceStepData {
   id: string;
@@ -106,7 +107,7 @@ export function TraceStep({ step, highlighted = false, last = false, index = 0 }
         </div>
         {step.summary ? (
           <p className={cn('text-small', step.kind === 'error' ? 'text-danger' : 'text-text-2')}>
-            {step.summary}
+            {inertText(step.summary)}
           </p>
         ) : null}
         {open ? (

@@ -2,6 +2,7 @@ import { EmptyState } from '~/components/ui/empty-state';
 import { EvidenceChip } from '~/components/ui/evidence-chip';
 import { toolIcon, toolLabel } from '~/lib/case-view';
 import type { EvidenceItem, TraceStepRow } from '~/api/types';
+import { inertText } from '~/lib/model-text';
 
 interface EvidencePanelProps {
   evidence: readonly EvidenceItem[];
@@ -33,7 +34,7 @@ export function EvidencePanel({ evidence, steps, onJump }: EvidencePanelProps) {
               onClick={() => onJump(item.tool_call_id)}
               className="w-fit"
             />
-            <p className="text-small text-text-2">{item.claim}</p>
+            <p className="text-small text-text-2">{inertText(item.claim)}</p>
           </li>
         );
       })}
