@@ -124,6 +124,7 @@ describe('every pack', () => {
       'onchain-deposit',
       'onchain-withdrawal',
       'ledger-transfer',
+      'issued-card-dispute',
     ]);
     for (const pack of PACKS) expect(() => packSchema.parse(pack)).not.toThrow();
   });
