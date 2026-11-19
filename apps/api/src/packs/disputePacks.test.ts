@@ -123,6 +123,7 @@ describe('every pack', () => {
       'chargeback-response',
       'onchain-deposit',
       'onchain-withdrawal',
+      'ledger-transfer',
     ]);
     for (const pack of PACKS) expect(() => packSchema.parse(pack)).not.toThrow();
   });

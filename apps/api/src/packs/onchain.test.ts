@@ -1,72 +1,20 @@
-import { ROLE_PERMISSIONS } from '@trails/shared';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { ConfigService } from '../config/service';
-import { DEMO_SCOPE } from '../db/scope';
-import type { AppEnv } from '../env';
-import { handleQueue } from '../queue/consumer';
-import { INVESTIGATION_QUEUE } from '../queue/names';
-import { seedDatabase } from '../seed';
-import { getCaseTrace } from '../services/caseTrace';
-import { getCaseView } from '../services/caseView';
-import { createCase } from '../services/cases';
-import { createConnection } from '../services/connections';
-import { importPack } from '../services/packs';
-import { createFakeKv, createFakeR2, createTestDb } from '../test/db';
-import { createScriptedProvider, stepIdsFrom, toolTurn } from '../test/fakeProvider';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { operatorWorkspace } from '../test/operatorPack';
 
 const NOW = Date.UTC(2026, 10, 19, 12);
-const HOST = 'api.operator.example';
 const USER = 'usr_amaka01';
 const HASH = '7d4e1b8c2a5f9e0d3b6a8c1f4e7d2b5a9c0e3f6d1b4a7c8e2f5d9b0a3c6e1f4d';
 const CURRENT = 'TQn9Y2khEsLJW1ChVWFMSMeRDow5KcbLSE';
 const RETIRED = 'TJRabPrwbZy45sbavfcjinPJC18kjpRTv8';
 const FOREIGN = 'TXLAQ63Xg1NAzckPwKHvzw7CSEmLMEqcdj';
 
-let db: ReturnType<typeof createTestDb>['db'];
-let sqlite: ReturnType<typeof createTestDb>['sqlite'];
-let config: ConfigService;
+let workspace: Awaited<ReturnType<typeof operatorWorkspace>>;
 
 beforeEach(async () => {
-  ({ db, sqlite } = createTestDb());
-  await seedDatabase(db, { seed: 1, now: NOW });
-  config = new ConfigService({
-    db,
-    scope: DEMO_SCOPE,
-    kv: createFakeKv().kv,
-    aiActiveProfileFallback: 'onprem',
-    now: () => NOW,
-  });
-  await config.update(
-    { 'policy.fx_rates': { USD: 150_000 }, 'policy.value_cap_minor': 100_000_000 },
-    'test',
-  );
-  sqlite
-    .prepare(`update workspaces set shadow_mode = 0, auto_execute_enabled = 1 where id = 'ws_demo'`)
-    .run();
-  await createConnection(
-    { db, scope: DEMO_SCOPE, masterKey: undefined },
-    { name: 'operator', base_url: `https://${HOST}`, allowed_hosts: [HOST], auth_type: 'none' },
-  );
-  vi.spyOn(console, 'log').mockImplementation(() => undefined);
-  vi.spyOn(console, 'error').mockImplementation(() => undefined);
+  workspace = await operatorWorkspace(NOW);
 });
 
 type Api = Record<string, Record<string, unknown> | null>;
-
-function operatorApi(api: Api): typeof fetch {
-  return async (input, init) => {
-    const path = new URL(new Request(input, init).url).pathname;
-    const key = Object.keys(api).find((pattern) => new RegExp(`^${pattern}$`).test(path));
-    const body = key === undefined ? undefined : api[key];
-    if (!body) {
-      return new Response(JSON.stringify({ error: { code: 'not_found' } }), { status: 404 });
-    }
-    return new Response(JSON.stringify({ data: body }), {
-      status: 200,
-      headers: { 'content-type': 'application/json' },
-    });
-  };
-}
 
 const chain = (over: Record<string, unknown> = {}) => ({
   status: 'success',
@@ -435,11 +383,6 @@ const causes: Cause[] = [
 ];
 
 async function investigate(cause: Cause) {
-  await importPack(
-    { db, scope: DEMO_SCOPE, actor: 'ops@operator.example', now: () => NOW },
-    cause.pack,
-    { 'operator-api': 'operator' },
-  );
   const intake =
     cause.pack === 'onchain-deposit'
       ? { user_id: USER, tx_hash: HASH, network: 'tron', token: 'USDT', amount_minor: 20_000 }
@@ -450,71 +393,12 @@ async function investigate(cause: Cause) {
           token: 'USDT',
           amount_minor: 20_000,
         };
-  const made = await createCase(
-    { db, scope: DEMO_SCOPE, now: () => NOW },
-    { caseType: cause.pack, intake, idempotencyKey: `onchain-${causes.indexOf(cause)}` },
-  );
-  const { provider } = createScriptedProvider([
-    toolTurn(cause.calls.map((call, i) => ({ id: `c${i}`, ...call }))),
-    (request) => {
-      const ids = stepIdsFrom(request);
-      const idOf = (tool: string) => ids[cause.calls.findIndex((c) => c.name === tool)]!;
-      return toolTurn([
-        {
-          name: 'submit_decision',
-          arguments: {
-            outcome: cause.outcome,
-            confidence: 0.95,
-            risk_level: 'low',
-            reasoning: `The lookups show ${cause.outcome.replaceAll('_', ' ')}, as cited in the evidence.`,
-            evidence: cause.cite.map(([tool, path]) => ({
-              tool_call_id: idOf(tool),
-              claim: `${tool} shows ${path}.`,
-              path,
-            })),
-            customer_message: 'We have checked your transfer and will update you shortly.',
-          },
-        },
-      ]);
-    },
-  ]);
-  const noop = () => undefined;
-  await handleQueue(
-    {
-      queue: INVESTIGATION_QUEUE,
-      messages: [
-        {
-          id: 'm',
-          timestamp: new Date(),
-          body: { workspaceId: DEMO_SCOPE.workspaceId, caseId: made.id },
-          attempts: 1,
-          ack: noop,
-          retry: noop,
-        },
-      ],
-      ackAll: noop,
-      retryAll: noop,
-    } as unknown as MessageBatch<unknown>,
-    {
-      EVIDENCE: createFakeR2().bucket,
-      AI_PROFILES: '[]',
-      CACHE: createFakeKv().kv,
-    } as unknown as AppEnv,
-    {
-      db,
-      config,
-      now: () => NOW,
-      fetch: operatorApi(cause.api),
-      getProvider: async (name) => ({ profile: { name, model: 'scripted' }, provider }),
-    },
-  );
-  return getCaseView(db, DEMO_SCOPE, made.id, ROLE_PERMISSIONS.admin);
+  return workspace.run({ ...cause, intake });
 }
 
 describe('on-chain packs', () => {
   it.each(causes.map((c) => [c.name, c] as const))('%s', async (_name, cause) => {
-    const view = await investigate(cause);
-    if (view.view !== 'full') throw new Error('expected the full view');
+    const { view } = await investigate(cause);
     expect(view.investigation?.evidence_valid).toBe(true);
     expect(view.investigation?.decision?.outcome).toBe(cause.outcome);
     expect(view.investigation?.disposition).toBe(cause.disposition);
@@ -527,10 +411,7 @@ describe('on-chain packs', () => {
 
   it('draws the money timeline from tagged facts and marks where it stopped', async () => {
     const byName = (name: string) => causes.find((c) => c.name === name)!;
-    const timelineOf = async (name: string) => {
-      const view = await investigate(byName(name));
-      return (await getCaseTrace(db, DEMO_SCOPE, view.id)).timeline;
-    };
+    const timelineOf = async (name: string) => (await investigate(byName(name))).trace.timeline;
     const credited = await timelineOf('deposit: credited late');
     expect(credited.hops.map((h) => [h.label, h.reached])).toEqual([
       ['Sent on chain', true],
