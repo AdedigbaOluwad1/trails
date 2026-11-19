@@ -27,7 +27,8 @@ All **[sourced]** unless noted. Read each against the source before putting it o
 
 - CBN issued 21 penalties of about ₦430M for complaint-handling failures in 2025, and 11 penalties of ₦1.26B for other breaches.
 - A directive is reported to fine ₦100,000 per day for complaints unresolved after 72 hours.
-- Transfers and POS: 72 hours under the 2020 circular. The 24-hour figure is the on-us ATM manual reversal. Draft 2025 ATM guidelines propose 24h on-us and 48h not-on-us (draft, not final).
+- Failed NIP transfers: reverse within 24 hours of a complaint or pay ₦10,000 per item (2018 CBN circular, as reported; `docs/research/PUBLIC-SIZING.md` N5).
+- Card channels (May 2020 circular PSM/DIR/CON/CWO/O7/127, effective 8 June 2020, as reported): manual on-us ATM reversal 24 hours, not-on-us ATM 48 hours, POS and web 72 hours in the report quoting the CBN and 48 hours in others. The circular itself has not been opened. Draft 2025 ATM guidelines propose 24h on-us and 48h not-on-us (draft, not final).
 - Fraud refunds: a December 2025 framework gives 16 working days.
 - CBN/NCC exposure draft: 30-minute refund for failed airtime and data (draft).
 

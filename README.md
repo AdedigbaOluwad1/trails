@@ -73,6 +73,12 @@ trails is built and deployed from `main` to Cloudflare Workers behind Cloudflare
 - Every step is written to a signed, hash-linked ledger with external anchors and an offline verifier.
 - Workspaces are isolated. The four roles (platform operator, admin, analyst and support) and the platform console are in place, with authenticator-app sign-in and recovery codes for admins and operators.
 - The AI layer works with hosted models or a model you run yourself.
+- Ready-made packs cover failed withdrawals, payments not credited, chargeback responses, on-chain deposits and withdrawals, transfers between customers on one ledger, and disputed charges on issued cards.
+- trails never decides against a customer on its own: outcomes marked adverse always go to a person. Compliance holds show only a neutral status to anyone without permission, including in outbound webhooks.
+- Disputes that need another bank become tracked inquiries: trails drafts them from case fields, a person records the answer, and the investigation continues with it.
+- Analysts see evidence as labelled facts, a timeline of where the money went, and every step as a sentence. Support sees where a case is, a reply to send and the deadline. Raw payloads are for admins only.
+- Model-written text cannot carry links, and prompt injection is tested on every build and against a local model (`docs/research/INJECTION-RUN.md`).
+- Sealed mode (`TRAILS_MODE=sealed`) keeps tools, actions and the model inside the tenant network, in code. The self-hosted container and its network setup are planned.
 
 A recorded end-to-end run on the deployed instance is still to do. The full description of the product is in the documentation below.
 
@@ -94,13 +100,16 @@ packages/shared/  Enums, constants and money helpers shared by both apps
 
 ## Documentation
 
-| Document                                           | What it covers                                        |
-| -------------------------------------------------- | ----------------------------------------------------- |
-| [`docs/TRAILS.md`](docs/TRAILS.md)                 | What trails is and does, in full. The source of truth |
-| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)     | Components, schemas, diagrams, milestones             |
-| [`docs/USE-CASES.md`](docs/USE-CASES.md)           | The six businesses the design is tested against       |
-| [`docs/BUSINESS-MODEL.md`](docs/BUSINESS-MODEL.md) | Customers, pricing, economics, risks                  |
-| [`docs/DECISIONS.md`](docs/DECISIONS.md)           | Deliberate choices and deviations, with reasons       |
+| Document                                           | What it covers                                                        |
+| -------------------------------------------------- | --------------------------------------------------------------------- |
+| [`docs/TRAILS.md`](docs/TRAILS.md)                 | What trails is and does, in full. The source of truth                 |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)     | Components, schemas, diagrams, milestones                             |
+| [`docs/USE-CASES.md`](docs/USE-CASES.md)           | The six businesses the design is tested against                       |
+| [`docs/BUSINESS-MODEL.md`](docs/BUSINESS-MODEL.md) | Customers, pricing, economics, risks                                  |
+| [`docs/DECISIONS.md`](docs/DECISIONS.md)           | Deliberate choices and deviations, with reasons                       |
+| [`docs/THREAT-MODEL.md`](docs/THREAT-MODEL.md)     | Assets, network paths, threats and their controls                     |
+| [`docs/COMPLIANCE.md`](docs/COMPLIANCE.md)         | Data protection roles, automated decisions, transfers, a DPIA starter |
+| [`docs/research/`](docs/research/)                 | Public sizing figures and the prompt-injection run                    |
 
 ## Product documentation
 
