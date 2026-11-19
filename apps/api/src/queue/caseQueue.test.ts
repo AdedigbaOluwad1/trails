@@ -190,6 +190,14 @@ describe('investigating a case from the queue', () => {
       expect(fact.label).not.toBe(fact.path);
     }
     expect(trace.steps.every((s) => s.input === null && s.output === null)).toBe(true);
+    for (const step of trace.steps) {
+      expect(step.sentence.length).toBeGreaterThan(10);
+      expect(step.sentence).not.toMatch(/[{}"]/);
+    }
+    expect(trace.steps[0]!.sentence).toBe('Started the investigation, attempt 1.');
+    expect(trace.steps[1]!.sentence).toMatch(/^Asked for 2 lookups: /);
+    expect(trace.steps[2]!.sentence).toMatch(/^(Looked up|Listed) /);
+    expect(trace.steps[4]!.sentence).toMatch(/^Proposed “.+” with \d+% confidence\.$/);
     const raw = await getCaseTrace(db, DEMO_SCOPE, created.id, true);
     expect(raw.steps[2]!.output).not.toBeNull();
   });
