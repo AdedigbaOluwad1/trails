@@ -87,7 +87,15 @@ function Share({ value }: { value: number | null }) {
 
 const TYPE_HEADERS = ['Case type', 'Cases', 'Auto-resolved', 'Analyst agreed', 'Median time'];
 
-export function Insights({ data, period }: { data: InsightsData; period?: ReactNode }) {
+export function Insights({
+  data,
+  period,
+  lead,
+}: {
+  data: InsightsData;
+  period?: ReactNode;
+  lead?: ReactNode;
+}) {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
@@ -96,6 +104,7 @@ export function Insights({ data, period }: { data: InsightsData; period?: ReactN
         actions={period}
         className="mb-0"
       />
+      {lead}
 
       <div className="grid grid-cols-4 gap-4">
         {data.kpis.map((kpi) => (

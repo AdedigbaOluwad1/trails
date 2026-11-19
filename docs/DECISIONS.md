@@ -1138,3 +1138,10 @@ Pure functions in `apps/api/src/ledger`. No new dependency: SHA-256 and Ed25519 
 - A model turn says which lookups it asked for, or which outcome it proposed (by the case type's label) and with what confidence. It never quotes the model's free text, which stays untrusted (law 5).
 - System steps say the investigation started (and which attempt), that a decision was sent back for failing its checks, or that the case fell back to an outcome a person decides.
 - On the case page each step shows its sentence; the full list of facts is one click away under "Everything it returned".
+
+## D-137 Insights lead with the numbers an operations head manages by
+
+- `GET /insights` adds an `operations` block (`services/operations.ts`): the open backlog by age (under an hour, today, one to three days, older), cases past their deadline and those due before midnight in Lagos, the share of closed cases resolved late, the share resolved without an escalation, and the share of auto-resolved cases an analyst later overrode.
+- Every share carries its part and whole. Below `small_sample_below` (10 cases) the screen says the share rests on too few cases to read as a trend, and with no closed cases it shows "None yet" rather than a percentage.
+- The Insights screen leads with these five tiles; the agent's own metrics (auto-resolve rate, analyst agreement) follow. Model metrics such as tokens and confidence are not on the first screen.
+- Definitions: open means not resolved or rejected, so failed cases count as backlog. An escalation is an analyst's escalate action. An auto-resolved case is overturned when an override follows its resolution.

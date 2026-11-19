@@ -5,11 +5,13 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { InsightsKpi } from './insightsKpi';
+import type { Operations } from './operations';
 import type { OverrideRow } from './overrideRow';
 import type { TypePerformance } from './typePerformance';
 
 export interface Insights {
   days: number;
+  operations: Operations;
   kpis: InsightsKpi[];
   arrivals: number[][];
   types: TypePerformance[];

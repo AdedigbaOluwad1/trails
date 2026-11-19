@@ -139,6 +139,11 @@ describe('dashboard data', () => {
     const insights = await computeInsights(ctx.db, DEMO_SCOPE, NOW, 30, true);
     expect(insights.days).toBe(30);
     expect(insights.kpis).toHaveLength(4);
+    const { backlog } = insights.operations;
+    expect(backlog.total).toBe(
+      backlog.under_1h + backlog.from_1h_to_24h + backlog.from_1d_to_3d + backlog.over_3d,
+    );
+    expect(insights.operations.small_sample_below).toBe(10);
     expect(insights.arrivals).toHaveLength(7);
     expect(insights.types[0]).toMatchObject({
       type: 'Payment not credited',

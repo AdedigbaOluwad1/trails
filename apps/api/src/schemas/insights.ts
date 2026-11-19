@@ -87,9 +87,41 @@ export const overrideRowSchema = z
   })
   .openapi('OverrideRow');
 
+const shareSchema = z
+  .object({
+    value: z.number().min(0).max(1).nullable(),
+    part: z.number().int(),
+    whole: z.number().int(),
+  })
+  .openapi('Share');
+
+export const operationsSchema = z
+  .object({
+    backlog: z.object({
+      total: z.number().int(),
+      under_1h: z.number().int(),
+      from_1h_to_24h: z.number().int(),
+      from_1d_to_3d: z.number().int(),
+      over_3d: z.number().int(),
+    }),
+    deadlines: z.object({
+      overdue_open: z.number().int(),
+      due_later_today: z.number().int(),
+      resolved_late: shareSchema,
+    }),
+    resolved_without_escalation: shareSchema,
+    auto_resolved_overturned: shareSchema,
+    small_sample_below: z
+      .number()
+      .int()
+      .describe('Shares over fewer cases than this are too small to call a trend'),
+  })
+  .openapi('Operations');
+
 export const insightsSchema = z
   .object({
     days: z.number().int(),
+    operations: operationsSchema,
     kpis: z.array(insightsKpiSchema),
     arrivals: z.array(z.array(z.number().int())),
     types: z.array(typePerformanceSchema),

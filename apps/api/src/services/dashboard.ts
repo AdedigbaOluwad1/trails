@@ -2,6 +2,7 @@ import { verifyInvestigationChain } from '../ledger/investigation';
 import type { Db } from '../db/client';
 import type { Scope } from '../db/scope';
 import { getCaseById } from '../db/repos/cases';
+import { buildOperations } from './operations';
 import { getCaseTypeVersionById } from '../db/repos/caseTypes';
 import {
   latestInvestigationsForCases,
@@ -143,6 +144,23 @@ export async function computeInsights(
 
   return {
     days,
+    operations: buildOperations(
+      typedCases.map((row) => ({
+        id: row.id,
+        status: row.status,
+        createdAt: row.createdAt,
+        slaDueAt: row.slaDueAt,
+        resolvedAt: row.resolvedAt,
+        resolvedBy: row.resolvedBy,
+      })),
+      actionRows.map((row) => ({
+        caseId: row.caseId,
+        action: row.action,
+        createdAt: row.createdAt,
+      })),
+      now,
+      since,
+    ),
     kpis: buildKpis(typedCases, actions, now, days).map((kpi) => ({
       key: kpi.key,
       unit: kpi.unit,

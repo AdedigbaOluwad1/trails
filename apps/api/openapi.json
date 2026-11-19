@@ -1845,6 +1845,9 @@
           "days": {
             "type": "integer"
           },
+          "operations": {
+            "$ref": "#/components/schemas/Operations"
+          },
           "kpis": {
             "type": "array",
             "items": {
@@ -1875,10 +1878,103 @@
         },
         "required": [
           "days",
+          "operations",
           "kpis",
           "arrivals",
           "types",
           "overrides"
+        ]
+      },
+      "Operations": {
+        "type": "object",
+        "properties": {
+          "backlog": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "integer"
+              },
+              "under_1h": {
+                "type": "integer"
+              },
+              "from_1h_to_24h": {
+                "type": "integer"
+              },
+              "from_1d_to_3d": {
+                "type": "integer"
+              },
+              "over_3d": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "total",
+              "under_1h",
+              "from_1h_to_24h",
+              "from_1d_to_3d",
+              "over_3d"
+            ]
+          },
+          "deadlines": {
+            "type": "object",
+            "properties": {
+              "overdue_open": {
+                "type": "integer"
+              },
+              "due_later_today": {
+                "type": "integer"
+              },
+              "resolved_late": {
+                "$ref": "#/components/schemas/Share"
+              }
+            },
+            "required": [
+              "overdue_open",
+              "due_later_today",
+              "resolved_late"
+            ]
+          },
+          "resolved_without_escalation": {
+            "$ref": "#/components/schemas/Share"
+          },
+          "auto_resolved_overturned": {
+            "$ref": "#/components/schemas/Share"
+          },
+          "small_sample_below": {
+            "type": "integer",
+            "description": "Shares over fewer cases than this are too small to call a trend"
+          }
+        },
+        "required": [
+          "backlog",
+          "deadlines",
+          "resolved_without_escalation",
+          "auto_resolved_overturned",
+          "small_sample_below"
+        ]
+      },
+      "Share": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "part": {
+            "type": "integer"
+          },
+          "whole": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "value",
+          "part",
+          "whole"
         ]
       },
       "InsightsKpi": {
