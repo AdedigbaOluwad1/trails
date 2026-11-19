@@ -178,6 +178,22 @@ export default function Safety() {
           {error}
         </Banner>
       ) : null}
+      <SectionCard title="Deployment" className="mb-6">
+        {session?.deployment_mode === 'sealed' ? (
+          <p className="text-small text-text">
+            <span className="font-medium text-success">Sealed.</span> trails, its tools and its
+            model only reach hosts inside your network, plus any host your operators allowed by
+            name. A model or connection outside it is refused when it is saved and again when it is
+            called. The mode is recorded in the ledger.
+          </p>
+        ) : (
+          <p className="text-small text-text">
+            <span className="font-medium">Hosted.</span> trails runs on our infrastructure. Tools
+            reach your systems over https to the hosts you allow, and the model can be hosted or
+            on-premise.
+          </p>
+        )}
+      </SectionCard>
 
       {s.pending_changes.length > 0 ? (
         <SectionCard title="Waiting for a second admin" className="mb-6">

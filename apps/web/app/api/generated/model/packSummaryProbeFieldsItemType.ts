@@ -5,8 +5,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type PackSummaryProbeFieldsItemType =
-  (typeof PackSummaryProbeFieldsItemType)[keyof typeof PackSummaryProbeFieldsItemType];
+export type PackSummaryProbeFieldsItemType = typeof PackSummaryProbeFieldsItemType[keyof typeof PackSummaryProbeFieldsItemType];
+
 
 export const PackSummaryProbeFieldsItemType = {
   string: 'string',

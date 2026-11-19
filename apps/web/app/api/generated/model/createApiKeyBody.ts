@@ -7,8 +7,8 @@
 
 export interface CreateApiKeyBody {
   /**
-   * @minLength 2
-   * @maxLength 80
-   */
+     * @minLength 2
+     * @maxLength 80
+     */
   name: string;
 }

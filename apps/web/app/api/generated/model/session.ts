@@ -6,6 +6,7 @@
  */
 import type { Permission } from './permission';
 import type { Plane } from './plane';
+import type { SessionDeploymentMode } from './sessionDeploymentMode';
 import type { SessionUser } from './sessionUser';
 import type { SessionWorkspace } from './sessionWorkspace';
 
@@ -19,4 +20,5 @@ export interface Session {
   mfa_enrolled: boolean;
   must_change_password: boolean;
   expires_at: number;
+  deployment_mode: SessionDeploymentMode;
 }

@@ -20,6 +20,7 @@ interface TopbarProps {
   onChangePassword?: () => void;
   onRecoveryCodes?: () => void;
   onSearch: () => void;
+  sealed?: boolean;
 }
 
 export function Topbar({
@@ -33,6 +34,7 @@ export function Topbar({
   onChangePassword,
   onRecoveryCodes,
   onSearch,
+  sealed = false,
 }: TopbarProps) {
   const { resolved, toggle } = useTheme();
   return (
@@ -48,6 +50,15 @@ export function Topbar({
         <Kbd>K</Kbd>
       </button>
       <div className="ml-auto flex items-center gap-3">
+        {sealed ? (
+          <span
+            className="flex items-center gap-1.5 rounded-full border border-success/30 bg-success-soft px-2.5 py-1 text-caption text-success"
+            title="This deployment only reaches hosts inside the tenant network."
+          >
+            <AppIcon name="common.lock" size={16} />
+            Sealed
+          </span>
+        ) : null}
         <ProviderPill
           active={provider}
           profiles={profiles}

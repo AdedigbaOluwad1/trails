@@ -8,19 +8,19 @@
 export interface CreateBreakGlassBody {
   operator_email: string;
   /**
-   * @minItems 1
-   * @maxItems 20
-   * @items.minLength 1
-   */
+     * @minItems 1
+     * @maxItems 20
+     * @items.minLength 1
+     */
   case_ids: string[];
   /**
-   * @minLength 10
-   * @maxLength 500
-   */
+     * @minLength 10
+     * @maxLength 500
+     */
   reason: string;
   /**
-   * @minimum 5
-   * @maximum 240
-   */
+     * @minimum 5
+     * @maximum 240
+     */
   duration_minutes: number;
 }

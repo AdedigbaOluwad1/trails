@@ -27,8 +27,8 @@ export interface CaseSupportView {
   /** @minimum 0 */
   created_at: number;
   /**
-   * @minimum 0
-   * @nullable
-   */
+     * @minimum 0
+     * @nullable
+     */
   resolved_at: number | null;
 }

@@ -13,15 +13,15 @@ export interface ToolInput {
   description?: string;
   bind?: Binding;
   /**
-   * @minItems 1
-   * @maxItems 50
-   */
+     * @minItems 1
+     * @maxItems 50
+     */
   enum?: (string | number | boolean | null)[];
   /** @maxLength 200 */
   pattern?: string;
   /**
-   * @minimum 1
-   * @maximum 500
-   */
+     * @minimum 1
+     * @maximum 500
+     */
   max_length?: number;
 }

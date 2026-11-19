@@ -8,9 +8,9 @@ import type { ImportCurlBodySampleInput } from './importCurlBodySampleInput';
 
 export interface ImportCurlBody {
   /**
-   * @minLength 10
-   * @maxLength 4000
-   */
+     * @minLength 10
+     * @maxLength 4000
+     */
   curl: string;
   /** @minLength 1 */
   connection: string;

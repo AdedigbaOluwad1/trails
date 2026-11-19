@@ -5,6 +5,7 @@ import { sessionSchema } from '../schemas/access';
 import { mfaEnrolled } from '../services/mfa';
 import { buildSession } from '../services/session';
 import { createRouter } from './router';
+import { deploymentMode } from '../security/egress';
 
 const route = createRoute({
   method: 'get',
@@ -39,6 +40,7 @@ export const session = createRouter().openapi(route, async (c) => {
         mfa_enrolled: await mfaEnrolled(c.get('db'), user.email),
         must_change_password: false,
         expires_at: user.sessionExpiresAt ?? Date.now() + 60 * 60 * 1000,
+        deployment_mode: deploymentMode(),
       },
       200,
     );
@@ -49,6 +51,7 @@ export const session = createRouter().openapi(route, async (c) => {
       ...built,
       mfa_verified: user.mfaVerified !== false,
       mfa_enrolled: await mfaEnrolled(c.get('db'), user.email),
+      deployment_mode: deploymentMode(),
     },
     200,
   );

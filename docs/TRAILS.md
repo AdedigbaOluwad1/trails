@@ -306,7 +306,7 @@ Every call, in order:
 
 1. Validate arguments against the input schema. Free-text arguments need a pattern or an enum.
 2. Resolve the URL from the template. The model never supplies a URL, header or host.
-3. Check egress. HTTPS only, host in the connection's allow-list, private ranges refused unless the connection is marked private and reached through a tunnel. Re-checked at call time.
+3. Check egress. Host in the connection's allow-list, re-checked at call time. Hosted: HTTPS on port 443 only, private ranges refused. Sealed (`TRAILS_MODE=sealed`, D-135): only hosts inside the tenant network (private addresses and single-label service names, http allowed) or named in `SEALED_ALLOWED_HOSTS`; metadata, link-local and multicast addresses never.
 4. Attach credentials from the secret store. Never logged, never returned after saving, never in a prompt.
 5. Call with a timeout, bounded retry on idempotent failures, and a circuit breaker per tool.
 6. Enforce the size cap, then parse.

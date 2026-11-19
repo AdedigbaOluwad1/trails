@@ -5,7 +5,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type WebhookDeliveryEvent = (typeof WebhookDeliveryEvent)[keyof typeof WebhookDeliveryEvent];
+export type WebhookDeliveryEvent = typeof WebhookDeliveryEvent[keyof typeof WebhookDeliveryEvent];
+
 
 export const WebhookDeliveryEvent = {
   casedecided: 'case.decided',

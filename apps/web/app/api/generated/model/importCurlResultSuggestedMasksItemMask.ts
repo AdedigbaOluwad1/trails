@@ -5,8 +5,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ImportCurlResultSuggestedMasksItemMask =
-  (typeof ImportCurlResultSuggestedMasksItemMask)[keyof typeof ImportCurlResultSuggestedMasksItemMask];
+export type ImportCurlResultSuggestedMasksItemMask = typeof ImportCurlResultSuggestedMasksItemMask[keyof typeof ImportCurlResultSuggestedMasksItemMask];
+
 
 export const ImportCurlResultSuggestedMasksItemMask = {
   none: 'none',

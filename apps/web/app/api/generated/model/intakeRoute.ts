@@ -14,9 +14,9 @@ export interface IntakeRoute {
   /** @pattern ^[a-z][a-z0-9-]{1,63}$ */
   case_type: string;
   /**
-   * Used instead of the endpoint's mapping for payloads that take this route.
-   * @minItems 1
-   * @maxItems 80
-   */
+     * Used instead of the endpoint's mapping for payloads that take this route.
+     * @minItems 1
+     * @maxItems 80
+     */
   mapping?: IntakeMappingEntry[];
 }

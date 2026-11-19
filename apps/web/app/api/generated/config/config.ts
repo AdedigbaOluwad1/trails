@@ -4,7 +4,10 @@
  * trails API
  * OpenAPI spec version: 0.1.0
  */
-import { useMutation, useQuery } from '@tanstack/react-query';
+import {
+  useMutation,
+  useQuery
+} from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
@@ -17,19 +20,28 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult,
+  UseQueryResult
 } from '@tanstack/react-query';
 
-import type { AiProfile, AiProfileTestResult, ConfigUpdate, ConfigValues, Error } from '../model';
+import type {
+  AiProfile,
+  AiProfileTestResult,
+  ConfigUpdate,
+  ConfigValues,
+  Error
+} from '../model';
 
 import { apiFetch } from '../../fetcher';
-import type { ErrorType, BodyType } from '../../fetcher';
+import type { ErrorType , BodyType } from '../../fetcher';
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
-type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
+      type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
+
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
+
+
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
   const result = { queryKey } as T & { queryKey: K };
@@ -47,140 +59,124 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 };
 
 export const getGetApiV1ConfigUrl = () => {
-  return `/api/v1/config`;
-};
+
+
+
+
+  return `/api/v1/config`
+}
 
 /**
  * @summary Get configuration
  */
-export const getApiV1Config = async (
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<ConfigValues> => {
-  return apiFetch<ConfigValues>(getGetApiV1ConfigUrl(), {
+export const getApiV1Config = async ( options?: Parameters<typeof apiFetch>[1]): Promise<ConfigValues> => {
+
+  return apiFetch<ConfigValues>(getGetApiV1ConfigUrl(),
+  {
     ...options,
-    method: 'GET',
-  });
-};
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
 
 export const getGetApiV1ConfigQueryKey = () => {
-  return [`/api/v1/config`] as const;
-};
+    return [
+    `/api/v1/config`
+    ] as const;
+    }
 
-export const getGetApiV1ConfigQueryOptions = <
-  TData = Awaited<ReturnType<typeof getApiV1Config>>,
-  TError = ErrorType<Error>,
->(options?: {
-  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Config>>, TError, TData>>;
-  request?: SecondParameter<typeof apiFetch>;
-}) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getGetApiV1ConfigQueryKey();
+export const getGetApiV1ConfigQueryOptions = <TData = Awaited<ReturnType<typeof getApiV1Config>>, TError = ErrorType<Error>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Config>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiV1Config>>> = ({ signal }) =>
-    getApiV1Config({ signal, ...requestOptions });
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof getApiV1Config>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
-};
+  const queryKey =  queryOptions?.queryKey ?? getGetApiV1ConfigQueryKey();
 
-export type GetApiV1ConfigQueryResult = NonNullable<Awaited<ReturnType<typeof getApiV1Config>>>;
-export type GetApiV1ConfigQueryError = ErrorType<Error>;
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiV1Config>>> = ({ signal }) => getApiV1Config({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiV1Config>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetApiV1ConfigQueryResult = NonNullable<Awaited<ReturnType<typeof getApiV1Config>>>
+export type GetApiV1ConfigQueryError = ErrorType<Error>
+
 
 /** @summary Get configuration */
-export function useGetApiV1Config<
-  TData = Awaited<ReturnType<typeof getApiV1Config>>,
-  TError = ErrorType<Error>,
->(
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Config>>, TError, TData>> &
-      Pick<
+export function useGetApiV1Config<TData = Awaited<ReturnType<typeof getApiV1Config>>, TError = ErrorType<Error>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Config>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiV1Config>>,
           TError,
           Awaited<ReturnType<typeof getApiV1Config>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get configuration */
-export function useGetApiV1Config<
-  TData = Awaited<ReturnType<typeof getApiV1Config>>,
-  TError = ErrorType<Error>,
->(
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Config>>, TError, TData>> &
-      Pick<
+export function useGetApiV1Config<TData = Awaited<ReturnType<typeof getApiV1Config>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Config>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiV1Config>>,
           TError,
           Awaited<ReturnType<typeof getApiV1Config>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get configuration */
-export function useGetApiV1Config<
-  TData = Awaited<ReturnType<typeof getApiV1Config>>,
-  TError = ErrorType<Error>,
->(
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Config>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetApiV1Config<TData = Awaited<ReturnType<typeof getApiV1Config>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Config>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get configuration */
-export function useGetApiV1Config<
-  TData = Awaited<ReturnType<typeof getApiV1Config>>,
-  TError = ErrorType<Error>,
->(
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Config>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getGetApiV1ConfigQueryOptions(options);
+export function useGetApiV1Config<TData = Awaited<ReturnType<typeof getApiV1Config>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Config>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const queryOptions = getGetApiV1ConfigQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
 
+
+
+
+
+
 export const getPutApiV1ConfigUrl = () => {
-  return `/api/v1/config`;
-};
+
+
+
+
+  return `/api/v1/config`
+}
 
 /**
  * @summary Update configuration
  */
-export const putApiV1Config = async (
-  configUpdate: ConfigUpdate,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<ConfigValues> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit['headers']>,
-  ): Record<string, string | readonly string[]> => {
+export const putApiV1Config = async (configUpdate: ConfigUpdate, options?: Parameters<typeof apiFetch>[1]): Promise<ConfigValues> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -189,283 +185,232 @@ export const putApiV1Config = async (
     }
     return headers;
   };
-  return apiFetch<ConfigValues>(getPutApiV1ConfigUrl(), {
+return apiFetch<ConfigValues>(getPutApiV1ConfigUrl(),
+  {
     ...options,
     method: 'PUT',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(configUpdate),
-  });
-};
+    body: JSON.stringify(configUpdate)
+  }
+);}
+
+
+
+
 
 export const getPutApiV1ConfigMutationKey = () => ['putApiV1Config'] as const;
 
-export const getPutApiV1ConfigMutationOptions = <
-  TError = ErrorType<Error>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof putApiV1Config>>,
-    TError,
-    PutApiV1ConfigMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof apiFetch>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof putApiV1Config>>,
-  TError,
-  PutApiV1ConfigMutationVariables,
-  TContext
-> => {
-  const mutationKey = getPutApiV1ConfigMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+export const getPutApiV1ConfigMutationOptions = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putApiV1Config>>, TError,PutApiV1ConfigMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof putApiV1Config>>, TError,PutApiV1ConfigMutationVariables, TContext> => {
 
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof putApiV1Config>>,
-    PutApiV1ConfigMutationVariables
-  > = (props) => {
-    const { data } = props ?? {};
+const mutationKey = getPutApiV1ConfigMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
 
-    return putApiV1Config(data, requestOptions);
-  };
 
-  return { mutationFn, ...mutationOptions };
-};
 
-export type PutApiV1ConfigMutationResult = NonNullable<Awaited<ReturnType<typeof putApiV1Config>>>;
-export type PutApiV1ConfigMutationBody = BodyType<ConfigUpdate>;
-export type PutApiV1ConfigMutationError = ErrorType<Error>;
-export type PutApiV1ConfigMutationVariables = { data: BodyType<ConfigUpdate> };
 
-/** @summary Update configuration */
-export const usePutApiV1Config = <TError = ErrorType<Error>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof putApiV1Config>>,
-      TError,
-      PutApiV1ConfigMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof putApiV1Config>>,
-  TError,
-  PutApiV1ConfigMutationVariables,
-  TContext
-> => {
-  return useMutation(getPutApiV1ConfigMutationOptions(options), queryClient);
-};
-export const getGetApiV1ConfigAiProfilesUrl = () => {
-  return `/api/v1/config/ai-profiles`;
-};
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof putApiV1Config>>, PutApiV1ConfigMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  putApiV1Config(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PutApiV1ConfigMutationResult = NonNullable<Awaited<ReturnType<typeof putApiV1Config>>>
+    export type PutApiV1ConfigMutationBody = BodyType<ConfigUpdate>
+    export type PutApiV1ConfigMutationError = ErrorType<Error>
+    export type PutApiV1ConfigMutationVariables = {data: BodyType<ConfigUpdate>}
+
+    /** @summary Update configuration */
+export const usePutApiV1Config = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putApiV1Config>>, TError,PutApiV1ConfigMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof putApiV1Config>>,
+        TError,
+        PutApiV1ConfigMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPutApiV1ConfigMutationOptions(options), queryClient);
+    }
+    export const getGetApiV1ConfigAiProfilesUrl = () => {
+
+
+
+
+  return `/api/v1/config/ai-profiles`
+}
 
 /**
  * @summary List AI profiles
  */
-export const getApiV1ConfigAiProfiles = async (
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<AiProfile[]> => {
-  return apiFetch<AiProfile[]>(getGetApiV1ConfigAiProfilesUrl(), {
+export const getApiV1ConfigAiProfiles = async ( options?: Parameters<typeof apiFetch>[1]): Promise<AiProfile[]> => {
+
+  return apiFetch<AiProfile[]>(getGetApiV1ConfigAiProfilesUrl(),
+  {
     ...options,
-    method: 'GET',
-  });
-};
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
 
 export const getGetApiV1ConfigAiProfilesQueryKey = () => {
-  return [`/api/v1/config/ai-profiles`] as const;
-};
+    return [
+    `/api/v1/config/ai-profiles`
+    ] as const;
+    }
 
-export const getGetApiV1ConfigAiProfilesQueryOptions = <
-  TData = Awaited<ReturnType<typeof getApiV1ConfigAiProfiles>>,
-  TError = ErrorType<Error>,
->(options?: {
-  query?: Partial<
-    UseQueryOptions<Awaited<ReturnType<typeof getApiV1ConfigAiProfiles>>, TError, TData>
-  >;
-  request?: SecondParameter<typeof apiFetch>;
-}) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getGetApiV1ConfigAiProfilesQueryKey();
+export const getGetApiV1ConfigAiProfilesQueryOptions = <TData = Awaited<ReturnType<typeof getApiV1ConfigAiProfiles>>, TError = ErrorType<Error>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1ConfigAiProfiles>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiV1ConfigAiProfiles>>> = ({
-    signal,
-  }) => getApiV1ConfigAiProfiles({ signal, ...requestOptions });
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof getApiV1ConfigAiProfiles>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
-};
+  const queryKey =  queryOptions?.queryKey ?? getGetApiV1ConfigAiProfilesQueryKey();
 
-export type GetApiV1ConfigAiProfilesQueryResult = NonNullable<
-  Awaited<ReturnType<typeof getApiV1ConfigAiProfiles>>
->;
-export type GetApiV1ConfigAiProfilesQueryError = ErrorType<Error>;
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiV1ConfigAiProfiles>>> = ({ signal }) => getApiV1ConfigAiProfiles({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiV1ConfigAiProfiles>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetApiV1ConfigAiProfilesQueryResult = NonNullable<Awaited<ReturnType<typeof getApiV1ConfigAiProfiles>>>
+export type GetApiV1ConfigAiProfilesQueryError = ErrorType<Error>
+
 
 /** @summary List AI profiles */
-export function useGetApiV1ConfigAiProfiles<
-  TData = Awaited<ReturnType<typeof getApiV1ConfigAiProfiles>>,
-  TError = ErrorType<Error>,
->(
-  options: {
-    query: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof getApiV1ConfigAiProfiles>>, TError, TData>
-    > &
-      Pick<
+export function useGetApiV1ConfigAiProfiles<TData = Awaited<ReturnType<typeof getApiV1ConfigAiProfiles>>, TError = ErrorType<Error>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1ConfigAiProfiles>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiV1ConfigAiProfiles>>,
           TError,
           Awaited<ReturnType<typeof getApiV1ConfigAiProfiles>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary List AI profiles */
-export function useGetApiV1ConfigAiProfiles<
-  TData = Awaited<ReturnType<typeof getApiV1ConfigAiProfiles>>,
-  TError = ErrorType<Error>,
->(
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof getApiV1ConfigAiProfiles>>, TError, TData>
-    > &
-      Pick<
+export function useGetApiV1ConfigAiProfiles<TData = Awaited<ReturnType<typeof getApiV1ConfigAiProfiles>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1ConfigAiProfiles>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiV1ConfigAiProfiles>>,
           TError,
           Awaited<ReturnType<typeof getApiV1ConfigAiProfiles>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary List AI profiles */
-export function useGetApiV1ConfigAiProfiles<
-  TData = Awaited<ReturnType<typeof getApiV1ConfigAiProfiles>>,
-  TError = ErrorType<Error>,
->(
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof getApiV1ConfigAiProfiles>>, TError, TData>
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetApiV1ConfigAiProfiles<TData = Awaited<ReturnType<typeof getApiV1ConfigAiProfiles>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1ConfigAiProfiles>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary List AI profiles */
-export function useGetApiV1ConfigAiProfiles<
-  TData = Awaited<ReturnType<typeof getApiV1ConfigAiProfiles>>,
-  TError = ErrorType<Error>,
->(
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof getApiV1ConfigAiProfiles>>, TError, TData>
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getGetApiV1ConfigAiProfilesQueryOptions(options);
+export function useGetApiV1ConfigAiProfiles<TData = Awaited<ReturnType<typeof getApiV1ConfigAiProfiles>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1ConfigAiProfiles>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const queryOptions = getGetApiV1ConfigAiProfilesQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-export const getPostApiV1ConfigAiProfilesNameTestUrl = (name: string) => {
-  return `/api/v1/config/ai-profiles/${name}/test`;
-};
+
+
+
+
+
+export const getPostApiV1ConfigAiProfilesNameTestUrl = (name: string,) => {
+
+
+
+
+  return `/api/v1/config/ai-profiles/${name}/test`
+}
 
 /**
  * @summary Test an AI profile
  */
-export const postApiV1ConfigAiProfilesNameTest = async (
-  name: string,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<AiProfileTestResult> => {
-  return apiFetch<AiProfileTestResult>(getPostApiV1ConfigAiProfilesNameTestUrl(name), {
+export const postApiV1ConfigAiProfilesNameTest = async (name: string, options?: Parameters<typeof apiFetch>[1]): Promise<AiProfileTestResult> => {
+
+  return apiFetch<AiProfileTestResult>(getPostApiV1ConfigAiProfilesNameTestUrl(name),
+  {
     ...options,
-    method: 'POST',
-  });
-};
+    method: 'POST'
 
-export const getPostApiV1ConfigAiProfilesNameTestMutationKey = () =>
-  ['postApiV1ConfigAiProfilesNameTest'] as const;
 
-export const getPostApiV1ConfigAiProfilesNameTestMutationOptions = <
-  TError = ErrorType<Error>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof postApiV1ConfigAiProfilesNameTest>>,
-    TError,
-    PostApiV1ConfigAiProfilesNameTestMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof apiFetch>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof postApiV1ConfigAiProfilesNameTest>>,
-  TError,
-  PostApiV1ConfigAiProfilesNameTestMutationVariables,
-  TContext
-> => {
-  const mutationKey = getPostApiV1ConfigAiProfilesNameTestMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+  }
+);}
 
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof postApiV1ConfigAiProfilesNameTest>>,
-    PostApiV1ConfigAiProfilesNameTestMutationVariables
-  > = (props) => {
-    const { name } = props ?? {};
 
-    return postApiV1ConfigAiProfilesNameTest(name, requestOptions);
-  };
 
-  return { mutationFn, ...mutationOptions };
-};
 
-export type PostApiV1ConfigAiProfilesNameTestMutationResult = NonNullable<
-  Awaited<ReturnType<typeof postApiV1ConfigAiProfilesNameTest>>
->;
 
-export type PostApiV1ConfigAiProfilesNameTestMutationError = ErrorType<Error>;
-export type PostApiV1ConfigAiProfilesNameTestMutationVariables = { name: string };
+export const getPostApiV1ConfigAiProfilesNameTestMutationKey = () => ['postApiV1ConfigAiProfilesNameTest'] as const;
 
-/** @summary Test an AI profile */
-export const usePostApiV1ConfigAiProfilesNameTest = <TError = ErrorType<Error>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof postApiV1ConfigAiProfilesNameTest>>,
-      TError,
-      PostApiV1ConfigAiProfilesNameTestMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof postApiV1ConfigAiProfilesNameTest>>,
-  TError,
-  PostApiV1ConfigAiProfilesNameTestMutationVariables,
-  TContext
-> => {
-  return useMutation(getPostApiV1ConfigAiProfilesNameTestMutationOptions(options), queryClient);
-};
+export const getPostApiV1ConfigAiProfilesNameTestMutationOptions = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiV1ConfigAiProfilesNameTest>>, TError,PostApiV1ConfigAiProfilesNameTestMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postApiV1ConfigAiProfilesNameTest>>, TError,PostApiV1ConfigAiProfilesNameTestMutationVariables, TContext> => {
+
+const mutationKey = getPostApiV1ConfigAiProfilesNameTestMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postApiV1ConfigAiProfilesNameTest>>, PostApiV1ConfigAiProfilesNameTestMutationVariables> = (props) => {
+          const {name} = props ?? {};
+
+          return  postApiV1ConfigAiProfilesNameTest(name,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostApiV1ConfigAiProfilesNameTestMutationResult = NonNullable<Awaited<ReturnType<typeof postApiV1ConfigAiProfilesNameTest>>>
+
+    export type PostApiV1ConfigAiProfilesNameTestMutationError = ErrorType<Error>
+    export type PostApiV1ConfigAiProfilesNameTestMutationVariables = {name: string}
+
+    /** @summary Test an AI profile */
+export const usePostApiV1ConfigAiProfilesNameTest = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiV1ConfigAiProfilesNameTest>>, TError,PostApiV1ConfigAiProfilesNameTestMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postApiV1ConfigAiProfilesNameTest>>,
+        TError,
+        PostApiV1ConfigAiProfilesNameTestMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostApiV1ConfigAiProfilesNameTestMutationOptions(options), queryClient);
+    }

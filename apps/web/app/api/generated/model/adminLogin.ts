@@ -9,8 +9,8 @@ export interface AdminLogin {
   /** @maxLength 254 */
   email: string;
   /**
-   * @minLength 1
-   * @maxLength 200
-   */
+     * @minLength 1
+     * @maxLength 200
+     */
   password: string;
 }

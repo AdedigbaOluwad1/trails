@@ -16,30 +16,30 @@ export interface CaseTypeDefinition {
   /** @pattern ^[a-z][a-z0-9-]{1,63}$ */
   key: string;
   /**
-   * @minLength 2
-   * @maxLength 100
-   */
+     * @minLength 2
+     * @maxLength 100
+     */
   name: string;
   /**
-   * @minLength 10
-   * @maxLength 8000
-   */
+     * @minLength 10
+     * @maxLength 8000
+     */
   instructions: string;
   /**
-   * @minimum 1
-   * @maximum 2160
-   */
+     * @minimum 1
+     * @maximum 2160
+     */
   sla_hours: number;
   intake: IntakeSchema;
   /**
-   * @minItems 1
-   * @maxItems 30
-   */
+     * @minItems 1
+     * @maxItems 30
+     */
   tools: CaseTypeToolRef[];
   /**
-   * @minItems 2
-   * @maxItems 12
-   */
+     * @minItems 2
+     * @maxItems 12
+     */
   outcomes: OutcomeDefinition[];
   /** @pattern ^[a-z][a-z0-9_]{1,63}$ */
   fallback_outcome?: string;

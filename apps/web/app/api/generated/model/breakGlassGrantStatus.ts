@@ -5,8 +5,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type BreakGlassGrantStatus =
-  (typeof BreakGlassGrantStatus)[keyof typeof BreakGlassGrantStatus];
+export type BreakGlassGrantStatus = typeof BreakGlassGrantStatus[keyof typeof BreakGlassGrantStatus];
+
 
 export const BreakGlassGrantStatus = {
   pending: 'pending',

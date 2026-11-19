@@ -4,7 +4,10 @@
  * trails API
  * OpenAPI spec version: 0.1.0
  */
-import { useMutation, useQuery } from '@tanstack/react-query';
+import {
+  useMutation,
+  useQuery
+} from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
@@ -17,7 +20,7 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult,
+  UseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -36,17 +39,20 @@ import type {
   Session,
   SuspendTenantBody,
   Tenant,
-  TenantPage,
+  TenantPage
 } from '../model';
 
 import { apiFetch } from '../../fetcher';
-import type { ErrorType, BodyType } from '../../fetcher';
+import type { ErrorType , BodyType } from '../../fetcher';
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
-type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
+      type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
+
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
+
+
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
   const result = { queryKey } as T & { queryKey: K };
@@ -64,729 +70,612 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 };
 
 export const getGetPlatformSessionUrl = () => {
-  return `/api/v1/platform/session`;
-};
+
+
+
+
+  return `/api/v1/platform/session`
+}
 
 /**
  * Requires authenticated.
  * @summary The platform operator session: short-lived, with MFA confirmed
  */
-export const getPlatformSession = async (
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<Session> => {
-  return apiFetch<Session>(getGetPlatformSessionUrl(), {
+export const getPlatformSession = async ( options?: Parameters<typeof apiFetch>[1]): Promise<Session> => {
+
+  return apiFetch<Session>(getGetPlatformSessionUrl(),
+  {
     ...options,
-    method: 'GET',
-  });
-};
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
 
 export const getGetPlatformSessionQueryKey = () => {
-  return [`/api/v1/platform/session`] as const;
-};
+    return [
+    `/api/v1/platform/session`
+    ] as const;
+    }
 
-export const getGetPlatformSessionQueryOptions = <
-  TData = Awaited<ReturnType<typeof getPlatformSession>>,
-  TError = ErrorType<Error>,
->(options?: {
-  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlatformSession>>, TError, TData>>;
-  request?: SecondParameter<typeof apiFetch>;
-}) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getGetPlatformSessionQueryKey();
-
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof getPlatformSession>>> = ({ signal }) =>
-    getPlatformSession({ signal, ...requestOptions });
-
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof getPlatformSession>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
-};
-
-export type GetPlatformSessionQueryResult = NonNullable<
-  Awaited<ReturnType<typeof getPlatformSession>>
->;
-export type GetPlatformSessionQueryError = ErrorType<Error>;
-
-/**
- * Requires authenticated.
- * @summary The platform operator session: short-lived, with MFA confirmed
- */
-export function useGetPlatformSession<
-  TData = Awaited<ReturnType<typeof getPlatformSession>>,
-  TError = ErrorType<Error>,
->(
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlatformSession>>, TError, TData>> &
-      Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getPlatformSession>>,
-          TError,
-          Awaited<ReturnType<typeof getPlatformSession>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * Requires authenticated.
- * @summary The platform operator session: short-lived, with MFA confirmed
- */
-export function useGetPlatformSession<
-  TData = Awaited<ReturnType<typeof getPlatformSession>>,
-  TError = ErrorType<Error>,
->(
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof getPlatformSession>>, TError, TData>
-    > &
-      Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getPlatformSession>>,
-          TError,
-          Awaited<ReturnType<typeof getPlatformSession>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * Requires authenticated.
- * @summary The platform operator session: short-lived, with MFA confirmed
- */
-export function useGetPlatformSession<
-  TData = Awaited<ReturnType<typeof getPlatformSession>>,
-  TError = ErrorType<Error>,
->(
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlatformSession>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * Requires authenticated.
- * @summary The platform operator session: short-lived, with MFA confirmed
- */
-export function useGetPlatformSession<
-  TData = Awaited<ReturnType<typeof getPlatformSession>>,
-  TError = ErrorType<Error>,
->(
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlatformSession>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getGetPlatformSessionQueryOptions(options);
-
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-export const getReadBreakGlassCaseUrl = (grantId: string, caseId: string) => {
-  return `/api/v1/platform/break-glass/${grantId}/cases/${caseId}`;
-};
-
-/**
- * Requires platform.tenants.manage.
- * @summary Read one named case under an active grant. Each read is logged to the tenant
- */
-export const readBreakGlassCase = async (
-  grantId: string,
-  caseId: string,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<OperatorCaseView> => {
-  return apiFetch<OperatorCaseView>(getReadBreakGlassCaseUrl(grantId, caseId), {
-    ...options,
-    method: 'GET',
-  });
-};
-
-export const getReadBreakGlassCaseQueryKey = (grantId: string, caseId: string) => {
-  return [`/api/v1/platform/break-glass/${grantId}/cases/${caseId}`] as const;
-};
-
-export const getReadBreakGlassCaseQueryOptions = <
-  TData = Awaited<ReturnType<typeof readBreakGlassCase>>,
-  TError = ErrorType<Error>,
->(
-  grantId: string,
-  caseId: string,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof readBreakGlassCase>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
+export const getGetPlatformSessionQueryOptions = <TData = Awaited<ReturnType<typeof getPlatformSession>>, TError = ErrorType<Error>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlatformSession>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getReadBreakGlassCaseQueryKey(grantId, caseId);
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof readBreakGlassCase>>> = ({ signal }) =>
-    readBreakGlassCase(grantId, caseId, { signal, ...requestOptions });
+  const queryKey =  queryOptions?.queryKey ?? getGetPlatformSessionQueryKey();
 
-  return {
-    queryKey,
-    queryFn,
-    enabled: grantId !== null && grantId !== undefined && caseId !== null && caseId !== undefined,
-    ...queryOptions,
-  } as UseQueryOptions<Awaited<ReturnType<typeof readBreakGlassCase>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
-};
 
-export type ReadBreakGlassCaseQueryResult = NonNullable<
-  Awaited<ReturnType<typeof readBreakGlassCase>>
->;
-export type ReadBreakGlassCaseQueryError = ErrorType<Error>;
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPlatformSession>>> = ({ signal }) => getPlatformSession({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPlatformSession>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetPlatformSessionQueryResult = NonNullable<Awaited<ReturnType<typeof getPlatformSession>>>
+export type GetPlatformSessionQueryError = ErrorType<Error>
+
+
+/**
+ * Requires authenticated.
+ * @summary The platform operator session: short-lived, with MFA confirmed
+ */
+export function useGetPlatformSession<TData = Awaited<ReturnType<typeof getPlatformSession>>, TError = ErrorType<Error>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlatformSession>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPlatformSession>>,
+          TError,
+          Awaited<ReturnType<typeof getPlatformSession>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Requires authenticated.
+ * @summary The platform operator session: short-lived, with MFA confirmed
+ */
+export function useGetPlatformSession<TData = Awaited<ReturnType<typeof getPlatformSession>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlatformSession>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPlatformSession>>,
+          TError,
+          Awaited<ReturnType<typeof getPlatformSession>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Requires authenticated.
+ * @summary The platform operator session: short-lived, with MFA confirmed
+ */
+export function useGetPlatformSession<TData = Awaited<ReturnType<typeof getPlatformSession>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlatformSession>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Requires authenticated.
+ * @summary The platform operator session: short-lived, with MFA confirmed
+ */
+export function useGetPlatformSession<TData = Awaited<ReturnType<typeof getPlatformSession>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlatformSession>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetPlatformSessionQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getReadBreakGlassCaseUrl = (grantId: string,
+    caseId: string,) => {
+
+
+
+
+  return `/api/v1/platform/break-glass/${grantId}/cases/${caseId}`
+}
 
 /**
  * Requires platform.tenants.manage.
  * @summary Read one named case under an active grant. Each read is logged to the tenant
  */
-export function useReadBreakGlassCase<
-  TData = Awaited<ReturnType<typeof readBreakGlassCase>>,
-  TError = ErrorType<Error>,
->(
-  grantId: string,
-  caseId: string,
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof readBreakGlassCase>>, TError, TData>> &
-      Pick<
+export const readBreakGlassCase = async (grantId: string,
+    caseId: string, options?: Parameters<typeof apiFetch>[1]): Promise<OperatorCaseView> => {
+
+  return apiFetch<OperatorCaseView>(getReadBreakGlassCaseUrl(grantId,caseId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getReadBreakGlassCaseQueryKey = (grantId: string,
+    caseId: string,) => {
+    return [
+    `/api/v1/platform/break-glass/${grantId}/cases/${caseId}`
+    ] as const;
+    }
+
+
+export const getReadBreakGlassCaseQueryOptions = <TData = Awaited<ReturnType<typeof readBreakGlassCase>>, TError = ErrorType<Error>>(grantId: string,
+    caseId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readBreakGlassCase>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getReadBreakGlassCaseQueryKey(grantId,caseId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof readBreakGlassCase>>> = ({ signal }) => readBreakGlassCase(grantId,caseId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: grantId !== null && grantId !== undefined && caseId !== null && caseId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readBreakGlassCase>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ReadBreakGlassCaseQueryResult = NonNullable<Awaited<ReturnType<typeof readBreakGlassCase>>>
+export type ReadBreakGlassCaseQueryError = ErrorType<Error>
+
+
+/**
+ * Requires platform.tenants.manage.
+ * @summary Read one named case under an active grant. Each read is logged to the tenant
+ */
+export function useReadBreakGlassCase<TData = Awaited<ReturnType<typeof readBreakGlassCase>>, TError = ErrorType<Error>>(
+ grantId: string,
+    caseId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof readBreakGlassCase>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof readBreakGlassCase>>,
           TError,
           Awaited<ReturnType<typeof readBreakGlassCase>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Requires platform.tenants.manage.
  * @summary Read one named case under an active grant. Each read is logged to the tenant
  */
-export function useReadBreakGlassCase<
-  TData = Awaited<ReturnType<typeof readBreakGlassCase>>,
-  TError = ErrorType<Error>,
->(
-  grantId: string,
-  caseId: string,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof readBreakGlassCase>>, TError, TData>
-    > &
-      Pick<
+export function useReadBreakGlassCase<TData = Awaited<ReturnType<typeof readBreakGlassCase>>, TError = ErrorType<Error>>(
+ grantId: string,
+    caseId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readBreakGlassCase>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof readBreakGlassCase>>,
           TError,
           Awaited<ReturnType<typeof readBreakGlassCase>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Requires platform.tenants.manage.
  * @summary Read one named case under an active grant. Each read is logged to the tenant
  */
-export function useReadBreakGlassCase<
-  TData = Awaited<ReturnType<typeof readBreakGlassCase>>,
-  TError = ErrorType<Error>,
->(
-  grantId: string,
-  caseId: string,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof readBreakGlassCase>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useReadBreakGlassCase<TData = Awaited<ReturnType<typeof readBreakGlassCase>>, TError = ErrorType<Error>>(
+ grantId: string,
+    caseId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readBreakGlassCase>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Requires platform.tenants.manage.
  * @summary Read one named case under an active grant. Each read is logged to the tenant
  */
-export function useReadBreakGlassCase<
-  TData = Awaited<ReturnType<typeof readBreakGlassCase>>,
-  TError = ErrorType<Error>,
->(
-  grantId: string,
-  caseId: string,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof readBreakGlassCase>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getReadBreakGlassCaseQueryOptions(grantId, caseId, options);
+export function useReadBreakGlassCase<TData = Awaited<ReturnType<typeof readBreakGlassCase>>, TError = ErrorType<Error>>(
+ grantId: string,
+    caseId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readBreakGlassCase>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const queryOptions = getReadBreakGlassCaseQueryOptions(grantId,caseId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
+
+
+
+
+
 
 export const getGetPlatformHealthUrl = () => {
-  return `/api/v1/platform/health`;
-};
+
+
+
+
+  return `/api/v1/platform/health`
+}
 
 /**
  * Requires platform.health.view.
  * @summary System health, queue depth, error rates and tool health counts
  */
-export const getPlatformHealth = async (
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<PlatformHealth> => {
-  return apiFetch<PlatformHealth>(getGetPlatformHealthUrl(), {
+export const getPlatformHealth = async ( options?: Parameters<typeof apiFetch>[1]): Promise<PlatformHealth> => {
+
+  return apiFetch<PlatformHealth>(getGetPlatformHealthUrl(),
+  {
     ...options,
-    method: 'GET',
-  });
-};
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
 
 export const getGetPlatformHealthQueryKey = () => {
-  return [`/api/v1/platform/health`] as const;
-};
+    return [
+    `/api/v1/platform/health`
+    ] as const;
+    }
 
-export const getGetPlatformHealthQueryOptions = <
-  TData = Awaited<ReturnType<typeof getPlatformHealth>>,
-  TError = ErrorType<Error>,
->(options?: {
-  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlatformHealth>>, TError, TData>>;
-  request?: SecondParameter<typeof apiFetch>;
-}) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getGetPlatformHealthQueryKey();
+export const getGetPlatformHealthQueryOptions = <TData = Awaited<ReturnType<typeof getPlatformHealth>>, TError = ErrorType<Error>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlatformHealth>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof getPlatformHealth>>> = ({ signal }) =>
-    getPlatformHealth({ signal, ...requestOptions });
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof getPlatformHealth>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
-};
+  const queryKey =  queryOptions?.queryKey ?? getGetPlatformHealthQueryKey();
 
-export type GetPlatformHealthQueryResult = NonNullable<
-  Awaited<ReturnType<typeof getPlatformHealth>>
->;
-export type GetPlatformHealthQueryError = ErrorType<Error>;
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPlatformHealth>>> = ({ signal }) => getPlatformHealth({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPlatformHealth>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetPlatformHealthQueryResult = NonNullable<Awaited<ReturnType<typeof getPlatformHealth>>>
+export type GetPlatformHealthQueryError = ErrorType<Error>
+
 
 /**
  * Requires platform.health.view.
  * @summary System health, queue depth, error rates and tool health counts
  */
-export function useGetPlatformHealth<
-  TData = Awaited<ReturnType<typeof getPlatformHealth>>,
-  TError = ErrorType<Error>,
->(
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlatformHealth>>, TError, TData>> &
-      Pick<
+export function useGetPlatformHealth<TData = Awaited<ReturnType<typeof getPlatformHealth>>, TError = ErrorType<Error>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlatformHealth>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getPlatformHealth>>,
           TError,
           Awaited<ReturnType<typeof getPlatformHealth>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Requires platform.health.view.
  * @summary System health, queue depth, error rates and tool health counts
  */
-export function useGetPlatformHealth<
-  TData = Awaited<ReturnType<typeof getPlatformHealth>>,
-  TError = ErrorType<Error>,
->(
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlatformHealth>>, TError, TData>> &
-      Pick<
+export function useGetPlatformHealth<TData = Awaited<ReturnType<typeof getPlatformHealth>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlatformHealth>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getPlatformHealth>>,
           TError,
           Awaited<ReturnType<typeof getPlatformHealth>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Requires platform.health.view.
  * @summary System health, queue depth, error rates and tool health counts
  */
-export function useGetPlatformHealth<
-  TData = Awaited<ReturnType<typeof getPlatformHealth>>,
-  TError = ErrorType<Error>,
->(
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlatformHealth>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetPlatformHealth<TData = Awaited<ReturnType<typeof getPlatformHealth>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlatformHealth>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Requires platform.health.view.
  * @summary System health, queue depth, error rates and tool health counts
  */
-export function useGetPlatformHealth<
-  TData = Awaited<ReturnType<typeof getPlatformHealth>>,
-  TError = ErrorType<Error>,
->(
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlatformHealth>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getGetPlatformHealthQueryOptions(options);
+export function useGetPlatformHealth<TData = Awaited<ReturnType<typeof getPlatformHealth>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlatformHealth>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const queryOptions = getGetPlatformHealthQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-export const getGetPlatformMetricsUrl = (params?: GetPlatformMetricsParams) => {
+
+
+
+
+
+export const getGetPlatformMetricsUrl = (params?: GetPlatformMetricsParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
+
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value));
+      normalizedParams.append(key, value === null ? 'null' : String(value))
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0
-    ? `/api/v1/platform/metrics?${stringifiedParams}`
-    : `/api/v1/platform/metrics`;
-};
+  return stringifiedParams.length > 0 ? `/api/v1/platform/metrics?${stringifiedParams}` : `/api/v1/platform/metrics`
+}
 
 /**
  * Requires platform.metrics.view.
  * @summary Aggregate usage over a period. No case content
  */
-export const getPlatformMetrics = async (
-  params?: GetPlatformMetricsParams,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<PlatformMetrics> => {
-  return apiFetch<PlatformMetrics>(getGetPlatformMetricsUrl(params), {
+export const getPlatformMetrics = async (params?: GetPlatformMetricsParams, options?: Parameters<typeof apiFetch>[1]): Promise<PlatformMetrics> => {
+
+  return apiFetch<PlatformMetrics>(getGetPlatformMetricsUrl(params),
+  {
     ...options,
-    method: 'GET',
-  });
-};
+    method: 'GET'
 
-export const getGetPlatformMetricsQueryKey = (params?: GetPlatformMetricsParams) => {
-  return [`/api/v1/platform/metrics`, ...(params ? [params] : [])] as const;
-};
 
-export const getGetPlatformMetricsQueryOptions = <
-  TData = Awaited<ReturnType<typeof getPlatformMetrics>>,
-  TError = ErrorType<Error>,
->(
-  params?: GetPlatformMetricsParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlatformMetrics>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
+  }
+);}
+
+
+
+
+
+export const getGetPlatformMetricsQueryKey = (params?: GetPlatformMetricsParams,) => {
+    return [
+    `/api/v1/platform/metrics`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetPlatformMetricsQueryOptions = <TData = Awaited<ReturnType<typeof getPlatformMetrics>>, TError = ErrorType<Error>>(params?: GetPlatformMetricsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlatformMetrics>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getGetPlatformMetricsQueryKey(params);
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof getPlatformMetrics>>> = ({ signal }) =>
-    getPlatformMetrics(params, { signal, ...requestOptions });
+  const queryKey =  queryOptions?.queryKey ?? getGetPlatformMetricsQueryKey(params);
 
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof getPlatformMetrics>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
-};
 
-export type GetPlatformMetricsQueryResult = NonNullable<
-  Awaited<ReturnType<typeof getPlatformMetrics>>
->;
-export type GetPlatformMetricsQueryError = ErrorType<Error>;
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPlatformMetrics>>> = ({ signal }) => getPlatformMetrics(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPlatformMetrics>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetPlatformMetricsQueryResult = NonNullable<Awaited<ReturnType<typeof getPlatformMetrics>>>
+export type GetPlatformMetricsQueryError = ErrorType<Error>
+
 
 /**
  * Requires platform.metrics.view.
  * @summary Aggregate usage over a period. No case content
  */
-export function useGetPlatformMetrics<
-  TData = Awaited<ReturnType<typeof getPlatformMetrics>>,
-  TError = ErrorType<Error>,
->(
-  params: undefined | GetPlatformMetricsParams,
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlatformMetrics>>, TError, TData>> &
-      Pick<
+export function useGetPlatformMetrics<TData = Awaited<ReturnType<typeof getPlatformMetrics>>, TError = ErrorType<Error>>(
+ params: undefined |  GetPlatformMetricsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlatformMetrics>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getPlatformMetrics>>,
           TError,
           Awaited<ReturnType<typeof getPlatformMetrics>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Requires platform.metrics.view.
  * @summary Aggregate usage over a period. No case content
  */
-export function useGetPlatformMetrics<
-  TData = Awaited<ReturnType<typeof getPlatformMetrics>>,
-  TError = ErrorType<Error>,
->(
-  params?: GetPlatformMetricsParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof getPlatformMetrics>>, TError, TData>
-    > &
-      Pick<
+export function useGetPlatformMetrics<TData = Awaited<ReturnType<typeof getPlatformMetrics>>, TError = ErrorType<Error>>(
+ params?: GetPlatformMetricsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlatformMetrics>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getPlatformMetrics>>,
           TError,
           Awaited<ReturnType<typeof getPlatformMetrics>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Requires platform.metrics.view.
  * @summary Aggregate usage over a period. No case content
  */
-export function useGetPlatformMetrics<
-  TData = Awaited<ReturnType<typeof getPlatformMetrics>>,
-  TError = ErrorType<Error>,
->(
-  params?: GetPlatformMetricsParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlatformMetrics>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetPlatformMetrics<TData = Awaited<ReturnType<typeof getPlatformMetrics>>, TError = ErrorType<Error>>(
+ params?: GetPlatformMetricsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlatformMetrics>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Requires platform.metrics.view.
  * @summary Aggregate usage over a period. No case content
  */
-export function useGetPlatformMetrics<
-  TData = Awaited<ReturnType<typeof getPlatformMetrics>>,
-  TError = ErrorType<Error>,
->(
-  params?: GetPlatformMetricsParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlatformMetrics>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getGetPlatformMetricsQueryOptions(params, options);
+export function useGetPlatformMetrics<TData = Awaited<ReturnType<typeof getPlatformMetrics>>, TError = ErrorType<Error>>(
+ params?: GetPlatformMetricsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlatformMetrics>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const queryOptions = getGetPlatformMetricsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-export const getListTenantsUrl = (params?: ListTenantsParams) => {
+
+
+
+
+
+export const getListTenantsUrl = (params?: ListTenantsParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
+
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value));
+      normalizedParams.append(key, value === null ? 'null' : String(value))
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0
-    ? `/api/v1/platform/tenants?${stringifiedParams}`
-    : `/api/v1/platform/tenants`;
-};
+  return stringifiedParams.length > 0 ? `/api/v1/platform/tenants?${stringifiedParams}` : `/api/v1/platform/tenants`
+}
 
 /**
  * Requires platform.metrics.view.
  * @summary Tenants with bucketed usage counts
  */
-export const listTenants = async (
-  params?: ListTenantsParams,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<TenantPage> => {
-  return apiFetch<TenantPage>(getListTenantsUrl(params), {
+export const listTenants = async (params?: ListTenantsParams, options?: Parameters<typeof apiFetch>[1]): Promise<TenantPage> => {
+
+  return apiFetch<TenantPage>(getListTenantsUrl(params),
+  {
     ...options,
-    method: 'GET',
-  });
-};
+    method: 'GET'
 
-export const getListTenantsQueryKey = (params?: ListTenantsParams) => {
-  return [`/api/v1/platform/tenants`, ...(params ? [params] : [])] as const;
-};
 
-export const getListTenantsQueryOptions = <
-  TData = Awaited<ReturnType<typeof listTenants>>,
-  TError = ErrorType<Error>,
->(
-  params?: ListTenantsParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listTenants>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
+  }
+);}
+
+
+
+
+
+export const getListTenantsQueryKey = (params?: ListTenantsParams,) => {
+    return [
+    `/api/v1/platform/tenants`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListTenantsQueryOptions = <TData = Awaited<ReturnType<typeof listTenants>>, TError = ErrorType<Error>>(params?: ListTenantsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTenants>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getListTenantsQueryKey(params);
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof listTenants>>> = ({ signal }) =>
-    listTenants(params, { signal, ...requestOptions });
+  const queryKey =  queryOptions?.queryKey ?? getListTenantsQueryKey(params);
 
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof listTenants>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
-};
 
-export type ListTenantsQueryResult = NonNullable<Awaited<ReturnType<typeof listTenants>>>;
-export type ListTenantsQueryError = ErrorType<Error>;
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listTenants>>> = ({ signal }) => listTenants(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listTenants>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListTenantsQueryResult = NonNullable<Awaited<ReturnType<typeof listTenants>>>
+export type ListTenantsQueryError = ErrorType<Error>
+
 
 /**
  * Requires platform.metrics.view.
  * @summary Tenants with bucketed usage counts
  */
-export function useListTenants<
-  TData = Awaited<ReturnType<typeof listTenants>>,
-  TError = ErrorType<Error>,
->(
-  params: undefined | ListTenantsParams,
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listTenants>>, TError, TData>> &
-      Pick<
+export function useListTenants<TData = Awaited<ReturnType<typeof listTenants>>, TError = ErrorType<Error>>(
+ params: undefined |  ListTenantsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTenants>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof listTenants>>,
           TError,
           Awaited<ReturnType<typeof listTenants>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Requires platform.metrics.view.
  * @summary Tenants with bucketed usage counts
  */
-export function useListTenants<
-  TData = Awaited<ReturnType<typeof listTenants>>,
-  TError = ErrorType<Error>,
->(
-  params?: ListTenantsParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listTenants>>, TError, TData>> &
-      Pick<
+export function useListTenants<TData = Awaited<ReturnType<typeof listTenants>>, TError = ErrorType<Error>>(
+ params?: ListTenantsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTenants>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof listTenants>>,
           TError,
           Awaited<ReturnType<typeof listTenants>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Requires platform.metrics.view.
  * @summary Tenants with bucketed usage counts
  */
-export function useListTenants<
-  TData = Awaited<ReturnType<typeof listTenants>>,
-  TError = ErrorType<Error>,
->(
-  params?: ListTenantsParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listTenants>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListTenants<TData = Awaited<ReturnType<typeof listTenants>>, TError = ErrorType<Error>>(
+ params?: ListTenantsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTenants>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Requires platform.metrics.view.
  * @summary Tenants with bucketed usage counts
  */
-export function useListTenants<
-  TData = Awaited<ReturnType<typeof listTenants>>,
-  TError = ErrorType<Error>,
->(
-  params?: ListTenantsParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listTenants>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getListTenantsQueryOptions(params, options);
+export function useListTenants<TData = Awaited<ReturnType<typeof listTenants>>, TError = ErrorType<Error>>(
+ params?: ListTenantsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTenants>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const queryOptions = getListTenantsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
+
+
+
+
+
 
 export const getCreateTenantUrl = () => {
-  return `/api/v1/platform/tenants`;
-};
+
+
+
+
+  return `/api/v1/platform/tenants`
+}
 
 /**
  * Requires platform.tenants.manage.
  * @summary Create a workspace and invite its first admin
  */
-export const createTenant = async (
-  createTenantBody: CreateTenantBody,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<CreatedTenant> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit['headers']>,
-  ): Record<string, string | readonly string[]> => {
+export const createTenant = async (createTenantBody: CreateTenantBody, options?: Parameters<typeof apiFetch>[1]): Promise<CreatedTenant> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -795,241 +684,201 @@ export const createTenant = async (
     }
     return headers;
   };
-  return apiFetch<CreatedTenant>(getCreateTenantUrl(), {
+return apiFetch<CreatedTenant>(getCreateTenantUrl(),
+  {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(createTenantBody),
-  });
-};
+    body: JSON.stringify(createTenantBody)
+  }
+);}
+
+
+
+
 
 export const getCreateTenantMutationKey = () => ['createTenant'] as const;
 
-export const getCreateTenantMutationOptions = <
-  TError = ErrorType<Error>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof createTenant>>,
-    TError,
-    CreateTenantMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof apiFetch>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof createTenant>>,
-  TError,
-  CreateTenantMutationVariables,
-  TContext
-> => {
-  const mutationKey = getCreateTenantMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+export const getCreateTenantMutationOptions = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createTenant>>, TError,CreateTenantMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createTenant>>, TError,CreateTenantMutationVariables, TContext> => {
 
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof createTenant>>,
-    CreateTenantMutationVariables
-  > = (props) => {
-    const { data } = props ?? {};
+const mutationKey = getCreateTenantMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
 
-    return createTenant(data, requestOptions);
-  };
 
-  return { mutationFn, ...mutationOptions };
-};
 
-export type CreateTenantMutationResult = NonNullable<Awaited<ReturnType<typeof createTenant>>>;
-export type CreateTenantMutationBody = BodyType<CreateTenantBody>;
-export type CreateTenantMutationError = ErrorType<Error>;
-export type CreateTenantMutationVariables = { data: BodyType<CreateTenantBody> };
 
-/**
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createTenant>>, CreateTenantMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createTenant(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateTenantMutationResult = NonNullable<Awaited<ReturnType<typeof createTenant>>>
+    export type CreateTenantMutationBody = BodyType<CreateTenantBody>
+    export type CreateTenantMutationError = ErrorType<Error>
+    export type CreateTenantMutationVariables = {data: BodyType<CreateTenantBody>}
+
+    /**
  * Requires platform.tenants.manage.
  * @summary Create a workspace and invite its first admin
  */
-export const useCreateTenant = <TError = ErrorType<Error>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof createTenant>>,
-      TError,
-      CreateTenantMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof createTenant>>,
-  TError,
-  CreateTenantMutationVariables,
-  TContext
-> => {
-  return useMutation(getCreateTenantMutationOptions(options), queryClient);
-};
-export const getGetTenantUrl = (id: string) => {
-  return `/api/v1/platform/tenants/${id}`;
-};
+export const useCreateTenant = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createTenant>>, TError,CreateTenantMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createTenant>>,
+        TError,
+        CreateTenantMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateTenantMutationOptions(options), queryClient);
+    }
+    export const getGetTenantUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/platform/tenants/${id}`
+}
 
 /**
  * Requires platform.metrics.view.
  * @summary One tenant with usage counts
  */
-export const getTenant = async (
-  id: string,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<Tenant> => {
-  return apiFetch<Tenant>(getGetTenantUrl(id), {
+export const getTenant = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<Tenant> => {
+
+  return apiFetch<Tenant>(getGetTenantUrl(id),
+  {
     ...options,
-    method: 'GET',
-  });
-};
+    method: 'GET'
 
-export const getGetTenantQueryKey = (id: string) => {
-  return [`/api/v1/platform/tenants/${id}`] as const;
-};
 
-export const getGetTenantQueryOptions = <
-  TData = Awaited<ReturnType<typeof getTenant>>,
-  TError = ErrorType<Error>,
->(
-  id: string,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTenant>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
+  }
+);}
+
+
+
+
+
+export const getGetTenantQueryKey = (id: string,) => {
+    return [
+    `/api/v1/platform/tenants/${id}`
+    ] as const;
+    }
+
+
+export const getGetTenantQueryOptions = <TData = Awaited<ReturnType<typeof getTenant>>, TError = ErrorType<Error>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTenant>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getGetTenantQueryKey(id);
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof getTenant>>> = ({ signal }) =>
-    getTenant(id, { signal, ...requestOptions });
+  const queryKey =  queryOptions?.queryKey ?? getGetTenantQueryKey(id);
 
-  return {
-    queryKey,
-    queryFn,
-    enabled: id !== null && id !== undefined,
-    ...queryOptions,
-  } as UseQueryOptions<Awaited<ReturnType<typeof getTenant>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
-};
 
-export type GetTenantQueryResult = NonNullable<Awaited<ReturnType<typeof getTenant>>>;
-export type GetTenantQueryError = ErrorType<Error>;
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getTenant>>> = ({ signal }) => getTenant(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getTenant>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetTenantQueryResult = NonNullable<Awaited<ReturnType<typeof getTenant>>>
+export type GetTenantQueryError = ErrorType<Error>
+
 
 /**
  * Requires platform.metrics.view.
  * @summary One tenant with usage counts
  */
-export function useGetTenant<
-  TData = Awaited<ReturnType<typeof getTenant>>,
-  TError = ErrorType<Error>,
->(
-  id: string,
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTenant>>, TError, TData>> &
-      Pick<
+export function useGetTenant<TData = Awaited<ReturnType<typeof getTenant>>, TError = ErrorType<Error>>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTenant>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getTenant>>,
           TError,
           Awaited<ReturnType<typeof getTenant>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Requires platform.metrics.view.
  * @summary One tenant with usage counts
  */
-export function useGetTenant<
-  TData = Awaited<ReturnType<typeof getTenant>>,
-  TError = ErrorType<Error>,
->(
-  id: string,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTenant>>, TError, TData>> &
-      Pick<
+export function useGetTenant<TData = Awaited<ReturnType<typeof getTenant>>, TError = ErrorType<Error>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTenant>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getTenant>>,
           TError,
           Awaited<ReturnType<typeof getTenant>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Requires platform.metrics.view.
  * @summary One tenant with usage counts
  */
-export function useGetTenant<
-  TData = Awaited<ReturnType<typeof getTenant>>,
-  TError = ErrorType<Error>,
->(
-  id: string,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTenant>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetTenant<TData = Awaited<ReturnType<typeof getTenant>>, TError = ErrorType<Error>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTenant>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Requires platform.metrics.view.
  * @summary One tenant with usage counts
  */
-export function useGetTenant<
-  TData = Awaited<ReturnType<typeof getTenant>>,
-  TError = ErrorType<Error>,
->(
-  id: string,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTenant>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getGetTenantQueryOptions(id, options);
+export function useGetTenant<TData = Awaited<ReturnType<typeof getTenant>>, TError = ErrorType<Error>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTenant>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const queryOptions = getGetTenantQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-export const getSuspendTenantUrl = (id: string) => {
-  return `/api/v1/platform/tenants/${id}/suspend`;
-};
+
+
+
+
+
+export const getSuspendTenantUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/platform/tenants/${id}/suspend`
+}
 
 /**
  * Requires platform.tenants.manage.
  * @summary Suspend a workspace. Nothing is deleted
  */
-export const suspendTenant = async (
-  id: string,
-  suspendTenantBody: SuspendTenantBody,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<Tenant> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit['headers']>,
-  ): Record<string, string | readonly string[]> => {
+export const suspendTenant = async (id: string,
+    suspendTenantBody: SuspendTenantBody, options?: Parameters<typeof apiFetch>[1]): Promise<Tenant> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -1038,104 +887,88 @@ export const suspendTenant = async (
     }
     return headers;
   };
-  return apiFetch<Tenant>(getSuspendTenantUrl(id), {
+return apiFetch<Tenant>(getSuspendTenantUrl(id),
+  {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(suspendTenantBody),
-  });
-};
+    body: JSON.stringify(suspendTenantBody)
+  }
+);}
+
+
+
+
 
 export const getSuspendTenantMutationKey = () => ['suspendTenant'] as const;
 
-export const getSuspendTenantMutationOptions = <
-  TError = ErrorType<Error>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof suspendTenant>>,
-    TError,
-    SuspendTenantMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof apiFetch>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof suspendTenant>>,
-  TError,
-  SuspendTenantMutationVariables,
-  TContext
-> => {
-  const mutationKey = getSuspendTenantMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+export const getSuspendTenantMutationOptions = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof suspendTenant>>, TError,SuspendTenantMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof suspendTenant>>, TError,SuspendTenantMutationVariables, TContext> => {
 
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof suspendTenant>>,
-    SuspendTenantMutationVariables
-  > = (props) => {
-    const { id, data } = props ?? {};
+const mutationKey = getSuspendTenantMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
 
-    return suspendTenant(id, data, requestOptions);
-  };
 
-  return { mutationFn, ...mutationOptions };
-};
 
-export type SuspendTenantMutationResult = NonNullable<Awaited<ReturnType<typeof suspendTenant>>>;
-export type SuspendTenantMutationBody = BodyType<SuspendTenantBody>;
-export type SuspendTenantMutationError = ErrorType<Error>;
-export type SuspendTenantMutationVariables = { id: string; data: BodyType<SuspendTenantBody> };
 
-/**
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof suspendTenant>>, SuspendTenantMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  suspendTenant(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SuspendTenantMutationResult = NonNullable<Awaited<ReturnType<typeof suspendTenant>>>
+    export type SuspendTenantMutationBody = BodyType<SuspendTenantBody>
+    export type SuspendTenantMutationError = ErrorType<Error>
+    export type SuspendTenantMutationVariables = {id: string;data: BodyType<SuspendTenantBody>}
+
+    /**
  * Requires platform.tenants.manage.
  * @summary Suspend a workspace. Nothing is deleted
  */
-export const useSuspendTenant = <TError = ErrorType<Error>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof suspendTenant>>,
-      TError,
-      SuspendTenantMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof suspendTenant>>,
-  TError,
-  SuspendTenantMutationVariables,
-  TContext
-> => {
-  return useMutation(getSuspendTenantMutationOptions(options), queryClient);
-};
-export const getResetTenantAdminPasswordUrl = (id: string) => {
-  return `/api/v1/platform/tenants/${id}/admin-password-reset`;
-};
+export const useSuspendTenant = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof suspendTenant>>, TError,SuspendTenantMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof suspendTenant>>,
+        TError,
+        SuspendTenantMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSuspendTenantMutationOptions(options), queryClient);
+    }
+    export const getResetTenantAdminPasswordUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/platform/tenants/${id}/admin-password-reset`
+}
 
 /**
  * Requires platform.tenants.manage.
  * @summary Give a workspace admin a new one-time password
  */
-export const resetTenantAdminPassword = async (
-  id: string,
-  resetTenantAdminBody: ResetTenantAdminBody,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<PasswordReset> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit['headers']>,
-  ): Record<string, string | readonly string[]> => {
+export const resetTenantAdminPassword = async (id: string,
+    resetTenantAdminBody: ResetTenantAdminBody, options?: Parameters<typeof apiFetch>[1]): Promise<PasswordReset> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -1144,109 +977,88 @@ export const resetTenantAdminPassword = async (
     }
     return headers;
   };
-  return apiFetch<PasswordReset>(getResetTenantAdminPasswordUrl(id), {
+return apiFetch<PasswordReset>(getResetTenantAdminPasswordUrl(id),
+  {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(resetTenantAdminBody),
-  });
-};
+    body: JSON.stringify(resetTenantAdminBody)
+  }
+);}
+
+
+
+
 
 export const getResetTenantAdminPasswordMutationKey = () => ['resetTenantAdminPassword'] as const;
 
-export const getResetTenantAdminPasswordMutationOptions = <
-  TError = ErrorType<Error>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof resetTenantAdminPassword>>,
-    TError,
-    ResetTenantAdminPasswordMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof apiFetch>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof resetTenantAdminPassword>>,
-  TError,
-  ResetTenantAdminPasswordMutationVariables,
-  TContext
-> => {
-  const mutationKey = getResetTenantAdminPasswordMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+export const getResetTenantAdminPasswordMutationOptions = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resetTenantAdminPassword>>, TError,ResetTenantAdminPasswordMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof resetTenantAdminPassword>>, TError,ResetTenantAdminPasswordMutationVariables, TContext> => {
 
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof resetTenantAdminPassword>>,
-    ResetTenantAdminPasswordMutationVariables
-  > = (props) => {
-    const { id, data } = props ?? {};
+const mutationKey = getResetTenantAdminPasswordMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
 
-    return resetTenantAdminPassword(id, data, requestOptions);
-  };
 
-  return { mutationFn, ...mutationOptions };
-};
 
-export type ResetTenantAdminPasswordMutationResult = NonNullable<
-  Awaited<ReturnType<typeof resetTenantAdminPassword>>
->;
-export type ResetTenantAdminPasswordMutationBody = BodyType<ResetTenantAdminBody>;
-export type ResetTenantAdminPasswordMutationError = ErrorType<Error>;
-export type ResetTenantAdminPasswordMutationVariables = {
-  id: string;
-  data: BodyType<ResetTenantAdminBody>;
-};
 
-/**
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof resetTenantAdminPassword>>, ResetTenantAdminPasswordMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  resetTenantAdminPassword(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ResetTenantAdminPasswordMutationResult = NonNullable<Awaited<ReturnType<typeof resetTenantAdminPassword>>>
+    export type ResetTenantAdminPasswordMutationBody = BodyType<ResetTenantAdminBody>
+    export type ResetTenantAdminPasswordMutationError = ErrorType<Error>
+    export type ResetTenantAdminPasswordMutationVariables = {id: string;data: BodyType<ResetTenantAdminBody>}
+
+    /**
  * Requires platform.tenants.manage.
  * @summary Give a workspace admin a new one-time password
  */
-export const useResetTenantAdminPassword = <TError = ErrorType<Error>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof resetTenantAdminPassword>>,
-      TError,
-      ResetTenantAdminPasswordMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof resetTenantAdminPassword>>,
-  TError,
-  ResetTenantAdminPasswordMutationVariables,
-  TContext
-> => {
-  return useMutation(getResetTenantAdminPasswordMutationOptions(options), queryClient);
-};
-export const getResetTenantAdminMfaUrl = (id: string) => {
-  return `/api/v1/platform/tenants/${id}/admin-mfa-reset`;
-};
+export const useResetTenantAdminPassword = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resetTenantAdminPassword>>, TError,ResetTenantAdminPasswordMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof resetTenantAdminPassword>>,
+        TError,
+        ResetTenantAdminPasswordMutationVariables,
+        TContext
+      > => {
+      return useMutation(getResetTenantAdminPasswordMutationOptions(options), queryClient);
+    }
+    export const getResetTenantAdminMfaUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/platform/tenants/${id}/admin-mfa-reset`
+}
 
 /**
  * Requires platform.tenants.manage.
  * @summary Reset a workspace admin’s second factor so they set up a new authenticator
  */
-export const resetTenantAdminMfa = async (
-  id: string,
-  resetTenantAdminMfaBody: ResetTenantAdminMfaBody,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<MfaResetResult> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit['headers']>,
-  ): Record<string, string | readonly string[]> => {
+export const resetTenantAdminMfa = async (id: string,
+    resetTenantAdminMfaBody: ResetTenantAdminMfaBody, options?: Parameters<typeof apiFetch>[1]): Promise<MfaResetResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -1255,166 +1067,139 @@ export const resetTenantAdminMfa = async (
     }
     return headers;
   };
-  return apiFetch<MfaResetResult>(getResetTenantAdminMfaUrl(id), {
+return apiFetch<MfaResetResult>(getResetTenantAdminMfaUrl(id),
+  {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(resetTenantAdminMfaBody),
-  });
-};
+    body: JSON.stringify(resetTenantAdminMfaBody)
+  }
+);}
+
+
+
+
 
 export const getResetTenantAdminMfaMutationKey = () => ['resetTenantAdminMfa'] as const;
 
-export const getResetTenantAdminMfaMutationOptions = <
-  TError = ErrorType<Error>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof resetTenantAdminMfa>>,
-    TError,
-    ResetTenantAdminMfaMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof apiFetch>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof resetTenantAdminMfa>>,
-  TError,
-  ResetTenantAdminMfaMutationVariables,
-  TContext
-> => {
-  const mutationKey = getResetTenantAdminMfaMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+export const getResetTenantAdminMfaMutationOptions = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resetTenantAdminMfa>>, TError,ResetTenantAdminMfaMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof resetTenantAdminMfa>>, TError,ResetTenantAdminMfaMutationVariables, TContext> => {
 
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof resetTenantAdminMfa>>,
-    ResetTenantAdminMfaMutationVariables
-  > = (props) => {
-    const { id, data } = props ?? {};
+const mutationKey = getResetTenantAdminMfaMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
 
-    return resetTenantAdminMfa(id, data, requestOptions);
-  };
 
-  return { mutationFn, ...mutationOptions };
-};
 
-export type ResetTenantAdminMfaMutationResult = NonNullable<
-  Awaited<ReturnType<typeof resetTenantAdminMfa>>
->;
-export type ResetTenantAdminMfaMutationBody = BodyType<ResetTenantAdminMfaBody>;
-export type ResetTenantAdminMfaMutationError = ErrorType<Error>;
-export type ResetTenantAdminMfaMutationVariables = {
-  id: string;
-  data: BodyType<ResetTenantAdminMfaBody>;
-};
 
-/**
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof resetTenantAdminMfa>>, ResetTenantAdminMfaMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  resetTenantAdminMfa(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ResetTenantAdminMfaMutationResult = NonNullable<Awaited<ReturnType<typeof resetTenantAdminMfa>>>
+    export type ResetTenantAdminMfaMutationBody = BodyType<ResetTenantAdminMfaBody>
+    export type ResetTenantAdminMfaMutationError = ErrorType<Error>
+    export type ResetTenantAdminMfaMutationVariables = {id: string;data: BodyType<ResetTenantAdminMfaBody>}
+
+    /**
  * Requires platform.tenants.manage.
  * @summary Reset a workspace admin’s second factor so they set up a new authenticator
  */
-export const useResetTenantAdminMfa = <TError = ErrorType<Error>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof resetTenantAdminMfa>>,
-      TError,
-      ResetTenantAdminMfaMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof resetTenantAdminMfa>>,
-  TError,
-  ResetTenantAdminMfaMutationVariables,
-  TContext
-> => {
-  return useMutation(getResetTenantAdminMfaMutationOptions(options), queryClient);
-};
-export const getRestoreTenantUrl = (id: string) => {
-  return `/api/v1/platform/tenants/${id}/restore`;
-};
+export const useResetTenantAdminMfa = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resetTenantAdminMfa>>, TError,ResetTenantAdminMfaMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof resetTenantAdminMfa>>,
+        TError,
+        ResetTenantAdminMfaMutationVariables,
+        TContext
+      > => {
+      return useMutation(getResetTenantAdminMfaMutationOptions(options), queryClient);
+    }
+    export const getRestoreTenantUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/platform/tenants/${id}/restore`
+}
 
 /**
  * Requires platform.tenants.manage.
  * @summary Restore a suspended workspace
  */
-export const restoreTenant = async (
-  id: string,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<Tenant> => {
-  return apiFetch<Tenant>(getRestoreTenantUrl(id), {
+export const restoreTenant = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<Tenant> => {
+
+  return apiFetch<Tenant>(getRestoreTenantUrl(id),
+  {
     ...options,
-    method: 'POST',
-  });
-};
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
 
 export const getRestoreTenantMutationKey = () => ['restoreTenant'] as const;
 
-export const getRestoreTenantMutationOptions = <
-  TError = ErrorType<Error>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof restoreTenant>>,
-    TError,
-    RestoreTenantMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof apiFetch>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof restoreTenant>>,
-  TError,
-  RestoreTenantMutationVariables,
-  TContext
-> => {
-  const mutationKey = getRestoreTenantMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+export const getRestoreTenantMutationOptions = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof restoreTenant>>, TError,RestoreTenantMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof restoreTenant>>, TError,RestoreTenantMutationVariables, TContext> => {
 
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof restoreTenant>>,
-    RestoreTenantMutationVariables
-  > = (props) => {
-    const { id } = props ?? {};
+const mutationKey = getRestoreTenantMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
 
-    return restoreTenant(id, requestOptions);
-  };
 
-  return { mutationFn, ...mutationOptions };
-};
 
-export type RestoreTenantMutationResult = NonNullable<Awaited<ReturnType<typeof restoreTenant>>>;
 
-export type RestoreTenantMutationError = ErrorType<Error>;
-export type RestoreTenantMutationVariables = { id: string };
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof restoreTenant>>, RestoreTenantMutationVariables> = (props) => {
+          const {id} = props ?? {};
 
-/**
+          return  restoreTenant(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RestoreTenantMutationResult = NonNullable<Awaited<ReturnType<typeof restoreTenant>>>
+
+    export type RestoreTenantMutationError = ErrorType<Error>
+    export type RestoreTenantMutationVariables = {id: string}
+
+    /**
  * Requires platform.tenants.manage.
  * @summary Restore a suspended workspace
  */
-export const useRestoreTenant = <TError = ErrorType<Error>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof restoreTenant>>,
-      TError,
-      RestoreTenantMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof restoreTenant>>,
-  TError,
-  RestoreTenantMutationVariables,
-  TContext
-> => {
-  return useMutation(getRestoreTenantMutationOptions(options), queryClient);
-};
+export const useRestoreTenant = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof restoreTenant>>, TError,RestoreTenantMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof restoreTenant>>,
+        TError,
+        RestoreTenantMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRestoreTenantMutationOptions(options), queryClient);
+    }

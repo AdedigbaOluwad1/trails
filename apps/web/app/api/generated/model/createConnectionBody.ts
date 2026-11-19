@@ -11,23 +11,23 @@ export interface CreateConnectionBody {
   name: string;
   base_url: string;
   /**
-   * @minItems 1
-   * @maxItems 20
-   * @items.maxLength 253
-   * @items.pattern ^(?:(?:[a-z0-9-]+\.)+[a-z]{2,}|localhost|127\.0\.0\.1)$
-   */
+     * @minItems 1
+     * @maxItems 20
+     * @items.maxLength 253
+     * @items.pattern ^(?:(?:[a-z0-9-]+\.)+[a-z]{2,}|localhost|127\.0\.0\.1)$
+     */
   allowed_hosts: string[];
   auth_type: CreateConnectionBodyAuthType;
   /** @pattern ^[A-Za-z0-9-]{1,60}$ */
   auth_header_name?: string;
   /**
-   * @minLength 1
-   * @maxLength 4096
-   */
+     * @minLength 1
+     * @maxLength 4096
+     */
   secret?: string;
   /**
-   * @maxLength 300
-   * @pattern ^\/(?!\/)[^\s?#]{0,198}(?:\?[^\s#]{0,100})?$
-   */
+     * @maxLength 300
+     * @pattern ^\/(?!\/)[^\s?#]{0,198}(?:\?[^\s#]{0,100})?$
+     */
   test_path?: string;
 }

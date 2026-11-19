@@ -5,7 +5,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ToolInputType = (typeof ToolInputType)[keyof typeof ToolInputType];
+export type ToolInputType = typeof ToolInputType[keyof typeof ToolInputType];
+
 
 export const ToolInputType = {
   string: 'string',

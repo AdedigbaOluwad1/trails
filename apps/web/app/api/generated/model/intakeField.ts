@@ -10,25 +10,25 @@ export interface IntakeField {
   /** @pattern ^[a-z][a-z0-9_]{1,63}$ */
   key: string;
   /**
-   * @minLength 1
-   * @maxLength 80
-   */
+     * @minLength 1
+     * @maxLength 80
+     */
   label: string;
   type: IntakeFieldType;
   required?: boolean;
   /**
-   * @minItems 1
-   * @maxItems 50
-   * @items.minLength 1
-   * @items.maxLength 80
-   */
+     * @minItems 1
+     * @maxItems 50
+     * @items.minLength 1
+     * @items.maxLength 80
+     */
   enum?: string[];
   /** @maxLength 200 */
   pattern?: string;
   /**
-   * @minimum 1
-   * @maximum 5000
-   */
+     * @minimum 1
+     * @maximum 5000
+     */
   max_length?: number;
   free_text?: boolean;
   sensitive?: boolean;

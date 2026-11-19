@@ -8,7 +8,8 @@
 /**
  * @nullable
  */
-export type CaseListItemQueue = (typeof CaseListItemQueue)[keyof typeof CaseListItemQueue] | null;
+export type CaseListItemQueue = typeof CaseListItemQueue[keyof typeof CaseListItemQueue] | null;
+
 
 export const CaseListItemQueue = {
   compliance: 'compliance',

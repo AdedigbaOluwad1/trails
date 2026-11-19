@@ -4,7 +4,9 @@
  * trails API
  * OpenAPI spec version: 0.1.0
  */
-import { useQuery } from '@tanstack/react-query';
+import {
+  useQuery
+} from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
@@ -14,7 +16,7 @@ import type {
   QueryKey,
   UndefinedInitialDataOptions,
   UseQueryOptions,
-  UseQueryResult,
+  UseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -25,7 +27,7 @@ import type {
   GetApiV1AuditActionsParams,
   GetApiV1AuditInvestigationsParams,
   Integrity,
-  InvestigationAuditPage,
+  InvestigationAuditPage
 } from '../model';
 
 import { apiFetch } from '../../fetcher';
@@ -33,9 +35,12 @@ import type { ErrorType } from '../../fetcher';
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
-type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
+      type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
+
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
+
+
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
   const result = { queryKey } as T & { queryKey: K };
@@ -52,565 +57,424 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export const getGetApiV1AuditInvestigationsUrl = (params?: GetApiV1AuditInvestigationsParams) => {
+export const getGetApiV1AuditInvestigationsUrl = (params?: GetApiV1AuditInvestigationsParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
+
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value));
+      normalizedParams.append(key, value === null ? 'null' : String(value))
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0
-    ? `/api/v1/audit/investigations?${stringifiedParams}`
-    : `/api/v1/audit/investigations`;
-};
+  return stringifiedParams.length > 0 ? `/api/v1/audit/investigations?${stringifiedParams}` : `/api/v1/audit/investigations`
+}
 
 /**
  * @summary List investigations, newest first
  */
-export const getApiV1AuditInvestigations = async (
-  params?: GetApiV1AuditInvestigationsParams,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<InvestigationAuditPage> => {
-  return apiFetch<InvestigationAuditPage>(getGetApiV1AuditInvestigationsUrl(params), {
+export const getApiV1AuditInvestigations = async (params?: GetApiV1AuditInvestigationsParams, options?: Parameters<typeof apiFetch>[1]): Promise<InvestigationAuditPage> => {
+
+  return apiFetch<InvestigationAuditPage>(getGetApiV1AuditInvestigationsUrl(params),
+  {
     ...options,
-    method: 'GET',
-  });
-};
+    method: 'GET'
 
-export const getGetApiV1AuditInvestigationsQueryKey = (
-  params?: GetApiV1AuditInvestigationsParams,
+
+  }
+);}
+
+
+
+
+
+export const getGetApiV1AuditInvestigationsQueryKey = (params?: GetApiV1AuditInvestigationsParams,) => {
+    return [
+    `/api/v1/audit/investigations`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetApiV1AuditInvestigationsQueryOptions = <TData = Awaited<ReturnType<typeof getApiV1AuditInvestigations>>, TError = ErrorType<Error>>(params?: GetApiV1AuditInvestigationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuditInvestigations>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
-  return [`/api/v1/audit/investigations`, ...(params ? [params] : [])] as const;
-};
 
-export const getGetApiV1AuditInvestigationsQueryOptions = <
-  TData = Awaited<ReturnType<typeof getApiV1AuditInvestigations>>,
-  TError = ErrorType<Error>,
->(
-  params?: GetApiV1AuditInvestigationsParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuditInvestigations>>, TError, TData>
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getGetApiV1AuditInvestigationsQueryKey(params);
+  const queryKey =  queryOptions?.queryKey ?? getGetApiV1AuditInvestigationsQueryKey(params);
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiV1AuditInvestigations>>> = ({
-    signal,
-  }) => getApiV1AuditInvestigations(params, { signal, ...requestOptions });
 
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof getApiV1AuditInvestigations>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
-};
 
-export type GetApiV1AuditInvestigationsQueryResult = NonNullable<
-  Awaited<ReturnType<typeof getApiV1AuditInvestigations>>
->;
-export type GetApiV1AuditInvestigationsQueryError = ErrorType<Error>;
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiV1AuditInvestigations>>> = ({ signal }) => getApiV1AuditInvestigations(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuditInvestigations>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetApiV1AuditInvestigationsQueryResult = NonNullable<Awaited<ReturnType<typeof getApiV1AuditInvestigations>>>
+export type GetApiV1AuditInvestigationsQueryError = ErrorType<Error>
+
 
 /** @summary List investigations, newest first */
-export function useGetApiV1AuditInvestigations<
-  TData = Awaited<ReturnType<typeof getApiV1AuditInvestigations>>,
-  TError = ErrorType<Error>,
->(
-  params: undefined | GetApiV1AuditInvestigationsParams,
-  options: {
-    query: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuditInvestigations>>, TError, TData>
-    > &
-      Pick<
+export function useGetApiV1AuditInvestigations<TData = Awaited<ReturnType<typeof getApiV1AuditInvestigations>>, TError = ErrorType<Error>>(
+ params: undefined |  GetApiV1AuditInvestigationsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuditInvestigations>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiV1AuditInvestigations>>,
           TError,
           Awaited<ReturnType<typeof getApiV1AuditInvestigations>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary List investigations, newest first */
-export function useGetApiV1AuditInvestigations<
-  TData = Awaited<ReturnType<typeof getApiV1AuditInvestigations>>,
-  TError = ErrorType<Error>,
->(
-  params?: GetApiV1AuditInvestigationsParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuditInvestigations>>, TError, TData>
-    > &
-      Pick<
+export function useGetApiV1AuditInvestigations<TData = Awaited<ReturnType<typeof getApiV1AuditInvestigations>>, TError = ErrorType<Error>>(
+ params?: GetApiV1AuditInvestigationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuditInvestigations>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiV1AuditInvestigations>>,
           TError,
           Awaited<ReturnType<typeof getApiV1AuditInvestigations>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary List investigations, newest first */
-export function useGetApiV1AuditInvestigations<
-  TData = Awaited<ReturnType<typeof getApiV1AuditInvestigations>>,
-  TError = ErrorType<Error>,
->(
-  params?: GetApiV1AuditInvestigationsParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuditInvestigations>>, TError, TData>
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetApiV1AuditInvestigations<TData = Awaited<ReturnType<typeof getApiV1AuditInvestigations>>, TError = ErrorType<Error>>(
+ params?: GetApiV1AuditInvestigationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuditInvestigations>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary List investigations, newest first */
-export function useGetApiV1AuditInvestigations<
-  TData = Awaited<ReturnType<typeof getApiV1AuditInvestigations>>,
-  TError = ErrorType<Error>,
->(
-  params?: GetApiV1AuditInvestigationsParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuditInvestigations>>, TError, TData>
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getGetApiV1AuditInvestigationsQueryOptions(params, options);
+export function useGetApiV1AuditInvestigations<TData = Awaited<ReturnType<typeof getApiV1AuditInvestigations>>, TError = ErrorType<Error>>(
+ params?: GetApiV1AuditInvestigationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuditInvestigations>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const queryOptions = getGetApiV1AuditInvestigationsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-export const getGetApiV1AuditActionsUrl = (params?: GetApiV1AuditActionsParams) => {
+
+
+
+
+
+export const getGetApiV1AuditActionsUrl = (params?: GetApiV1AuditActionsParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
+
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value));
+      normalizedParams.append(key, value === null ? 'null' : String(value))
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0
-    ? `/api/v1/audit/actions?${stringifiedParams}`
-    : `/api/v1/audit/actions`;
-};
+  return stringifiedParams.length > 0 ? `/api/v1/audit/actions?${stringifiedParams}` : `/api/v1/audit/actions`
+}
 
 /**
  * @summary List analyst actions, newest first
  */
-export const getApiV1AuditActions = async (
-  params?: GetApiV1AuditActionsParams,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<AnalystActionAuditPage> => {
-  return apiFetch<AnalystActionAuditPage>(getGetApiV1AuditActionsUrl(params), {
+export const getApiV1AuditActions = async (params?: GetApiV1AuditActionsParams, options?: Parameters<typeof apiFetch>[1]): Promise<AnalystActionAuditPage> => {
+
+  return apiFetch<AnalystActionAuditPage>(getGetApiV1AuditActionsUrl(params),
+  {
     ...options,
-    method: 'GET',
-  });
-};
+    method: 'GET'
 
-export const getGetApiV1AuditActionsQueryKey = (params?: GetApiV1AuditActionsParams) => {
-  return [`/api/v1/audit/actions`, ...(params ? [params] : [])] as const;
-};
 
-export const getGetApiV1AuditActionsQueryOptions = <
-  TData = Awaited<ReturnType<typeof getApiV1AuditActions>>,
-  TError = ErrorType<Error>,
->(
-  params?: GetApiV1AuditActionsParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuditActions>>, TError, TData>
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
+  }
+);}
+
+
+
+
+
+export const getGetApiV1AuditActionsQueryKey = (params?: GetApiV1AuditActionsParams,) => {
+    return [
+    `/api/v1/audit/actions`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetApiV1AuditActionsQueryOptions = <TData = Awaited<ReturnType<typeof getApiV1AuditActions>>, TError = ErrorType<Error>>(params?: GetApiV1AuditActionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuditActions>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getGetApiV1AuditActionsQueryKey(params);
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiV1AuditActions>>> = ({ signal }) =>
-    getApiV1AuditActions(params, { signal, ...requestOptions });
+  const queryKey =  queryOptions?.queryKey ?? getGetApiV1AuditActionsQueryKey(params);
 
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof getApiV1AuditActions>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
-};
 
-export type GetApiV1AuditActionsQueryResult = NonNullable<
-  Awaited<ReturnType<typeof getApiV1AuditActions>>
->;
-export type GetApiV1AuditActionsQueryError = ErrorType<Error>;
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiV1AuditActions>>> = ({ signal }) => getApiV1AuditActions(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuditActions>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetApiV1AuditActionsQueryResult = NonNullable<Awaited<ReturnType<typeof getApiV1AuditActions>>>
+export type GetApiV1AuditActionsQueryError = ErrorType<Error>
+
 
 /** @summary List analyst actions, newest first */
-export function useGetApiV1AuditActions<
-  TData = Awaited<ReturnType<typeof getApiV1AuditActions>>,
-  TError = ErrorType<Error>,
->(
-  params: undefined | GetApiV1AuditActionsParams,
-  options: {
-    query: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuditActions>>, TError, TData>
-    > &
-      Pick<
+export function useGetApiV1AuditActions<TData = Awaited<ReturnType<typeof getApiV1AuditActions>>, TError = ErrorType<Error>>(
+ params: undefined |  GetApiV1AuditActionsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuditActions>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiV1AuditActions>>,
           TError,
           Awaited<ReturnType<typeof getApiV1AuditActions>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary List analyst actions, newest first */
-export function useGetApiV1AuditActions<
-  TData = Awaited<ReturnType<typeof getApiV1AuditActions>>,
-  TError = ErrorType<Error>,
->(
-  params?: GetApiV1AuditActionsParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuditActions>>, TError, TData>
-    > &
-      Pick<
+export function useGetApiV1AuditActions<TData = Awaited<ReturnType<typeof getApiV1AuditActions>>, TError = ErrorType<Error>>(
+ params?: GetApiV1AuditActionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuditActions>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiV1AuditActions>>,
           TError,
           Awaited<ReturnType<typeof getApiV1AuditActions>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary List analyst actions, newest first */
-export function useGetApiV1AuditActions<
-  TData = Awaited<ReturnType<typeof getApiV1AuditActions>>,
-  TError = ErrorType<Error>,
->(
-  params?: GetApiV1AuditActionsParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuditActions>>, TError, TData>
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetApiV1AuditActions<TData = Awaited<ReturnType<typeof getApiV1AuditActions>>, TError = ErrorType<Error>>(
+ params?: GetApiV1AuditActionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuditActions>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary List analyst actions, newest first */
-export function useGetApiV1AuditActions<
-  TData = Awaited<ReturnType<typeof getApiV1AuditActions>>,
-  TError = ErrorType<Error>,
->(
-  params?: GetApiV1AuditActionsParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuditActions>>, TError, TData>
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getGetApiV1AuditActionsQueryOptions(params, options);
+export function useGetApiV1AuditActions<TData = Awaited<ReturnType<typeof getApiV1AuditActions>>, TError = ErrorType<Error>>(
+ params?: GetApiV1AuditActionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuditActions>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const queryOptions = getGetApiV1AuditActionsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-export const getGetApiV1AuditAccessUrl = (params?: GetApiV1AuditAccessParams) => {
+
+
+
+
+
+export const getGetApiV1AuditAccessUrl = (params?: GetApiV1AuditAccessParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
+
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value));
+      normalizedParams.append(key, value === null ? 'null' : String(value))
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0
-    ? `/api/v1/audit/access?${stringifiedParams}`
-    : `/api/v1/audit/access`;
-};
+  return stringifiedParams.length > 0 ? `/api/v1/audit/access?${stringifiedParams}` : `/api/v1/audit/access`
+}
 
 /**
  * @summary List access changes, newest first
  */
-export const getApiV1AuditAccess = async (
-  params?: GetApiV1AuditAccessParams,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<AccessEventPage> => {
-  return apiFetch<AccessEventPage>(getGetApiV1AuditAccessUrl(params), {
+export const getApiV1AuditAccess = async (params?: GetApiV1AuditAccessParams, options?: Parameters<typeof apiFetch>[1]): Promise<AccessEventPage> => {
+
+  return apiFetch<AccessEventPage>(getGetApiV1AuditAccessUrl(params),
+  {
     ...options,
-    method: 'GET',
-  });
-};
+    method: 'GET'
 
-export const getGetApiV1AuditAccessQueryKey = (params?: GetApiV1AuditAccessParams) => {
-  return [`/api/v1/audit/access`, ...(params ? [params] : [])] as const;
-};
 
-export const getGetApiV1AuditAccessQueryOptions = <
-  TData = Awaited<ReturnType<typeof getApiV1AuditAccess>>,
-  TError = ErrorType<Error>,
->(
-  params?: GetApiV1AuditAccessParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuditAccess>>, TError, TData>
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
+  }
+);}
+
+
+
+
+
+export const getGetApiV1AuditAccessQueryKey = (params?: GetApiV1AuditAccessParams,) => {
+    return [
+    `/api/v1/audit/access`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetApiV1AuditAccessQueryOptions = <TData = Awaited<ReturnType<typeof getApiV1AuditAccess>>, TError = ErrorType<Error>>(params?: GetApiV1AuditAccessParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuditAccess>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getGetApiV1AuditAccessQueryKey(params);
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiV1AuditAccess>>> = ({ signal }) =>
-    getApiV1AuditAccess(params, { signal, ...requestOptions });
+  const queryKey =  queryOptions?.queryKey ?? getGetApiV1AuditAccessQueryKey(params);
 
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof getApiV1AuditAccess>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
-};
 
-export type GetApiV1AuditAccessQueryResult = NonNullable<
-  Awaited<ReturnType<typeof getApiV1AuditAccess>>
->;
-export type GetApiV1AuditAccessQueryError = ErrorType<Error>;
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiV1AuditAccess>>> = ({ signal }) => getApiV1AuditAccess(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuditAccess>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetApiV1AuditAccessQueryResult = NonNullable<Awaited<ReturnType<typeof getApiV1AuditAccess>>>
+export type GetApiV1AuditAccessQueryError = ErrorType<Error>
+
 
 /** @summary List access changes, newest first */
-export function useGetApiV1AuditAccess<
-  TData = Awaited<ReturnType<typeof getApiV1AuditAccess>>,
-  TError = ErrorType<Error>,
->(
-  params: undefined | GetApiV1AuditAccessParams,
-  options: {
-    query: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuditAccess>>, TError, TData>
-    > &
-      Pick<
+export function useGetApiV1AuditAccess<TData = Awaited<ReturnType<typeof getApiV1AuditAccess>>, TError = ErrorType<Error>>(
+ params: undefined |  GetApiV1AuditAccessParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuditAccess>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiV1AuditAccess>>,
           TError,
           Awaited<ReturnType<typeof getApiV1AuditAccess>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary List access changes, newest first */
-export function useGetApiV1AuditAccess<
-  TData = Awaited<ReturnType<typeof getApiV1AuditAccess>>,
-  TError = ErrorType<Error>,
->(
-  params?: GetApiV1AuditAccessParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuditAccess>>, TError, TData>
-    > &
-      Pick<
+export function useGetApiV1AuditAccess<TData = Awaited<ReturnType<typeof getApiV1AuditAccess>>, TError = ErrorType<Error>>(
+ params?: GetApiV1AuditAccessParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuditAccess>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiV1AuditAccess>>,
           TError,
           Awaited<ReturnType<typeof getApiV1AuditAccess>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary List access changes, newest first */
-export function useGetApiV1AuditAccess<
-  TData = Awaited<ReturnType<typeof getApiV1AuditAccess>>,
-  TError = ErrorType<Error>,
->(
-  params?: GetApiV1AuditAccessParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuditAccess>>, TError, TData>
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetApiV1AuditAccess<TData = Awaited<ReturnType<typeof getApiV1AuditAccess>>, TError = ErrorType<Error>>(
+ params?: GetApiV1AuditAccessParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuditAccess>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary List access changes, newest first */
-export function useGetApiV1AuditAccess<
-  TData = Awaited<ReturnType<typeof getApiV1AuditAccess>>,
-  TError = ErrorType<Error>,
->(
-  params?: GetApiV1AuditAccessParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuditAccess>>, TError, TData>
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getGetApiV1AuditAccessQueryOptions(params, options);
+export function useGetApiV1AuditAccess<TData = Awaited<ReturnType<typeof getApiV1AuditAccess>>, TError = ErrorType<Error>>(
+ params?: GetApiV1AuditAccessParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuditAccess>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const queryOptions = getGetApiV1AuditAccessQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
 
+
+
+
+
+
 export const getGetApiV1AuditIntegrityUrl = () => {
-  return `/api/v1/audit/integrity`;
-};
+
+
+
+
+  return `/api/v1/audit/integrity`
+}
 
 /**
  * @summary Verify the hash chain of the most recent investigations
  */
-export const getApiV1AuditIntegrity = async (
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<Integrity> => {
-  return apiFetch<Integrity>(getGetApiV1AuditIntegrityUrl(), {
+export const getApiV1AuditIntegrity = async ( options?: Parameters<typeof apiFetch>[1]): Promise<Integrity> => {
+
+  return apiFetch<Integrity>(getGetApiV1AuditIntegrityUrl(),
+  {
     ...options,
-    method: 'GET',
-  });
-};
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
 
 export const getGetApiV1AuditIntegrityQueryKey = () => {
-  return [`/api/v1/audit/integrity`] as const;
-};
+    return [
+    `/api/v1/audit/integrity`
+    ] as const;
+    }
 
-export const getGetApiV1AuditIntegrityQueryOptions = <
-  TData = Awaited<ReturnType<typeof getApiV1AuditIntegrity>>,
-  TError = ErrorType<Error>,
->(options?: {
-  query?: Partial<
-    UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuditIntegrity>>, TError, TData>
-  >;
-  request?: SecondParameter<typeof apiFetch>;
-}) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getGetApiV1AuditIntegrityQueryKey();
+export const getGetApiV1AuditIntegrityQueryOptions = <TData = Awaited<ReturnType<typeof getApiV1AuditIntegrity>>, TError = ErrorType<Error>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuditIntegrity>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiV1AuditIntegrity>>> = ({ signal }) =>
-    getApiV1AuditIntegrity({ signal, ...requestOptions });
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof getApiV1AuditIntegrity>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
-};
+  const queryKey =  queryOptions?.queryKey ?? getGetApiV1AuditIntegrityQueryKey();
 
-export type GetApiV1AuditIntegrityQueryResult = NonNullable<
-  Awaited<ReturnType<typeof getApiV1AuditIntegrity>>
->;
-export type GetApiV1AuditIntegrityQueryError = ErrorType<Error>;
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiV1AuditIntegrity>>> = ({ signal }) => getApiV1AuditIntegrity({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuditIntegrity>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetApiV1AuditIntegrityQueryResult = NonNullable<Awaited<ReturnType<typeof getApiV1AuditIntegrity>>>
+export type GetApiV1AuditIntegrityQueryError = ErrorType<Error>
+
 
 /** @summary Verify the hash chain of the most recent investigations */
-export function useGetApiV1AuditIntegrity<
-  TData = Awaited<ReturnType<typeof getApiV1AuditIntegrity>>,
-  TError = ErrorType<Error>,
->(
-  options: {
-    query: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuditIntegrity>>, TError, TData>
-    > &
-      Pick<
+export function useGetApiV1AuditIntegrity<TData = Awaited<ReturnType<typeof getApiV1AuditIntegrity>>, TError = ErrorType<Error>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuditIntegrity>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiV1AuditIntegrity>>,
           TError,
           Awaited<ReturnType<typeof getApiV1AuditIntegrity>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Verify the hash chain of the most recent investigations */
-export function useGetApiV1AuditIntegrity<
-  TData = Awaited<ReturnType<typeof getApiV1AuditIntegrity>>,
-  TError = ErrorType<Error>,
->(
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuditIntegrity>>, TError, TData>
-    > &
-      Pick<
+export function useGetApiV1AuditIntegrity<TData = Awaited<ReturnType<typeof getApiV1AuditIntegrity>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuditIntegrity>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiV1AuditIntegrity>>,
           TError,
           Awaited<ReturnType<typeof getApiV1AuditIntegrity>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Verify the hash chain of the most recent investigations */
-export function useGetApiV1AuditIntegrity<
-  TData = Awaited<ReturnType<typeof getApiV1AuditIntegrity>>,
-  TError = ErrorType<Error>,
->(
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuditIntegrity>>, TError, TData>
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetApiV1AuditIntegrity<TData = Awaited<ReturnType<typeof getApiV1AuditIntegrity>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuditIntegrity>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Verify the hash chain of the most recent investigations */
-export function useGetApiV1AuditIntegrity<
-  TData = Awaited<ReturnType<typeof getApiV1AuditIntegrity>>,
-  TError = ErrorType<Error>,
->(
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuditIntegrity>>, TError, TData>
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getGetApiV1AuditIntegrityQueryOptions(options);
+export function useGetApiV1AuditIntegrity<TData = Awaited<ReturnType<typeof getApiV1AuditIntegrity>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1AuditIntegrity>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const queryOptions = getGetApiV1AuditIntegrityQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
+
+
+
+
+
+

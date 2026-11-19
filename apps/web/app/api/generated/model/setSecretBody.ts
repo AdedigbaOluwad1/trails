@@ -7,8 +7,8 @@
 
 export interface SetSecretBody {
   /**
-   * @minLength 1
-   * @maxLength 4096
-   */
+     * @minLength 1
+     * @maxLength 4096
+     */
   secret: string;
 }

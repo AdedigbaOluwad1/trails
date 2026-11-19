@@ -8,14 +8,14 @@ import type { InviteStaffRole } from './inviteStaffRole';
 
 export interface InviteStaff {
   /**
-   * @minLength 2
-   * @maxLength 100
-   */
+     * @minLength 2
+     * @maxLength 100
+     */
   name: string;
   /**
-   * @maxLength 254
-   * @pattern ^[^\s@]+@[^\s@]+\.[^\s@]+$
-   */
+     * @maxLength 254
+     * @pattern ^[^\s@]+@[^\s@]+\.[^\s@]+$
+     */
   email: string;
   /** @pattern ^\d{4,8}$ */
   staff_id: string;

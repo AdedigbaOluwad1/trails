@@ -6,4 +6,4 @@
  */
 import type { ToolInput } from './toolInput';
 
-export type ToolDefinitionInputs = { [key: string]: ToolInput };
+export type ToolDefinitionInputs = {[key: string]: ToolInput};

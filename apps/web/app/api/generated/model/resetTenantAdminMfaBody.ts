@@ -8,8 +8,8 @@
 export interface ResetTenantAdminMfaBody {
   email: string;
   /**
-   * @minLength 3
-   * @maxLength 300
-   */
+     * @minLength 3
+     * @maxLength 300
+     */
   reason: string;
 }

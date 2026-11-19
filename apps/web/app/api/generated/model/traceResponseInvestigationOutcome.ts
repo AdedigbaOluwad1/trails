@@ -8,8 +8,8 @@
 /**
  * @nullable
  */
-export type TraceResponseInvestigationOutcome =
-  (typeof TraceResponseInvestigationOutcome)[keyof typeof TraceResponseInvestigationOutcome] | null;
+export type TraceResponseInvestigationOutcome = typeof TraceResponseInvestigationOutcome[keyof typeof TraceResponseInvestigationOutcome] | null;
+
 
 export const TraceResponseInvestigationOutcome = {
   auto_resolve: 'auto_resolve',

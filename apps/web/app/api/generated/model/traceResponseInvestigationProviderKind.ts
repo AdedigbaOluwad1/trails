@@ -8,9 +8,8 @@
 /**
  * @nullable
  */
-export type TraceResponseInvestigationProviderKind =
-  | (typeof TraceResponseInvestigationProviderKind)[keyof typeof TraceResponseInvestigationProviderKind]
-  | null;
+export type TraceResponseInvestigationProviderKind = typeof TraceResponseInvestigationProviderKind[keyof typeof TraceResponseInvestigationProviderKind] | null;
+
 
 export const TraceResponseInvestigationProviderKind = {
   hosted: 'hosted',

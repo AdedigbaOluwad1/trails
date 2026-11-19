@@ -7,8 +7,8 @@
 
 export interface CaseNoteBody {
   /**
-   * @minLength 1
-   * @maxLength 1000
-   */
+     * @minLength 1
+     * @maxLength 1000
+     */
   note: string;
 }

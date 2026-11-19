@@ -27,6 +27,10 @@ ACCESS_AUD=
 # Dev only. Lets tools and webhooks reach http://localhost and 127.0.0.1, so a client running on this machine can be onboarded. Ignored unless AUTH_MODE=dev.
 ALLOW_LOCAL_EGRESS=true
 
+# Self-hosted only. sealed: reach only hosts inside the tenant network, plus SEALED_ALLOWED_HOSTS. Leave unset for hosted.
+TRAILS_MODE=
+SEALED_ALLOWED_HOSTS=
+
 # true: run investigations inside the Worker. false: send them through Cloudflare Queues.
 INVESTIGATE_INLINE=true
 

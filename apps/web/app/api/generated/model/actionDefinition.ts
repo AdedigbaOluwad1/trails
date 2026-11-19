@@ -6,45 +6,43 @@
  */
 import type { ActionBinding } from './actionBinding';
 
-export type ActionDefinition =
-  | {
-      /** @pattern ^[a-z][a-z0-9_]{1,63}$ */
-      key: string;
-      /** @pattern ^[a-z][a-z0-9_]{1,63}$ */
-      on_outcome: string;
-      /** @maxLength 300 */
-      description?: string;
-      kind: 'external';
-      delivery: {
-        type: 'webhook';
-        /** @pattern ^[a-z][a-z0-9_]{1,63}$ */
-        endpoint: string;
-      };
-      params: { [key: string]: ActionBinding };
-      requires_approval?: boolean;
-      confirm_with?: {
-        /** @pattern ^[a-z][a-z0-9_]{1,63}$ */
-        tool: string;
-        expect: {
-          /**
-           * @minLength 1
-           * @maxLength 200
-           */
-          path: string;
-          eq: string | number | boolean | null;
-        };
-      };
-      /** @minimum 0 */
-      max_amount_minor?: number;
-    }
-  | {
-      /** @pattern ^[a-z][a-z0-9_]{1,63}$ */
-      key: string;
-      /** @pattern ^[a-z][a-z0-9_]{1,63}$ */
-      on_outcome: string;
-      /** @maxLength 300 */
-      description?: string;
-      kind: 'internal';
-      operation: 'escalate' | 'reject' | 'close' | 'assign' | 'note';
-      requires_approval?: boolean;
-    };
+export type ActionDefinition = {
+  /** @pattern ^[a-z][a-z0-9_]{1,63}$ */
+  key: string;
+  /** @pattern ^[a-z][a-z0-9_]{1,63}$ */
+  on_outcome: string;
+  /** @maxLength 300 */
+  description?: string;
+  kind: 'external';
+  delivery: {
+  type: 'webhook';
+  /** @pattern ^[a-z][a-z0-9_]{1,63}$ */
+  endpoint: string;
+};
+  params: {[key: string]: ActionBinding};
+  requires_approval?: boolean;
+  confirm_with?: {
+  /** @pattern ^[a-z][a-z0-9_]{1,63}$ */
+  tool: string;
+  expect: {
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  path: string;
+  eq: string | number | boolean | null;
+};
+};
+  /** @minimum 0 */
+  max_amount_minor?: number;
+} | {
+  /** @pattern ^[a-z][a-z0-9_]{1,63}$ */
+  key: string;
+  /** @pattern ^[a-z][a-z0-9_]{1,63}$ */
+  on_outcome: string;
+  /** @maxLength 300 */
+  description?: string;
+  kind: 'internal';
+  operation: 'escalate' | 'reject' | 'close' | 'assign' | 'note';
+  requires_approval?: boolean;
+};

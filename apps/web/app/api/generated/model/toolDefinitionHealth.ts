@@ -9,8 +9,8 @@ import type { ToolDefinitionHealthProbeInput } from './toolDefinitionHealthProbe
 export type ToolDefinitionHealth = {
   probe_input: ToolDefinitionHealthProbeInput;
   /**
-   * @minimum 60
-   * @maximum 86400
-   */
+     * @minimum 60
+     * @maximum 86400
+     */
   interval_seconds?: number;
 };

@@ -10,9 +10,9 @@ import type { ToolDefinitionRequestQuery } from './toolDefinitionRequestQuery';
 export type ToolDefinitionRequest = {
   method: ToolDefinitionRequestMethod;
   /**
-   * @maxLength 300
-   * @pattern ^\/[A-Za-z0-9._~\-/{}]*$
-   */
+     * @maxLength 300
+     * @pattern ^\/[A-Za-z0-9._~\-/{}]*$
+     */
   path: string;
   query?: ToolDefinitionRequestQuery;
 };

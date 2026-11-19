@@ -176,6 +176,13 @@
           },
           "expires_at": {
             "type": "integer"
+          },
+          "deployment_mode": {
+            "type": "string",
+            "enum": [
+              "hosted",
+              "sealed"
+            ]
           }
         },
         "required": [
@@ -186,7 +193,8 @@
           "mfa_verified",
           "mfa_enrolled",
           "must_change_password",
-          "expires_at"
+          "expires_at",
+          "deployment_mode"
         ]
       },
       "Plane": {
@@ -9876,6 +9884,16 @@
               }
             }
           },
+          "409": {
+            "description": "The profile is outside the tenant network and this deployment is sealed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "500": {
             "description": "Unexpected error",
             "content": {
@@ -9983,6 +10001,16 @@
           },
           "404": {
             "description": "Profile not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The profile is outside the tenant network and this deployment is sealed",
             "content": {
               "application/json": {
                 "schema": {

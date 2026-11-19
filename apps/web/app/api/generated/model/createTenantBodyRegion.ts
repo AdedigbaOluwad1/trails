@@ -5,8 +5,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type CreateTenantBodyRegion =
-  (typeof CreateTenantBodyRegion)[keyof typeof CreateTenantBodyRegion];
+export type CreateTenantBodyRegion = typeof CreateTenantBodyRegion[keyof typeof CreateTenantBodyRegion];
+
 
 export const CreateTenantBodyRegion = {
   ng: 'ng',

@@ -10,8 +10,8 @@ export interface ProposeSafetyChangeBody {
   switch: SafetySwitch;
   value: boolean;
   /**
-   * @minLength 10
-   * @maxLength 500
-   */
+     * @minLength 10
+     * @maxLength 500
+     */
   reason: string;
 }

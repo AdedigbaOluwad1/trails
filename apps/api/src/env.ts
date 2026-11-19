@@ -11,6 +11,8 @@ export type AppEnv = Env & {
   REQUIRE_MFA?: string;
   /** Dev only: lets the gateway and webhooks reach http://localhost. Ignored outside AUTH_MODE=dev. */
   ALLOW_LOCAL_EGRESS?: string;
+  TRAILS_MODE?: string;
+  SEALED_ALLOWED_HOSTS?: string;
   PLATFORM_MFA_ENFORCED_BY_ACCESS?: string;
   /** PKCS8 Ed25519 private key, base64. Signs ledger blocks. A Worker secret. */
   LEDGER_SIGNING_KEY?: string;

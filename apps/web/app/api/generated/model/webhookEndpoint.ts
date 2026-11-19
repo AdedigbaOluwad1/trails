@@ -14,9 +14,9 @@ export interface WebhookEndpoint {
   events: WebhookEndpointEventsItem[];
   status: WebhookEndpointStatus;
   /**
-   * @minimum 0
-   * @nullable
-   */
+     * @minimum 0
+     * @nullable
+     */
   last_delivery_at: number | null;
   /** @nullable */
   last_delivery_ok: boolean | null;

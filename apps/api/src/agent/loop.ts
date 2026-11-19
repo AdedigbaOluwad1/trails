@@ -18,6 +18,7 @@ import {
 } from '../db/repos/investigations';
 import { appendStep, type StepFacts } from '../ledger/writer';
 import type { DecisionSpec, ToolRuntime, ToolRunOutcome } from './runtime';
+import { deploymentMode } from '../security/egress';
 
 export const MAX_TOKENS_PER_TURN = 1500;
 const NUDGE_MESSAGE = 'Call submit_decision with your decision.';
@@ -142,6 +143,7 @@ export async function runAgent<D>(input: AgentRunInput<D>): Promise<AgentRunResu
         attempt,
         profile: profile.name,
         model: profile.model,
+        deployment_mode: deploymentMode(),
       },
       output: { message: 'Investigation started' },
     });

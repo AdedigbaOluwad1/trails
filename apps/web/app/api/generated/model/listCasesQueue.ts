@@ -5,7 +5,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ListCasesQueue = (typeof ListCasesQueue)[keyof typeof ListCasesQueue];
+export type ListCasesQueue = typeof ListCasesQueue[keyof typeof ListCasesQueue];
+
 
 export const ListCasesQueue = {
   compliance: 'compliance',

@@ -5,7 +5,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type GetApiV1DisputesSort = (typeof GetApiV1DisputesSort)[keyof typeof GetApiV1DisputesSort];
+export type GetApiV1DisputesSort = typeof GetApiV1DisputesSort[keyof typeof GetApiV1DisputesSort];
+
 
 export const GetApiV1DisputesSort = {
   created_at: 'created_at',

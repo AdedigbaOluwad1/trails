@@ -7,20 +7,20 @@
 
 export interface DecisionEvidence {
   /**
-   * @minLength 1
-   * @maxLength 40
-   */
+     * @minLength 1
+     * @maxLength 40
+     */
   step_id: string;
   /**
-   * @minLength 1
-   * @maxLength 200
-   */
+     * @minLength 1
+     * @maxLength 200
+     */
   path: string;
   /** @maxLength 300 */
   quote?: string;
   /**
-   * @minLength 1
-   * @maxLength 300
-   */
+     * @minLength 1
+     * @maxLength 300
+     */
   supports: string;
 }

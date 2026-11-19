@@ -35,8 +35,8 @@ export type InvestigationSummary = {
   /** @minimum 0 */
   started_at: number;
   /**
-   * @minimum 0
-   * @nullable
-   */
+     * @minimum 0
+     * @nullable
+     */
   finished_at: number | null;
 } | null;

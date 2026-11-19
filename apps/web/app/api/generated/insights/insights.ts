@@ -4,7 +4,9 @@
  * trails API
  * OpenAPI spec version: 0.1.0
  */
-import { useQuery } from '@tanstack/react-query';
+import {
+  useQuery
+} from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
@@ -14,19 +16,27 @@ import type {
   QueryKey,
   UndefinedInitialDataOptions,
   UseQueryOptions,
-  UseQueryResult,
+  UseQueryResult
 } from '@tanstack/react-query';
 
-import type { Error, GetApiV1InsightsParams, Insights, Overview } from '../model';
+import type {
+  Error,
+  GetApiV1InsightsParams,
+  Insights,
+  Overview
+} from '../model';
 
 import { apiFetch } from '../../fetcher';
 import type { ErrorType } from '../../fetcher';
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
-type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
+      type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
+
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
+
+
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
   const result = { queryKey } as T & { queryKey: K };
@@ -44,247 +54,209 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 };
 
 export const getGetApiV1OverviewUrl = () => {
-  return `/api/v1/overview`;
-};
+
+
+
+
+  return `/api/v1/overview`
+}
 
 /**
  * @summary Queue, totals and seven-day trends for the overview screen
  */
-export const getApiV1Overview = async (
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<Overview> => {
-  return apiFetch<Overview>(getGetApiV1OverviewUrl(), {
+export const getApiV1Overview = async ( options?: Parameters<typeof apiFetch>[1]): Promise<Overview> => {
+
+  return apiFetch<Overview>(getGetApiV1OverviewUrl(),
+  {
     ...options,
-    method: 'GET',
-  });
-};
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
 
 export const getGetApiV1OverviewQueryKey = () => {
-  return [`/api/v1/overview`] as const;
-};
+    return [
+    `/api/v1/overview`
+    ] as const;
+    }
 
-export const getGetApiV1OverviewQueryOptions = <
-  TData = Awaited<ReturnType<typeof getApiV1Overview>>,
-  TError = ErrorType<Error>,
->(options?: {
-  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Overview>>, TError, TData>>;
-  request?: SecondParameter<typeof apiFetch>;
-}) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getGetApiV1OverviewQueryKey();
+export const getGetApiV1OverviewQueryOptions = <TData = Awaited<ReturnType<typeof getApiV1Overview>>, TError = ErrorType<Error>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Overview>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiV1Overview>>> = ({ signal }) =>
-    getApiV1Overview({ signal, ...requestOptions });
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof getApiV1Overview>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
-};
+  const queryKey =  queryOptions?.queryKey ?? getGetApiV1OverviewQueryKey();
 
-export type GetApiV1OverviewQueryResult = NonNullable<Awaited<ReturnType<typeof getApiV1Overview>>>;
-export type GetApiV1OverviewQueryError = ErrorType<Error>;
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiV1Overview>>> = ({ signal }) => getApiV1Overview({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiV1Overview>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetApiV1OverviewQueryResult = NonNullable<Awaited<ReturnType<typeof getApiV1Overview>>>
+export type GetApiV1OverviewQueryError = ErrorType<Error>
+
 
 /** @summary Queue, totals and seven-day trends for the overview screen */
-export function useGetApiV1Overview<
-  TData = Awaited<ReturnType<typeof getApiV1Overview>>,
-  TError = ErrorType<Error>,
->(
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Overview>>, TError, TData>> &
-      Pick<
+export function useGetApiV1Overview<TData = Awaited<ReturnType<typeof getApiV1Overview>>, TError = ErrorType<Error>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Overview>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiV1Overview>>,
           TError,
           Awaited<ReturnType<typeof getApiV1Overview>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Queue, totals and seven-day trends for the overview screen */
-export function useGetApiV1Overview<
-  TData = Awaited<ReturnType<typeof getApiV1Overview>>,
-  TError = ErrorType<Error>,
->(
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Overview>>, TError, TData>> &
-      Pick<
+export function useGetApiV1Overview<TData = Awaited<ReturnType<typeof getApiV1Overview>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Overview>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiV1Overview>>,
           TError,
           Awaited<ReturnType<typeof getApiV1Overview>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Queue, totals and seven-day trends for the overview screen */
-export function useGetApiV1Overview<
-  TData = Awaited<ReturnType<typeof getApiV1Overview>>,
-  TError = ErrorType<Error>,
->(
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Overview>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetApiV1Overview<TData = Awaited<ReturnType<typeof getApiV1Overview>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Overview>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Queue, totals and seven-day trends for the overview screen */
-export function useGetApiV1Overview<
-  TData = Awaited<ReturnType<typeof getApiV1Overview>>,
-  TError = ErrorType<Error>,
->(
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Overview>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getGetApiV1OverviewQueryOptions(options);
+export function useGetApiV1Overview<TData = Awaited<ReturnType<typeof getApiV1Overview>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Overview>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const queryOptions = getGetApiV1OverviewQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-export const getGetApiV1InsightsUrl = (params?: GetApiV1InsightsParams) => {
+
+
+
+
+
+export const getGetApiV1InsightsUrl = (params?: GetApiV1InsightsParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
+
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value));
+      normalizedParams.append(key, value === null ? 'null' : String(value))
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0
-    ? `/api/v1/insights?${stringifiedParams}`
-    : `/api/v1/insights`;
-};
+  return stringifiedParams.length > 0 ? `/api/v1/insights?${stringifiedParams}` : `/api/v1/insights`
+}
 
 /**
  * @summary Performance of the agent and the team over a period
  */
-export const getApiV1Insights = async (
-  params?: GetApiV1InsightsParams,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<Insights> => {
-  return apiFetch<Insights>(getGetApiV1InsightsUrl(params), {
+export const getApiV1Insights = async (params?: GetApiV1InsightsParams, options?: Parameters<typeof apiFetch>[1]): Promise<Insights> => {
+
+  return apiFetch<Insights>(getGetApiV1InsightsUrl(params),
+  {
     ...options,
-    method: 'GET',
-  });
-};
+    method: 'GET'
 
-export const getGetApiV1InsightsQueryKey = (params?: GetApiV1InsightsParams) => {
-  return [`/api/v1/insights`, ...(params ? [params] : [])] as const;
-};
 
-export const getGetApiV1InsightsQueryOptions = <
-  TData = Awaited<ReturnType<typeof getApiV1Insights>>,
-  TError = ErrorType<Error>,
->(
-  params?: GetApiV1InsightsParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Insights>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
+  }
+);}
+
+
+
+
+
+export const getGetApiV1InsightsQueryKey = (params?: GetApiV1InsightsParams,) => {
+    return [
+    `/api/v1/insights`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetApiV1InsightsQueryOptions = <TData = Awaited<ReturnType<typeof getApiV1Insights>>, TError = ErrorType<Error>>(params?: GetApiV1InsightsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Insights>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getGetApiV1InsightsQueryKey(params);
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiV1Insights>>> = ({ signal }) =>
-    getApiV1Insights(params, { signal, ...requestOptions });
+  const queryKey =  queryOptions?.queryKey ?? getGetApiV1InsightsQueryKey(params);
 
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof getApiV1Insights>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
-};
 
-export type GetApiV1InsightsQueryResult = NonNullable<Awaited<ReturnType<typeof getApiV1Insights>>>;
-export type GetApiV1InsightsQueryError = ErrorType<Error>;
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiV1Insights>>> = ({ signal }) => getApiV1Insights(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiV1Insights>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetApiV1InsightsQueryResult = NonNullable<Awaited<ReturnType<typeof getApiV1Insights>>>
+export type GetApiV1InsightsQueryError = ErrorType<Error>
+
 
 /** @summary Performance of the agent and the team over a period */
-export function useGetApiV1Insights<
-  TData = Awaited<ReturnType<typeof getApiV1Insights>>,
-  TError = ErrorType<Error>,
->(
-  params: undefined | GetApiV1InsightsParams,
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Insights>>, TError, TData>> &
-      Pick<
+export function useGetApiV1Insights<TData = Awaited<ReturnType<typeof getApiV1Insights>>, TError = ErrorType<Error>>(
+ params: undefined |  GetApiV1InsightsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Insights>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiV1Insights>>,
           TError,
           Awaited<ReturnType<typeof getApiV1Insights>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Performance of the agent and the team over a period */
-export function useGetApiV1Insights<
-  TData = Awaited<ReturnType<typeof getApiV1Insights>>,
-  TError = ErrorType<Error>,
->(
-  params?: GetApiV1InsightsParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Insights>>, TError, TData>> &
-      Pick<
+export function useGetApiV1Insights<TData = Awaited<ReturnType<typeof getApiV1Insights>>, TError = ErrorType<Error>>(
+ params?: GetApiV1InsightsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Insights>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiV1Insights>>,
           TError,
           Awaited<ReturnType<typeof getApiV1Insights>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Performance of the agent and the team over a period */
-export function useGetApiV1Insights<
-  TData = Awaited<ReturnType<typeof getApiV1Insights>>,
-  TError = ErrorType<Error>,
->(
-  params?: GetApiV1InsightsParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Insights>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetApiV1Insights<TData = Awaited<ReturnType<typeof getApiV1Insights>>, TError = ErrorType<Error>>(
+ params?: GetApiV1InsightsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Insights>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Performance of the agent and the team over a period */
-export function useGetApiV1Insights<
-  TData = Awaited<ReturnType<typeof getApiV1Insights>>,
-  TError = ErrorType<Error>,
->(
-  params?: GetApiV1InsightsParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Insights>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getGetApiV1InsightsQueryOptions(params, options);
+export function useGetApiV1Insights<TData = Awaited<ReturnType<typeof getApiV1Insights>>, TError = ErrorType<Error>>(
+ params?: GetApiV1InsightsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Insights>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const queryOptions = getGetApiV1InsightsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
+
+
+
+
+
+

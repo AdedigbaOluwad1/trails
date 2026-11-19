@@ -5,7 +5,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ActionState = (typeof ActionState)[keyof typeof ActionState];
+export type ActionState = typeof ActionState[keyof typeof ActionState];
+
 
 export const ActionState = {
   proposed: 'proposed',

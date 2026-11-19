@@ -12,7 +12,7 @@ import {
   updateInvestigation,
 } from '../db/repos/investigations';
 import { newId } from '../db/ids';
-import { configureLocalEgress } from '../security/egress';
+import { configureEgress } from '../security/egress';
 import { INVESTIGATION_DLQ, INVESTIGATION_QUEUE } from './names';
 import { failExhaustedCase } from '../services/caseInvestigation';
 import { processCase, processDispute, type ProcessDeps } from './process';
@@ -60,7 +60,7 @@ export async function handleQueue(
   env: AppEnv,
   deps: ConsumerDeps = {},
 ): Promise<void> {
-  configureLocalEgress(env);
+  configureEgress(env);
   if (batch.queue !== INVESTIGATION_QUEUE && batch.queue !== INVESTIGATION_DLQ) {
     logEvent('error', { msg: 'unknown_queue', queue: batch.queue });
     batch.ackAll();

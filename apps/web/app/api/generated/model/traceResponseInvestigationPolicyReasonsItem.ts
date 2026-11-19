@@ -5,8 +5,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type TraceResponseInvestigationPolicyReasonsItem =
-  (typeof TraceResponseInvestigationPolicyReasonsItem)[keyof typeof TraceResponseInvestigationPolicyReasonsItem];
+export type TraceResponseInvestigationPolicyReasonsItem = typeof TraceResponseInvestigationPolicyReasonsItem[keyof typeof TraceResponseInvestigationPolicyReasonsItem];
+
 
 export const TraceResponseInvestigationPolicyReasonsItem = {
   evidence_validation_failed: 'evidence_validation_failed',

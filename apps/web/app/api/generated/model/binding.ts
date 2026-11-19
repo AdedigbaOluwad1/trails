@@ -5,11 +5,9 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type Binding =
-  | {
-      /** @pattern ^case\.[a-z][a-z0-9_.]*$ */
-      from: string;
-    }
-  | {
-      const: string | number | boolean | null;
-    };
+export type Binding = {
+  /** @pattern ^case\.[a-z][a-z0-9_.]*$ */
+  from: string;
+} | {
+  const: string | number | boolean | null;
+};

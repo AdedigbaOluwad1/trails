@@ -5,4 +5,4 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type CaseDetailIntake = { [key: string]: unknown };
+export type CaseDetailIntake = {[key: string]: unknown};

@@ -10,9 +10,9 @@ export interface CreateCaseBody {
   /** @pattern ^[a-z][a-z0-9-]{1,63}$ */
   case_type: string;
   /**
-   * @minLength 1
-   * @maxLength 120
-   */
+     * @minLength 1
+     * @maxLength 120
+     */
   external_ref?: string;
   intake: CreateCaseBodyIntake;
 }

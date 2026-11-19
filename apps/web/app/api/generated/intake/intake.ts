@@ -4,7 +4,10 @@
  * trails API
  * OpenAPI spec version: 0.1.0
  */
-import { useMutation, useQuery } from '@tanstack/react-query';
+import {
+  useMutation,
+  useQuery
+} from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
@@ -17,7 +20,7 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult,
+  UseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -29,17 +32,20 @@ import type {
   IntakeIgnored,
   IntakeMappingPreview,
   IntakeMappingPreviewBody,
-  ReceiveIntakeWebhookBody,
+  ReceiveIntakeWebhookBody
 } from '../model';
 
 import { apiFetch } from '../../fetcher';
-import type { ErrorType, BodyType } from '../../fetcher';
+import type { ErrorType , BodyType } from '../../fetcher';
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
-type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
+      type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
+
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
+
+
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
   const result = { queryKey } as T & { queryKey: K };
@@ -57,150 +63,124 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 };
 
 export const getListIntakeEndpointsUrl = () => {
-  return `/api/v1/intake-endpoints`;
-};
+
+
+
+
+  return `/api/v1/intake-endpoints`
+}
 
 /**
  * @summary Inbound endpoints that map a provider payload to a case
  */
-export const listIntakeEndpoints = async (
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<IntakeEndpointList> => {
-  return apiFetch<IntakeEndpointList>(getListIntakeEndpointsUrl(), {
+export const listIntakeEndpoints = async ( options?: Parameters<typeof apiFetch>[1]): Promise<IntakeEndpointList> => {
+
+  return apiFetch<IntakeEndpointList>(getListIntakeEndpointsUrl(),
+  {
     ...options,
-    method: 'GET',
-  });
-};
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
 
 export const getListIntakeEndpointsQueryKey = () => {
-  return [`/api/v1/intake-endpoints`] as const;
-};
+    return [
+    `/api/v1/intake-endpoints`
+    ] as const;
+    }
 
-export const getListIntakeEndpointsQueryOptions = <
-  TData = Awaited<ReturnType<typeof listIntakeEndpoints>>,
-  TError = ErrorType<Error>,
->(options?: {
-  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listIntakeEndpoints>>, TError, TData>>;
-  request?: SecondParameter<typeof apiFetch>;
-}) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getListIntakeEndpointsQueryKey();
+export const getListIntakeEndpointsQueryOptions = <TData = Awaited<ReturnType<typeof listIntakeEndpoints>>, TError = ErrorType<Error>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listIntakeEndpoints>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof listIntakeEndpoints>>> = ({ signal }) =>
-    listIntakeEndpoints({ signal, ...requestOptions });
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof listIntakeEndpoints>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
-};
+  const queryKey =  queryOptions?.queryKey ?? getListIntakeEndpointsQueryKey();
 
-export type ListIntakeEndpointsQueryResult = NonNullable<
-  Awaited<ReturnType<typeof listIntakeEndpoints>>
->;
-export type ListIntakeEndpointsQueryError = ErrorType<Error>;
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listIntakeEndpoints>>> = ({ signal }) => listIntakeEndpoints({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listIntakeEndpoints>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListIntakeEndpointsQueryResult = NonNullable<Awaited<ReturnType<typeof listIntakeEndpoints>>>
+export type ListIntakeEndpointsQueryError = ErrorType<Error>
+
 
 /** @summary Inbound endpoints that map a provider payload to a case */
-export function useListIntakeEndpoints<
-  TData = Awaited<ReturnType<typeof listIntakeEndpoints>>,
-  TError = ErrorType<Error>,
->(
-  options: {
-    query: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof listIntakeEndpoints>>, TError, TData>
-    > &
-      Pick<
+export function useListIntakeEndpoints<TData = Awaited<ReturnType<typeof listIntakeEndpoints>>, TError = ErrorType<Error>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listIntakeEndpoints>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof listIntakeEndpoints>>,
           TError,
           Awaited<ReturnType<typeof listIntakeEndpoints>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Inbound endpoints that map a provider payload to a case */
-export function useListIntakeEndpoints<
-  TData = Awaited<ReturnType<typeof listIntakeEndpoints>>,
-  TError = ErrorType<Error>,
->(
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof listIntakeEndpoints>>, TError, TData>
-    > &
-      Pick<
+export function useListIntakeEndpoints<TData = Awaited<ReturnType<typeof listIntakeEndpoints>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listIntakeEndpoints>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof listIntakeEndpoints>>,
           TError,
           Awaited<ReturnType<typeof listIntakeEndpoints>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Inbound endpoints that map a provider payload to a case */
-export function useListIntakeEndpoints<
-  TData = Awaited<ReturnType<typeof listIntakeEndpoints>>,
-  TError = ErrorType<Error>,
->(
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof listIntakeEndpoints>>, TError, TData>
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListIntakeEndpoints<TData = Awaited<ReturnType<typeof listIntakeEndpoints>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listIntakeEndpoints>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Inbound endpoints that map a provider payload to a case */
-export function useListIntakeEndpoints<
-  TData = Awaited<ReturnType<typeof listIntakeEndpoints>>,
-  TError = ErrorType<Error>,
->(
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof listIntakeEndpoints>>, TError, TData>
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getListIntakeEndpointsQueryOptions(options);
+export function useListIntakeEndpoints<TData = Awaited<ReturnType<typeof listIntakeEndpoints>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listIntakeEndpoints>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const queryOptions = getListIntakeEndpointsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
 
+
+
+
+
+
 export const getCreateIntakeEndpointUrl = () => {
-  return `/api/v1/intake-endpoints`;
-};
+
+
+
+
+  return `/api/v1/intake-endpoints`
+}
 
 /**
  * @summary Create an inbound endpoint with a field mapping. The signing secret is shown once
  */
-export const createIntakeEndpoint = async (
-  createIntakeEndpointBody: CreateIntakeEndpointBody,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<CreatedIntakeEndpoint> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit['headers']>,
-  ): Record<string, string | readonly string[]> => {
+export const createIntakeEndpoint = async (createIntakeEndpointBody: CreateIntakeEndpointBody, options?: Parameters<typeof apiFetch>[1]): Promise<CreatedIntakeEndpoint> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -209,101 +189,83 @@ export const createIntakeEndpoint = async (
     }
     return headers;
   };
-  return apiFetch<CreatedIntakeEndpoint>(getCreateIntakeEndpointUrl(), {
+return apiFetch<CreatedIntakeEndpoint>(getCreateIntakeEndpointUrl(),
+  {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(createIntakeEndpointBody),
-  });
-};
+    body: JSON.stringify(createIntakeEndpointBody)
+  }
+);}
+
+
+
+
 
 export const getCreateIntakeEndpointMutationKey = () => ['createIntakeEndpoint'] as const;
 
-export const getCreateIntakeEndpointMutationOptions = <
-  TError = ErrorType<Error>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof createIntakeEndpoint>>,
-    TError,
-    CreateIntakeEndpointMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof apiFetch>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof createIntakeEndpoint>>,
-  TError,
-  CreateIntakeEndpointMutationVariables,
-  TContext
-> => {
-  const mutationKey = getCreateIntakeEndpointMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+export const getCreateIntakeEndpointMutationOptions = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createIntakeEndpoint>>, TError,CreateIntakeEndpointMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createIntakeEndpoint>>, TError,CreateIntakeEndpointMutationVariables, TContext> => {
 
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof createIntakeEndpoint>>,
-    CreateIntakeEndpointMutationVariables
-  > = (props) => {
-    const { data } = props ?? {};
+const mutationKey = getCreateIntakeEndpointMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
 
-    return createIntakeEndpoint(data, requestOptions);
-  };
 
-  return { mutationFn, ...mutationOptions };
-};
 
-export type CreateIntakeEndpointMutationResult = NonNullable<
-  Awaited<ReturnType<typeof createIntakeEndpoint>>
->;
-export type CreateIntakeEndpointMutationBody = BodyType<CreateIntakeEndpointBody>;
-export type CreateIntakeEndpointMutationError = ErrorType<Error>;
-export type CreateIntakeEndpointMutationVariables = { data: BodyType<CreateIntakeEndpointBody> };
 
-/** @summary Create an inbound endpoint with a field mapping. The signing secret is shown once */
-export const useCreateIntakeEndpoint = <TError = ErrorType<Error>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof createIntakeEndpoint>>,
-      TError,
-      CreateIntakeEndpointMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof createIntakeEndpoint>>,
-  TError,
-  CreateIntakeEndpointMutationVariables,
-  TContext
-> => {
-  return useMutation(getCreateIntakeEndpointMutationOptions(options), queryClient);
-};
-export const getPreviewIntakeMappingUrl = () => {
-  return `/api/v1/intake-endpoints/preview`;
-};
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createIntakeEndpoint>>, CreateIntakeEndpointMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createIntakeEndpoint(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateIntakeEndpointMutationResult = NonNullable<Awaited<ReturnType<typeof createIntakeEndpoint>>>
+    export type CreateIntakeEndpointMutationBody = BodyType<CreateIntakeEndpointBody>
+    export type CreateIntakeEndpointMutationError = ErrorType<Error>
+    export type CreateIntakeEndpointMutationVariables = {data: BodyType<CreateIntakeEndpointBody>}
+
+    /** @summary Create an inbound endpoint with a field mapping. The signing secret is shown once */
+export const useCreateIntakeEndpoint = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createIntakeEndpoint>>, TError,CreateIntakeEndpointMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createIntakeEndpoint>>,
+        TError,
+        CreateIntakeEndpointMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateIntakeEndpointMutationOptions(options), queryClient);
+    }
+    export const getPreviewIntakeMappingUrl = () => {
+
+
+
+
+  return `/api/v1/intake-endpoints/preview`
+}
 
 /**
  * @summary Show what a sample payload would map to, without creating a case
  */
-export const previewIntakeMapping = async (
-  intakeMappingPreviewBody: IntakeMappingPreviewBody,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<IntakeMappingPreview> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit['headers']>,
-  ): Record<string, string | readonly string[]> => {
+export const previewIntakeMapping = async (intakeMappingPreviewBody: IntakeMappingPreviewBody, options?: Parameters<typeof apiFetch>[1]): Promise<IntakeMappingPreview> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -312,102 +274,84 @@ export const previewIntakeMapping = async (
     }
     return headers;
   };
-  return apiFetch<IntakeMappingPreview>(getPreviewIntakeMappingUrl(), {
+return apiFetch<IntakeMappingPreview>(getPreviewIntakeMappingUrl(),
+  {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(intakeMappingPreviewBody),
-  });
-};
+    body: JSON.stringify(intakeMappingPreviewBody)
+  }
+);}
+
+
+
+
 
 export const getPreviewIntakeMappingMutationKey = () => ['previewIntakeMapping'] as const;
 
-export const getPreviewIntakeMappingMutationOptions = <
-  TError = ErrorType<Error>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof previewIntakeMapping>>,
-    TError,
-    PreviewIntakeMappingMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof apiFetch>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof previewIntakeMapping>>,
-  TError,
-  PreviewIntakeMappingMutationVariables,
-  TContext
-> => {
-  const mutationKey = getPreviewIntakeMappingMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+export const getPreviewIntakeMappingMutationOptions = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof previewIntakeMapping>>, TError,PreviewIntakeMappingMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof previewIntakeMapping>>, TError,PreviewIntakeMappingMutationVariables, TContext> => {
 
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof previewIntakeMapping>>,
-    PreviewIntakeMappingMutationVariables
-  > = (props) => {
-    const { data } = props ?? {};
+const mutationKey = getPreviewIntakeMappingMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
 
-    return previewIntakeMapping(data, requestOptions);
-  };
 
-  return { mutationFn, ...mutationOptions };
-};
 
-export type PreviewIntakeMappingMutationResult = NonNullable<
-  Awaited<ReturnType<typeof previewIntakeMapping>>
->;
-export type PreviewIntakeMappingMutationBody = BodyType<IntakeMappingPreviewBody>;
-export type PreviewIntakeMappingMutationError = ErrorType<Error>;
-export type PreviewIntakeMappingMutationVariables = { data: BodyType<IntakeMappingPreviewBody> };
 
-/** @summary Show what a sample payload would map to, without creating a case */
-export const usePreviewIntakeMapping = <TError = ErrorType<Error>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof previewIntakeMapping>>,
-      TError,
-      PreviewIntakeMappingMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof previewIntakeMapping>>,
-  TError,
-  PreviewIntakeMappingMutationVariables,
-  TContext
-> => {
-  return useMutation(getPreviewIntakeMappingMutationOptions(options), queryClient);
-};
-export const getReceiveIntakeWebhookUrl = (endpointId: string) => {
-  return `/api/v1/intake/${endpointId}`;
-};
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof previewIntakeMapping>>, PreviewIntakeMappingMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  previewIntakeMapping(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PreviewIntakeMappingMutationResult = NonNullable<Awaited<ReturnType<typeof previewIntakeMapping>>>
+    export type PreviewIntakeMappingMutationBody = BodyType<IntakeMappingPreviewBody>
+    export type PreviewIntakeMappingMutationError = ErrorType<Error>
+    export type PreviewIntakeMappingMutationVariables = {data: BodyType<IntakeMappingPreviewBody>}
+
+    /** @summary Show what a sample payload would map to, without creating a case */
+export const usePreviewIntakeMapping = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof previewIntakeMapping>>, TError,PreviewIntakeMappingMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof previewIntakeMapping>>,
+        TError,
+        PreviewIntakeMappingMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPreviewIntakeMappingMutationOptions(options), queryClient);
+    }
+    export const getReceiveIntakeWebhookUrl = (endpointId: string,) => {
+
+
+
+
+  return `/api/v1/intake/${endpointId}`
+}
 
 /**
  * @summary Receive a provider webhook and map it to a case
  */
-export const receiveIntakeWebhook = async (
-  endpointId: string,
-  receiveIntakeWebhookBody?: ReceiveIntakeWebhookBody,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<CreateCaseResult | IntakeIgnored> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit['headers']>,
-  ): Record<string, string | readonly string[]> => {
+export const receiveIntakeWebhook = async (endpointId: string,
+    receiveIntakeWebhookBody?: ReceiveIntakeWebhookBody, options?: Parameters<typeof apiFetch>[1]): Promise<CreateCaseResult | IntakeIgnored> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -416,79 +360,61 @@ export const receiveIntakeWebhook = async (
     }
     return headers;
   };
-  return apiFetch<CreateCaseResult | IntakeIgnored>(getReceiveIntakeWebhookUrl(endpointId), {
+return apiFetch<CreateCaseResult | IntakeIgnored>(getReceiveIntakeWebhookUrl(endpointId),
+  {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(receiveIntakeWebhookBody),
-  });
-};
+    body: JSON.stringify(receiveIntakeWebhookBody)
+  }
+);}
+
+
+
+
 
 export const getReceiveIntakeWebhookMutationKey = () => ['receiveIntakeWebhook'] as const;
 
-export const getReceiveIntakeWebhookMutationOptions = <
-  TError = ErrorType<Error>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof receiveIntakeWebhook>>,
-    TError,
-    ReceiveIntakeWebhookMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof apiFetch>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof receiveIntakeWebhook>>,
-  TError,
-  ReceiveIntakeWebhookMutationVariables,
-  TContext
-> => {
-  const mutationKey = getReceiveIntakeWebhookMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+export const getReceiveIntakeWebhookMutationOptions = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof receiveIntakeWebhook>>, TError,ReceiveIntakeWebhookMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof receiveIntakeWebhook>>, TError,ReceiveIntakeWebhookMutationVariables, TContext> => {
 
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof receiveIntakeWebhook>>,
-    ReceiveIntakeWebhookMutationVariables
-  > = (props) => {
-    const { endpointId, data } = props ?? {};
+const mutationKey = getReceiveIntakeWebhookMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
 
-    return receiveIntakeWebhook(endpointId, data, requestOptions);
-  };
 
-  return { mutationFn, ...mutationOptions };
-};
 
-export type ReceiveIntakeWebhookMutationResult = NonNullable<
-  Awaited<ReturnType<typeof receiveIntakeWebhook>>
->;
-export type ReceiveIntakeWebhookMutationBody = BodyType<ReceiveIntakeWebhookBody> | undefined;
-export type ReceiveIntakeWebhookMutationError = ErrorType<Error>;
-export type ReceiveIntakeWebhookMutationVariables = {
-  endpointId: string;
-  data?: BodyType<ReceiveIntakeWebhookBody>;
-};
 
-/** @summary Receive a provider webhook and map it to a case */
-export const useReceiveIntakeWebhook = <TError = ErrorType<Error>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof receiveIntakeWebhook>>,
-      TError,
-      ReceiveIntakeWebhookMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof receiveIntakeWebhook>>,
-  TError,
-  ReceiveIntakeWebhookMutationVariables,
-  TContext
-> => {
-  return useMutation(getReceiveIntakeWebhookMutationOptions(options), queryClient);
-};
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof receiveIntakeWebhook>>, ReceiveIntakeWebhookMutationVariables> = (props) => {
+          const {endpointId,data} = props ?? {};
+
+          return  receiveIntakeWebhook(endpointId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReceiveIntakeWebhookMutationResult = NonNullable<Awaited<ReturnType<typeof receiveIntakeWebhook>>>
+    export type ReceiveIntakeWebhookMutationBody = BodyType<ReceiveIntakeWebhookBody> | undefined
+    export type ReceiveIntakeWebhookMutationError = ErrorType<Error>
+    export type ReceiveIntakeWebhookMutationVariables = {endpointId: string;data?: BodyType<ReceiveIntakeWebhookBody>}
+
+    /** @summary Receive a provider webhook and map it to a case */
+export const useReceiveIntakeWebhook = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof receiveIntakeWebhook>>, TError,ReceiveIntakeWebhookMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof receiveIntakeWebhook>>,
+        TError,
+        ReceiveIntakeWebhookMutationVariables,
+        TContext
+      > => {
+      return useMutation(getReceiveIntakeWebhookMutationOptions(options), queryClient);
+    }

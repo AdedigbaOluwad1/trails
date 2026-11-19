@@ -5,7 +5,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type LedgerAnchorStatus = (typeof LedgerAnchorStatus)[keyof typeof LedgerAnchorStatus];
+export type LedgerAnchorStatus = typeof LedgerAnchorStatus[keyof typeof LedgerAnchorStatus];
+
 
 export const LedgerAnchorStatus = {
   pending: 'pending',

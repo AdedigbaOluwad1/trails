@@ -14,9 +14,9 @@ export interface IntakeEndpoint {
   /** @pattern ^[a-z][a-z0-9-]{1,63}$ */
   case_type: string;
   /**
-   * @minItems 1
-   * @maxItems 80
-   */
+     * @minItems 1
+     * @maxItems 80
+     */
   mapping: IntakeMappingEntry[];
   /** @maxItems 10 */
   routes: IntakeRoute[];

@@ -5,8 +5,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type LedgerBlockSigningAlgorithm =
-  (typeof LedgerBlockSigningAlgorithm)[keyof typeof LedgerBlockSigningAlgorithm];
+export type LedgerBlockSigningAlgorithm = typeof LedgerBlockSigningAlgorithm[keyof typeof LedgerBlockSigningAlgorithm];
+
 
 export const LedgerBlockSigningAlgorithm = {
   Ed25519: 'Ed25519',

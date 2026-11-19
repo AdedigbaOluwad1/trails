@@ -5,7 +5,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type CaseDetailView = (typeof CaseDetailView)[keyof typeof CaseDetailView];
+export type CaseDetailView = typeof CaseDetailView[keyof typeof CaseDetailView];
+
 
 export const CaseDetailView = {
   full: 'full',

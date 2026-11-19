@@ -7,11 +7,11 @@
 import type { DisputeListItem } from './disputeListItem';
 import type { DisputeSummaryResolutionAction } from './disputeSummaryResolutionAction';
 
-export type DisputeSummary = DisputeListItem & {
+export type DisputeSummary = DisputeListItem & ({
   /** @nullable */
   customer_notes: string | null;
   /** @nullable */
   resolution_action: DisputeSummaryResolutionAction;
   /** @nullable */
   resolved_at: number | null;
-};
+});

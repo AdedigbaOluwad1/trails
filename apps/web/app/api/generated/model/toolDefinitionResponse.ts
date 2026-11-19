@@ -10,18 +10,18 @@ import type { ToolResponseField } from './toolResponseField';
 export type ToolDefinitionResponse = {
   example: ToolDefinitionResponseExample;
   /**
-   * @minItems 1
-   * @maxItems 100
-   */
+     * @minItems 1
+     * @maxItems 100
+     */
   fields: ToolResponseField[];
   /**
-   * @minimum 1024
-   * @maximum 1048576
-   */
+     * @minimum 1024
+     * @maximum 1048576
+     */
   max_bytes?: number;
   /**
-   * @minimum 0
-   * @maximum 3600
-   */
+     * @minimum 0
+     * @maximum 3600
+     */
   cache_seconds?: number;
 };

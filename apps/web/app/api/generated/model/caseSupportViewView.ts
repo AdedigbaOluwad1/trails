@@ -5,7 +5,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type CaseSupportViewView = (typeof CaseSupportViewView)[keyof typeof CaseSupportViewView];
+export type CaseSupportViewView = typeof CaseSupportViewView[keyof typeof CaseSupportViewView];
+
 
 export const CaseSupportViewView = {
   support: 'support',
