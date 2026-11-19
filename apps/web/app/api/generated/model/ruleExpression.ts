@@ -7,31 +7,31 @@
 
 
 export type RuleExpression = {
-  /** @pattern ^(?:(?:case|decision|evidence)\.[a-z][a-z0-9_]*(?:\.[a-z0-9_]+)*|tool\.[a-z][a-z0-9_]*(?:\.[A-Za-z0-9_]+(?:\[\d+\])?)+)$ */
+  /** @pattern ^(?:(?:case|decision|evidence)\.[a-z][a-z0-9_]*(?:\.[a-z0-9_]+)*|tool\.[a-z][a-z0-9_]*(?:\.[A-Za-z0-9_]+(?:\[\d+\])?)+|inquiry\.[a-z][a-z0-9_]*\.result)$ */
   fact: string;
   eq: string | number | boolean | null;
 } | {
-  /** @pattern ^(?:(?:case|decision|evidence)\.[a-z][a-z0-9_]*(?:\.[a-z0-9_]+)*|tool\.[a-z][a-z0-9_]*(?:\.[A-Za-z0-9_]+(?:\[\d+\])?)+)$ */
+  /** @pattern ^(?:(?:case|decision|evidence)\.[a-z][a-z0-9_]*(?:\.[a-z0-9_]+)*|tool\.[a-z][a-z0-9_]*(?:\.[A-Za-z0-9_]+(?:\[\d+\])?)+|inquiry\.[a-z][a-z0-9_]*\.result)$ */
   fact: string;
   neq: string | number | boolean | null;
 } | {
-  /** @pattern ^(?:(?:case|decision|evidence)\.[a-z][a-z0-9_]*(?:\.[a-z0-9_]+)*|tool\.[a-z][a-z0-9_]*(?:\.[A-Za-z0-9_]+(?:\[\d+\])?)+)$ */
+  /** @pattern ^(?:(?:case|decision|evidence)\.[a-z][a-z0-9_]*(?:\.[a-z0-9_]+)*|tool\.[a-z][a-z0-9_]*(?:\.[A-Za-z0-9_]+(?:\[\d+\])?)+|inquiry\.[a-z][a-z0-9_]*\.result)$ */
   fact: string;
   gt: number;
 } | {
-  /** @pattern ^(?:(?:case|decision|evidence)\.[a-z][a-z0-9_]*(?:\.[a-z0-9_]+)*|tool\.[a-z][a-z0-9_]*(?:\.[A-Za-z0-9_]+(?:\[\d+\])?)+)$ */
+  /** @pattern ^(?:(?:case|decision|evidence)\.[a-z][a-z0-9_]*(?:\.[a-z0-9_]+)*|tool\.[a-z][a-z0-9_]*(?:\.[A-Za-z0-9_]+(?:\[\d+\])?)+|inquiry\.[a-z][a-z0-9_]*\.result)$ */
   fact: string;
   gte: number;
 } | {
-  /** @pattern ^(?:(?:case|decision|evidence)\.[a-z][a-z0-9_]*(?:\.[a-z0-9_]+)*|tool\.[a-z][a-z0-9_]*(?:\.[A-Za-z0-9_]+(?:\[\d+\])?)+)$ */
+  /** @pattern ^(?:(?:case|decision|evidence)\.[a-z][a-z0-9_]*(?:\.[a-z0-9_]+)*|tool\.[a-z][a-z0-9_]*(?:\.[A-Za-z0-9_]+(?:\[\d+\])?)+|inquiry\.[a-z][a-z0-9_]*\.result)$ */
   fact: string;
   lt: number;
 } | {
-  /** @pattern ^(?:(?:case|decision|evidence)\.[a-z][a-z0-9_]*(?:\.[a-z0-9_]+)*|tool\.[a-z][a-z0-9_]*(?:\.[A-Za-z0-9_]+(?:\[\d+\])?)+)$ */
+  /** @pattern ^(?:(?:case|decision|evidence)\.[a-z][a-z0-9_]*(?:\.[a-z0-9_]+)*|tool\.[a-z][a-z0-9_]*(?:\.[A-Za-z0-9_]+(?:\[\d+\])?)+|inquiry\.[a-z][a-z0-9_]*\.result)$ */
   fact: string;
   lte: number;
 } | {
-  /** @pattern ^(?:(?:case|decision|evidence)\.[a-z][a-z0-9_]*(?:\.[a-z0-9_]+)*|tool\.[a-z][a-z0-9_]*(?:\.[A-Za-z0-9_]+(?:\[\d+\])?)+)$ */
+  /** @pattern ^(?:(?:case|decision|evidence)\.[a-z][a-z0-9_]*(?:\.[a-z0-9_]+)*|tool\.[a-z][a-z0-9_]*(?:\.[A-Za-z0-9_]+(?:\[\d+\])?)+|inquiry\.[a-z][a-z0-9_]*\.result)$ */
   fact: string;
   /**
      * @minItems 1

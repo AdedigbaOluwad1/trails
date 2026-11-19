@@ -4,6 +4,7 @@
  * trails API
  * OpenAPI spec version: 0.1.0
  */
+import type { OverviewInquiries } from './overviewInquiries';
 import type { OverviewTrends } from './overviewTrends';
 import type { QueueItem } from './queueItem';
 
@@ -12,6 +13,8 @@ export interface Overview {
   queue: QueueItem[];
   awaiting_count: number;
   at_risk_count: number;
+  /** Inquiries with outside parties waiting for an answer, and those past follow-up */
+  inquiries: OverviewInquiries;
   /** Kobo. Counts only cases whose currency is NGN. */
   value_in_review_minor: number;
   auto_resolved_percent: number;

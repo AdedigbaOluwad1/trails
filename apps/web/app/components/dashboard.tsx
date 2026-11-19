@@ -30,6 +30,7 @@ export interface DashboardData {
   queue: readonly QueueItem[];
   awaitingCount: number;
   atRiskCount: number;
+  inquiries?: { open: number; overdue: number };
   autoResolvedPercent: number;
   autoResolvedDelta: number | null;
   autoResolvedTrend: readonly number[];

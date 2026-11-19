@@ -22,7 +22,11 @@ export function SummaryTiles({ data }: { data: DashboardData }) {
       <KpiCard
         label="Awaiting decision"
         value={data.awaitingCount}
-        context="Waiting for a decision"
+        context={
+          data.inquiries && data.inquiries.open > 0
+            ? `${data.inquiries.open} waiting on an outside party${data.inquiries.overdue > 0 ? `, ${data.inquiries.overdue} overdue` : ''}`
+            : 'Waiting for a decision'
+        }
         chart={<Sparkline data={trends.awaiting} label="Awaiting decision, last 7 days" />}
       />
       <KpiCard

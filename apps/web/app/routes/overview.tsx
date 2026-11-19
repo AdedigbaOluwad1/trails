@@ -75,6 +75,7 @@ export default function Overview() {
       })),
       awaitingCount: o.awaiting_count,
       atRiskCount: o.at_risk_count,
+      inquiries: o.inquiries,
       autoResolvedPercent: o.auto_resolved_percent,
       autoResolvedDelta: o.auto_resolved_delta,
       autoResolvedTrend: o.trends.auto_resolved,

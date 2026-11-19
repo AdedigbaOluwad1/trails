@@ -22,7 +22,7 @@ import {
 import { listSteps } from '../db/repos/steps';
 import type { LLMProvider } from '../ai/provider';
 import { emitEvent } from './webhookEvents';
-import { proposeActions } from '../actions/executor';
+import { proposeActions, inquiryAnswers } from '../actions/executor';
 import { pinCaseTypeForInvestigation } from './caseTypes';
 import { recordInvestigationCounters, recordQueueError } from './platformCounters';
 import { assertWorkspaceActive } from './workspaceStatus';
@@ -68,6 +68,7 @@ export async function investigateCase(
     const pinned = await pinCaseTypeForInvestigation({ db, scope }, row.caseTypeVersionId);
     const { resolved } = await resolveCaseTools(db, scope, Object.keys(pinned.toolVersions));
     const facts = JSON.parse(row.intakeJson) as Record<string, unknown>;
+    const inquiries = await inquiryAnswers({ db, scope }, caseId, pinned.definition);
     const gatewayFetch = deps.fetch ?? fetch;
 
     const run = await runAgent({
@@ -77,7 +78,7 @@ export async function investigateCase(
       caseId,
       subject: 'case',
       systemPrompt: composeSystemPrompt(pinned.definition, { maxSteps: values['agent.max_steps'] }),
-      userMessage: composeUserMessage(pinned.definition, caseId, facts),
+      userMessage: composeUserMessage(pinned.definition, caseId, facts, inquiries),
       tools: createGatewayRuntime({
         gateway: { db, scope, masterKey: deps.masterKey, fetch: gatewayFetch, now },
         tools: resolved,
@@ -111,6 +112,7 @@ export async function investigateCase(
       values,
       currency: row.currency,
       requiredTools,
+      inquiries,
     });
 
     if (policy.sensitive) {

@@ -2,7 +2,7 @@ import { z } from '@hono/zod-openapi';
 import { scalar, snakeKey } from './primitives';
 
 export const FACT_PATTERN =
-  /^(?:(?:case|decision|evidence)\.[a-z][a-z0-9_]*(?:\.[a-z0-9_]+)*|tool\.[a-z][a-z0-9_]*(?:\.[A-Za-z0-9_]+(?:\[\d+\])?)+)$/;
+  /^(?:(?:case|decision|evidence)\.[a-z][a-z0-9_]*(?:\.[a-z0-9_]+)*|tool\.[a-z][a-z0-9_]*(?:\.[A-Za-z0-9_]+(?:\[\d+\])?)+|inquiry\.[a-z][a-z0-9_]*\.result)$/;
 
 export const factSchema = z
   .string()

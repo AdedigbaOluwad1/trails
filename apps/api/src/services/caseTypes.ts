@@ -67,6 +67,11 @@ async function assertUsable(deps: CaseTypeServiceDeps, definition: CaseTypeDefin
   }
   const toolNames = new Set(definition.tools.map((t) => t.name));
   const fieldKeys = new Set(definition.intake.fields.map((f) => f.key));
+  const inquiryKeys = new Set(
+    definition.actions
+      .filter((a) => a.kind === 'internal' && a.operation === 'inquiry')
+      .map((a) => a.key),
+  );
   const facts = new Set<string>();
   definition.rules.forEach((rule) => factsUsed(rule.when, facts));
   for (const fact of facts) {
@@ -77,6 +82,9 @@ async function assertUsable(deps: CaseTypeServiceDeps, definition: CaseTypeDefin
     }
     if (namespace === 'case' && second && !fieldKeys.has(second)) {
       problems.push(`A rule uses ${fact} but the intake has no field ${second}.`);
+    }
+    if (namespace === 'inquiry' && second && !inquiryKeys.has(second)) {
+      problems.push(`A rule uses ${fact} but the case type has no inquiry action ${second}.`);
     }
   }
   if (problems.length > 0) {

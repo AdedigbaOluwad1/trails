@@ -8,6 +8,7 @@ export interface Facts {
   decision: Record<string, unknown>;
   evidence: Record<string, unknown>;
   tool: Record<string, Record<string, unknown>>;
+  inquiry?: Record<string, { result: string }>;
 }
 
 export function resolveFact(facts: Facts, fact: string): unknown {
@@ -19,6 +20,10 @@ export function resolveFact(facts: Facts, fact: string): unknown {
     const joined = path.join('.');
     if (Object.prototype.hasOwnProperty.call(output, joined)) return output[joined];
     return readPath(output, joined);
+  }
+  if (namespace === 'inquiry') {
+    const [name, field] = rest;
+    return name && field === 'result' ? facts.inquiry?.[name]?.result : undefined;
   }
   if (namespace === 'case' || namespace === 'decision' || namespace === 'evidence') {
     const root = facts[namespace];
