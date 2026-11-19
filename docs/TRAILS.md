@@ -643,7 +643,7 @@ The dashboard uses the same API with sessions. Schemas are Zod in `apps/api/src/
 
 A pack is a JSON bundle: a case type, tool definitions with sample responses, rules and instructions. Importing one creates the rows. A pack is not code and not a plugin, so onboarding a business is mostly choosing a pack and adding credentials. Packs live as files in the repo and are reviewed like any change.
 
-First packs: `failed-withdrawal` (the demo, the current eight tools), `payment-not-credited`, `chargeback-response`, and later `withdrawal-delayed`.
+First packs: `failed-withdrawal` (the demo, the current eight tools), `payment-not-credited`, `chargeback-response`, `onchain-deposit` and `onchain-withdrawal` (D-132), and later `withdrawal-delayed`.
 
 ---
 
