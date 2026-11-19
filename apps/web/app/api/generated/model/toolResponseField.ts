@@ -6,6 +6,7 @@
  */
 import type { ToolResponseFieldKind } from './toolResponseFieldKind';
 import type { ToolResponseFieldMask } from './toolResponseFieldMask';
+import type { ToolResponseFieldTimeline } from './toolResponseFieldTimeline';
 
 export interface ToolResponseField {
   /** @pattern ^[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+|\[\d+\])*$ */
@@ -19,4 +20,6 @@ export interface ToolResponseField {
   enum?: (string | number | boolean | null)[];
   kind?: ToolResponseFieldKind;
   mask?: ToolResponseFieldMask;
+  /** Marks this field as a hop in the money timeline. The hop is reached when the value equals reached_when, or, without it, when the value is present and not false. */
+  timeline?: ToolResponseFieldTimeline;
 }

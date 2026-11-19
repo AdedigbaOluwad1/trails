@@ -214,6 +214,20 @@ export const caseTraceSchema = z
     investigation_id: z.string().nullable(),
     currency: z.enum(CURRENCIES),
     steps: z.array(traceStepSchema),
+    timeline: z
+      .object({
+        hops: z.array(
+          z.object({
+            order: z.number().int(),
+            label: z.string(),
+            reached: z.boolean(),
+            step_ref: z.string().nullable(),
+            tool: z.string().nullable(),
+          }),
+        ),
+        stopped_at: z.number().int().nullable(),
+      })
+      .openapi('MoneyTimeline'),
   })
   .openapi('CaseTrace');
 

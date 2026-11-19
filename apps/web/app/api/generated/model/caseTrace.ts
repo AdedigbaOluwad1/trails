@@ -6,6 +6,7 @@
  */
 import type { CaseTraceCurrency } from './caseTraceCurrency';
 import type { CaseTraceStep } from './caseTraceStep';
+import type { MoneyTimeline } from './moneyTimeline';
 
 export interface CaseTrace {
   case_id: string;
@@ -13,4 +14,5 @@ export interface CaseTrace {
   investigation_id: string | null;
   currency: CaseTraceCurrency;
   steps: CaseTraceStep[];
+  timeline: MoneyTimeline;
 }

@@ -37,6 +37,7 @@ import { formatDurationMs } from '~/lib/format';
 import { formatFact, humanize } from '~/lib/fact-format';
 import { POLICY_REASON_SENTENCES } from '~/lib/labels';
 import { FactList } from '~/components/case/fact-list';
+import { MoneyTimeline } from '~/components/case/money-timeline';
 import { Kbd } from '~/components/ui/kbd';
 import { usePermissions } from '~/lib/use-permissions';
 import { useLiveChannel } from '~/lib/live-client';
@@ -355,6 +356,11 @@ function FullCase({ view }: { view: CaseDetail }) {
         </TabsList>
 
         <TabsContent value="decision" className="mt-6 flex flex-col gap-6">
+          {trace.data && trace.data.timeline.hops.length > 0 ? (
+            <SectionCard title="Where the money went">
+              <MoneyTimeline timeline={trace.data.timeline} onOpenStep={openStep} />
+            </SectionCard>
+          ) : null}
           {decision ? (
             <>
               <SectionCard title="Decision">

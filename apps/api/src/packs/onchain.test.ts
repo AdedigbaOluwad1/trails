@@ -6,6 +6,7 @@ import type { AppEnv } from '../env';
 import { handleQueue } from '../queue/consumer';
 import { INVESTIGATION_QUEUE } from '../queue/names';
 import { seedDatabase } from '../seed';
+import { getCaseTrace } from '../services/caseTrace';
 import { getCaseView } from '../services/caseView';
 import { createCase } from '../services/cases';
 import { createConnection } from '../services/connections';
@@ -522,6 +523,34 @@ describe('on-chain packs', () => {
     }
     expect(view.sensitive).toBe(cause.sensitive ?? false);
     expect(view.actions.map((a) => a.action_key)).toEqual(cause.action ? [cause.action] : []);
+  });
+
+  it('draws the money timeline from tagged facts and marks where it stopped', async () => {
+    const byName = (name: string) => causes.find((c) => c.name === name)!;
+    const timelineOf = async (name: string) => {
+      const view = await investigate(byName(name));
+      return (await getCaseTrace(db, DEMO_SCOPE, view.id)).timeline;
+    };
+    const credited = await timelineOf('deposit: credited late');
+    expect(credited.hops.map((h) => [h.label, h.reached])).toEqual([
+      ['Sent on chain', true],
+      ['Confirmed on chain', true],
+      ['Seen by the operator', true],
+      ['Credited to the wallet', true],
+    ]);
+    expect(credited.stopped_at).toBeNull();
+
+    const neverBooked = await timelineOf('deposit: confirmed on chain, never booked');
+    expect(neverBooked.stopped_at).toBe(3);
+    expect(neverBooked.hops.find((h) => h.order === 3)).toMatchObject({
+      label: 'Seen by the operator',
+      reached: false,
+      tool: 'get_deposit_by_hash',
+    });
+
+    const missing = await timelineOf('deposit: hash not found on chain');
+    expect(missing.stopped_at).toBe(1);
+    expect(missing.hops[0]).toMatchObject({ reached: false, step_ref: null });
   });
 
   it('covers every outcome of both case types', async () => {

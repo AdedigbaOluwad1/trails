@@ -65,6 +65,17 @@ export const toolResponseFieldSchema = z
     enum: z.array(scalar).max(50).optional(),
     kind: z.enum(FIELD_KINDS).optional(),
     mask: z.enum(MASK_KINDS).optional(),
+    timeline: z
+      .object({
+        order: z.number().int().min(1).max(20),
+        label: z.string().trim().min(1).max(60),
+        reached_when: scalar.optional(),
+      })
+      .strict()
+      .optional()
+      .describe(
+        'Marks this field as a hop in the money timeline. The hop is reached when the value equals reached_when, or, without it, when the value is present and not false.',
+      ),
   })
   .openapi('ToolResponseField');
 

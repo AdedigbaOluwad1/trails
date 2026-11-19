@@ -1145,3 +1145,10 @@ Pure functions in `apps/api/src/ledger`. No new dependency: SHA-256 and Ed25519 
 - Every share carries its part and whole. Below `small_sample_below` (10 cases) the screen says the share rests on too few cases to read as a trend, and with no closed cases it shows "None yet" rather than a percentage.
 - The Insights screen leads with these five tiles; the agent's own metrics (auto-resolve rate, analyst agreement) follow. Model metrics such as tokens and confidence are not on the first screen.
 - Definitions: open means not resolved or rejected, so failed cases count as backlog. An escalation is an analyst's escalate action. An auto-resolved case is overturned when an override follows its resolution.
+
+## D-138 The money timeline comes from tagged tool facts only
+
+- A documented response field can carry `timeline: { order, label, reached_when? }`. The hop is reached when the field's value equals `reached_when`, or, without it, when the value is present and not false, empty or zero.
+- `GET /cases/{id}/trace` returns `timeline` (`services/moneyTimeline.ts`): one hop per order number, from the stored, shaped tool results of the investigation, never from model text. A hop seen by several lookups counts as reached if any successful lookup reached it. A hop whose only lookup failed is "Not verified" and names no source. `stopped_at` is the first hop not reached.
+- The case page opens with "Where the money went": each hop says done, stopped here, not reached or not verified, names the tool and step it came from, and links to that step in the trace.
+- Tagged so far: the payment-not-credited and failed-withdrawal tools (debited, settled, credited or returned) and both on-chain packs (sent on chain, confirmed on chain, seen by the operator, credited; or requested, sent on chain, confirmed). The card pack (G17) will tag its own hops. Case types whose tools carry no tags show no timeline.
