@@ -55,7 +55,7 @@ The first demonstration case is a **failed withdrawal**: the customer was debite
 
 ### The problem, briefly
 
-When a customer's money leaves an account and does not arrive, someone has to find out why. Today that means a support agent opening several internal systems, copying references between them, and writing a judgement on a deadline. Nigerian regulators attach explicit time limits and penalties to this work (see `docs/BUSINESS-MODEL.md` for the sourced figures and the ones that still need checking, including the correction that 72 hours, not 24, is the transfer and POS window in the 2020 circular). trails shortens the investigation, makes the evidence explicit, and leaves a record that a regulator or auditor can check without trusting anyone.
+When a customer's money leaves an account and does not arrive, someone has to find out why. Today that means a support agent opening several internal systems, copying references between them, and writing a judgement on a deadline. Nigerian regulators attach explicit time limits and penalties to this work (see `docs/research/PUBLIC-SIZING.md` and `docs/BUSINESS-MODEL.md` for the sourced figures: a failed NIP transfer must be reversed within 24 hours of a complaint, and the 2020 card-channel circular sets 24 to 72 hours depending on the channel). trails shortens the investigation, makes the evidence explicit, and leaves a record that a regulator or auditor can check without trusting anyone.
 
 ---
 
@@ -726,7 +726,7 @@ Full detail and sources in `docs/BUSINESS-MODEL.md`. Everything marked as an ass
 - **Why they pay:** regulators attach deadlines and penalties to slow complaint handling. The product shortens investigation, makes evidence explicit, and leaves a record an auditor can verify.
 - **Pricing hypothesis:** a platform fee plus a per-investigated-case charge, benchmarked against per-outcome pricing elsewhere (Intercom Fin is reported at $0.99 per outcome). All numbers are placeholders.
 - **Pilot:** shadow mode, read-only credentials, 30 days, measuring agreement with analysts, time saved and breaches avoided.
-- **Honesty about the regulatory facts:** the 72-hour window for transfers and POS comes from a 2020 CBN circular as reported by the press. The 24-hour figure applies to on-us ATM manual reversals. The 2025 ATM guidelines are a draft. A reported ₦100,000-per-day fine after 72 hours has not been checked against a primary text. Do not put any of these in a pitch without checking the source.
+- **Honesty about the regulatory facts:** two different circulars, both as reported by the press. For failed NIP transfers, a 2018 CBN circular fines a bank ₦10,000 per item not reversed within 24 hours of a complaint. For card channels, the May 2020 circular PSM/DIR/CON/CWO/O7/127 (effective 8 June 2020) sets 24 hours for a manual on-us ATM reversal, 48 hours for not-on-us ATM, and, for POS and web, 72 hours in the report that quotes the CBN and 48 hours in others; we have not opened the circular itself. The 2025 ATM guidelines are a draft. A reported ₦100,000-per-day fine after 72 hours has not been checked against a primary text. Do not put any of these in a pitch without checking the source.
 
 ---
 

@@ -165,7 +165,7 @@ The test of neutrality is whether the same four moves (read records, apply rules
 
 ## To verify before we say these out loud
 
-- The CBN 24 hour figure. Our email says "24-hour reversal rule". The 2020 circular sets 24 hours only for on-us ATM manual reversals. For online transfers and POS it sets 72 hours. The 2025 ATM guidelines are a draft. Say "72-hour resolution window" for transfers.
+- The CBN 24 hour figure. For failed NIP transfers, a 2018 circular (as reported) fines banks ₦10,000 per item not reversed within 24 hours of a complaint, so "24-hour reversal rule" is right for transfers. The 2020 circular covers card channels: 24 hours for a manual on-us ATM reversal, 48 hours not-on-us, and 48 or 72 hours for POS and web depending on the report. The 2025 ATM guidelines are a draft.
 - Paystack's current Nigerian chargeback response window (16 or 24 hours).
 - That Mono is now part of Flutterwave and which of its products are current.
 - Whether the SEC licence reports for Rise are final.
