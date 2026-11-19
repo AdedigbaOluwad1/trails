@@ -10,6 +10,7 @@ import { runAgent } from '../agent/loop';
 import { createDemoBank, createDemoFetch } from '../demoBank/app';
 import { caseTypeDefinitionSchema, packSchema } from '../schemas/caseTypes';
 import { generateSeed, seedDatabase } from '../seed';
+import { createConnection } from '../services/connections';
 import { importPack } from '../services/packs';
 import { createTestDb } from '../test/db';
 import { createScriptedProvider, stepIdsFrom, toolTurn } from '../test/fakeProvider';
@@ -120,15 +121,27 @@ describe('every pack', () => {
       'failed-withdrawal',
       'payment-not-credited',
       'chargeback-response',
+      'onchain-deposit',
+      'onchain-withdrawal',
     ]);
     for (const pack of PACKS) expect(() => packSchema.parse(pack)).not.toThrow();
   });
 
   it('imports cleanly together and stays idempotent', async () => {
+    await createConnection(
+      { db, scope: DEMO_SCOPE, masterKey: undefined },
+      {
+        name: 'operator',
+        base_url: 'https://api.operator.example',
+        allowed_hosts: ['api.operator.example'],
+        auth_type: 'none',
+      },
+    );
+    const map = { 'operator-api': 'operator' };
     const first = [];
-    for (const pack of PACKS) first.push(await importPack(deps(), pack.key, {}));
+    for (const pack of PACKS) first.push(await importPack(deps(), pack.key, map));
     for (const [i, pack] of PACKS.entries()) {
-      const again = await importPack(deps(), pack.key, {});
+      const again = await importPack(deps(), pack.key, map);
       expect(again.case_type_version_id).toBe(first[i]!.case_type_version_id);
     }
   });

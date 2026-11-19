@@ -629,7 +629,7 @@ The demo move matters. The eight current tools become tool definitions that call
 
 A pack is a JSON bundle containing a case type, tool definitions with sample responses, rules and instructions. Importing one creates the rows. A pack is not code and not a plugin, so onboarding a business is mostly choosing a pack and adding credentials.
 
-First packs: `failed-withdrawal` (the current demo), `chargeback-response`, `payment-not-credited`, `withdrawal-delayed`. Packs are files in the repo, reviewed like any other change.
+First packs: `failed-withdrawal` (the current demo), `chargeback-response`, `payment-not-credited`, `onchain-deposit`, `onchain-withdrawal` (D-132), `withdrawal-delayed`. Packs are files in the repo, reviewed like any other change.
 
 ## Public API sketch
 
