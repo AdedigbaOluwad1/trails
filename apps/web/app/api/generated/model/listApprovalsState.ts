@@ -5,8 +5,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ListApprovalsState = typeof ListApprovalsState[keyof typeof ListApprovalsState];
-
+export type ListApprovalsState = (typeof ListApprovalsState)[keyof typeof ListApprovalsState];
 
 export const ListApprovalsState = {
   awaiting_approval: 'awaiting_approval',

@@ -8,8 +8,9 @@
 /**
  * @nullable
  */
-export type TraceResponseInvestigationRecommendedAction = typeof TraceResponseInvestigationRecommendedAction[keyof typeof TraceResponseInvestigationRecommendedAction] | null;
-
+export type TraceResponseInvestigationRecommendedAction =
+  | (typeof TraceResponseInvestigationRecommendedAction)[keyof typeof TraceResponseInvestigationRecommendedAction]
+  | null;
 
 export const TraceResponseInvestigationRecommendedAction = {
   reverse_debit: 'reverse_debit',

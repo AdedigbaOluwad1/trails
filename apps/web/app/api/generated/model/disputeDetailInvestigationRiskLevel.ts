@@ -8,8 +8,9 @@
 /**
  * @nullable
  */
-export type DisputeDetailInvestigationRiskLevel = typeof DisputeDetailInvestigationRiskLevel[keyof typeof DisputeDetailInvestigationRiskLevel] | null;
-
+export type DisputeDetailInvestigationRiskLevel =
+  | (typeof DisputeDetailInvestigationRiskLevel)[keyof typeof DisputeDetailInvestigationRiskLevel]
+  | null;
 
 export const DisputeDetailInvestigationRiskLevel = {
   low: 'low',

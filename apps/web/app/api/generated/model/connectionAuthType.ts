@@ -5,8 +5,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ConnectionAuthType = typeof ConnectionAuthType[keyof typeof ConnectionAuthType];
-
+export type ConnectionAuthType = (typeof ConnectionAuthType)[keyof typeof ConnectionAuthType];
 
 export const ConnectionAuthType = {
   none: 'none',

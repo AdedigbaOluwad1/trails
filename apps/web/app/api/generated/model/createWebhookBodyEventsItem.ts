@@ -5,8 +5,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type CreateWebhookBodyEventsItem = typeof CreateWebhookBodyEventsItem[keyof typeof CreateWebhookBodyEventsItem];
-
+export type CreateWebhookBodyEventsItem =
+  (typeof CreateWebhookBodyEventsItem)[keyof typeof CreateWebhookBodyEventsItem];
 
 export const CreateWebhookBodyEventsItem = {
   casedecided: 'case.decided',

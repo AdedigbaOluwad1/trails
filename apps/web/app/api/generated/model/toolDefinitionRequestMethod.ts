@@ -5,8 +5,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ToolDefinitionRequestMethod = typeof ToolDefinitionRequestMethod[keyof typeof ToolDefinitionRequestMethod];
-
+export type ToolDefinitionRequestMethod =
+  (typeof ToolDefinitionRequestMethod)[keyof typeof ToolDefinitionRequestMethod];
 
 export const ToolDefinitionRequestMethod = {
   GET: 'GET',

@@ -7,8 +7,8 @@
 
 export interface SuspendTenantBody {
   /**
-     * @minLength 10
-     * @maxLength 500
-     */
+   * @minLength 10
+   * @maxLength 500
+   */
   reason: string;
 }

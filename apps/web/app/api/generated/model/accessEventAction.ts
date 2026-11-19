@@ -5,8 +5,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type AccessEventAction = typeof AccessEventAction[keyof typeof AccessEventAction];
-
+export type AccessEventAction = (typeof AccessEventAction)[keyof typeof AccessEventAction];
 
 export const AccessEventAction = {
   invited: 'invited',

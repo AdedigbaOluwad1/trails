@@ -8,8 +8,8 @@
 /**
  * @nullable
  */
-export type DisputeListItemPolicyDisposition = typeof DisputeListItemPolicyDisposition[keyof typeof DisputeListItemPolicyDisposition] | null;
-
+export type DisputeListItemPolicyDisposition =
+  (typeof DisputeListItemPolicyDisposition)[keyof typeof DisputeListItemPolicyDisposition] | null;
 
 export const DisputeListItemPolicyDisposition = {
   auto_resolve: 'auto_resolve',

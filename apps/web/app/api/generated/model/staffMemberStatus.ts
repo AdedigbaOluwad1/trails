@@ -5,8 +5,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type StaffMemberStatus = typeof StaffMemberStatus[keyof typeof StaffMemberStatus];
-
+export type StaffMemberStatus = (typeof StaffMemberStatus)[keyof typeof StaffMemberStatus];
 
 export const StaffMemberStatus = {
   invited: 'invited',

@@ -11,9 +11,9 @@ export interface ToolResponseField {
   /** @pattern ^[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+|\[\d+\])*$ */
   path: string;
   /**
-     * @minLength 1
-     * @maxLength 300
-     */
+   * @minLength 1
+   * @maxLength 300
+   */
   meaning: string;
   /** @maxItems 50 */
   enum?: (string | number | boolean | null)[];

@@ -9,9 +9,9 @@ import type { RuleSet } from './ruleSet';
 export interface SimulateBody {
   draft: RuleSet;
   /**
-     * @minimum 1
-     * @maximum 500
-     */
+   * @minimum 1
+   * @maximum 500
+   */
   limit?: number;
   /** @minimum 0 */
   since?: number;

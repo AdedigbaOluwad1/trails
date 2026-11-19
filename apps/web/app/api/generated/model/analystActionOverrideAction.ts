@@ -8,8 +8,8 @@
 /**
  * @nullable
  */
-export type AnalystActionOverrideAction = typeof AnalystActionOverrideAction[keyof typeof AnalystActionOverrideAction] | null;
-
+export type AnalystActionOverrideAction =
+  (typeof AnalystActionOverrideAction)[keyof typeof AnalystActionOverrideAction] | null;
 
 export const AnalystActionOverrideAction = {
   reverse_debit: 'reverse_debit',

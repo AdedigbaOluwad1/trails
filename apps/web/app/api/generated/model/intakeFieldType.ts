@@ -5,8 +5,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type IntakeFieldType = typeof IntakeFieldType[keyof typeof IntakeFieldType];
-
+export type IntakeFieldType = (typeof IntakeFieldType)[keyof typeof IntakeFieldType];
 
 export const IntakeFieldType = {
   string: 'string',

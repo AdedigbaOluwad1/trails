@@ -5,8 +5,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type LedgerBreakReason = typeof LedgerBreakReason[keyof typeof LedgerBreakReason];
-
+export type LedgerBreakReason = (typeof LedgerBreakReason)[keyof typeof LedgerBreakReason];
 
 export const LedgerBreakReason = {
   entry_hash_mismatch: 'entry_hash_mismatch',

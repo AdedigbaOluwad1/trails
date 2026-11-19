@@ -8,8 +8,7 @@
 /**
  * The currency of the field named by amount_field.
  */
-export type IntakeSchemaCurrency = typeof IntakeSchemaCurrency[keyof typeof IntakeSchemaCurrency];
-
+export type IntakeSchemaCurrency = (typeof IntakeSchemaCurrency)[keyof typeof IntakeSchemaCurrency];
 
 export const IntakeSchemaCurrency = {
   NGN: 'NGN',

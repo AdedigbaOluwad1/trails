@@ -5,8 +5,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type DisputeListItemStatus = typeof DisputeListItemStatus[keyof typeof DisputeListItemStatus];
-
+export type DisputeListItemStatus =
+  (typeof DisputeListItemStatus)[keyof typeof DisputeListItemStatus];
 
 export const DisputeListItemStatus = {
   queued: 'queued',

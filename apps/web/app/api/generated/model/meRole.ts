@@ -5,8 +5,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type MeRole = typeof MeRole[keyof typeof MeRole];
-
+export type MeRole = (typeof MeRole)[keyof typeof MeRole];
 
 export const MeRole = {
   admin: 'admin',

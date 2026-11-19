@@ -8,8 +8,8 @@
 /**
  * @nullable
  */
-export type DisputeListItemClassifiedType = typeof DisputeListItemClassifiedType[keyof typeof DisputeListItemClassifiedType] | null;
-
+export type DisputeListItemClassifiedType =
+  (typeof DisputeListItemClassifiedType)[keyof typeof DisputeListItemClassifiedType] | null;
 
 export const DisputeListItemClassifiedType = {
   failed_transfer_debit: 'failed_transfer_debit',

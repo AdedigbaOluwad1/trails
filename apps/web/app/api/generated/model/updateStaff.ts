@@ -5,8 +5,10 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type UpdateStaff = {
-  role: 'admin' | 'analyst' | 'viewer';
-} | {
-  status: 'suspended' | 'active';
-};
+export type UpdateStaff =
+  | {
+      role: 'admin' | 'analyst' | 'viewer';
+    }
+  | {
+      status: 'suspended' | 'active';
+    };

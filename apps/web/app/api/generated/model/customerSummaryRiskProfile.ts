@@ -5,8 +5,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type CustomerSummaryRiskProfile = typeof CustomerSummaryRiskProfile[keyof typeof CustomerSummaryRiskProfile];
-
+export type CustomerSummaryRiskProfile =
+  (typeof CustomerSummaryRiskProfile)[keyof typeof CustomerSummaryRiskProfile];
 
 export const CustomerSummaryRiskProfile = {
   low: 'low',

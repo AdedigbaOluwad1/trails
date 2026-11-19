@@ -5,8 +5,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ToolDetailStatus = typeof ToolDetailStatus[keyof typeof ToolDetailStatus];
-
+export type ToolDetailStatus = (typeof ToolDetailStatus)[keyof typeof ToolDetailStatus];
 
 export const ToolDetailStatus = {
   active: 'active',

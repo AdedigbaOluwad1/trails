@@ -5,8 +5,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type LedgerEntryKind = typeof LedgerEntryKind[keyof typeof LedgerEntryKind];
-
+export type LedgerEntryKind = (typeof LedgerEntryKind)[keyof typeof LedgerEntryKind];
 
 export const LedgerEntryKind = {
   system: 'system',

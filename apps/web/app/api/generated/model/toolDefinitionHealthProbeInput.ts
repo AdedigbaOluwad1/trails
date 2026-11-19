@@ -5,4 +5,4 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ToolDefinitionHealthProbeInput = {[key: string]: string | number | boolean | null};
+export type ToolDefinitionHealthProbeInput = { [key: string]: string | number | boolean | null };

@@ -4,10 +4,7 @@
  * trails API
  * OpenAPI spec version: 0.1.0
  */
-import {
-  useMutation,
-  useQuery
-} from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
@@ -20,7 +17,7 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult
+  UseQueryResult,
 } from '@tanstack/react-query';
 
 import type {
@@ -34,20 +31,17 @@ import type {
   ToolList,
   ToolTestBody,
   ToolTestResult,
-  ToolVersion
+  ToolVersion,
 } from '../model';
 
 import { apiFetch } from '../../fetcher';
-import type { ErrorType , BodyType } from '../../fetcher';
+import type { ErrorType, BodyType } from '../../fetcher';
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
-      type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
-
+type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
-
-
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
   const result = { queryKey } as T & { queryKey: K };
@@ -65,24 +59,27 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 };
 
 export const getImportToolFromCurlUrl = () => {
-
-
-
-
-  return `/api/v1/tools/import-curl`
-}
+  return `/api/v1/tools/import-curl`;
+};
 
 /**
  * @summary Draft a tool from a cURL command and a sample call
  */
-export const importToolFromCurl = async (importCurlBody: ImportCurlBody, options?: Parameters<typeof apiFetch>[1]): Promise<ImportCurlResult> => {
-
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+export const importToolFromCurl = async (
+  importCurlBody: ImportCurlBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<ImportCurlResult> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -91,155 +88,182 @@ export const importToolFromCurl = async (importCurlBody: ImportCurlBody, options
     }
     return headers;
   };
-return apiFetch<ImportCurlResult>(getImportToolFromCurlUrl(),
-  {
+  return apiFetch<ImportCurlResult>(getImportToolFromCurlUrl(), {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(importCurlBody)
-  }
-);}
-
-
-
-
+    body: JSON.stringify(importCurlBody),
+  });
+};
 
 export const getImportToolFromCurlMutationKey = () => ['importToolFromCurl'] as const;
 
-export const getImportToolFromCurlMutationOptions = <TError = ErrorType<Error>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof importToolFromCurl>>, TError,ImportToolFromCurlMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof importToolFromCurl>>, TError,ImportToolFromCurlMutationVariables, TContext> => {
+export const getImportToolFromCurlMutationOptions = <
+  TError = ErrorType<Error>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof importToolFromCurl>>,
+    TError,
+    ImportToolFromCurlMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof importToolFromCurl>>,
+  TError,
+  ImportToolFromCurlMutationVariables,
+  TContext
+> => {
+  const mutationKey = getImportToolFromCurlMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
 
-const mutationKey = getImportToolFromCurlMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof importToolFromCurl>>,
+    ImportToolFromCurlMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
 
+    return importToolFromCurl(data, requestOptions);
+  };
 
+  return { mutationFn, ...mutationOptions };
+};
 
+export type ImportToolFromCurlMutationResult = NonNullable<
+  Awaited<ReturnType<typeof importToolFromCurl>>
+>;
+export type ImportToolFromCurlMutationBody = BodyType<ImportCurlBody>;
+export type ImportToolFromCurlMutationError = ErrorType<Error>;
+export type ImportToolFromCurlMutationVariables = { data: BodyType<ImportCurlBody> };
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof importToolFromCurl>>, ImportToolFromCurlMutationVariables> = (props) => {
-          const {data} = props ?? {};
-
-          return  importToolFromCurl(data,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type ImportToolFromCurlMutationResult = NonNullable<Awaited<ReturnType<typeof importToolFromCurl>>>
-    export type ImportToolFromCurlMutationBody = BodyType<ImportCurlBody>
-    export type ImportToolFromCurlMutationError = ErrorType<Error>
-    export type ImportToolFromCurlMutationVariables = {data: BodyType<ImportCurlBody>}
-
-    /** @summary Draft a tool from a cURL command and a sample call */
-export const useImportToolFromCurl = <TError = ErrorType<Error>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof importToolFromCurl>>, TError,ImportToolFromCurlMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof importToolFromCurl>>,
-        TError,
-        ImportToolFromCurlMutationVariables,
-        TContext
-      > => {
-      return useMutation(getImportToolFromCurlMutationOptions(options), queryClient);
-    }
-    export const getCheckToolUrl = (id: string,) => {
-
-
-
-
-  return `/api/v1/tools/${id}/check`
-}
+/** @summary Draft a tool from a cURL command and a sample call */
+export const useImportToolFromCurl = <TError = ErrorType<Error>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof importToolFromCurl>>,
+      TError,
+      ImportToolFromCurlMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof importToolFromCurl>>,
+  TError,
+  ImportToolFromCurlMutationVariables,
+  TContext
+> => {
+  return useMutation(getImportToolFromCurlMutationOptions(options), queryClient);
+};
+export const getCheckToolUrl = (id: string) => {
+  return `/api/v1/tools/${id}/check`;
+};
 
 /**
  * @summary Run the health check for one tool now
  */
-export const checkTool = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<ToolCheckResult> => {
-
-  return apiFetch<ToolCheckResult>(getCheckToolUrl(id),
-  {
+export const checkTool = async (
+  id: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<ToolCheckResult> => {
+  return apiFetch<ToolCheckResult>(getCheckToolUrl(id), {
     ...options,
-    method: 'POST'
-
-
-  }
-);}
-
-
-
-
+    method: 'POST',
+  });
+};
 
 export const getCheckToolMutationKey = () => ['checkTool'] as const;
 
-export const getCheckToolMutationOptions = <TError = ErrorType<Error>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof checkTool>>, TError,CheckToolMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof checkTool>>, TError,CheckToolMutationVariables, TContext> => {
+export const getCheckToolMutationOptions = <
+  TError = ErrorType<Error>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof checkTool>>,
+    TError,
+    CheckToolMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof checkTool>>,
+  TError,
+  CheckToolMutationVariables,
+  TContext
+> => {
+  const mutationKey = getCheckToolMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
 
-const mutationKey = getCheckToolMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof checkTool>>,
+    CheckToolMutationVariables
+  > = (props) => {
+    const { id } = props ?? {};
 
+    return checkTool(id, requestOptions);
+  };
 
+  return { mutationFn, ...mutationOptions };
+};
 
+export type CheckToolMutationResult = NonNullable<Awaited<ReturnType<typeof checkTool>>>;
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof checkTool>>, CheckToolMutationVariables> = (props) => {
-          const {id} = props ?? {};
+export type CheckToolMutationError = ErrorType<Error>;
+export type CheckToolMutationVariables = { id: string };
 
-          return  checkTool(id,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type CheckToolMutationResult = NonNullable<Awaited<ReturnType<typeof checkTool>>>
-
-    export type CheckToolMutationError = ErrorType<Error>
-    export type CheckToolMutationVariables = {id: string}
-
-    /** @summary Run the health check for one tool now */
-export const useCheckTool = <TError = ErrorType<Error>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof checkTool>>, TError,CheckToolMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof checkTool>>,
-        TError,
-        CheckToolMutationVariables,
-        TContext
-      > => {
-      return useMutation(getCheckToolMutationOptions(options), queryClient);
-    }
-    export const getTestToolUrl = (id: string,) => {
-
-
-
-
-  return `/api/v1/tools/${id}/test`
-}
+/** @summary Run the health check for one tool now */
+export const useCheckTool = <TError = ErrorType<Error>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof checkTool>>,
+      TError,
+      CheckToolMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof checkTool>>,
+  TError,
+  CheckToolMutationVariables,
+  TContext
+> => {
+  return useMutation(getCheckToolMutationOptions(options), queryClient);
+};
+export const getTestToolUrl = (id: string) => {
+  return `/api/v1/tools/${id}/test`;
+};
 
 /**
  * @summary Run a tool once with a sample input
  */
-export const testTool = async (id: string,
-    toolTestBody: ToolTestBody, options?: Parameters<typeof apiFetch>[1]): Promise<ToolTestResult> => {
-
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+export const testTool = async (
+  id: string,
+  toolTestBody: ToolTestBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<ToolTestResult> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -248,183 +272,210 @@ export const testTool = async (id: string,
     }
     return headers;
   };
-return apiFetch<ToolTestResult>(getTestToolUrl(id),
-  {
+  return apiFetch<ToolTestResult>(getTestToolUrl(id), {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(toolTestBody)
-  }
-);}
-
-
-
-
+    body: JSON.stringify(toolTestBody),
+  });
+};
 
 export const getTestToolMutationKey = () => ['testTool'] as const;
 
-export const getTestToolMutationOptions = <TError = ErrorType<Error>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof testTool>>, TError,TestToolMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof testTool>>, TError,TestToolMutationVariables, TContext> => {
+export const getTestToolMutationOptions = <
+  TError = ErrorType<Error>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof testTool>>,
+    TError,
+    TestToolMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof testTool>>,
+  TError,
+  TestToolMutationVariables,
+  TContext
+> => {
+  const mutationKey = getTestToolMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
 
-const mutationKey = getTestToolMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof testTool>>,
+    TestToolMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {};
 
+    return testTool(id, data, requestOptions);
+  };
 
+  return { mutationFn, ...mutationOptions };
+};
 
+export type TestToolMutationResult = NonNullable<Awaited<ReturnType<typeof testTool>>>;
+export type TestToolMutationBody = BodyType<ToolTestBody>;
+export type TestToolMutationError = ErrorType<Error>;
+export type TestToolMutationVariables = { id: string; data: BodyType<ToolTestBody> };
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof testTool>>, TestToolMutationVariables> = (props) => {
-          const {id,data} = props ?? {};
-
-          return  testTool(id,data,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type TestToolMutationResult = NonNullable<Awaited<ReturnType<typeof testTool>>>
-    export type TestToolMutationBody = BodyType<ToolTestBody>
-    export type TestToolMutationError = ErrorType<Error>
-    export type TestToolMutationVariables = {id: string;data: BodyType<ToolTestBody>}
-
-    /** @summary Run a tool once with a sample input */
-export const useTestTool = <TError = ErrorType<Error>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof testTool>>, TError,TestToolMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof testTool>>,
-        TError,
-        TestToolMutationVariables,
-        TContext
-      > => {
-      return useMutation(getTestToolMutationOptions(options), queryClient);
-    }
-    export const getListToolsUrl = () => {
-
-
-
-
-  return `/api/v1/tools`
-}
+/** @summary Run a tool once with a sample input */
+export const useTestTool = <TError = ErrorType<Error>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof testTool>>,
+      TError,
+      TestToolMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof testTool>>,
+  TError,
+  TestToolMutationVariables,
+  TContext
+> => {
+  return useMutation(getTestToolMutationOptions(options), queryClient);
+};
+export const getListToolsUrl = () => {
+  return `/api/v1/tools`;
+};
 
 /**
  * @summary List tools with their health
  */
-export const listTools = async ( options?: Parameters<typeof apiFetch>[1]): Promise<ToolList> => {
-
-  return apiFetch<ToolList>(getListToolsUrl(),
-  {
+export const listTools = async (options?: Parameters<typeof apiFetch>[1]): Promise<ToolList> => {
+  return apiFetch<ToolList>(getListToolsUrl(), {
     ...options,
-    method: 'GET'
-
-
-  }
-);}
-
-
-
-
+    method: 'GET',
+  });
+};
 
 export const getListToolsQueryKey = () => {
-    return [
-    `/api/v1/tools`
-    ] as const;
-    }
+  return [`/api/v1/tools`] as const;
+};
 
+export const getListToolsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listTools>>,
+  TError = ErrorType<Error>,
+>(options?: {
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listTools>>, TError, TData>>;
+  request?: SecondParameter<typeof apiFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-export const getListToolsQueryOptions = <TData = Awaited<ReturnType<typeof listTools>>, TError = ErrorType<Error>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTools>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
-) => {
+  const queryKey = queryOptions?.queryKey ?? getListToolsQueryKey();
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listTools>>> = ({ signal }) =>
+    listTools({ signal, ...requestOptions });
 
-  const queryKey =  queryOptions?.queryKey ?? getListToolsQueryKey();
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listTools>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
 
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listTools>>> = ({ signal }) => listTools({ signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listTools>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type ListToolsQueryResult = NonNullable<Awaited<ReturnType<typeof listTools>>>
-export type ListToolsQueryError = ErrorType<Error>
-
+export type ListToolsQueryResult = NonNullable<Awaited<ReturnType<typeof listTools>>>;
+export type ListToolsQueryError = ErrorType<Error>;
 
 /** @summary List tools with their health */
-export function useListTools<TData = Awaited<ReturnType<typeof listTools>>, TError = ErrorType<Error>>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTools>>, TError, TData>> & Pick<
+export function useListTools<
+  TData = Awaited<ReturnType<typeof listTools>>,
+  TError = ErrorType<Error>,
+>(
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listTools>>, TError, TData>> &
+      Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof listTools>>,
           TError,
           Awaited<ReturnType<typeof listTools>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /** @summary List tools with their health */
-export function useListTools<TData = Awaited<ReturnType<typeof listTools>>, TError = ErrorType<Error>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTools>>, TError, TData>> & Pick<
+export function useListTools<
+  TData = Awaited<ReturnType<typeof listTools>>,
+  TError = ErrorType<Error>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listTools>>, TError, TData>> &
+      Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof listTools>>,
           TError,
           Awaited<ReturnType<typeof listTools>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /** @summary List tools with their health */
-export function useListTools<TData = Awaited<ReturnType<typeof listTools>>, TError = ErrorType<Error>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTools>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListTools<
+  TData = Awaited<ReturnType<typeof listTools>>,
+  TError = ErrorType<Error>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listTools>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /** @summary List tools with their health */
-export function useListTools<TData = Awaited<ReturnType<typeof listTools>>, TError = ErrorType<Error>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTools>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+export function useListTools<
+  TData = Awaited<ReturnType<typeof listTools>>,
+  TError = ErrorType<Error>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listTools>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListToolsQueryOptions(options);
 
-  const queryOptions = getListToolsQueryOptions(options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-
-
-
-
-
 export const getCreateToolUrl = () => {
-
-
-
-
-  return `/api/v1/tools`
-}
+  return `/api/v1/tools`;
+};
 
 /**
  * @summary Create a tool from a definition
  */
-export const createTool = async (createToolBody: CreateToolBody, options?: Parameters<typeof apiFetch>[1]): Promise<ToolDetail> => {
-
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+export const createTool = async (
+  createToolBody: CreateToolBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<ToolDetail> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -433,184 +484,212 @@ export const createTool = async (createToolBody: CreateToolBody, options?: Param
     }
     return headers;
   };
-return apiFetch<ToolDetail>(getCreateToolUrl(),
-  {
+  return apiFetch<ToolDetail>(getCreateToolUrl(), {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(createToolBody)
-  }
-);}
-
-
-
-
+    body: JSON.stringify(createToolBody),
+  });
+};
 
 export const getCreateToolMutationKey = () => ['createTool'] as const;
 
-export const getCreateToolMutationOptions = <TError = ErrorType<Error>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createTool>>, TError,CreateToolMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof createTool>>, TError,CreateToolMutationVariables, TContext> => {
+export const getCreateToolMutationOptions = <
+  TError = ErrorType<Error>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createTool>>,
+    TError,
+    CreateToolMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createTool>>,
+  TError,
+  CreateToolMutationVariables,
+  TContext
+> => {
+  const mutationKey = getCreateToolMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
 
-const mutationKey = getCreateToolMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createTool>>,
+    CreateToolMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
 
+    return createTool(data, requestOptions);
+  };
 
+  return { mutationFn, ...mutationOptions };
+};
 
+export type CreateToolMutationResult = NonNullable<Awaited<ReturnType<typeof createTool>>>;
+export type CreateToolMutationBody = BodyType<CreateToolBody>;
+export type CreateToolMutationError = ErrorType<Error>;
+export type CreateToolMutationVariables = { data: BodyType<CreateToolBody> };
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createTool>>, CreateToolMutationVariables> = (props) => {
-          const {data} = props ?? {};
-
-          return  createTool(data,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type CreateToolMutationResult = NonNullable<Awaited<ReturnType<typeof createTool>>>
-    export type CreateToolMutationBody = BodyType<CreateToolBody>
-    export type CreateToolMutationError = ErrorType<Error>
-    export type CreateToolMutationVariables = {data: BodyType<CreateToolBody>}
-
-    /** @summary Create a tool from a definition */
-export const useCreateTool = <TError = ErrorType<Error>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createTool>>, TError,CreateToolMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof createTool>>,
-        TError,
-        CreateToolMutationVariables,
-        TContext
-      > => {
-      return useMutation(getCreateToolMutationOptions(options), queryClient);
-    }
-    export const getGetToolUrl = (id: string,) => {
-
-
-
-
-  return `/api/v1/tools/${id}`
-}
+/** @summary Create a tool from a definition */
+export const useCreateTool = <TError = ErrorType<Error>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof createTool>>,
+      TError,
+      CreateToolMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof createTool>>,
+  TError,
+  CreateToolMutationVariables,
+  TContext
+> => {
+  return useMutation(getCreateToolMutationOptions(options), queryClient);
+};
+export const getGetToolUrl = (id: string) => {
+  return `/api/v1/tools/${id}`;
+};
 
 /**
  * @summary Tool definition, versions, health and recent checks
  */
-export const getTool = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<ToolDetail> => {
-
-  return apiFetch<ToolDetail>(getGetToolUrl(id),
-  {
+export const getTool = async (
+  id: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<ToolDetail> => {
+  return apiFetch<ToolDetail>(getGetToolUrl(id), {
     ...options,
-    method: 'GET'
+    method: 'GET',
+  });
+};
 
+export const getGetToolQueryKey = (id: string) => {
+  return [`/api/v1/tools/${id}`] as const;
+};
 
-  }
-);}
-
-
-
-
-
-export const getGetToolQueryKey = (id: string,) => {
-    return [
-    `/api/v1/tools/${id}`
-    ] as const;
-    }
-
-
-export const getGetToolQueryOptions = <TData = Awaited<ReturnType<typeof getTool>>, TError = ErrorType<Error>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTool>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export const getGetToolQueryOptions = <
+  TData = Awaited<ReturnType<typeof getTool>>,
+  TError = ErrorType<Error>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTool>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
 ) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+  const queryKey = queryOptions?.queryKey ?? getGetToolQueryKey(id);
 
-  const queryKey =  queryOptions?.queryKey ?? getGetToolQueryKey(id);
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getTool>>> = ({ signal }) =>
+    getTool(id, { signal, ...requestOptions });
 
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getTool>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
 
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getTool>>> = ({ signal }) => getTool(id, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getTool>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type GetToolQueryResult = NonNullable<Awaited<ReturnType<typeof getTool>>>
-export type GetToolQueryError = ErrorType<Error>
-
+export type GetToolQueryResult = NonNullable<Awaited<ReturnType<typeof getTool>>>;
+export type GetToolQueryError = ErrorType<Error>;
 
 /** @summary Tool definition, versions, health and recent checks */
 export function useGetTool<TData = Awaited<ReturnType<typeof getTool>>, TError = ErrorType<Error>>(
- id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTool>>, TError, TData>> & Pick<
+  id: string,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTool>>, TError, TData>> &
+      Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getTool>>,
           TError,
           Awaited<ReturnType<typeof getTool>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /** @summary Tool definition, versions, health and recent checks */
 export function useGetTool<TData = Awaited<ReturnType<typeof getTool>>, TError = ErrorType<Error>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTool>>, TError, TData>> & Pick<
+  id: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTool>>, TError, TData>> &
+      Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getTool>>,
           TError,
           Awaited<ReturnType<typeof getTool>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /** @summary Tool definition, versions, health and recent checks */
 export function useGetTool<TData = Awaited<ReturnType<typeof getTool>>, TError = ErrorType<Error>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTool>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  id: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTool>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /** @summary Tool definition, versions, health and recent checks */
 export function useGetTool<TData = Awaited<ReturnType<typeof getTool>>, TError = ErrorType<Error>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTool>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  id: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTool>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetToolQueryOptions(id, options);
 
-  const queryOptions = getGetToolQueryOptions(id,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-
-
-
-
-
-export const getPublishToolVersionUrl = (id: string,) => {
-
-
-
-
-  return `/api/v1/tools/${id}/versions`
-}
+export const getPublishToolVersionUrl = (id: string) => {
+  return `/api/v1/tools/${id}/versions`;
+};
 
 /**
  * @summary Publish a new immutable version of a tool
  */
-export const publishToolVersion = async (id: string,
-    publishToolVersionBody: PublishToolVersionBody, options?: Parameters<typeof apiFetch>[1]): Promise<ToolVersion> => {
-
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+export const publishToolVersion = async (
+  id: string,
+  publishToolVersionBody: PublishToolVersionBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<ToolVersion> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -619,61 +698,79 @@ export const publishToolVersion = async (id: string,
     }
     return headers;
   };
-return apiFetch<ToolVersion>(getPublishToolVersionUrl(id),
-  {
+  return apiFetch<ToolVersion>(getPublishToolVersionUrl(id), {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(publishToolVersionBody)
-  }
-);}
-
-
-
-
+    body: JSON.stringify(publishToolVersionBody),
+  });
+};
 
 export const getPublishToolVersionMutationKey = () => ['publishToolVersion'] as const;
 
-export const getPublishToolVersionMutationOptions = <TError = ErrorType<Error>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof publishToolVersion>>, TError,PublishToolVersionMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof publishToolVersion>>, TError,PublishToolVersionMutationVariables, TContext> => {
+export const getPublishToolVersionMutationOptions = <
+  TError = ErrorType<Error>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof publishToolVersion>>,
+    TError,
+    PublishToolVersionMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof publishToolVersion>>,
+  TError,
+  PublishToolVersionMutationVariables,
+  TContext
+> => {
+  const mutationKey = getPublishToolVersionMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
 
-const mutationKey = getPublishToolVersionMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof publishToolVersion>>,
+    PublishToolVersionMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {};
 
+    return publishToolVersion(id, data, requestOptions);
+  };
 
+  return { mutationFn, ...mutationOptions };
+};
 
+export type PublishToolVersionMutationResult = NonNullable<
+  Awaited<ReturnType<typeof publishToolVersion>>
+>;
+export type PublishToolVersionMutationBody = BodyType<PublishToolVersionBody>;
+export type PublishToolVersionMutationError = ErrorType<Error>;
+export type PublishToolVersionMutationVariables = {
+  id: string;
+  data: BodyType<PublishToolVersionBody>;
+};
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof publishToolVersion>>, PublishToolVersionMutationVariables> = (props) => {
-          const {id,data} = props ?? {};
-
-          return  publishToolVersion(id,data,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type PublishToolVersionMutationResult = NonNullable<Awaited<ReturnType<typeof publishToolVersion>>>
-    export type PublishToolVersionMutationBody = BodyType<PublishToolVersionBody>
-    export type PublishToolVersionMutationError = ErrorType<Error>
-    export type PublishToolVersionMutationVariables = {id: string;data: BodyType<PublishToolVersionBody>}
-
-    /** @summary Publish a new immutable version of a tool */
-export const usePublishToolVersion = <TError = ErrorType<Error>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof publishToolVersion>>, TError,PublishToolVersionMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof publishToolVersion>>,
-        TError,
-        PublishToolVersionMutationVariables,
-        TContext
-      > => {
-      return useMutation(getPublishToolVersionMutationOptions(options), queryClient);
-    }
+/** @summary Publish a new immutable version of a tool */
+export const usePublishToolVersion = <TError = ErrorType<Error>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof publishToolVersion>>,
+      TError,
+      PublishToolVersionMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof publishToolVersion>>,
+  TError,
+  PublishToolVersionMutationVariables,
+  TContext
+> => {
+  return useMutation(getPublishToolVersionMutationOptions(options), queryClient);
+};

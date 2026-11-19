@@ -5,8 +5,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ConfigUpdatePolicyExecutionMode = typeof ConfigUpdatePolicyExecutionMode[keyof typeof ConfigUpdatePolicyExecutionMode];
-
+export type ConfigUpdatePolicyExecutionMode =
+  (typeof ConfigUpdatePolicyExecutionMode)[keyof typeof ConfigUpdatePolicyExecutionMode];
 
 export const ConfigUpdatePolicyExecutionMode = {
   execute: 'execute',

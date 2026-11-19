@@ -10,9 +10,9 @@ export interface CsvImportBody {
   /** @pattern ^[a-z][a-z0-9-]{1,63}$ */
   case_type: string;
   /**
-     * @minLength 1
-     * @maxLength 2000000
-     */
+   * @minLength 1
+   * @maxLength 2000000
+   */
   csv: string;
   column_map?: CsvImportBodyColumnMap;
 }

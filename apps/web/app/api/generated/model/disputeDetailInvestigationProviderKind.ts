@@ -8,8 +8,9 @@
 /**
  * @nullable
  */
-export type DisputeDetailInvestigationProviderKind = typeof DisputeDetailInvestigationProviderKind[keyof typeof DisputeDetailInvestigationProviderKind] | null;
-
+export type DisputeDetailInvestigationProviderKind =
+  | (typeof DisputeDetailInvestigationProviderKind)[keyof typeof DisputeDetailInvestigationProviderKind]
+  | null;
 
 export const DisputeDetailInvestigationProviderKind = {
   hosted: 'hosted',

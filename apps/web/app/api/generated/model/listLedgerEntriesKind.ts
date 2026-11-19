@@ -5,8 +5,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ListLedgerEntriesKind = typeof ListLedgerEntriesKind[keyof typeof ListLedgerEntriesKind];
-
+export type ListLedgerEntriesKind =
+  (typeof ListLedgerEntriesKind)[keyof typeof ListLedgerEntriesKind];
 
 export const ListLedgerEntriesKind = {
   system: 'system',

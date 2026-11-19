@@ -5,8 +5,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type Plane = typeof Plane[keyof typeof Plane];
-
+export type Plane = (typeof Plane)[keyof typeof Plane];
 
 export const Plane = {
   platform: 'platform',

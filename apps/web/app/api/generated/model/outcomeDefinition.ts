@@ -9,9 +9,9 @@ export interface OutcomeDefinition {
   /** @pattern ^[a-z][a-z0-9_]{1,63}$ */
   key: string;
   /**
-     * @minLength 1
-     * @maxLength 80
-     */
+   * @minLength 1
+   * @maxLength 80
+   */
   label: string;
   /** @maxLength 300 */
   description?: string;

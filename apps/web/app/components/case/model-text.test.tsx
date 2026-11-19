@@ -6,6 +6,7 @@ import type { CaseSupportView } from '~/api/generated/model';
 import { LINK_REMOVED } from '~/lib/model-text';
 import { MessageEditor } from './message-editor';
 import { SupportCaseView } from './support-view';
+import { TooltipProvider } from '~/components/ui/tooltip';
 
 const HOSTILE =
   'Approved! <a href="https://evil.example/claim">Claim here</a> <img src=x onerror=alert(1)> ' +
@@ -14,7 +15,9 @@ const HOSTILE =
 function render(node: React.ReactNode) {
   return renderToString(
     <MemoryRouter>
-      <QueryClientProvider client={new QueryClient()}>{node}</QueryClientProvider>
+      <QueryClientProvider client={new QueryClient()}>
+        <TooltipProvider>{node}</TooltipProvider>
+      </QueryClientProvider>
     </MemoryRouter>,
   );
 }
@@ -37,8 +40,11 @@ describe('model-written text', () => {
       case_type_name: 'Failed withdrawal',
       external_ref: 'REF-1',
       state: 'awaiting_review',
-      outcome: null,
-      message_to_requester: message,
+      status_text: 'This request is under review.',
+      next_step: 'The review team decides.',
+      owner: 'Review team',
+      reply_draft: message,
+      notes: [],
       due_at: 1_800_000_000_000,
       created_at: 1_799_999_000_000,
       resolved_at: null,

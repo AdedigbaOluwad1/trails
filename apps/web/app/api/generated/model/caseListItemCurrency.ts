@@ -5,8 +5,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type CaseListItemCurrency = typeof CaseListItemCurrency[keyof typeof CaseListItemCurrency];
-
+export type CaseListItemCurrency = (typeof CaseListItemCurrency)[keyof typeof CaseListItemCurrency];
 
 export const CaseListItemCurrency = {
   NGN: 'NGN',

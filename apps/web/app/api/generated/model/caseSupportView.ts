@@ -4,6 +4,7 @@
  * trails API
  * OpenAPI spec version: 0.1.0
  */
+import type { CaseNote } from './caseNote';
 import type { CaseState } from './caseState';
 import type { CaseSupportViewView } from './caseSupportViewView';
 
@@ -14,20 +15,20 @@ export interface CaseSupportView {
   /** @nullable */
   external_ref: string | null;
   state: CaseState;
-  /**
-     * @nullable
-     * @pattern ^[a-z][a-z0-9_]{1,63}$
-     */
-  outcome: string | null;
-  /** @nullable */
-  message_to_requester: string | null;
+  /** Where the case is, in words a customer can hear */
+  status_text: string;
+  next_step: string;
+  owner: string;
+  /** A reply drafted from case fields only, never from model text */
+  reply_draft: string;
+  notes: CaseNote[];
   /** @minimum 0 */
   due_at: number;
   /** @minimum 0 */
   created_at: number;
   /**
-     * @minimum 0
-     * @nullable
-     */
+   * @minimum 0
+   * @nullable
+   */
   resolved_at: number | null;
 }

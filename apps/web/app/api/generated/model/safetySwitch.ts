@@ -5,8 +5,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type SafetySwitch = typeof SafetySwitch[keyof typeof SafetySwitch];
-
+export type SafetySwitch = (typeof SafetySwitch)[keyof typeof SafetySwitch];
 
 export const SafetySwitch = {
   auto_resolve_enabled: 'auto_resolve_enabled',

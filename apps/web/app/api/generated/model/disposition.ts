@@ -5,8 +5,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type Disposition = typeof Disposition[keyof typeof Disposition];
-
+export type Disposition = (typeof Disposition)[keyof typeof Disposition];
 
 export const Disposition = {
   auto_resolve: 'auto_resolve',

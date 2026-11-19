@@ -5596,18 +5596,25 @@
           "state": {
             "$ref": "#/components/schemas/CaseState"
           },
-          "outcome": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "pattern": "^[a-z][a-z0-9_]{1,63}$"
+          "status_text": {
+            "type": "string",
+            "description": "Where the case is, in words a customer can hear"
           },
-          "message_to_requester": {
-            "type": [
-              "string",
-              "null"
-            ]
+          "next_step": {
+            "type": "string"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "reply_draft": {
+            "type": "string",
+            "description": "A reply drafted from case fields only, never from model text"
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CaseNote"
+            }
           },
           "due_at": {
             "type": "integer",
@@ -5634,8 +5641,11 @@
           "case_type_name",
           "external_ref",
           "state",
-          "outcome",
-          "message_to_requester",
+          "status_text",
+          "next_step",
+          "owner",
+          "reply_draft",
+          "notes",
           "due_at",
           "created_at",
           "resolved_at"

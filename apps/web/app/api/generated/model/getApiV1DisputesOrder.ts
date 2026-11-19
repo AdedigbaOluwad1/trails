@@ -5,8 +5,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type GetApiV1DisputesOrder = typeof GetApiV1DisputesOrder[keyof typeof GetApiV1DisputesOrder];
-
+export type GetApiV1DisputesOrder =
+  (typeof GetApiV1DisputesOrder)[keyof typeof GetApiV1DisputesOrder];
 
 export const GetApiV1DisputesOrder = {
   asc: 'asc',

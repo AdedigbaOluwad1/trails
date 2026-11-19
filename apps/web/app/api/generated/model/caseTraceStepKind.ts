@@ -5,8 +5,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type CaseTraceStepKind = typeof CaseTraceStepKind[keyof typeof CaseTraceStepKind];
-
+export type CaseTraceStepKind = (typeof CaseTraceStepKind)[keyof typeof CaseTraceStepKind];
 
 export const CaseTraceStepKind = {
   system: 'system',

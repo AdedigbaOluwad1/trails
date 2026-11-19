@@ -13,13 +13,13 @@ export interface ApiKey {
   /** @minimum 0 */
   created_at: number;
   /**
-     * @minimum 0
-     * @nullable
-     */
+   * @minimum 0
+   * @nullable
+   */
   last_used_at: number | null;
   /**
-     * @minimum 0
-     * @nullable
-     */
+   * @minimum 0
+   * @nullable
+   */
   revoked_at: number | null;
 }

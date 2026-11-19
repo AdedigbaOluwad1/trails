@@ -12,11 +12,11 @@ export interface Connection {
   name: string;
   base_url: string;
   /**
-     * @minItems 1
-     * @maxItems 20
-     * @items.maxLength 253
-     * @items.pattern ^(?:(?:[a-z0-9-]+\.)+[a-z]{2,}|localhost|127\.0\.0\.1)$
-     */
+   * @minItems 1
+   * @maxItems 20
+   * @items.maxLength 253
+   * @items.pattern ^(?:(?:[a-z0-9-]+\.)+[a-z]{2,}|localhost|127\.0\.0\.1)$
+   */
   allowed_hosts: string[];
   auth_type: ConnectionAuthType;
   /** @nullable */
@@ -25,9 +25,9 @@ export interface Connection {
   test_path: string | null;
   has_secret: boolean;
   /**
-     * @minimum 0
-     * @nullable
-     */
+   * @minimum 0
+   * @nullable
+   */
   secret_updated_at: number | null;
   /** @minimum 0 */
   tools_using: number;

@@ -25,9 +25,9 @@ export interface Action {
   state: ActionState;
   shadow: boolean;
   /**
-     * @minimum 0
-     * @nullable
-     */
+   * @minimum 0
+   * @nullable
+   */
   amount_minor: number | null;
   /** The currency of amount_minor. */
   currency: ActionCurrency;

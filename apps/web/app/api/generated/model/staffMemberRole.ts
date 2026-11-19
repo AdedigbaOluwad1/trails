@@ -5,8 +5,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type StaffMemberRole = typeof StaffMemberRole[keyof typeof StaffMemberRole];
-
+export type StaffMemberRole = (typeof StaffMemberRole)[keyof typeof StaffMemberRole];
 
 export const StaffMemberRole = {
   admin: 'admin',

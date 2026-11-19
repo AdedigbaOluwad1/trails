@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import type { CaseSupportView, Connection } from '~/api/generated/model';
 import { SupportCaseView } from '~/components/case/support-view';
 import { SecretField } from '~/components/connections/secret-field';
+import { TooltipProvider } from '~/components/ui/tooltip';
 
 const APP = path.resolve(import.meta.dirname);
 const read = (file: string) => readFileSync(path.join(APP, file), 'utf8');
@@ -27,8 +28,11 @@ const supportView: CaseSupportView = {
   case_type_name: 'Failed transfer',
   external_ref: 'REF-1',
   state: 'awaiting_review',
-  outcome: 'reverse_debit',
-  message_to_requester: 'We are returning your money.',
+  status_text: "We've checked the records and a specialist is reviewing the result.",
+  next_step: 'A disputes analyst confirms the result before anything changes.',
+  owner: 'Disputes team',
+  reply_draft: 'We are checking your transfer.',
+  notes: [],
   due_at: Date.UTC(2026, 10, 12),
   created_at: Date.UTC(2026, 10, 10),
   resolved_at: null,
@@ -39,11 +43,13 @@ describe('support view', () => {
     const html = renderToStaticMarkup(
       <MemoryRouter>
         <QueryClientProvider client={new QueryClient()}>
-          <SupportCaseView view={{ ...supportView, ...LEAKS } as CaseSupportView} />
+          <TooltipProvider>
+            <SupportCaseView view={{ ...supportView, ...LEAKS } as CaseSupportView} />
+          </TooltipProvider>
         </QueryClientProvider>
       </MemoryRouter>,
     );
-    expect(html).toContain('We are returning your money.');
+    expect(html).toContain('We are checking your transfer.');
     for (const leak of ['LEAK-', '987654321']) expect(html).not.toContain(leak);
   });
 

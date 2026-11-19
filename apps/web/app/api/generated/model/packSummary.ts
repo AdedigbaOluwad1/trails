@@ -13,9 +13,9 @@ export interface PackSummary {
   description: string;
   tool_count: number;
   /**
-     * @nullable
-     * @pattern ^[a-z][a-z0-9-]{1,63}$
-     */
+   * @nullable
+   * @pattern ^[a-z][a-z0-9-]{1,63}$
+   */
   connection_key: string | null;
   imported: boolean;
   /** The check values every tool in the pack needs before it can be checked on a schedule. */

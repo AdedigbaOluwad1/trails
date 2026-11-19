@@ -5,8 +5,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type CaseState = typeof CaseState[keyof typeof CaseState];
-
+export type CaseState = (typeof CaseState)[keyof typeof CaseState];
 
 export const CaseState = {
   queued: 'queued',

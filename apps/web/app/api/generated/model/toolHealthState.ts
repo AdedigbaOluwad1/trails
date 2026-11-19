@@ -5,8 +5,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ToolHealthState = typeof ToolHealthState[keyof typeof ToolHealthState];
-
+export type ToolHealthState = (typeof ToolHealthState)[keyof typeof ToolHealthState];
 
 export const ToolHealthState = {
   unknown: 'unknown',

@@ -7,13 +7,13 @@
 
 export type ToolDefinitionLimits = {
   /**
-     * @minimum 100
-     * @maximum 30000
-     */
+   * @minimum 100
+   * @maximum 30000
+   */
   timeout_ms?: number;
   /**
-     * @minimum 1
-     * @maximum 600
-     */
+   * @minimum 1
+   * @maximum 600
+   */
   per_minute?: number;
 };

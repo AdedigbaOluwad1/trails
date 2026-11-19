@@ -5,12 +5,15 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type QueryBinding = {
-  /** @pattern ^case\.[a-z][a-z0-9_.]*$ */
-  from: string;
-} | {
-  const: string | number | boolean | null;
-} | {
-  /** @pattern ^[a-z][a-z0-9_]{1,63}$ */
-  input: string;
-};
+export type QueryBinding =
+  | {
+      /** @pattern ^case\.[a-z][a-z0-9_.]*$ */
+      from: string;
+    }
+  | {
+      const: string | number | boolean | null;
+    }
+  | {
+      /** @pattern ^[a-z][a-z0-9_]{1,63}$ */
+      input: string;
+    };
