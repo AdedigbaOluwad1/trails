@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Insights, type InsightsData } from '~/components/insights';
+import { OperationsPanel } from '~/components/operations-panel';
 import { EmptyState } from '~/components/ui/empty-state';
 import { ErrorCard } from '~/components/ui/error-card';
 import { PageHeader } from '~/components/ui/page-header';
@@ -158,5 +159,17 @@ export default function InsightsRoute() {
     );
   }
 
-  return <Insights data={data} period={period} />;
+  const median = insights.data.kpis.find((kpi) => kpi.key === 'median_resolution');
+  const medianLabel = !median
+    ? 'None yet'
+    : median.unit === 'hours'
+      ? `${median.value.toFixed(1)} h`
+      : `${Math.round(median.value)} min`;
+  return (
+    <Insights
+      data={data}
+      period={period}
+      lead={<OperationsPanel operations={insights.data.operations} medianLabel={medianLabel} />}
+    />
+  );
 }
