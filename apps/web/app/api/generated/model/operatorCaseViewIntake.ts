@@ -5,4 +5,4 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type OperatorCaseViewIntake = {[key: string]: unknown};
+export type OperatorCaseViewIntake = { [key: string]: unknown };

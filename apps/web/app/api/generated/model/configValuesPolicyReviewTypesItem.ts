@@ -5,8 +5,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ConfigValuesPolicyReviewTypesItem = typeof ConfigValuesPolicyReviewTypesItem[keyof typeof ConfigValuesPolicyReviewTypesItem];
-
+export type ConfigValuesPolicyReviewTypesItem =
+  (typeof ConfigValuesPolicyReviewTypesItem)[keyof typeof ConfigValuesPolicyReviewTypesItem];
 
 export const ConfigValuesPolicyReviewTypesItem = {
   failed_transfer_debit: 'failed_transfer_debit',

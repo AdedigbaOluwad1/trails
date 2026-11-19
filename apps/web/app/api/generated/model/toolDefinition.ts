@@ -14,9 +14,9 @@ export interface ToolDefinition {
   /** @pattern ^[a-z][a-z0-9_]{1,63}$ */
   name: string;
   /**
-     * @minLength 10
-     * @maxLength 600
-     */
+   * @minLength 10
+   * @maxLength 600
+   */
   description: string;
   /** @pattern ^[a-z][a-z0-9-]{1,63}$ */
   connection: string;

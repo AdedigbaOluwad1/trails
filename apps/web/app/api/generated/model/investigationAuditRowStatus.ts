@@ -5,8 +5,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type InvestigationAuditRowStatus = typeof InvestigationAuditRowStatus[keyof typeof InvestigationAuditRowStatus];
-
+export type InvestigationAuditRowStatus =
+  (typeof InvestigationAuditRowStatus)[keyof typeof InvestigationAuditRowStatus];
 
 export const InvestigationAuditRowStatus = {
   running: 'running',

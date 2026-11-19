@@ -5,8 +5,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type InsightsKpiKey = typeof InsightsKpiKey[keyof typeof InsightsKpiKey];
-
+export type InsightsKpiKey = (typeof InsightsKpiKey)[keyof typeof InsightsKpiKey];
 
 export const InsightsKpiKey = {
   auto_resolved: 'auto_resolved',

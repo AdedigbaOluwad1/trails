@@ -18,6 +18,7 @@ import { HttpError } from '../errors';
 import type { PERMISSION_NAMES } from '../schemas/access';
 import { caseTypeDefinitionSchema } from '../schemas/caseTypes';
 import { maskText } from '../gateway/mask';
+import { draftReply, supportStatus } from './supportCopy';
 
 type InvestigationRow =
   Awaited<ReturnType<typeof latestInvestigationsForCases>> extends Map<string, infer Row>
@@ -208,8 +209,27 @@ export function presentAction(
 
 export type CaseViewerPermission = (typeof PERMISSION_NAMES)[number];
 
-export const NEUTRAL_CUSTOMER_MESSAGE =
-  "We're reviewing your request. We'll update you as soon as the review is complete.";
+function notesFrom(entries: Awaited<ReturnType<typeof listCaseEntries>>) {
+  return entries
+    .filter((entry) => entry.kind === 'analyst_action')
+    .flatMap((entry) => {
+      const input = parseJson<{ action?: string; actor?: string; note?: string }>(
+        entry.inputJson,
+        {},
+      );
+      return input.action === 'note' && typeof input.note === 'string'
+        ? [
+            {
+              id: entry.id,
+              author: input.actor ?? 'unknown',
+              note: input.note,
+              created_at: entry.createdAt,
+            },
+          ]
+        : [];
+    })
+    .reverse();
+}
 
 export function canViewSensitive(permissions: readonly CaseViewerPermission[]) {
   return permissions.includes('cases.view_sensitive');
@@ -240,14 +260,23 @@ export async function getCaseView(
 
   const hidden = row.sensitive && !canViewSensitive(permissions);
   if (!permissions.includes('cases.view_content') || hidden) {
+    const sensitive = row.sensitive;
     return {
       view: 'support' as const,
       id: row.id,
       case_type_name: caseTypeName,
       external_ref: row.externalRef,
       state: row.state,
-      outcome: hidden ? null : (latest?.outcomeKey ?? null),
-      message_to_requester: hidden ? NEUTRAL_CUSTOMER_MESSAGE : (latest?.customerMessage ?? null),
+      ...supportStatus(row.state, sensitive),
+      reply_draft: draftReply({
+        state: row.state,
+        sensitive,
+        reference: row.externalRef ?? row.id,
+        caseTypeName,
+        dueAt: row.dueAt,
+        now: Date.now(),
+      }),
+      notes: sensitive ? [] : notesFrom(await listCaseEntries(db, scope, row.id)),
       due_at: row.dueAt,
       created_at: row.createdAt,
       resolved_at: row.resolvedAt,
@@ -295,25 +324,7 @@ export async function getCaseView(
       key: o.key,
       label: o.label,
     })),
-    notes: entries
-      .filter((entry) => entry.kind === 'analyst_action')
-      .flatMap((entry) => {
-        const input = parseJson<{ action?: string; actor?: string; note?: string }>(
-          entry.inputJson,
-          {},
-        );
-        return input.action === 'note' && typeof input.note === 'string'
-          ? [
-              {
-                id: entry.id,
-                author: input.actor ?? 'unknown',
-                note: input.note,
-                created_at: entry.createdAt,
-              },
-            ]
-          : [];
-      })
-      .reverse(),
+    notes: notesFrom(entries),
     amount_minor: row.amountMinor,
     currency: row.currency,
     resolved_by: row.resolvedBy,

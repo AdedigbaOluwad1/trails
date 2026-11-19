@@ -5,4 +5,4 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ImportPackBodyProbeSample = {[key: string]: string | number | boolean};
+export type ImportPackBodyProbeSample = { [key: string]: string | number | boolean };

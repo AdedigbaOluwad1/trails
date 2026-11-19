@@ -5,8 +5,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type CreateConnectionBodyAuthType = typeof CreateConnectionBodyAuthType[keyof typeof CreateConnectionBodyAuthType];
-
+export type CreateConnectionBodyAuthType =
+  (typeof CreateConnectionBodyAuthType)[keyof typeof CreateConnectionBodyAuthType];
 
 export const CreateConnectionBodyAuthType = {
   none: 'none',

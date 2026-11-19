@@ -4,10 +4,7 @@
  * trails API
  * OpenAPI spec version: 0.1.0
  */
-import {
-  useMutation,
-  useQuery
-} from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
@@ -20,7 +17,7 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult
+  UseQueryResult,
 } from '@tanstack/react-query';
 
 import type {
@@ -31,20 +28,17 @@ import type {
   MfaResetResult,
   PasswordReset,
   StaffMember,
-  UpdateStaff
+  UpdateStaff,
 } from '../model';
 
 import { apiFetch } from '../../fetcher';
-import type { ErrorType , BodyType } from '../../fetcher';
+import type { ErrorType, BodyType } from '../../fetcher';
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
-      type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
-
+type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
-
-
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
   const result = { queryKey } as T & { queryKey: K };
@@ -62,124 +56,140 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 };
 
 export const getGetApiV1TeamUrl = () => {
-
-
-
-
-  return `/api/v1/team`
-}
+  return `/api/v1/team`;
+};
 
 /**
  * @summary List the team
  */
-export const getApiV1Team = async ( options?: Parameters<typeof apiFetch>[1]): Promise<StaffMember[]> => {
-
-  return apiFetch<StaffMember[]>(getGetApiV1TeamUrl(),
-  {
+export const getApiV1Team = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<StaffMember[]> => {
+  return apiFetch<StaffMember[]>(getGetApiV1TeamUrl(), {
     ...options,
-    method: 'GET'
-
-
-  }
-);}
-
-
-
-
+    method: 'GET',
+  });
+};
 
 export const getGetApiV1TeamQueryKey = () => {
-    return [
-    `/api/v1/team`
-    ] as const;
-    }
+  return [`/api/v1/team`] as const;
+};
 
+export const getGetApiV1TeamQueryOptions = <
+  TData = Awaited<ReturnType<typeof getApiV1Team>>,
+  TError = ErrorType<Error>,
+>(options?: {
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Team>>, TError, TData>>;
+  request?: SecondParameter<typeof apiFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-export const getGetApiV1TeamQueryOptions = <TData = Awaited<ReturnType<typeof getApiV1Team>>, TError = ErrorType<Error>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Team>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
-) => {
+  const queryKey = queryOptions?.queryKey ?? getGetApiV1TeamQueryKey();
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiV1Team>>> = ({ signal }) =>
+    getApiV1Team({ signal, ...requestOptions });
 
-  const queryKey =  queryOptions?.queryKey ?? getGetApiV1TeamQueryKey();
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getApiV1Team>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
 
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiV1Team>>> = ({ signal }) => getApiV1Team({ signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiV1Team>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type GetApiV1TeamQueryResult = NonNullable<Awaited<ReturnType<typeof getApiV1Team>>>
-export type GetApiV1TeamQueryError = ErrorType<Error>
-
+export type GetApiV1TeamQueryResult = NonNullable<Awaited<ReturnType<typeof getApiV1Team>>>;
+export type GetApiV1TeamQueryError = ErrorType<Error>;
 
 /** @summary List the team */
-export function useGetApiV1Team<TData = Awaited<ReturnType<typeof getApiV1Team>>, TError = ErrorType<Error>>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Team>>, TError, TData>> & Pick<
+export function useGetApiV1Team<
+  TData = Awaited<ReturnType<typeof getApiV1Team>>,
+  TError = ErrorType<Error>,
+>(
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Team>>, TError, TData>> &
+      Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiV1Team>>,
           TError,
           Awaited<ReturnType<typeof getApiV1Team>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /** @summary List the team */
-export function useGetApiV1Team<TData = Awaited<ReturnType<typeof getApiV1Team>>, TError = ErrorType<Error>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Team>>, TError, TData>> & Pick<
+export function useGetApiV1Team<
+  TData = Awaited<ReturnType<typeof getApiV1Team>>,
+  TError = ErrorType<Error>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Team>>, TError, TData>> &
+      Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiV1Team>>,
           TError,
           Awaited<ReturnType<typeof getApiV1Team>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /** @summary List the team */
-export function useGetApiV1Team<TData = Awaited<ReturnType<typeof getApiV1Team>>, TError = ErrorType<Error>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Team>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiV1Team<
+  TData = Awaited<ReturnType<typeof getApiV1Team>>,
+  TError = ErrorType<Error>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Team>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /** @summary List the team */
-export function useGetApiV1Team<TData = Awaited<ReturnType<typeof getApiV1Team>>, TError = ErrorType<Error>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Team>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+export function useGetApiV1Team<
+  TData = Awaited<ReturnType<typeof getApiV1Team>>,
+  TError = ErrorType<Error>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1Team>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetApiV1TeamQueryOptions(options);
 
-  const queryOptions = getGetApiV1TeamQueryOptions(options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-
-
-
-
-
 export const getPostApiV1TeamUrl = () => {
-
-
-
-
-  return `/api/v1/team`
-}
+  return `/api/v1/team`;
+};
 
 /**
  * @summary Invite someone to the team
  */
-export const postApiV1Team = async (inviteStaff: InviteStaff, options?: Parameters<typeof apiFetch>[1]): Promise<InvitedStaff> => {
-
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+export const postApiV1Team = async (
+  inviteStaff: InviteStaff,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<InvitedStaff> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -188,155 +198,183 @@ export const postApiV1Team = async (inviteStaff: InviteStaff, options?: Paramete
     }
     return headers;
   };
-return apiFetch<InvitedStaff>(getPostApiV1TeamUrl(),
-  {
+  return apiFetch<InvitedStaff>(getPostApiV1TeamUrl(), {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(inviteStaff)
-  }
-);}
-
-
-
-
+    body: JSON.stringify(inviteStaff),
+  });
+};
 
 export const getPostApiV1TeamMutationKey = () => ['postApiV1Team'] as const;
 
-export const getPostApiV1TeamMutationOptions = <TError = ErrorType<Error>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiV1Team>>, TError,PostApiV1TeamMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof postApiV1Team>>, TError,PostApiV1TeamMutationVariables, TContext> => {
+export const getPostApiV1TeamMutationOptions = <
+  TError = ErrorType<Error>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof postApiV1Team>>,
+    TError,
+    PostApiV1TeamMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof postApiV1Team>>,
+  TError,
+  PostApiV1TeamMutationVariables,
+  TContext
+> => {
+  const mutationKey = getPostApiV1TeamMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
 
-const mutationKey = getPostApiV1TeamMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof postApiV1Team>>,
+    PostApiV1TeamMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
 
+    return postApiV1Team(data, requestOptions);
+  };
 
+  return { mutationFn, ...mutationOptions };
+};
 
+export type PostApiV1TeamMutationResult = NonNullable<Awaited<ReturnType<typeof postApiV1Team>>>;
+export type PostApiV1TeamMutationBody = BodyType<InviteStaff>;
+export type PostApiV1TeamMutationError = ErrorType<Error>;
+export type PostApiV1TeamMutationVariables = { data: BodyType<InviteStaff> };
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postApiV1Team>>, PostApiV1TeamMutationVariables> = (props) => {
-          const {data} = props ?? {};
-
-          return  postApiV1Team(data,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type PostApiV1TeamMutationResult = NonNullable<Awaited<ReturnType<typeof postApiV1Team>>>
-    export type PostApiV1TeamMutationBody = BodyType<InviteStaff>
-    export type PostApiV1TeamMutationError = ErrorType<Error>
-    export type PostApiV1TeamMutationVariables = {data: BodyType<InviteStaff>}
-
-    /** @summary Invite someone to the team */
-export const usePostApiV1Team = <TError = ErrorType<Error>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiV1Team>>, TError,PostApiV1TeamMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof postApiV1Team>>,
-        TError,
-        PostApiV1TeamMutationVariables,
-        TContext
-      > => {
-      return useMutation(getPostApiV1TeamMutationOptions(options), queryClient);
-    }
-    export const getPostApiV1TeamIdPasswordResetUrl = (id: string,) => {
-
-
-
-
-  return `/api/v1/team/${id}/password-reset`
-}
+/** @summary Invite someone to the team */
+export const usePostApiV1Team = <TError = ErrorType<Error>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof postApiV1Team>>,
+      TError,
+      PostApiV1TeamMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof postApiV1Team>>,
+  TError,
+  PostApiV1TeamMutationVariables,
+  TContext
+> => {
+  return useMutation(getPostApiV1TeamMutationOptions(options), queryClient);
+};
+export const getPostApiV1TeamIdPasswordResetUrl = (id: string) => {
+  return `/api/v1/team/${id}/password-reset`;
+};
 
 /**
  * @summary Give someone a new one-time password
  */
-export const postApiV1TeamIdPasswordReset = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<PasswordReset> => {
-
-  return apiFetch<PasswordReset>(getPostApiV1TeamIdPasswordResetUrl(id),
-  {
+export const postApiV1TeamIdPasswordReset = async (
+  id: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<PasswordReset> => {
+  return apiFetch<PasswordReset>(getPostApiV1TeamIdPasswordResetUrl(id), {
     ...options,
-    method: 'POST'
+    method: 'POST',
+  });
+};
 
+export const getPostApiV1TeamIdPasswordResetMutationKey = () =>
+  ['postApiV1TeamIdPasswordReset'] as const;
 
-  }
-);}
+export const getPostApiV1TeamIdPasswordResetMutationOptions = <
+  TError = ErrorType<Error>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof postApiV1TeamIdPasswordReset>>,
+    TError,
+    PostApiV1TeamIdPasswordResetMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof postApiV1TeamIdPasswordReset>>,
+  TError,
+  PostApiV1TeamIdPasswordResetMutationVariables,
+  TContext
+> => {
+  const mutationKey = getPostApiV1TeamIdPasswordResetMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
 
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof postApiV1TeamIdPasswordReset>>,
+    PostApiV1TeamIdPasswordResetMutationVariables
+  > = (props) => {
+    const { id } = props ?? {};
 
+    return postApiV1TeamIdPasswordReset(id, requestOptions);
+  };
 
+  return { mutationFn, ...mutationOptions };
+};
 
+export type PostApiV1TeamIdPasswordResetMutationResult = NonNullable<
+  Awaited<ReturnType<typeof postApiV1TeamIdPasswordReset>>
+>;
 
-export const getPostApiV1TeamIdPasswordResetMutationKey = () => ['postApiV1TeamIdPasswordReset'] as const;
+export type PostApiV1TeamIdPasswordResetMutationError = ErrorType<Error>;
+export type PostApiV1TeamIdPasswordResetMutationVariables = { id: string };
 
-export const getPostApiV1TeamIdPasswordResetMutationOptions = <TError = ErrorType<Error>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiV1TeamIdPasswordReset>>, TError,PostApiV1TeamIdPasswordResetMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof postApiV1TeamIdPasswordReset>>, TError,PostApiV1TeamIdPasswordResetMutationVariables, TContext> => {
-
-const mutationKey = getPostApiV1TeamIdPasswordResetMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postApiV1TeamIdPasswordReset>>, PostApiV1TeamIdPasswordResetMutationVariables> = (props) => {
-          const {id} = props ?? {};
-
-          return  postApiV1TeamIdPasswordReset(id,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type PostApiV1TeamIdPasswordResetMutationResult = NonNullable<Awaited<ReturnType<typeof postApiV1TeamIdPasswordReset>>>
-
-    export type PostApiV1TeamIdPasswordResetMutationError = ErrorType<Error>
-    export type PostApiV1TeamIdPasswordResetMutationVariables = {id: string}
-
-    /** @summary Give someone a new one-time password */
-export const usePostApiV1TeamIdPasswordReset = <TError = ErrorType<Error>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiV1TeamIdPasswordReset>>, TError,PostApiV1TeamIdPasswordResetMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof postApiV1TeamIdPasswordReset>>,
-        TError,
-        PostApiV1TeamIdPasswordResetMutationVariables,
-        TContext
-      > => {
-      return useMutation(getPostApiV1TeamIdPasswordResetMutationOptions(options), queryClient);
-    }
-    export const getResetStaffMfaUrl = (id: string,) => {
-
-
-
-
-  return `/api/v1/team/${id}/mfa-reset`
-}
+/** @summary Give someone a new one-time password */
+export const usePostApiV1TeamIdPasswordReset = <TError = ErrorType<Error>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof postApiV1TeamIdPasswordReset>>,
+      TError,
+      PostApiV1TeamIdPasswordResetMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof postApiV1TeamIdPasswordReset>>,
+  TError,
+  PostApiV1TeamIdPasswordResetMutationVariables,
+  TContext
+> => {
+  return useMutation(getPostApiV1TeamIdPasswordResetMutationOptions(options), queryClient);
+};
+export const getResetStaffMfaUrl = (id: string) => {
+  return `/api/v1/team/${id}/mfa-reset`;
+};
 
 /**
  * @summary Reset someone’s second factor so they set up a new authenticator
  */
-export const resetStaffMfa = async (id: string,
-    mfaResetBody: MfaResetBody, options?: Parameters<typeof apiFetch>[1]): Promise<MfaResetResult> => {
-
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+export const resetStaffMfa = async (
+  id: string,
+  mfaResetBody: MfaResetBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<MfaResetResult> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -345,84 +383,100 @@ export const resetStaffMfa = async (id: string,
     }
     return headers;
   };
-return apiFetch<MfaResetResult>(getResetStaffMfaUrl(id),
-  {
+  return apiFetch<MfaResetResult>(getResetStaffMfaUrl(id), {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(mfaResetBody)
-  }
-);}
-
-
-
-
+    body: JSON.stringify(mfaResetBody),
+  });
+};
 
 export const getResetStaffMfaMutationKey = () => ['resetStaffMfa'] as const;
 
-export const getResetStaffMfaMutationOptions = <TError = ErrorType<Error>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resetStaffMfa>>, TError,ResetStaffMfaMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof resetStaffMfa>>, TError,ResetStaffMfaMutationVariables, TContext> => {
+export const getResetStaffMfaMutationOptions = <
+  TError = ErrorType<Error>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof resetStaffMfa>>,
+    TError,
+    ResetStaffMfaMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof resetStaffMfa>>,
+  TError,
+  ResetStaffMfaMutationVariables,
+  TContext
+> => {
+  const mutationKey = getResetStaffMfaMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
 
-const mutationKey = getResetStaffMfaMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof resetStaffMfa>>,
+    ResetStaffMfaMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {};
 
+    return resetStaffMfa(id, data, requestOptions);
+  };
 
+  return { mutationFn, ...mutationOptions };
+};
 
+export type ResetStaffMfaMutationResult = NonNullable<Awaited<ReturnType<typeof resetStaffMfa>>>;
+export type ResetStaffMfaMutationBody = BodyType<MfaResetBody>;
+export type ResetStaffMfaMutationError = ErrorType<Error>;
+export type ResetStaffMfaMutationVariables = { id: string; data: BodyType<MfaResetBody> };
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof resetStaffMfa>>, ResetStaffMfaMutationVariables> = (props) => {
-          const {id,data} = props ?? {};
-
-          return  resetStaffMfa(id,data,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type ResetStaffMfaMutationResult = NonNullable<Awaited<ReturnType<typeof resetStaffMfa>>>
-    export type ResetStaffMfaMutationBody = BodyType<MfaResetBody>
-    export type ResetStaffMfaMutationError = ErrorType<Error>
-    export type ResetStaffMfaMutationVariables = {id: string;data: BodyType<MfaResetBody>}
-
-    /** @summary Reset someone’s second factor so they set up a new authenticator */
-export const useResetStaffMfa = <TError = ErrorType<Error>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resetStaffMfa>>, TError,ResetStaffMfaMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof resetStaffMfa>>,
-        TError,
-        ResetStaffMfaMutationVariables,
-        TContext
-      > => {
-      return useMutation(getResetStaffMfaMutationOptions(options), queryClient);
-    }
-    export const getPatchApiV1TeamIdUrl = (id: string,) => {
-
-
-
-
-  return `/api/v1/team/${id}`
-}
+/** @summary Reset someone’s second factor so they set up a new authenticator */
+export const useResetStaffMfa = <TError = ErrorType<Error>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof resetStaffMfa>>,
+      TError,
+      ResetStaffMfaMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof resetStaffMfa>>,
+  TError,
+  ResetStaffMfaMutationVariables,
+  TContext
+> => {
+  return useMutation(getResetStaffMfaMutationOptions(options), queryClient);
+};
+export const getPatchApiV1TeamIdUrl = (id: string) => {
+  return `/api/v1/team/${id}`;
+};
 
 /**
  * @summary Change someone’s role or suspend or restore them
  */
-export const patchApiV1TeamId = async (id: string,
-    updateStaff: UpdateStaff, options?: Parameters<typeof apiFetch>[1]): Promise<StaffMember> => {
-
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+export const patchApiV1TeamId = async (
+  id: string,
+  updateStaff: UpdateStaff,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<StaffMember> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -431,61 +485,76 @@ export const patchApiV1TeamId = async (id: string,
     }
     return headers;
   };
-return apiFetch<StaffMember>(getPatchApiV1TeamIdUrl(id),
-  {
+  return apiFetch<StaffMember>(getPatchApiV1TeamIdUrl(id), {
     ...options,
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(updateStaff)
-  }
-);}
-
-
-
-
+    body: JSON.stringify(updateStaff),
+  });
+};
 
 export const getPatchApiV1TeamIdMutationKey = () => ['patchApiV1TeamId'] as const;
 
-export const getPatchApiV1TeamIdMutationOptions = <TError = ErrorType<Error>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof patchApiV1TeamId>>, TError,PatchApiV1TeamIdMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof patchApiV1TeamId>>, TError,PatchApiV1TeamIdMutationVariables, TContext> => {
+export const getPatchApiV1TeamIdMutationOptions = <
+  TError = ErrorType<Error>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof patchApiV1TeamId>>,
+    TError,
+    PatchApiV1TeamIdMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof patchApiV1TeamId>>,
+  TError,
+  PatchApiV1TeamIdMutationVariables,
+  TContext
+> => {
+  const mutationKey = getPatchApiV1TeamIdMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
 
-const mutationKey = getPatchApiV1TeamIdMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof patchApiV1TeamId>>,
+    PatchApiV1TeamIdMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {};
 
+    return patchApiV1TeamId(id, data, requestOptions);
+  };
 
+  return { mutationFn, ...mutationOptions };
+};
 
+export type PatchApiV1TeamIdMutationResult = NonNullable<
+  Awaited<ReturnType<typeof patchApiV1TeamId>>
+>;
+export type PatchApiV1TeamIdMutationBody = BodyType<UpdateStaff>;
+export type PatchApiV1TeamIdMutationError = ErrorType<Error>;
+export type PatchApiV1TeamIdMutationVariables = { id: string; data: BodyType<UpdateStaff> };
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof patchApiV1TeamId>>, PatchApiV1TeamIdMutationVariables> = (props) => {
-          const {id,data} = props ?? {};
-
-          return  patchApiV1TeamId(id,data,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type PatchApiV1TeamIdMutationResult = NonNullable<Awaited<ReturnType<typeof patchApiV1TeamId>>>
-    export type PatchApiV1TeamIdMutationBody = BodyType<UpdateStaff>
-    export type PatchApiV1TeamIdMutationError = ErrorType<Error>
-    export type PatchApiV1TeamIdMutationVariables = {id: string;data: BodyType<UpdateStaff>}
-
-    /** @summary Change someone’s role or suspend or restore them */
-export const usePatchApiV1TeamId = <TError = ErrorType<Error>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof patchApiV1TeamId>>, TError,PatchApiV1TeamIdMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof patchApiV1TeamId>>,
-        TError,
-        PatchApiV1TeamIdMutationVariables,
-        TContext
-      > => {
-      return useMutation(getPatchApiV1TeamIdMutationOptions(options), queryClient);
-    }
+/** @summary Change someone’s role or suspend or restore them */
+export const usePatchApiV1TeamId = <TError = ErrorType<Error>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof patchApiV1TeamId>>,
+      TError,
+      PatchApiV1TeamIdMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof patchApiV1TeamId>>,
+  TError,
+  PatchApiV1TeamIdMutationVariables,
+  TContext
+> => {
+  return useMutation(getPatchApiV1TeamIdMutationOptions(options), queryClient);
+};

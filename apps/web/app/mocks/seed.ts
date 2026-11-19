@@ -431,8 +431,15 @@ export function supportCase(item: CaseListItem): CaseSupportView {
     case_type_name: item.case_type_name,
     external_ref: item.external_ref,
     state: item.state,
-    outcome: item.outcome,
-    message_to_requester: item.outcome ? 'We are reversing the debit.' : null,
+    status_text: item.outcome
+      ? "We've checked the records and a specialist is reviewing the result."
+      : "We're checking the payment records now.",
+    next_step: item.outcome
+      ? 'A disputes analyst confirms the result before anything changes.'
+      : 'The records are checked automatically, usually within minutes.',
+    owner: item.outcome ? 'Disputes team' : 'Automatic check',
+    reply_draft: `Thank you for getting in touch. We're checking your ${item.case_type_name.toLowerCase()} (reference ${item.external_ref ?? item.id}) and will update you soon.`,
+    notes: [],
     due_at: item.due_at,
     created_at: item.created_at,
     resolved_at: item.state === 'resolved' ? NOW - 2 * HOUR : null,

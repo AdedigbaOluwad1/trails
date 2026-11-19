@@ -7,13 +7,13 @@
 
 export interface RevealBody {
   /**
-     * @minLength 1
-     * @maxLength 200
-     */
+   * @minLength 1
+   * @maxLength 200
+   */
   field: string;
   /**
-     * @minLength 10
-     * @maxLength 500
-     */
+   * @minLength 10
+   * @maxLength 500
+   */
   reason: string;
 }

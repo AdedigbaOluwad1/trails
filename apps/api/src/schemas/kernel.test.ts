@@ -376,8 +376,11 @@ describe('case view', () => {
     case_type_name: 'Failed withdrawal',
     external_ref: null,
     state: 'queued',
-    outcome: null,
-    message_to_requester: null,
+    status_text: "We've received the request and the check is about to start.",
+    next_step: 'The records are checked automatically, usually within minutes.',
+    owner: 'Automatic check',
+    reply_draft: "Thank you for getting in touch. We're checking your request now.",
+    notes: [],
     due_at: 2,
     created_at: 1,
     resolved_at: null,
@@ -388,7 +391,15 @@ describe('case view', () => {
   });
 
   it('rejects any extra field on the support view', () => {
-    for (const extra of ['intake', 'investigation', 'actions', 'evidence', 'trace']) {
+    for (const extra of [
+      'intake',
+      'investigation',
+      'actions',
+      'evidence',
+      'trace',
+      'outcome',
+      'message_to_requester',
+    ]) {
       expect(caseViewSchema.safeParse({ ...support, [extra]: {} }).success).toBe(false);
     }
   });

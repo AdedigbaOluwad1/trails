@@ -17,9 +17,9 @@ export interface PlatformHealth {
   queue_oldest_age_seconds: number;
   error_counts: PlatformHealthErrorCounts;
   /**
-     * @minimum 0
-     * @maximum 1
-     */
+   * @minimum 0
+   * @maximum 1
+   */
   error_rate: number;
   latency_ms: LatencyPercentiles;
   tool_health: ToolHealthCounts;

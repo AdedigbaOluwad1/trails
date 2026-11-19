@@ -5,8 +5,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type TransactionSummaryChannel = typeof TransactionSummaryChannel[keyof typeof TransactionSummaryChannel];
-
+export type TransactionSummaryChannel =
+  (typeof TransactionSummaryChannel)[keyof typeof TransactionSummaryChannel];
 
 export const TransactionSummaryChannel = {
   mobile: 'mobile',

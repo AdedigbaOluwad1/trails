@@ -9,9 +9,9 @@ export interface OverrideCaseBody {
   /** @pattern ^[a-z][a-z0-9_]{1,63}$ */
   outcome: string;
   /**
-     * @minLength 10
-     * @maxLength 500
-     */
+   * @minLength 10
+   * @maxLength 500
+   */
   reason: string;
   /** @maxLength 800 */
   message_to_requester?: string;

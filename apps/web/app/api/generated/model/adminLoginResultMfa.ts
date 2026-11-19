@@ -5,8 +5,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type AdminLoginResultMfa = typeof AdminLoginResultMfa[keyof typeof AdminLoginResultMfa];
-
+export type AdminLoginResultMfa = (typeof AdminLoginResultMfa)[keyof typeof AdminLoginResultMfa];
 
 export const AdminLoginResultMfa = {
   none: 'none',

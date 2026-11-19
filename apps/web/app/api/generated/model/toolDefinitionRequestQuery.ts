@@ -6,4 +6,4 @@
  */
 import type { QueryBinding } from './queryBinding';
 
-export type ToolDefinitionRequestQuery = {[key: string]: QueryBinding};
+export type ToolDefinitionRequestQuery = { [key: string]: QueryBinding };

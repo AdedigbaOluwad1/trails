@@ -17,9 +17,9 @@ export interface CaseTraceStep {
   /** @nullable */
   tool_version_id: string | null;
   /**
-     * S1, S2 and so on for tool results, the numbering evidence citations use
-     * @nullable
-     */
+   * S1, S2 and so on for tool results, the numbering evidence citations use
+   * @nullable
+   */
   step_ref: string | null;
   /** @nullable */
   tool_ok: boolean | null;

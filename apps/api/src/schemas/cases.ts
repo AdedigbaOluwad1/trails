@@ -156,8 +156,13 @@ export const caseSupportViewSchema = z
     case_type_name: z.string(),
     external_ref: z.string().nullable(),
     state: caseStateSchema,
-    outcome: snakeKey.nullable(),
-    message_to_requester: z.string().nullable(),
+    status_text: z.string().describe('Where the case is, in words a customer can hear'),
+    next_step: z.string(),
+    owner: z.string(),
+    reply_draft: z
+      .string()
+      .describe('A reply drafted from case fields only, never from model text'),
+    notes: z.array(caseNoteSchema),
     due_at: epochMs,
     created_at: epochMs,
     resolved_at: epochMs.nullable(),

@@ -5,8 +5,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type CaseTypeSummaryStatus = typeof CaseTypeSummaryStatus[keyof typeof CaseTypeSummaryStatus];
-
+export type CaseTypeSummaryStatus =
+  (typeof CaseTypeSummaryStatus)[keyof typeof CaseTypeSummaryStatus];
 
 export const CaseTypeSummaryStatus = {
   active: 'active',

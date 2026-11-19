@@ -17,7 +17,6 @@ import {
 import { handleQueue, type ConsumerDeps } from '../queue/consumer';
 import { INVESTIGATION_QUEUE } from '../queue/names';
 import { cases, staff, webhookDeliveries, webhookEndpoints } from '../db/schema';
-import { NEUTRAL_CUSTOMER_MESSAGE } from '../services/caseView';
 import { emitEvent, NEUTRAL_EVENT_DATA } from '../services/webhookEvents';
 import { eq } from 'drizzle-orm';
 
@@ -269,10 +268,48 @@ describe('GET /cases/{id}', () => {
     await investigate(made.id, 0.96);
     const body = await json(await call(`/cases/${made.id}`, '810003'));
     expect(body.view).toBe('support');
-    expect(body).toMatchObject({ outcome: 'reverse_debit', state: 'awaiting_review' });
+    expect(body).toMatchObject({
+      state: 'awaiting_review',
+      status_text: "We've checked the records and a specialist is reviewing the result.",
+      owner: 'Disputes team',
+      notes: [],
+    });
+    expect(body.reply_draft).toContain(body.external_ref);
+    expect(JSON.stringify(body)).not.toContain('returning the money');
+    expect(JSON.stringify(body)).not.toContain('reverse_debit');
+    expect(body).not.toHaveProperty('outcome');
+    expect(body).not.toHaveProperty('message_to_requester');
     expect(body).not.toHaveProperty('intake');
     expect(body).not.toHaveProperty('investigation');
     expect(body).not.toHaveProperty('amount_minor');
+  });
+
+  it('shows support the case notes, but none on a sensitive case', async () => {
+    const note = (id: string, text: string) =>
+      createApp({ db, fetch: fixtureFetch(db, DEMO_SCOPE, () => NOW) }).request(
+        `/api/v1/cases/${id}/notes`,
+        {
+          method: 'POST',
+          headers: { 'x-dev-user': '810002', 'content-type': 'application/json' },
+          body: JSON.stringify({ note: text }),
+        },
+        { ...env(), AUTH_MODE: 'dev' } as AppEnv,
+      );
+    const made = await create('case-key-0001');
+    await investigate(made.id, 0.96);
+    expect((await note(made.id, 'Customer called twice today.')).status).toBe(201);
+    const open = await json(await call(`/cases/${made.id}`, '810003'));
+    expect(open.notes.map((n: { note: string }) => n.note)).toEqual([
+      'Customer called twice today.',
+    ]);
+
+    const held = await create('case-key-0002');
+    await investigate(held.id, 0.96);
+    await db.update(cases).set({ sensitive: true }).where(eq(cases.id, held.id));
+    expect((await note(held.id, 'Possible structuring, MLRO informed.')).status).toBe(201);
+    const hidden = await json(await call(`/cases/${held.id}`, '810003'));
+    expect(hidden.notes).toEqual([]);
+    expect(JSON.stringify(hidden)).not.toContain('MLRO');
   });
 
   it('shows a case that has not been investigated yet', async () => {
@@ -357,9 +394,11 @@ describe('sensitive cases', () => {
       const body = await json(await call(`/cases/${id}`, user));
       expect(body).toMatchObject({
         view: 'support',
-        outcome: null,
-        message_to_requester: NEUTRAL_CUSTOMER_MESSAGE,
+        status_text: 'This request is under review.',
+        owner: 'Review team',
+        notes: [],
       });
+      expect(body.reply_draft).toContain("We're reviewing your");
       expect(JSON.stringify(body)).not.toContain('returning the money');
       expect(JSON.stringify(body)).not.toContain('compliance');
     }

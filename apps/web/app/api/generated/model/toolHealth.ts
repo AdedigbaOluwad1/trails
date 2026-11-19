@@ -11,9 +11,9 @@ export interface ToolHealth {
   /** @nullable */
   latency_ms: number | null;
   /**
-     * @minimum 0
-     * @nullable
-     */
+   * @minimum 0
+   * @nullable
+   */
   last_checked_at: number | null;
   /** @minimum 0 */
   consecutive_failures: number;

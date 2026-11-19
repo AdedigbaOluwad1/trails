@@ -8,8 +8,8 @@
 /**
  * @nullable
  */
-export type DisputeSummaryResolutionAction = typeof DisputeSummaryResolutionAction[keyof typeof DisputeSummaryResolutionAction] | null;
-
+export type DisputeSummaryResolutionAction =
+  (typeof DisputeSummaryResolutionAction)[keyof typeof DisputeSummaryResolutionAction] | null;
 
 export const DisputeSummaryResolutionAction = {
   reverse_debit: 'reverse_debit',

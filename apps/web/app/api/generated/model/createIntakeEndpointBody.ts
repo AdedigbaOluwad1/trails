@@ -10,24 +10,24 @@ import type { IntakeRoute } from './intakeRoute';
 
 export interface CreateIntakeEndpointBody {
   /**
-     * @minLength 2
-     * @maxLength 80
-     */
+   * @minLength 2
+   * @maxLength 80
+   */
   name: string;
   /**
-     * The case type for payloads no route matches.
-     * @pattern ^[a-z][a-z0-9-]{1,63}$
-     */
+   * The case type for payloads no route matches.
+   * @pattern ^[a-z][a-z0-9-]{1,63}$
+   */
   case_type: string;
   /**
-     * @minItems 1
-     * @maxItems 80
-     */
+   * @minItems 1
+   * @maxItems 80
+   */
   mapping: IntakeMappingEntry[];
   /**
-     * Checked in order. The first route whose path equals the value picks the case type.
-     * @maxItems 10
-     */
+   * Checked in order. The first route whose path equals the value picks the case type.
+   * @maxItems 10
+   */
   routes?: IntakeRoute[];
   /** @maxLength 200 */
   idempotency_path?: string;

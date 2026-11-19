@@ -13,9 +13,9 @@ export interface SigningKey {
   /** @minimum 0 */
   valid_from: number;
   /**
-     * @minimum 0
-     * @nullable
-     */
+   * @minimum 0
+   * @nullable
+   */
   valid_to: number | null;
   /** @nullable */
   previous_key_id: string | null;

@@ -5,9 +5,11 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ActionBinding = {
-  /** @pattern ^(?:case\.[a-z][a-z0-9_.]*|tool\.[a-z][a-z0-9_]*\.[A-Za-z0-9_.]+|action\.id)$ */
-  from: string;
-} | {
-  const: string | number | boolean | null;
-};
+export type ActionBinding =
+  | {
+      /** @pattern ^(?:case\.[a-z][a-z0-9_.]*|tool\.[a-z][a-z0-9_]*\.[A-Za-z0-9_.]+|action\.id)$ */
+      from: string;
+    }
+  | {
+      const: string | number | boolean | null;
+    };

@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import type { CaseSupportView } from '~/api/generated/model';
 import { mockFetch } from '~/mocks/handlers';
 import { SupportCaseView } from './support-view';
+import { TooltipProvider } from '~/components/ui/tooltip';
 
 const view: CaseSupportView = {
   view: 'support',
@@ -12,8 +13,11 @@ const view: CaseSupportView = {
   case_type_name: 'Failed withdrawal',
   external_ref: 'REF-1001',
   state: 'awaiting_review',
-  outcome: 'reverse_debit',
-  message_to_requester: 'We are reversing the debit.',
+  status_text: "We've checked the records and a specialist is reviewing the result.",
+  next_step: 'A disputes analyst confirms the result before anything changes.',
+  owner: 'Disputes team',
+  reply_draft: 'We are checking your withdrawal and will update you by Friday.',
+  notes: [],
   due_at: Date.now() + 1000,
   created_at: Date.now() - 1000,
   resolved_at: null,
@@ -24,11 +28,16 @@ describe('support case view', () => {
     const html = renderToString(
       <MemoryRouter>
         <QueryClientProvider client={new QueryClient()}>
-          <SupportCaseView view={view} />
+          <TooltipProvider>
+            <SupportCaseView view={view} />
+          </TooltipProvider>
         </QueryClientProvider>
       </MemoryRouter>,
     ).toLowerCase();
-    expect(html).toContain('we are reversing the debit');
+    expect(html).toContain('we are checking your withdrawal');
+    expect(html).toContain('a specialist is reviewing the result');
+    expect(html).toContain('disputes team');
+    expect(html).toContain('copy reply');
     for (const forbidden of [
       'evidence',
       'trace',
@@ -36,6 +45,10 @@ describe('support case view', () => {
       'tool',
       'investigation',
       'intake',
+      'needs_review',
+      'awaiting_review',
+      'disposition',
+      'outcome',
     ]) {
       expect(html).not.toContain(forbidden);
     }

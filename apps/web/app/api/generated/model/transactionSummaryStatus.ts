@@ -5,8 +5,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type TransactionSummaryStatus = typeof TransactionSummaryStatus[keyof typeof TransactionSummaryStatus];
-
+export type TransactionSummaryStatus =
+  (typeof TransactionSummaryStatus)[keyof typeof TransactionSummaryStatus];
 
 export const TransactionSummaryStatus = {
   successful: 'successful',

@@ -8,8 +8,8 @@
 /**
  * @nullable
  */
-export type CaseDetailResolvedBy = typeof CaseDetailResolvedBy[keyof typeof CaseDetailResolvedBy] | null;
-
+export type CaseDetailResolvedBy =
+  (typeof CaseDetailResolvedBy)[keyof typeof CaseDetailResolvedBy] | null;
 
 export const CaseDetailResolvedBy = {
   agent: 'agent',

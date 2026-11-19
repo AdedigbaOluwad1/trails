@@ -5,8 +5,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type SigningKeyAlgorithm = typeof SigningKeyAlgorithm[keyof typeof SigningKeyAlgorithm];
-
+export type SigningKeyAlgorithm = (typeof SigningKeyAlgorithm)[keyof typeof SigningKeyAlgorithm];
 
 export const SigningKeyAlgorithm = {
   Ed25519: 'Ed25519',

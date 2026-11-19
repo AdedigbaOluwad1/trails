@@ -8,9 +8,9 @@ import type { CreateWebhookBodyEventsItem } from './createWebhookBodyEventsItem'
 
 export interface CreateWebhookBody {
   /**
-     * @minLength 2
-     * @maxLength 80
-     */
+   * @minLength 2
+   * @maxLength 80
+   */
   name: string;
   url: string;
   /** @minItems 1 */

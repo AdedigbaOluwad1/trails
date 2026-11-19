@@ -7,9 +7,9 @@
 
 export interface BucketedCount {
   /**
-     * @minimum 0
-     * @nullable
-     */
+   * @minimum 0
+   * @nullable
+   */
   value: number | null;
   below_threshold: boolean;
 }

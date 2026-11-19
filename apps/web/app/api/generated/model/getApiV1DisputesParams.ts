@@ -8,8 +8,38 @@ import type { GetApiV1DisputesOrder } from './getApiV1DisputesOrder';
 import type { GetApiV1DisputesSort } from './getApiV1DisputesSort';
 
 export type GetApiV1DisputesParams = {
-  status?: 'queued' | 'investigating' | 'awaiting_review' | 'resolved' | 'rejected' | 'escalated' | 'failed' | ('queued' | 'investigating' | 'awaiting_review' | 'resolved' | 'rejected' | 'escalated' | 'failed')[];
-  type?: 'failed_transfer_debit' | 'duplicate_charge' | 'unauthorised_payment' | 'merchant_non_delivery' | 'legitimate_transaction' | 'unknown' | ('failed_transfer_debit' | 'duplicate_charge' | 'unauthorised_payment' | 'merchant_non_delivery' | 'legitimate_transaction' | 'unknown')[];
+  status?:
+    | 'queued'
+    | 'investigating'
+    | 'awaiting_review'
+    | 'resolved'
+    | 'rejected'
+    | 'escalated'
+    | 'failed'
+    | (
+        | 'queued'
+        | 'investigating'
+        | 'awaiting_review'
+        | 'resolved'
+        | 'rejected'
+        | 'escalated'
+        | 'failed'
+      )[];
+  type?:
+    | 'failed_transfer_debit'
+    | 'duplicate_charge'
+    | 'unauthorised_payment'
+    | 'merchant_non_delivery'
+    | 'legitimate_transaction'
+    | 'unknown'
+    | (
+        | 'failed_transfer_debit'
+        | 'duplicate_charge'
+        | 'unauthorised_payment'
+        | 'merchant_non_delivery'
+        | 'legitimate_transaction'
+        | 'unknown'
+      )[];
   /** @maxLength 100 */
   q?: string;
   sort?: GetApiV1DisputesSort;

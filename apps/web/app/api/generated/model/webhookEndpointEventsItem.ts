@@ -5,8 +5,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type WebhookEndpointEventsItem = typeof WebhookEndpointEventsItem[keyof typeof WebhookEndpointEventsItem];
-
+export type WebhookEndpointEventsItem =
+  (typeof WebhookEndpointEventsItem)[keyof typeof WebhookEndpointEventsItem];
 
 export const WebhookEndpointEventsItem = {
   casedecided: 'case.decided',

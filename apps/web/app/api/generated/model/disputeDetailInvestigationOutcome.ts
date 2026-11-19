@@ -8,8 +8,8 @@
 /**
  * @nullable
  */
-export type DisputeDetailInvestigationOutcome = typeof DisputeDetailInvestigationOutcome[keyof typeof DisputeDetailInvestigationOutcome] | null;
-
+export type DisputeDetailInvestigationOutcome =
+  (typeof DisputeDetailInvestigationOutcome)[keyof typeof DisputeDetailInvestigationOutcome] | null;
 
 export const DisputeDetailInvestigationOutcome = {
   auto_resolve: 'auto_resolve',

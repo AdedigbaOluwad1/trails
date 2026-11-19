@@ -11,9 +11,9 @@ import type { FxRates } from './fxRates';
 
 export interface ConfigValues {
   /**
-     * @minimum 0
-     * @maximum 1
-     */
+   * @minimum 0
+   * @maximum 1
+   */
   'policy.confidence_threshold': number;
   /** @minimum 0 */
   'policy.value_cap_minor': number;
@@ -24,9 +24,9 @@ export interface ConfigValues {
   'policy.min_evidence_for_auto': number;
   'policy.execution_mode': ConfigValuesPolicyExecutionMode;
   /**
-     * @minimum 1
-     * @maximum 30
-     */
+   * @minimum 1
+   * @maximum 30
+   */
   'agent.max_steps': number;
   /** @minimum 1 */
   'agent.duplicate_window_minutes': number;

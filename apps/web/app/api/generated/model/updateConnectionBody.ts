@@ -10,17 +10,17 @@ export interface UpdateConnectionBody {
   name?: string;
   base_url?: string;
   /**
-     * @maxLength 300
-     * @nullable
-     * @pattern ^\/(?!\/)[^\s?#]{0,198}(?:\?[^\s#]{0,100})?$
-     */
+   * @maxLength 300
+   * @nullable
+   * @pattern ^\/(?!\/)[^\s?#]{0,198}(?:\?[^\s#]{0,100})?$
+   */
   test_path?: string | null;
   /**
-     * @minItems 1
-     * @maxItems 20
-     * @items.maxLength 253
-     * @items.pattern ^(?:(?:[a-z0-9-]+\.)+[a-z]{2,}|localhost|127\.0\.0\.1)$
-     */
+   * @minItems 1
+   * @maxItems 20
+   * @items.maxLength 253
+   * @items.pattern ^(?:(?:[a-z0-9-]+\.)+[a-z]{2,}|localhost|127\.0\.0\.1)$
+   */
   allowed_hosts?: string[];
   /** @pattern ^[A-Za-z0-9-]{1,60}$ */
   auth_header_name?: string;

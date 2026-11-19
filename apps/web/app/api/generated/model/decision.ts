@@ -13,21 +13,21 @@ export type Decision = {
   /** @pattern ^[a-z][a-z0-9_]{1,63}$ */
   outcome: string;
   /**
-     * @minimum 0
-     * @maximum 1
-     */
+   * @minimum 0
+   * @maximum 1
+   */
   confidence: number;
   /**
-     * @minLength 1
-     * @maxLength 1200
-     */
+   * @minLength 1
+   * @maxLength 1200
+   */
   summary: string;
   /** @maxItems 20 */
   evidence: DecisionEvidence[];
   /**
-     * @maxItems 10
-     * @items.pattern ^[a-z][a-z0-9_]{1,63}$
-     */
+   * @maxItems 10
+   * @items.pattern ^[a-z][a-z0-9_]{1,63}$
+   */
   flags: string[];
   /** @maxLength 800 */
   message_to_requester?: string;

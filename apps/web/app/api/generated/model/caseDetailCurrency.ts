@@ -5,8 +5,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type CaseDetailCurrency = typeof CaseDetailCurrency[keyof typeof CaseDetailCurrency];
-
+export type CaseDetailCurrency = (typeof CaseDetailCurrency)[keyof typeof CaseDetailCurrency];
 
 export const CaseDetailCurrency = {
   NGN: 'NGN',

@@ -5,8 +5,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type Permission = typeof Permission[keyof typeof Permission];
-
+export type Permission = (typeof Permission)[keyof typeof Permission];
 
 export const Permission = {
   platformhealthview: 'platform.health.view',

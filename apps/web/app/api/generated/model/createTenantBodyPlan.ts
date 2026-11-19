@@ -5,8 +5,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type CreateTenantBodyPlan = typeof CreateTenantBodyPlan[keyof typeof CreateTenantBodyPlan];
-
+export type CreateTenantBodyPlan = (typeof CreateTenantBodyPlan)[keyof typeof CreateTenantBodyPlan];
 
 export const CreateTenantBodyPlan = {
   pilot: 'pilot',

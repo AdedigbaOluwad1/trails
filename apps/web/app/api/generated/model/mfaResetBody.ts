@@ -7,8 +7,8 @@
 
 export interface MfaResetBody {
   /**
-     * @minLength 3
-     * @maxLength 300
-     */
+   * @minLength 3
+   * @maxLength 300
+   */
   reason: string;
 }
