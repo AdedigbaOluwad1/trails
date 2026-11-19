@@ -120,7 +120,7 @@ Two paying pilots with these five numbers is a better fundraising and pitch asse
 
 - Per-case versus platform fee as the main lever (this draft keeps both).
 - Whether to sell to banks at all in year one.
-- Whether on-prem is a product tier or a services project (it drives cost).
+- ~~Whether on-prem is a product tier or a services project.~~ Decided in D-127: self-hosted is a product shape and the default for regulated tenants.
 - Whether the product name and branding stay as they are once the first customer is known.
 
 ## Sources
