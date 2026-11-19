@@ -14,6 +14,7 @@ export const Permission = {
   platformtenantsmanage: 'platform.tenants.manage',
   workspacemetricsview: 'workspace.metrics.view',
   casesview_content: 'cases.view_content',
+  casesview_sensitive: 'cases.view_sensitive',
   casesview_status: 'cases.view_status',
   casescreate: 'cases.create',
   casesnote: 'cases.note',

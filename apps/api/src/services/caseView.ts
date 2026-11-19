@@ -1,4 +1,4 @@
-import { BASE_CURRENCY, type CaseState, type Currency } from '@trails/shared';
+import { BASE_CURRENCY, type CaseQueue, type CaseState, type Currency } from '@trails/shared';
 import { inspectEvidence } from '../agent/evidence';
 import type { Db } from '../db/client';
 import type { Scope } from '../db/scope';
@@ -31,6 +31,7 @@ export interface CaseListQuery {
   case_type?: string;
   q?: string;
   due_before?: number;
+  queue?: CaseQueue;
   page: number;
   page_size: number;
 }
@@ -57,8 +58,18 @@ export function currentState(item: CaseAction) {
   return item.events[item.events.length - 1]?.state ?? 'proposed';
 }
 
-export async function listCaseItems(db: Db, scope: Scope, query: CaseListQuery) {
+export async function listCaseItems(
+  db: Db,
+  scope: Scope,
+  query: CaseListQuery,
+  permissions: readonly CaseViewerPermission[],
+) {
+  const sensitiveVisible = canViewSensitive(permissions);
+  if (query.queue && !sensitiveVisible) {
+    return { items: [], total: 0, page: query.page, pageSize: query.page_size };
+  }
   const page = await listCases(db, scope, {
+    queue: query.queue,
     states: query.state,
     caseType: query.case_type,
     search: query.q,
@@ -79,6 +90,7 @@ export async function listCaseItems(db: Db, scope: Scope, query: CaseListQuery) 
   return {
     items: page.items.map(({ row, caseTypeKey, caseTypeName }) => {
       const investigation = investigations.get(row.id);
+      const hidden = row.sensitive && !sensitiveVisible;
       return {
         id: row.id,
         case_type: caseTypeKey,
@@ -87,10 +99,11 @@ export async function listCaseItems(db: Db, scope: Scope, query: CaseListQuery) 
         state: row.state,
         amount_minor: row.amountMinor,
         currency: row.currency,
-        outcome: investigation?.outcomeKey ?? null,
-        confidence: investigation?.confidence ?? null,
-        disposition: investigation?.policyDisposition ?? null,
-        pending_action: pending.has(row.id),
+        outcome: hidden ? null : (investigation?.outcomeKey ?? null),
+        confidence: hidden ? null : (investigation?.confidence ?? null),
+        disposition: hidden ? null : (investigation?.policyDisposition ?? null),
+        pending_action: hidden ? false : pending.has(row.id),
+        queue: hidden ? null : row.queue,
         due_at: row.dueAt,
         created_at: row.createdAt,
       };
@@ -195,6 +208,25 @@ export function presentAction(
 
 export type CaseViewerPermission = (typeof PERMISSION_NAMES)[number];
 
+export const NEUTRAL_CUSTOMER_MESSAGE =
+  "We're reviewing your request. We'll update you as soon as the review is complete.";
+
+export function canViewSensitive(permissions: readonly CaseViewerPermission[]) {
+  return permissions.includes('cases.view_sensitive');
+}
+
+export async function assertCaseContentVisible(
+  db: Db,
+  scope: Scope,
+  caseId: string,
+  permissions: readonly CaseViewerPermission[],
+) {
+  const row = await getCaseById(db, scope, caseId);
+  if (row?.sensitive && !canViewSensitive(permissions)) {
+    throw new HttpError(404, 'not_found', 'That case does not exist.');
+  }
+}
+
 export async function getCaseView(
   db: Db,
   scope: Scope,
@@ -206,15 +238,16 @@ export async function getCaseView(
   const { row, caseTypeName, caseTypeKey } = found;
   const latest = (await latestInvestigationsForCases(db, scope, [row.id])).get(row.id);
 
-  if (!permissions.includes('cases.view_content')) {
+  const hidden = row.sensitive && !canViewSensitive(permissions);
+  if (!permissions.includes('cases.view_content') || hidden) {
     return {
       view: 'support' as const,
       id: row.id,
       case_type_name: caseTypeName,
       external_ref: row.externalRef,
       state: row.state,
-      outcome: latest?.outcomeKey ?? null,
-      message_to_requester: latest?.customerMessage ?? null,
+      outcome: hidden ? null : (latest?.outcomeKey ?? null),
+      message_to_requester: hidden ? NEUTRAL_CUSTOMER_MESSAGE : (latest?.customerMessage ?? null),
       due_at: row.dueAt,
       created_at: row.createdAt,
       resolved_at: row.resolvedAt,
@@ -247,6 +280,8 @@ export async function getCaseView(
     case_type_version: version?.version ?? null,
     external_ref: row.externalRef,
     state: row.state,
+    sensitive: row.sensitive,
+    queue: row.queue,
     intake: Object.fromEntries(
       Object.entries(parseJson<Record<string, unknown>>(row.intakeJson, {})).map(([key, value]) => [
         key,

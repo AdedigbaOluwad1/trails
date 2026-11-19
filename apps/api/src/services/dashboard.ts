@@ -1,6 +1,7 @@
 import { verifyInvestigationChain } from '../ledger/investigation';
 import type { Db } from '../db/client';
 import type { Scope } from '../db/scope';
+import { getCaseById } from '../db/repos/cases';
 import { getCaseTypeVersionById } from '../db/repos/caseTypes';
 import {
   latestInvestigationsForCases,
@@ -42,7 +43,12 @@ async function outcomeLabels(db: Db, scope: Scope, versionIds: readonly string[]
   return labels;
 }
 
-export async function computeOverview(db: Db, scope: Scope, now: number) {
+export async function computeOverview(
+  db: Db,
+  scope: Scope,
+  now: number,
+  sensitiveVisible: boolean,
+) {
   const since = dayWindows(now, OVERVIEW_DAYS)[0]?.start ?? now - OVERVIEW_DAYS * MS_PER_DAY;
   const [cases, queueRows, totals, sla] = await Promise.all([
     listCasesSince(db, scope, since),
@@ -68,7 +74,8 @@ export async function computeOverview(db: Db, scope: Scope, now: number) {
   return {
     now,
     queue: queueRows.map((row) => {
-      const investigation = byCase.get(row.id);
+      const hidden = row.sensitive && !sensitiveVisible;
+      const investigation = hidden ? undefined : byCase.get(row.id);
       const key = investigation?.outcomeKey ?? null;
       return {
         id: row.id,
@@ -97,7 +104,13 @@ export async function computeOverview(db: Db, scope: Scope, now: number) {
   };
 }
 
-export async function computeInsights(db: Db, scope: Scope, now: number, days: number) {
+export async function computeInsights(
+  db: Db,
+  scope: Scope,
+  now: number,
+  days: number,
+  sensitiveVisible: boolean,
+) {
   const windows = dayWindows(now, days);
   const since = windows[0]?.start ?? now - days * MS_PER_DAY;
   const previousSince = since - days * MS_PER_DAY;
@@ -121,6 +134,12 @@ export async function computeInsights(db: Db, scope: Scope, now: number, days: n
     overrideRows.map((row) => row.caseId),
   );
   const byCase = new Map(latest.map((row) => [row.caseId, row]));
+  const hiddenCases = new Set<string>();
+  if (!sensitiveVisible) {
+    for (const row of overrideRows) {
+      if ((await getCaseById(db, scope, row.caseId))?.sensitive) hiddenCases.add(row.caseId);
+    }
+  }
 
   return {
     days,
@@ -139,14 +158,16 @@ export async function computeInsights(db: Db, scope: Scope, now: number, days: n
       agreement_percent: row.agreementPercent,
       median_minutes: row.medianMinutes,
     })),
-    overrides: overrideRows.map((row) => ({
-      case_id: row.caseId,
-      case_type: row.caseType,
-      agent_recommended: byCase.get(row.caseId)?.outcomeKey ?? null,
-      analyst_chose: row.outcome,
-      reason: row.reason,
-      created_at: row.createdAt,
-    })),
+    overrides: overrideRows
+      .filter((row) => !hiddenCases.has(row.caseId))
+      .map((row) => ({
+        case_id: row.caseId,
+        case_type: row.caseType,
+        agent_recommended: byCase.get(row.caseId)?.outcomeKey ?? null,
+        analyst_chose: row.outcome,
+        reason: row.reason,
+        created_at: row.createdAt,
+      })),
   };
 }
 

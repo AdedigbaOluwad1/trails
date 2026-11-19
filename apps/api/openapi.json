@@ -213,6 +213,7 @@
           "platform.tenants.manage",
           "workspace.metrics.view",
           "cases.view_content",
+          "cases.view_sensitive",
           "cases.view_status",
           "cases.create",
           "cases.note",
@@ -665,6 +666,7 @@
                     "low_confidence",
                     "type_not_auto_eligible",
                     "adverse_requires_human",
+                    "compliance_review",
                     "action_type_mismatch",
                     "insufficient_evidence",
                     "recommend_only_mode",
@@ -1094,6 +1096,7 @@
                     "low_confidence",
                     "type_not_auto_eligible",
                     "adverse_requires_human",
+                    "compliance_review",
                     "action_type_mismatch",
                     "insufficient_evidence",
                     "recommend_only_mode",
@@ -3754,6 +3757,9 @@
             "type": "string",
             "pattern": "^[a-z][a-z0-9_]{1,63}$"
           },
+          "sensitive_when": {
+            "$ref": "#/components/schemas/RuleExpression"
+          },
           "actions": {
             "type": "array",
             "items": {
@@ -3925,6 +3931,226 @@
           "key",
           "label",
           "auto_eligible"
+        ]
+      },
+      "RuleExpression": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "fact": {
+                "type": "string",
+                "pattern": "^(?:(?:case|decision|evidence)\\.[a-z][a-z0-9_]*(?:\\.[a-z0-9_]+)*|tool\\.[a-z][a-z0-9_]*(?:\\.[A-Za-z0-9_]+(?:\\[\\d+\\])?)+)$",
+                "example": "decision.confidence"
+              },
+              "eq": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "fact",
+              "eq"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "fact": {
+                "type": "string",
+                "pattern": "^(?:(?:case|decision|evidence)\\.[a-z][a-z0-9_]*(?:\\.[a-z0-9_]+)*|tool\\.[a-z][a-z0-9_]*(?:\\.[A-Za-z0-9_]+(?:\\[\\d+\\])?)+)$",
+                "example": "decision.confidence"
+              },
+              "neq": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "fact",
+              "neq"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "fact": {
+                "type": "string",
+                "pattern": "^(?:(?:case|decision|evidence)\\.[a-z][a-z0-9_]*(?:\\.[a-z0-9_]+)*|tool\\.[a-z][a-z0-9_]*(?:\\.[A-Za-z0-9_]+(?:\\[\\d+\\])?)+)$",
+                "example": "decision.confidence"
+              },
+              "gt": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "fact",
+              "gt"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "fact": {
+                "type": "string",
+                "pattern": "^(?:(?:case|decision|evidence)\\.[a-z][a-z0-9_]*(?:\\.[a-z0-9_]+)*|tool\\.[a-z][a-z0-9_]*(?:\\.[A-Za-z0-9_]+(?:\\[\\d+\\])?)+)$",
+                "example": "decision.confidence"
+              },
+              "gte": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "fact",
+              "gte"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "fact": {
+                "type": "string",
+                "pattern": "^(?:(?:case|decision|evidence)\\.[a-z][a-z0-9_]*(?:\\.[a-z0-9_]+)*|tool\\.[a-z][a-z0-9_]*(?:\\.[A-Za-z0-9_]+(?:\\[\\d+\\])?)+)$",
+                "example": "decision.confidence"
+              },
+              "lt": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "fact",
+              "lt"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "fact": {
+                "type": "string",
+                "pattern": "^(?:(?:case|decision|evidence)\\.[a-z][a-z0-9_]*(?:\\.[a-z0-9_]+)*|tool\\.[a-z][a-z0-9_]*(?:\\.[A-Za-z0-9_]+(?:\\[\\d+\\])?)+)$",
+                "example": "decision.confidence"
+              },
+              "lte": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "fact",
+              "lte"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "fact": {
+                "type": "string",
+                "pattern": "^(?:(?:case|decision|evidence)\\.[a-z][a-z0-9_]*(?:\\.[a-z0-9_]+)*|tool\\.[a-z][a-z0-9_]*(?:\\.[A-Za-z0-9_]+(?:\\[\\d+\\])?)+)$",
+                "example": "decision.confidence"
+              },
+              "in": {
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "minItems": 1,
+                "maxItems": 50
+              }
+            },
+            "required": [
+              "fact",
+              "in"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "all": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/RuleExpression"
+                },
+                "minItems": 1,
+                "maxItems": 20
+              }
+            },
+            "required": [
+              "all"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "any": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/RuleExpression"
+                },
+                "minItems": 1,
+                "maxItems": 20
+              }
+            },
+            "required": [
+              "any"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "not": {
+                "$ref": "#/components/schemas/RuleExpression"
+              }
+            },
+            "required": [
+              "not"
+            ],
+            "additionalProperties": false
+          }
         ]
       },
       "ActionDefinition": {
@@ -4147,226 +4373,6 @@
           "id",
           "when",
           "then"
-        ]
-      },
-      "RuleExpression": {
-        "anyOf": [
-          {
-            "type": "object",
-            "properties": {
-              "fact": {
-                "type": "string",
-                "pattern": "^(?:(?:case|decision|evidence)\\.[a-z][a-z0-9_]*(?:\\.[a-z0-9_]+)*|tool\\.[a-z][a-z0-9_]*(?:\\.[A-Za-z0-9_]+(?:\\[\\d+\\])?)+)$",
-                "example": "decision.confidence"
-              },
-              "eq": {
-                "anyOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "number"
-                  },
-                  {
-                    "type": "boolean"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
-              }
-            },
-            "required": [
-              "fact",
-              "eq"
-            ],
-            "additionalProperties": false
-          },
-          {
-            "type": "object",
-            "properties": {
-              "fact": {
-                "type": "string",
-                "pattern": "^(?:(?:case|decision|evidence)\\.[a-z][a-z0-9_]*(?:\\.[a-z0-9_]+)*|tool\\.[a-z][a-z0-9_]*(?:\\.[A-Za-z0-9_]+(?:\\[\\d+\\])?)+)$",
-                "example": "decision.confidence"
-              },
-              "neq": {
-                "anyOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "number"
-                  },
-                  {
-                    "type": "boolean"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
-              }
-            },
-            "required": [
-              "fact",
-              "neq"
-            ],
-            "additionalProperties": false
-          },
-          {
-            "type": "object",
-            "properties": {
-              "fact": {
-                "type": "string",
-                "pattern": "^(?:(?:case|decision|evidence)\\.[a-z][a-z0-9_]*(?:\\.[a-z0-9_]+)*|tool\\.[a-z][a-z0-9_]*(?:\\.[A-Za-z0-9_]+(?:\\[\\d+\\])?)+)$",
-                "example": "decision.confidence"
-              },
-              "gt": {
-                "type": "number"
-              }
-            },
-            "required": [
-              "fact",
-              "gt"
-            ],
-            "additionalProperties": false
-          },
-          {
-            "type": "object",
-            "properties": {
-              "fact": {
-                "type": "string",
-                "pattern": "^(?:(?:case|decision|evidence)\\.[a-z][a-z0-9_]*(?:\\.[a-z0-9_]+)*|tool\\.[a-z][a-z0-9_]*(?:\\.[A-Za-z0-9_]+(?:\\[\\d+\\])?)+)$",
-                "example": "decision.confidence"
-              },
-              "gte": {
-                "type": "number"
-              }
-            },
-            "required": [
-              "fact",
-              "gte"
-            ],
-            "additionalProperties": false
-          },
-          {
-            "type": "object",
-            "properties": {
-              "fact": {
-                "type": "string",
-                "pattern": "^(?:(?:case|decision|evidence)\\.[a-z][a-z0-9_]*(?:\\.[a-z0-9_]+)*|tool\\.[a-z][a-z0-9_]*(?:\\.[A-Za-z0-9_]+(?:\\[\\d+\\])?)+)$",
-                "example": "decision.confidence"
-              },
-              "lt": {
-                "type": "number"
-              }
-            },
-            "required": [
-              "fact",
-              "lt"
-            ],
-            "additionalProperties": false
-          },
-          {
-            "type": "object",
-            "properties": {
-              "fact": {
-                "type": "string",
-                "pattern": "^(?:(?:case|decision|evidence)\\.[a-z][a-z0-9_]*(?:\\.[a-z0-9_]+)*|tool\\.[a-z][a-z0-9_]*(?:\\.[A-Za-z0-9_]+(?:\\[\\d+\\])?)+)$",
-                "example": "decision.confidence"
-              },
-              "lte": {
-                "type": "number"
-              }
-            },
-            "required": [
-              "fact",
-              "lte"
-            ],
-            "additionalProperties": false
-          },
-          {
-            "type": "object",
-            "properties": {
-              "fact": {
-                "type": "string",
-                "pattern": "^(?:(?:case|decision|evidence)\\.[a-z][a-z0-9_]*(?:\\.[a-z0-9_]+)*|tool\\.[a-z][a-z0-9_]*(?:\\.[A-Za-z0-9_]+(?:\\[\\d+\\])?)+)$",
-                "example": "decision.confidence"
-              },
-              "in": {
-                "type": "array",
-                "items": {
-                  "anyOf": [
-                    {
-                      "type": "string"
-                    },
-                    {
-                      "type": "number"
-                    },
-                    {
-                      "type": "boolean"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "minItems": 1,
-                "maxItems": 50
-              }
-            },
-            "required": [
-              "fact",
-              "in"
-            ],
-            "additionalProperties": false
-          },
-          {
-            "type": "object",
-            "properties": {
-              "all": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/RuleExpression"
-                },
-                "minItems": 1,
-                "maxItems": 20
-              }
-            },
-            "required": [
-              "all"
-            ],
-            "additionalProperties": false
-          },
-          {
-            "type": "object",
-            "properties": {
-              "any": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/RuleExpression"
-                },
-                "minItems": 1,
-                "maxItems": 20
-              }
-            },
-            "required": [
-              "any"
-            ],
-            "additionalProperties": false
-          },
-          {
-            "type": "object",
-            "properties": {
-              "not": {
-                "$ref": "#/components/schemas/RuleExpression"
-              }
-            },
-            "required": [
-              "not"
-            ],
-            "additionalProperties": false
-          }
         ]
       },
       "RuleOutcome": {
@@ -4883,6 +4889,16 @@
           "pending_action": {
             "type": "boolean"
           },
+          "queue": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "compliance",
+              null
+            ]
+          },
           "due_at": {
             "type": "integer",
             "minimum": 0,
@@ -4906,6 +4922,7 @@
           "confidence",
           "disposition",
           "pending_action",
+          "queue",
           "due_at",
           "created_at"
         ]
@@ -4975,6 +4992,19 @@
           },
           "state": {
             "$ref": "#/components/schemas/CaseState"
+          },
+          "sensitive": {
+            "type": "boolean"
+          },
+          "queue": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "compliance",
+              null
+            ]
           },
           "intake": {
             "type": "object",
@@ -5091,6 +5121,8 @@
           "case_type_version",
           "external_ref",
           "state",
+          "sensitive",
+          "queue",
           "intake",
           "masked_fields",
           "outcomes",
@@ -11532,6 +11564,19 @@
             },
             "required": false,
             "name": "due_before",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "compliance"
+              ],
+              "description": "Only cases in this queue. The compliance queue needs cases.view_sensitive."
+            },
+            "required": false,
+            "description": "Only cases in this queue. The compliance queue needs cases.view_sensitive.",
+            "name": "queue",
             "in": "query"
           },
           {

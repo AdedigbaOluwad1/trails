@@ -37,6 +37,7 @@ export async function listReviewQueue(db: Db, scope: Scope, limit: number) {
       amountMinor: cases.amountMinor,
       currency: cases.currency,
       state: cases.state,
+      sensitive: cases.sensitive,
       slaDueAt: cases.dueAt,
       createdAt: cases.createdAt,
     })

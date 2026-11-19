@@ -10,6 +10,7 @@ export const GUARDRAIL_CODES = [
   'shadow_workspace',
   'required_tool_red',
   'fx_rate_missing',
+  'sensitive_hold',
 ] as const;
 export type GuardrailCode = (typeof GUARDRAIL_CODES)[number];
 
@@ -22,6 +23,7 @@ export interface GuardrailInput {
   workspace: { recommendOnly: boolean; shadow: boolean };
   requiredTools: readonly { name: string; health: ToolHealthState }[];
   fxRateMissing?: boolean;
+  sensitiveHold?: boolean;
 }
 
 export interface OutcomeFlagSource {
@@ -50,6 +52,7 @@ export function checkGuardrails(input: GuardrailInput): GuardrailCode[] {
   if (input.workspace.shadow) fired.push('shadow_workspace');
   if (input.requiredTools.some((tool) => tool.health === 'red')) fired.push('required_tool_red');
   if (input.fxRateMissing) fired.push('fx_rate_missing');
+  if (input.sensitiveHold) fired.push('sensitive_hold');
   return fired;
 }
 

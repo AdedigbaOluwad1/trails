@@ -80,6 +80,11 @@ function evaluate(expression: RuleExpression, facts: Facts): Evaluation {
   return compare(expression as unknown as Record<string, unknown>, facts);
 }
 
+export function matchesExpression(expression: RuleExpression, facts: Facts): boolean {
+  const result = evaluate(expression, facts);
+  return result.value && result.missing.size === 0;
+}
+
 export interface RuleTrace {
   rule_id: string;
   matched: boolean;

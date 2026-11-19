@@ -16,6 +16,7 @@ export const PERMISSION_NAMES = [
   'platform.tenants.manage',
   'workspace.metrics.view',
   'cases.view_content',
+  'cases.view_sensitive',
   'cases.view_status',
   'cases.create',
   'cases.note',
@@ -63,6 +64,7 @@ export const ROLE_PERMISSIONS: Record<RoleName, readonly PermissionName[]> = {
   admin: [
     'workspace.metrics.view',
     'cases.view_content',
+    'cases.view_sensitive',
     'cases.view_status',
     'cases.create',
     'cases.note',

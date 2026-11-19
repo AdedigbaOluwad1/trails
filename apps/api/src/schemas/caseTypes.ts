@@ -2,7 +2,7 @@ import { z } from '@hono/zod-openapi';
 import { CURRENCIES, DEFINITION_STATUSES } from '@trails/shared';
 import { actionDefinitionSchema } from './actionDefs';
 import { epochMs, kebabKey, scalar, sha256Hex, snakeKey, unitInterval } from './primitives';
-import { ruleOutcomeSchema, ruleSchema } from './rules';
+import { ruleExpressionSchema, ruleOutcomeSchema, ruleSchema } from './rules';
 
 export const INTAKE_FIELD_TYPES = [
   'string',
@@ -89,6 +89,7 @@ export const caseTypeDefinitionSchema = z
     tools: z.array(caseTypeToolRefSchema).min(1).max(30),
     outcomes: z.array(outcomeDefinitionSchema).min(2).max(12),
     fallback_outcome: snakeKey.optional(),
+    sensitive_when: ruleExpressionSchema.optional(),
     actions: z.array(actionDefinitionSchema).max(30).default([]),
     rules: z.array(ruleSchema).max(50).default([]),
     default: ruleOutcomeSchema.default({ disposition: 'needs_review', reason: 'no_rule_matched' }),

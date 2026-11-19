@@ -21,6 +21,8 @@ import {
 } from '../services/ledger';
 import type { HonoEnv } from '../types';
 import { createRouter } from './router';
+import { assertCaseContentVisible } from '../services/caseView';
+import { sessionPermissions } from '../services/session';
 
 // `define` builds loosely typed routes, so the validated input is read back through its schema type.
 const validated = <S extends z.ZodType>(
@@ -120,12 +122,13 @@ export const ledgerRoutes = createRouter()
   .openapi(blocksRoute, async (c) =>
     c.json(await listLedgerBlocks({ db: c.get('db'), scope: c.get('scope') }), 200),
   )
-  .openapi(proofRoute, async (c) =>
-    c.json(
-      await getCaseProof(
-        { db: c.get('db'), scope: c.get('scope') },
-        validated<typeof caseId>(c, 'param').id,
-      ),
-      200,
-    ),
-  );
+  .openapi(proofRoute, async (c) => {
+    const id = validated<typeof caseId>(c, 'param').id;
+    await assertCaseContentVisible(
+      c.get('db'),
+      c.get('scope'),
+      id,
+      sessionPermissions(c.get('user').role),
+    );
+    return c.json(await getCaseProof({ db: c.get('db'), scope: c.get('scope') }, id), 200);
+  });

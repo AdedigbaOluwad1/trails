@@ -21,7 +21,8 @@ import {
 } from '../schemas/cases';
 import { getActionView, listApprovals } from '../services/approvals';
 import { addNote, escalateCase, overrideCase, revealValue } from '../services/caseDecisions';
-import { getCaseView } from '../services/caseView';
+import { assertCaseContentVisible, getCaseView } from '../services/caseView';
+import { getCaseAction } from '../db/repos/caseActions';
 import { sessionPermissions } from '../services/session';
 import type { HonoEnv } from '../types';
 import { createRouter } from './router';
@@ -59,6 +60,19 @@ function deps(c: Context<HonoEnv>) {
 
 const caseView = (c: Context<HonoEnv>, id: string) =>
   getCaseView(c.get('db'), c.get('scope'), id, sessionPermissions(c.get('user').role));
+
+const assertCaseVisible = (c: Context<HonoEnv>, caseId: string) =>
+  assertCaseContentVisible(
+    c.get('db'),
+    c.get('scope'),
+    caseId,
+    sessionPermissions(c.get('user').role),
+  );
+
+async function assertActionVisible(c: Context<HonoEnv>, actionId: string) {
+  const action = await getCaseAction(c.get('db'), c.get('scope'), actionId);
+  if (action) await assertCaseVisible(c, action.caseId);
+}
 
 const listApprovalsRoute = createRoute({
   method: 'get',
@@ -150,26 +164,39 @@ const revealRoute = createRoute({
 
 export const caseDecisionRoutes = createRouter()
   .openapi(listApprovalsRoute, async (c) =>
-    c.json(await listApprovals(c.get('db'), c.get('scope'), c.req.valid('query')), 200),
+    c.json(
+      await listApprovals(
+        c.get('db'),
+        c.get('scope'),
+        c.req.valid('query'),
+        sessionPermissions(c.get('user').role),
+      ),
+      200,
+    ),
   )
-  .openapi(getActionRoute, async (c) =>
-    c.json(await getActionView(c.get('db'), c.get('scope'), c.req.valid('param').id), 200),
-  )
+  .openapi(getActionRoute, async (c) => {
+    const { id } = c.req.valid('param');
+    await assertActionVisible(c, id);
+    return c.json(await getActionView(c.get('db'), c.get('scope'), id), 200);
+  })
   .openapi(approveRoute, async (c) => {
     const { id } = c.req.valid('param');
     const { note } = c.req.valid('json');
+    await assertActionVisible(c, id);
     const d = deps(c);
     await approveAction(d, id, d.actor, note);
     return c.json(await getActionView(d.db, d.scope, id), 200);
   })
   .openapi(rejectRoute, async (c) => {
     const { id } = c.req.valid('param');
+    await assertActionVisible(c, id);
     const d = deps(c);
     await rejectAction(d, id, d.actor, c.req.valid('json').reason);
     return c.json(await getActionView(d.db, d.scope, id), 200);
   })
   .openapi(overrideRoute, async (c) => {
     const { id } = c.req.valid('param');
+    await assertCaseVisible(c, id);
     await overrideCase(
       { ...deps(c), fxRates: await c.get('config').get('policy.fx_rates') },
       id,
@@ -190,6 +217,8 @@ export const caseDecisionRoutes = createRouter()
   .openapi(noteRoute, async (c) =>
     c.json(await addNote(deps(c), c.req.valid('param').id, c.req.valid('json').note), 201),
   )
-  .openapi(revealRoute, async (c) =>
-    c.json(await revealValue(deps(c), c.req.valid('param').id, c.req.valid('json')), 200),
-  );
+  .openapi(revealRoute, async (c) => {
+    const { id } = c.req.valid('param');
+    await assertCaseVisible(c, id);
+    return c.json(await revealValue(deps(c), id, c.req.valid('json')), 200);
+  });

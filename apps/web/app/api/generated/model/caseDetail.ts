@@ -8,6 +8,7 @@ import type { Action } from './action';
 import type { CaseDetailCurrency } from './caseDetailCurrency';
 import type { CaseDetailIntake } from './caseDetailIntake';
 import type { CaseDetailOutcomesItem } from './caseDetailOutcomesItem';
+import type { CaseDetailQueue } from './caseDetailQueue';
 import type { CaseDetailResolvedBy } from './caseDetailResolvedBy';
 import type { CaseDetailView } from './caseDetailView';
 import type { CaseNote } from './caseNote';
@@ -26,6 +27,9 @@ export interface CaseDetail {
   /** @nullable */
   external_ref: string | null;
   state: CaseState;
+  sensitive: boolean;
+  /** @nullable */
+  queue: CaseDetailQueue;
   intake: CaseDetailIntake;
   masked_fields: string[];
   outcomes: CaseDetailOutcomesItem[];

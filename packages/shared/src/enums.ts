@@ -86,6 +86,7 @@ export const POLICY_REASON_CODES = [
   'low_confidence',
   'type_not_auto_eligible',
   'adverse_requires_human',
+  'compliance_review',
   'action_type_mismatch',
   'insufficient_evidence',
   'recommend_only_mode',
@@ -176,6 +177,9 @@ export type DefinitionStatus = (typeof DEFINITION_STATUSES)[number];
 
 export const CASE_STATES = DISPUTE_STATUSES;
 export type CaseState = DisputeStatus;
+
+export const CASE_QUEUES = ['compliance'] as const;
+export type CaseQueue = (typeof CASE_QUEUES)[number];
 
 export const LEDGER_KINDS = [
   'system',

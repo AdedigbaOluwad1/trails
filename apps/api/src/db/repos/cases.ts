@@ -22,7 +22,9 @@ export async function getCaseByIdempotencyKey(db: Db, scope: Scope, key: string)
   return rows[0];
 }
 
-export type CasePatch = Partial<Pick<CaseRow, 'state' | 'resolvedBy' | 'resolvedAt'>>;
+export type CasePatch = Partial<
+  Pick<CaseRow, 'state' | 'resolvedBy' | 'resolvedAt' | 'sensitive' | 'queue'>
+>;
 
 export async function listQueuedCaseIds(db: Db, scope: Scope) {
   const rows = await db
@@ -55,6 +57,7 @@ export interface CaseListFilter {
   caseType?: string;
   search?: string;
   dueBefore?: number;
+  queue?: CaseRow['queue'];
   page: number;
   pageSize: number;
 }
@@ -74,6 +77,7 @@ export async function listCases(db: Db, scope: Scope, filter: CaseListFilter) {
     filter.states?.length ? inArray(cases.state, filter.states) : undefined,
     filter.caseType ? eq(caseTypes.key, filter.caseType) : undefined,
     filter.dueBefore === undefined ? undefined : lt(cases.dueAt, filter.dueBefore),
+    filter.queue ? eq(cases.queue, filter.queue) : undefined,
     term
       ? or(
           sql`${cases.id} like ${term} escape '\\'`,

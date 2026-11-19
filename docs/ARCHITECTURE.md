@@ -316,6 +316,7 @@ Facts come from four places: `case.*`, `decision.*`, `evidence.*`, and `tool.<na
 - Invalid evidence means `needs_review`.
 - An outcome not marked `auto_eligible` means `needs_review`.
 - An adverse outcome, one that goes against the customer, means `needs_review` with the reason `adverse_requires_human`, even when it is auto-eligible and a rule says `auto_resolve`. Every outcome carries an `adverse` flag; unset counts as adverse (D-129). trails never rejects a customer on its own.
+- A sensitive hold never reaches the customer (D-130). A case type can name the tool facts that mark one in `sensitive_when`, for example `tool.get_user_holds.data.latest_reason_class eq compliance`. A matching case goes to `needs_review` with the reason `compliance_review`, is flagged `sensitive` and lands in the `compliance` queue. Anyone without `cases.view_sensitive` sees only a neutral status on every surface: the support and case views, the case list, the overview, insights, the trace, actions and approvals, the proof bundle, and every outbound webhook for that case.
 - A workspace in `recommend_only` mode never auto-resolves.
 - A red required tool means no decision.
 - Rules never see secrets and never change an outcome. They only choose a disposition.
@@ -573,7 +574,7 @@ The platform plane answers "is the service healthy and how are we doing" and nev
 
 - **Admin.** Owns configuration and safety. Admins create tools and connections, publish case type and rule versions, invite staff, issue API keys, and decide whether auto-resolve and auto-execution are on. By default an admin does not approve actions. That keeps separation of duties: the person who writes the rules is not the person who approves what they produce. A workspace may grant an admin the analyst permissions explicitly, and doing so is logged.
 - **Analyst.** Owns decisions on cases. Analysts see the trace and evidence, read masked values, approve or reject proposed actions, and override a decision with a required reason. They see tool health but cannot change tools, rules or limits.
-- **Support.** Owns the conversation with the customer. Support sees a case's status, deadline, outcome, and the message to the requester, and can create cases and add notes. Support never sees tool responses, evidence or the trace, and cannot approve anything. They can ask an analyst to escalate. The case view for support is its own response shape. The API returns fewer fields for this role, so the browser never receives data it should not show.
+- **Support.** Owns the conversation with the customer. Support sees a case's status, deadline, outcome, and the message to the requester, and can create cases and add notes. Support never sees tool responses, evidence or the trace, and cannot approve anything. They can ask an analyst to escalate. The case view for support is its own response shape. A sensitive hold (D-130) shows support, and anyone else without `cases.view_sensitive`, only a neutral status and message. The API returns fewer fields for this role, so the browser never receives data it should not show.
 - **Reveal.** Masked values stay masked for every role by default. A reveal, where a workspace permits it for analysts, is a separate permission, needs a reason, and is written to the access log and the ledger.
 
 ### Rules for the code

@@ -57,7 +57,7 @@ describe('dashboard data', () => {
       finishedAt: NOW - HOUR,
     });
 
-    const overview = await computeOverview(ctx.db, DEMO_SCOPE, NOW);
+    const overview = await computeOverview(ctx.db, DEMO_SCOPE, NOW, true);
     expect(overview.queue.map((item) => item.id)).toEqual([b, a]);
     expect(overview.queue[0]).toMatchObject({
       reference: 'TXN-2',
@@ -85,7 +85,7 @@ describe('dashboard data', () => {
     await seedPackCases(ctx.db, NOW, [
       { n: 1, state: 'queued', createdAt: NOW - HOUR, dueAt: NOW + 40 * HOUR },
     ]);
-    const overview = await computeOverview(ctx.db, DEMO_SCOPE, NOW);
+    const overview = await computeOverview(ctx.db, DEMO_SCOPE, NOW, true);
     expect(overview.queue).toEqual([]);
     expect(overview.awaiting_count).toBe(0);
   });
@@ -136,7 +136,7 @@ describe('dashboard data', () => {
       },
       { now: () => NOW - HOUR },
     );
-    const insights = await computeInsights(ctx.db, DEMO_SCOPE, NOW, 30);
+    const insights = await computeInsights(ctx.db, DEMO_SCOPE, NOW, 30, true);
     expect(insights.days).toBe(30);
     expect(insights.kpis).toHaveLength(4);
     expect(insights.arrivals).toHaveLength(7);

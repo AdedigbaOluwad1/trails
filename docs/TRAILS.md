@@ -414,6 +414,7 @@ In code, cannot be configured away:
 - Invalid evidence means `needs_review`.
 - An outcome not marked `auto_eligible` means `needs_review`.
 - An adverse outcome, one that goes against the customer, means `needs_review` with the reason `adverse_requires_human`, even when it is auto-eligible and a rule says `auto_resolve`. Every outcome carries an `adverse` flag; unset counts as adverse (D-129). trails never rejects a customer on its own.
+- A sensitive hold never reaches the customer (D-130). A case type can name the tool facts that mark one in `sensitive_when`, for example `tool.get_user_holds.data.latest_reason_class eq compliance`. A matching case goes to `needs_review` with the reason `compliance_review`, is flagged `sensitive` and lands in the `compliance` queue. Anyone without `cases.view_sensitive` sees only a neutral status on every surface: the support and case views, the case list, the overview, insights, the trace, actions and approvals, the proof bundle, and every outbound webhook for that case.
 - A workspace in `recommend_only` or `shadow` mode never auto-resolves or sends.
 - A red required tool means no decision.
 

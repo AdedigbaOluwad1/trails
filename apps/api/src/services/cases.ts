@@ -71,6 +71,8 @@ export async function createCase(deps: CaseDeps, input: CreateCaseInput) {
     amountMinor: typeof amount === 'number' ? amount : null,
     currency: definition.intake.currency,
     state: 'queued',
+    sensitive: false,
+    queue: null,
     resolvedBy: null,
     resolvedAt: null,
     dueAt: now + definition.sla_hours * 3_600_000,
