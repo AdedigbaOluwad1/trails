@@ -11,7 +11,7 @@ import {
   useRetryCaseInvestigation,
 } from '~/api/generated/cases/cases';
 import { useGetLedgerStatus } from '~/api/generated/ledger/ledger';
-import type { CaseDetail, VerifiedEvidence } from '~/api/generated/model';
+import type { CaseDetail, CaseTrace, CaseTraceStep, VerifiedEvidence } from '~/api/generated/model';
 import { ApiError } from '~/api/errors';
 import { ActionStatePill, ShadowBadge } from '~/components/actions/action-state';
 import { AppIcon } from '~/components/app-icon';
@@ -33,7 +33,10 @@ import { StatusPill } from '~/components/ui/status-pill';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '~/components/ui/tabs';
 import { cn } from '~/lib/cn';
 import { useCaseShortcuts, type CaseShortcut } from '~/lib/case-shortcuts';
-import { shortId } from '~/lib/format';
+import { formatDurationMs } from '~/lib/format';
+import { formatFact, humanize } from '~/lib/fact-format';
+import { POLICY_REASON_SENTENCES } from '~/lib/labels';
+import { FactList } from '~/components/case/fact-list';
 import { Kbd } from '~/components/ui/kbd';
 import { usePermissions } from '~/lib/use-permissions';
 import { useLiveChannel } from '~/lib/live-client';
@@ -47,7 +50,32 @@ function messageOf(error: unknown, fallback: string) {
   return error instanceof ApiError ? error.message : fallback;
 }
 
-function EvidenceRow({ item }: { item: VerifiedEvidence }) {
+type TraceData = CaseTrace;
+type TraceStepData = CaseTraceStep;
+
+interface TraceQuery {
+  data: CaseTrace | undefined;
+  isError: boolean;
+  isPending: boolean;
+  error: unknown;
+  refetch: () => unknown;
+}
+
+function factFor(trace: TraceData | undefined, stepRef: string, path: string) {
+  const step = trace?.steps.find((s) => s.step_ref === stepRef);
+  return { step, fact: step?.facts?.find((f) => f.path === path) };
+}
+
+function EvidenceRow({
+  item,
+  trace,
+  onOpenStep,
+}: {
+  item: VerifiedEvidence;
+  trace: TraceData | undefined;
+  onOpenStep: (stepRef: string) => void;
+}) {
+  const { step, fact } = factFor(trace, item.step_id, item.path);
   return (
     <li
       className={cn(
@@ -55,25 +83,43 @@ function EvidenceRow({ item }: { item: VerifiedEvidence }) {
         item.verified ? 'border-border' : 'border-danger/40 bg-danger-soft',
       )}
     >
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span className="font-mono text-code">{item.path}</span>
-        <span className="text-text-3">step {item.step_id}</span>
-        <span className={cn('font-medium', item.verified ? 'text-success' : 'text-danger')}>
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <span className="font-medium text-text">
+          {fact?.label ?? 'A field the tool does not describe'}
+        </span>
+        {fact && trace ? (
+          <span className="text-text">{formatFact(fact, trace.currency)}</span>
+        ) : null}
+        <span className={cn('ml-auto font-medium', item.verified ? 'text-success' : 'text-danger')}>
           {item.verified ? 'Verified against the stored result' : 'Could not be verified'}
         </span>
       </div>
       <p className="mt-1 text-text-2">{inertText(item.supports)}</p>
       {item.quote ? <p className="mt-1 text-text-3">Quoted: “{item.quote}”</p> : null}
-      {item.verified && item.value !== null ? (
-        <p className="mt-1 text-text-3">Stored value: {item.value}</p>
-      ) : null}
       {item.problem ? <p className="mt-1 text-danger">{item.problem}</p> : null}
+      <div className="mt-2 flex flex-wrap items-center gap-2 text-caption text-text-3">
+        <span>
+          From {step?.tool ? <span className="font-mono">{step.tool}</span> : 'a tool result'}, step{' '}
+          {item.step_id}
+        </span>
+        {step ? (
+          <Button size="sm" variant="ghost" onClick={() => onOpenStep(item.step_id)}>
+            View step
+          </Button>
+        ) : null}
+      </div>
     </li>
   );
 }
 
-function Trace({ caseId }: { caseId: string }) {
-  const trace = useGetCaseTrace(caseId);
+function stepTitle(step: TraceStepData) {
+  if (step.kind === 'tool_result') return 'Looked up';
+  if (step.kind === 'model') return 'Agent turn';
+  if (step.kind === 'system') return 'Investigation set up';
+  return humanize(step.kind);
+}
+
+function Trace({ trace, canSeeRaw }: { trace: TraceQuery; canSeeRaw: boolean }) {
   if (trace.isError) {
     return (
       <ErrorCard
@@ -82,39 +128,75 @@ function Trace({ caseId }: { caseId: string }) {
       />
     );
   }
-  if (trace.isPending) return <SkeletonCard className="h-48" />;
+  if (trace.isPending || !trace.data) return <SkeletonCard className="h-48" />;
   if (trace.data.steps.length === 0)
     return <p className="text-small text-text-2">No steps were recorded.</p>;
+  const { currency } = trace.data;
   return (
     <ol className="flex flex-col gap-2">
       {trace.data.steps.map((step) => (
-        <li key={step.ws_seq} className="rounded-md border border-border p-3 text-small">
-          <details>
-            <summary className="flex cursor-pointer flex-wrap items-center gap-x-4 gap-y-1">
-              <span className="tabular w-10 text-text-3">#{step.seq ?? step.ws_seq}</span>
-              <span className="font-medium">{step.kind.replaceAll('_', ' ')}</span>
-              {step.tool ? <span className="font-mono text-code">{step.tool}</span> : null}
-              <span className="tabular text-text-3">{step.latency_ms} ms</span>
-              <span className="font-mono text-code text-text-3">{shortId(step.hash)}</span>
-            </summary>
-            <div className="mt-3 grid grid-cols-2 gap-3 max-md:grid-cols-1">
-              {[
-                ['Input', step.input],
-                ['Output', step.output],
-              ].map(([label, value]) => (
-                <div key={String(label)}>
-                  <h4 className="mb-1 text-caption text-text-3">{String(label)}</h4>
-                  <pre className="max-h-48 overflow-auto rounded-md bg-surface-2 p-2 font-mono text-code">
-                    {value === null ? 'None' : JSON.stringify(value, null, 2)}
-                  </pre>
-                </div>
-              ))}
-            </div>
-          </details>
+        <li
+          key={step.ws_seq}
+          id={step.step_ref ? `trace-${step.step_ref}` : undefined}
+          tabIndex={step.step_ref ? -1 : undefined}
+          className="rounded-md border border-border p-3 text-small outline-none focus-visible:ring-2 focus-visible:ring-focus"
+        >
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span className="tabular w-10 text-text-3">#{step.seq ?? step.ws_seq}</span>
+            <span className="font-medium">{stepTitle(step)}</span>
+            {step.tool ? <span className="font-mono text-code">{step.tool}</span> : null}
+            {step.step_ref ? (
+              <span className="text-caption text-text-3">{step.step_ref}</span>
+            ) : null}
+            <span className="tabular ml-auto text-text-3">{formatDurationMs(step.latency_ms)}</span>
+          </div>
+          {step.kind === 'tool_result' ? (
+            step.tool_ok === false ? (
+              <p className="mt-2 text-danger">
+                The lookup did not return a result:{' '}
+                {humanize(step.tool_error ?? 'error').toLowerCase()}.
+              </p>
+            ) : (
+              <FactList facts={step.facts ?? []} currency={currency} className="mt-2" />
+            )
+          ) : null}
+          {canSeeRaw && (step.input !== null || step.output !== null) ? (
+            <details className="mt-2">
+              <summary className="cursor-pointer text-caption text-text-3">
+                Technical details
+              </summary>
+              <div className="mt-2 grid grid-cols-2 gap-3 max-md:grid-cols-1">
+                {(
+                  [
+                    ['Input', step.input],
+                    ['Output', step.output],
+                  ] as const
+                ).map(([label, value]) => (
+                  <div key={label}>
+                    <h4 className="mb-1 text-caption text-text-3">{label}</h4>
+                    <pre className="max-h-48 overflow-auto rounded-md bg-surface-2 p-2 font-mono text-code">
+                      {value === null ? 'None' : JSON.stringify(value, null, 2)}
+                    </pre>
+                  </div>
+                ))}
+              </div>
+            </details>
+          ) : null}
         </li>
       ))}
     </ol>
   );
+}
+
+function intakeValue(value: unknown): string {
+  if (value === null || value === undefined) return 'Not given';
+  if (typeof value === 'boolean') return value ? 'Yes' : 'No';
+  if (typeof value === 'object') {
+    return Object.entries(value as Record<string, unknown>)
+      .map(([k, v]) => `${humanize(k)}: ${intakeValue(v)}`)
+      .join(', ');
+  }
+  return String(value);
 }
 
 function FullCase({ view }: { view: CaseDetail }) {
@@ -125,6 +207,16 @@ function FullCase({ view }: { view: CaseDetail }) {
   const retry = useRetryCaseInvestigation();
   const ledger = useGetLedgerStatus({ query: { enabled: permissions.has('ledger.view') } });
   const [dialog, setDialog] = useState<'override' | 'escalate' | null>(null);
+  const [tab, setTab] = useState('decision');
+  const trace = useGetCaseTrace(view.id);
+  const openStep = useCallback((stepRef: string) => {
+    setTab('trace');
+    window.requestAnimationFrame(() => {
+      const target = document.getElementById(`trace-${stepRef}`);
+      target?.scrollIntoView({ block: 'center' });
+      target?.focus();
+    });
+  }, []);
   const [outcome, setOutcome] = useState('');
   const [error, setError] = useState<string | null>(null);
 
@@ -250,7 +342,7 @@ function FullCase({ view }: { view: CaseDetail }) {
         </Banner>
       ) : null}
 
-      <Tabs defaultValue="decision">
+      <Tabs value={tab} onValueChange={setTab}>
         <TabsList label="Case sections">
           <TabsTrigger value="decision">Decision</TabsTrigger>
           <TabsTrigger value="actions">Actions ({view.actions.length})</TabsTrigger>
@@ -301,9 +393,12 @@ function FullCase({ view }: { view: CaseDetail }) {
                     <p className="text-text-2">
                       Why:{' '}
                       {investigation.disposition_reasons
-                        .map((r) => r.replaceAll('_', ' '))
-                        .join(', ')}
-                      .
+                        .map(
+                          (r) =>
+                            POLICY_REASON_SENTENCES[r as keyof typeof POLICY_REASON_SENTENCES] ??
+                            `${humanize(r)}.`,
+                        )
+                        .join(' ')}
                     </p>
                   ) : null}
                   {decision.flags.length > 0 ? (
@@ -323,7 +418,12 @@ function FullCase({ view }: { view: CaseDetail }) {
                 {investigation && investigation.evidence.length > 0 ? (
                   <ul className="flex flex-col gap-3">
                     {investigation.evidence.map((item, i) => (
-                      <EvidenceRow key={`${item.step_id}-${item.path}-${i}`} item={item} />
+                      <EvidenceRow
+                        key={`${item.step_id}-${item.path}-${i}`}
+                        item={item}
+                        trace={trace.data}
+                        onOpenStep={openStep}
+                      />
                     ))}
                   </ul>
                 ) : (
@@ -389,10 +489,8 @@ function FullCase({ view }: { view: CaseDetail }) {
                         masked={String(value)}
                         label={key.replaceAll('_', ' ')}
                       />
-                    ) : typeof value === 'object' ? (
-                      JSON.stringify(value)
                     ) : (
-                      String(value)
+                      intakeValue(value)
                     )}
                   </dd>
                 </div>
@@ -403,7 +501,7 @@ function FullCase({ view }: { view: CaseDetail }) {
 
         <TabsContent value="trace" className="mt-6">
           <SectionCard title="Trace" description="Every step the agent took, in order.">
-            <Trace caseId={view.id} />
+            <Trace trace={trace} canSeeRaw={permissions.has('cases.view_raw')} />
           </SectionCard>
         </TabsContent>
 

@@ -5,6 +5,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { CaseTraceStepKind } from './caseTraceStepKind';
+import type { TraceFact } from './traceFact';
 
 export interface CaseTraceStep {
   ws_seq: number;
@@ -15,6 +16,17 @@ export interface CaseTraceStep {
   tool: string | null;
   /** @nullable */
   tool_version_id: string | null;
+  /**
+     * S1, S2 and so on for tool results, the numbering evidence citations use
+     * @nullable
+     */
+  step_ref: string | null;
+  /** @nullable */
+  tool_ok: boolean | null;
+  /** @nullable */
+  tool_error: string | null;
+  /** @nullable */
+  facts: TraceFact[] | null;
   input?: unknown;
   output?: unknown;
   latency_ms: number;

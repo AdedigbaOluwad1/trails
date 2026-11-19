@@ -15,6 +15,7 @@ export const Permission = {
   workspacemetricsview: 'workspace.metrics.view',
   casesview_content: 'cases.view_content',
   casesview_sensitive: 'cases.view_sensitive',
+  casesview_raw: 'cases.view_raw',
   casesview_status: 'cases.view_status',
   casescreate: 'cases.create',
   casesnote: 'cases.note',
