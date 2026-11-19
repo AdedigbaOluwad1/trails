@@ -35,14 +35,18 @@ function tool(
   };
 }
 
-const chainFields = [
-  field('data.status', 'Whether the transfer succeeded on chain', { enum: ['success', 'failed'] }),
+const chainFields = (sent: number, confirmed: number) => [
+  field('data.status', 'Whether the transfer succeeded on chain', {
+    enum: ['success', 'failed'],
+    timeline: { order: sent, label: 'Sent on chain', reached_when: 'success' },
+  }),
   field('data.confirmations', 'Blocks built on top of the transfer so far', { kind: 'number' }),
   field('data.confirmations_required', 'Confirmations the operator waits for on this network', {
     kind: 'number',
   }),
   field('data.finalized', 'True once confirmations reach the required number', {
     kind: 'boolean',
+    timeline: { order: confirmed, label: 'Confirmed on chain' },
   }),
   field('data.from_address', 'Address that sent the funds'),
   field('data.to_address', 'Address that received the funds'),
@@ -160,7 +164,7 @@ export const onchainDepositTools = [
     "The chain's own record of the transfer the customer cites, read from the operator's node or indexer: whether it succeeded, how many confirmations it has against the number the operator waits for, which address received it, which token contract moved and how much. This is the independent truth about whether money moved and where it went. A lookup that answers not found means the hash does not exist on this network: the customer may have the wrong hash or the wrong network.",
     '/chain/{network}/tx/{tx_hash}',
     { network: bound('network'), tx_hash: bound('tx_hash') },
-    chainFields,
+    chainFields(1, 2),
     chainExample,
   ),
   tool(
@@ -169,8 +173,12 @@ export const onchainDepositTools = [
     '/v1/deposits/by-hash/{tx_hash}',
     { tx_hash: bound('tx_hash') },
     [
-      field('data.found', 'Whether the operator booked this hash at all', { kind: 'boolean' }),
+      field('data.found', 'Whether the operator booked this hash at all', {
+        kind: 'boolean',
+        timeline: { order: 3, label: 'Seen by the operator' },
+      }),
       field('data.status', 'How far the deposit got', {
+        timeline: { order: 4, label: 'Credited to the wallet', reached_when: 'credited' },
         enum: [
           'not_booked',
           'detected',
@@ -345,6 +353,7 @@ export const onchainWithdrawalTools = [
     { withdrawal_id: bound('withdrawal_id') },
     [
       field('data.status', 'How far the withdrawal got', {
+        timeline: { order: 1, label: 'Requested by the customer' },
         enum: ['requested', 'broadcast', 'confirmed', 'failed', 'refunded'],
       }),
       field('data.network', 'Network it was sent on'),
@@ -352,7 +361,9 @@ export const onchainWithdrawalTools = [
       field('data.to_address', 'Destination address the customer entered'),
       field('data.amount_cents', 'Amount sent, in cents', { kind: 'money_minor' }),
       field('data.fee_cents', 'Network and service fee, in cents', { kind: 'money_minor' }),
-      field('data.tx_hash', 'Transaction hash once broadcast'),
+      field('data.tx_hash', 'Transaction hash once broadcast', {
+        timeline: { order: 2, label: 'Sent on chain' },
+      }),
       field('data.failure_reason', 'Why it failed, if it did'),
       field('data.refunded', 'Whether the amount was credited back', { kind: 'boolean' }),
       field('data.age_minutes', 'Minutes since the customer requested it', { kind: 'number' }),
@@ -368,7 +379,7 @@ export const onchainWithdrawalTools = [
       network: { type: 'string', enum: NETWORKS, description: 'Network from get_withdrawal' },
       tx_hash: { type: 'string', pattern: HASH, description: 'tx_hash from get_withdrawal' },
     },
-    chainFields,
+    chainFields(2, 3),
     chainExample,
   ),
   holdsTool,

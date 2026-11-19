@@ -3189,6 +3189,43 @@
               "name",
               "full"
             ]
+          },
+          "timeline": {
+            "type": "object",
+            "properties": {
+              "order": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 20
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "reached_when": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "order",
+              "label"
+            ],
+            "additionalProperties": false,
+            "description": "Marks this field as a hop in the money timeline. The hop is reached when the value equals reached_when, or, without it, when the value is present and not false."
           }
         },
         "required": [
@@ -5782,13 +5819,17 @@
             "items": {
               "$ref": "#/components/schemas/CaseTraceStep"
             }
+          },
+          "timeline": {
+            "$ref": "#/components/schemas/MoneyTimeline"
           }
         },
         "required": [
           "case_id",
           "investigation_id",
           "currency",
-          "steps"
+          "steps",
+          "timeline"
         ]
       },
       "CaseTraceStep": {
@@ -5946,6 +5987,57 @@
           "value",
           "masked",
           "documented"
+        ]
+      },
+      "MoneyTimeline": {
+        "type": "object",
+        "properties": {
+          "hops": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "order": {
+                  "type": "integer"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "reached": {
+                  "type": "boolean"
+                },
+                "step_ref": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "tool": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "order",
+                "label",
+                "reached",
+                "step_ref",
+                "tool"
+              ]
+            }
+          },
+          "stopped_at": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "hops",
+          "stopped_at"
         ]
       },
       "CreateCaseResult": {

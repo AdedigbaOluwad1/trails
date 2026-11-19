@@ -116,9 +116,13 @@ export const failedWithdrawalTools = [
     '/transactions/{transaction_id}/ledger',
     { transaction_id: caseId('transaction_id') },
     [
-      field('summary.has_debit', 'Whether a debit entry exists', { kind: 'boolean' }),
+      field('summary.has_debit', 'Whether a debit entry exists', {
+        kind: 'boolean',
+        timeline: { order: 1, label: 'Debited from the customer' },
+      }),
       field('summary.has_credit_or_reversal', 'Whether a credit, reversal or refund exists', {
         kind: 'boolean',
+        timeline: { order: 3, label: 'Credited or returned' },
       }),
       ...indexed('entries', 4, [
         ['entry_type', 'Entry type: debit, credit, reversal or refund'],
@@ -135,7 +139,9 @@ export const failedWithdrawalTools = [
     '/transactions/{transaction_id}/settlement',
     { transaction_id: caseId('transaction_id') },
     [
-      field('status', 'Settlement status'),
+      field('status', 'Settlement status', {
+        timeline: { order: 2, label: 'Settled with the bank', reached_when: 'settled' },
+      }),
       field('failure_reason', 'Why settlement failed'),
       field('settled_at', 'When it settled', { kind: 'timestamp' }),
       field('age_minutes', 'Minutes since the transaction', { kind: 'number' }),

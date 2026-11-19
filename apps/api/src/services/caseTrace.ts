@@ -10,6 +10,7 @@ import { getCaseTypeVersionById } from '../db/repos/caseTypes';
 import { caseTypeDefinitionSchema } from '../schemas/caseTypes';
 import { factsFrom } from './traceFacts';
 import { stepSentence } from './traceSentences';
+import { buildTimeline, type TimelineSource } from './moneyTimeline';
 import { HttpError } from '../errors';
 
 function parse(json: string): unknown {
@@ -43,7 +44,8 @@ export async function getCaseTrace(db: Db, scope: Scope, caseId: string, include
     (caseType?.success ? caseType.data.outcomes : []).map((o) => [o.key, o.label]),
   );
   let toolIndex = 0;
-  return {
+  const timelineSources: TimelineSource[] = [];
+  const mapped = {
     case_id: caseId,
     investigation_id: investigation?.id ?? null,
     currency: row.currency,
@@ -68,13 +70,26 @@ export async function getCaseTrace(db: Db, scope: Scope, caseId: string, include
             fieldsByVersion.get(step.toolVersionId ?? '') ?? [],
           )
         : null;
+      const stepRef = step.kind === 'tool' ? `S${++toolIndex}` : null;
+      if (audit && stepRef) {
+        timelineSources.push({
+          stepRef,
+          tool: step.toolName ?? 'tool',
+          ok: audit.ok === true,
+          output:
+            audit.ok === true && audit.output && typeof audit.output === 'object'
+              ? (audit.output as Record<string, unknown>)
+              : {},
+          fields: fieldsByVersion.get(step.toolVersionId ?? '') ?? [],
+        });
+      }
       return {
         ws_seq: step.wsSeq,
         seq: step.seq,
         kind,
         tool: step.toolName,
         tool_version_id: step.toolVersionId,
-        step_ref: step.kind === 'tool' ? `S${++toolIndex}` : null,
+        step_ref: stepRef,
         tool_ok: toolOk,
         tool_error: toolError,
         facts,
@@ -98,4 +113,5 @@ export async function getCaseTrace(db: Db, scope: Scope, caseId: string, include
       };
     }),
   };
+  return { ...mapped, timeline: buildTimeline(timelineSources) };
 }

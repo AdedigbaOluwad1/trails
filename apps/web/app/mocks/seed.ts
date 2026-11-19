@@ -452,6 +452,25 @@ export function traceFor(id: string): CaseTrace {
     case_id: id,
     investigation_id: `inv_${id}`,
     currency: 'NGN',
+    timeline: {
+      hops: [
+        {
+          order: 1,
+          label: 'Debited from the customer',
+          reached: true,
+          step_ref: 'S1',
+          tool: 'get_transaction',
+        },
+        {
+          order: 2,
+          label: 'Settled with the bank',
+          reached: false,
+          step_ref: 'S1',
+          tool: 'get_transaction',
+        },
+      ],
+      stopped_at: 2,
+    },
     steps: kinds.map((kind, i) => ({
       ws_seq: 100 + i,
       seq: i + 1,
