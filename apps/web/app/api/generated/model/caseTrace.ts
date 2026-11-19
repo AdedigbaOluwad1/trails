@@ -4,11 +4,13 @@
  * trails API
  * OpenAPI spec version: 0.1.0
  */
+import type { CaseTraceCurrency } from './caseTraceCurrency';
 import type { CaseTraceStep } from './caseTraceStep';
 
 export interface CaseTrace {
   case_id: string;
   /** @nullable */
   investigation_id: string | null;
+  currency: CaseTraceCurrency;
   steps: CaseTraceStep[];
 }

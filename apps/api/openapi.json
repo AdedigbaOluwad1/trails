@@ -214,6 +214,7 @@
           "workspace.metrics.view",
           "cases.view_content",
           "cases.view_sensitive",
+          "cases.view_raw",
           "cases.view_status",
           "cases.create",
           "cases.note",
@@ -5653,6 +5654,15 @@
               "null"
             ]
           },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "NGN",
+              "USD",
+              "GBP",
+              "EUR"
+            ]
+          },
           "steps": {
             "type": "array",
             "items": {
@@ -5663,6 +5673,7 @@
         "required": [
           "case_id",
           "investigation_id",
+          "currency",
           "steps"
         ]
       },
@@ -5709,6 +5720,34 @@
               "null"
             ]
           },
+          "step_ref": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "S1, S2 and so on for tool results, the numbering evidence citations use"
+          },
+          "tool_ok": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "tool_error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "facts": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/TraceFact"
+            }
+          },
           "input": {},
           "output": {},
           "latency_ms": {
@@ -5729,9 +5768,65 @@
           "kind",
           "tool",
           "tool_version_id",
+          "step_ref",
+          "tool_ok",
+          "tool_error",
+          "facts",
           "latency_ms",
           "hash",
           "created_at"
+        ]
+      },
+      "TraceFact": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "text",
+              "number",
+              "boolean",
+              "money_minor",
+              "timestamp",
+              "identifier"
+            ]
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "masked": {
+            "type": "boolean"
+          },
+          "documented": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "path",
+          "label",
+          "kind",
+          "value",
+          "masked",
+          "documented"
         ]
       },
       "CreateCaseResult": {

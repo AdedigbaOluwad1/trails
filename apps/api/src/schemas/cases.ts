@@ -4,6 +4,7 @@ import { actionSchema } from './actionDefs';
 import { dispositionSchema } from './rules';
 import { decisionEvidenceSchema, decisionSchema } from './caseTypes';
 import { epochMs, jsonRecord, kebabKey, minorUnits, reasonText, snakeKey } from './primitives';
+import { FIELD_KINDS } from './tools';
 
 export const caseStateSchema = z.enum(CASE_STATES).openapi('CaseState');
 
@@ -168,6 +169,17 @@ export const caseViewSchema = z
   .discriminatedUnion('view', [caseDetailSchema, caseSupportViewSchema])
   .openapi('CaseView');
 
+export const traceFactSchema = z
+  .object({
+    path: z.string(),
+    label: z.string(),
+    kind: z.enum(FIELD_KINDS),
+    value: z.union([z.string(), z.number(), z.boolean()]).nullable(),
+    masked: z.boolean(),
+    documented: z.boolean(),
+  })
+  .openapi('TraceFact');
+
 export const traceStepSchema = z
   .object({
     ws_seq: z.number().int(),
@@ -175,6 +187,13 @@ export const traceStepSchema = z
     kind: z.enum(LEDGER_KINDS),
     tool: z.string().nullable(),
     tool_version_id: z.string().nullable(),
+    step_ref: z
+      .string()
+      .nullable()
+      .describe('S1, S2 and so on for tool results, the numbering evidence citations use'),
+    tool_ok: z.boolean().nullable(),
+    tool_error: z.string().nullable(),
+    facts: z.array(traceFactSchema).nullable(),
     input: z.unknown(),
     output: z.unknown(),
     latency_ms: z.number().int(),
@@ -187,6 +206,7 @@ export const caseTraceSchema = z
   .object({
     case_id: z.string(),
     investigation_id: z.string().nullable(),
+    currency: z.enum(CURRENCIES),
     steps: z.array(traceStepSchema),
   })
   .openapi('CaseTrace');

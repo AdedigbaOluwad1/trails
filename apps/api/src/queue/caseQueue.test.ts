@@ -181,6 +181,17 @@ describe('investigating a case from the queue', () => {
       'model',
     ]);
     expect(trace.steps[2]!.tool_version_id).toMatch(/^tvr_|^[a-z]+_/);
+    expect(trace.steps.map((s) => s.step_ref)).toEqual([null, null, 'S1', 'S2', null]);
+    const tool = trace.steps[2]!;
+    expect(tool.tool_ok).toBe(true);
+    expect(tool.facts?.length).toBeGreaterThan(0);
+    for (const fact of tool.facts ?? []) {
+      expect(fact.documented).toBe(true);
+      expect(fact.label).not.toBe(fact.path);
+    }
+    expect(trace.steps.every((s) => s.input === null && s.output === null)).toBe(true);
+    const raw = await getCaseTrace(db, DEMO_SCOPE, created.id, true);
+    expect(raw.steps[2]!.output).not.toBeNull();
   });
 
   it('sends a low-confidence decision to review', async () => {

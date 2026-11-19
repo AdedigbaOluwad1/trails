@@ -444,6 +444,7 @@ export function traceFor(id: string): CaseTrace {
   return {
     case_id: id,
     investigation_id: `inv_${id}`,
+    currency: 'NGN',
     steps: kinds.map((kind, i) => ({
       ws_seq: 100 + i,
       seq: i + 1,
@@ -452,6 +453,30 @@ export function traceFor(id: string): CaseTrace {
       tool_version_id: kind.startsWith('tool') ? 'tool_txn_v1' : null,
       input: kind === 'tool_call' ? { reference: 'REF-1001' } : null,
       output: kind === 'tool_result' ? { data: { status: 'failed', amount: 250000 } } : null,
+      step_ref: kind === 'tool_result' ? 'S1' : null,
+      tool_ok: kind === 'tool_result' ? true : null,
+      tool_error: null,
+      facts:
+        kind === 'tool_result'
+          ? [
+              {
+                path: 'data.status',
+                label: 'Transaction status',
+                kind: 'text' as const,
+                value: 'failed',
+                masked: false,
+                documented: true,
+              },
+              {
+                path: 'data.amount',
+                label: 'Amount',
+                kind: 'money_minor' as const,
+                value: 250000,
+                masked: false,
+                documented: true,
+              },
+            ]
+          : null,
       latency_ms: 40 + i * 20,
       hash: hex(`${id}${i}`),
       created_at: NOW - 3 * HOUR + i * 5000,

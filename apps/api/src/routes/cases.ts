@@ -173,13 +173,12 @@ export const caseRoutes = createRouter()
   )
   .openapi(traceRoute, async (c) => {
     const id = c.req.valid('param').id;
-    await assertCaseContentVisible(
-      c.get('db'),
-      c.get('scope'),
-      id,
-      sessionPermissions(c.get('user').role),
+    const permissions = sessionPermissions(c.get('user').role);
+    await assertCaseContentVisible(c.get('db'), c.get('scope'), id, permissions);
+    return c.json(
+      await getCaseTrace(c.get('db'), c.get('scope'), id, permissions.includes('cases.view_raw')),
+      200,
     );
-    return c.json(await getCaseTrace(c.get('db'), c.get('scope'), id), 200);
   })
   .openapi(createCaseRoute, async (c) => {
     const body = c.req.valid('json');
