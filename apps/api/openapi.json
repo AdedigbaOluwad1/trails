@@ -3164,6 +3164,12 @@
             "minLength": 1,
             "maxLength": 300
           },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "A short name for the field shown to analysts. The model reads meaning; analysts see label when it is set"
+          },
           "enum": {
             "type": "array",
             "items": {

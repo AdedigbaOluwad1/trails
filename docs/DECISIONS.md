@@ -1217,3 +1217,10 @@ Pure functions in `apps/api/src/ledger`. No new dependency: SHA-256 and Ed25519 
 ## D-148 Step references in explanations open the step they cite
 
 - **What.** S numbers (S1, S2, …) are the lookups the agent ran, in order, and the explanation cites them as proof. They were bare text, which meant nothing to an analyst. `CitedText` (`components/case/cited-text.tsx`) turns each reference into a small accent pill, taking the place of the brackets around it. On the case page the pill opens the Trace tab on that step. On the approvals screen and in the approve dialog it links to the case with `?step=S2`, and the case page opens the Trace tab on that step once the trace has loaded.
+
+## D-149 Response fields can carry a short label for analysts
+
+- **Why.** The trace, evidence and approval screens labelled each fact with the field's `meaning`, which is written for the model and often carries hints or units ("Deposit status, or not_booked", "individual or business", "Amount in cents"). Rewriting the meanings would weaken what the model reads.
+- **What.** A response field may now set `label` (at most 80 characters). Analysts see the label when it is set and the meaning otherwise; the model still reads only the meaning. The tool form has a "Label for analysts" input, and the tool page shows the label beside the meaning.
+- **Form fix.** The tool form rebuilt each field from path, meaning, mask, kind and enum only, so saving a tool from the UI silently dropped its money-timeline tags (D-141). It now keeps `timeline` and `label` through an edit.
+- **Versions.** Labels live on the tool version, so a case keeps the labels of the version it ran with.

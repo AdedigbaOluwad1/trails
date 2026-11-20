@@ -16,6 +16,12 @@ export interface ToolResponseField {
      * @maxLength 300
      */
   meaning: string;
+  /**
+     * A short name for the field shown to analysts. The model reads meaning; analysts see label when it is set
+     * @minLength 1
+     * @maxLength 80
+     */
+  label?: string;
   /** @maxItems 50 */
   enum?: (string | number | boolean | null)[];
   kind?: ToolResponseFieldKind;

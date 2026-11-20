@@ -62,6 +62,15 @@ export const toolResponseFieldSchema = z
       .regex(/^[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+|\[\d+\])*$/)
       .openapi({ example: 'data.status' }),
     meaning: z.string().trim().min(1).max(300),
+    label: z
+      .string()
+      .trim()
+      .min(1)
+      .max(80)
+      .optional()
+      .describe(
+        'A short name for the field shown to analysts. The model reads meaning; analysts see label when it is set',
+      ),
     enum: z.array(scalar).max(50).optional(),
     kind: z.enum(FIELD_KINDS).optional(),
     mask: z.enum(MASK_KINDS).optional(),
