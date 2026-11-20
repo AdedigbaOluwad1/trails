@@ -48,6 +48,8 @@ export function meta() {
   return [{ title: 'Case · trails' }];
 }
 
+const IN_FLIGHT = new Set(['approved', 'sent', 'retrying']);
+
 function messageOf(error: unknown, fallback: string) {
   return error instanceof ApiError ? error.message : fallback;
 }
@@ -312,9 +314,14 @@ function FullCase({ view }: { view: CaseDetail }) {
         <StatusPill
           status={view.state}
           resolvedBy={view.resolved_by ?? undefined}
-          awaitingApproval={
-            view.investigation?.disposition === 'auto_resolve' &&
-            view.actions.some((action) => action.state === 'awaiting_approval')
+          approval={
+            view.investigation?.disposition !== 'auto_resolve'
+              ? undefined
+              : view.actions.some((action) => action.state === 'awaiting_approval')
+                ? 'waiting'
+                : view.actions.some((action) => IN_FLIGHT.has(action.state))
+                  ? 'applying'
+                  : undefined
           }
         />
         {view.amount_minor !== null ? (

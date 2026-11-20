@@ -199,8 +199,12 @@ export default function Cases() {
                       <td className="px-4 py-3">
                         <StatusPill
                           status={item.state}
-                          awaitingApproval={
-                            item.pending_action && item.disposition === 'auto_resolve'
+                          approval={
+                            item.disposition !== 'auto_resolve'
+                              ? undefined
+                              : item.pending_action
+                                ? 'waiting'
+                                : 'applying'
                           }
                         />
                       </td>
