@@ -15,11 +15,11 @@ const STYLES: Record<DisputeStatus, string> = {
 interface StatusPillProps {
   status: DisputeStatus;
   resolvedBy?: Resolver;
-  awaitingApproval?: boolean;
+  approval?: 'waiting' | 'applying';
   className?: string;
 }
 
-export function StatusPill({ status, resolvedBy, awaitingApproval, className }: StatusPillProps) {
+export function StatusPill({ status, resolvedBy, approval, className }: StatusPillProps) {
   return (
     <span className={cn('inline-flex items-center gap-2 whitespace-nowrap', className)}>
       <span
@@ -35,9 +35,11 @@ export function StatusPill({ status, resolvedBy, awaitingApproval, className }: 
             status === 'investigating' && 'animate-pulse-dot',
           )}
         />
-        {status === 'awaiting_review' && awaitingApproval
+        {status === 'awaiting_review' && approval === 'waiting'
           ? 'Waiting for approval'
-          : STATUS_LABELS[status]}
+          : status === 'awaiting_review' && approval === 'applying'
+            ? 'Applying approval'
+            : STATUS_LABELS[status]}
       </span>
       {status === 'resolved' && resolvedBy ? (
         <span className="text-caption text-text-3">by {resolvedBy}</span>
