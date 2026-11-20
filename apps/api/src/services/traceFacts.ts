@@ -26,7 +26,7 @@ export function factsFrom(output: unknown, fields: readonly ResponseField[]): Tr
     .filter((field) => field.path in shaped)
     .map((field) => ({
       path: field.path,
-      label: field.meaning,
+      label: field.label ?? field.meaning,
       kind: field.kind ?? 'text',
       value: scalarOf(shaped[field.path]),
       masked: field.mask !== undefined && field.mask !== 'none',

@@ -27,9 +27,11 @@ export interface QueryRow {
 export interface FieldRow {
   path: string;
   meaning: string;
+  label: string;
   mask: NonNullable<ToolResponseField['mask']>;
   kind: FieldKind | 'none';
   enum?: Scalar[];
+  timeline?: ToolResponseField['timeline'];
 }
 
 export interface ToolForm {
@@ -80,7 +82,7 @@ export function emptyForm(): ToolForm {
     query: [],
     inputs: [],
     example: '{\n  "data": {}\n}',
-    fields: [{ path: '', meaning: '', mask: 'none', kind: 'none' }],
+    fields: [{ path: '', meaning: '', label: '', mask: 'none', kind: 'none' }],
     maxBytes: '65536',
     cacheSeconds: '0',
     timeoutMs: '8000',
@@ -155,9 +157,11 @@ export function formFromDefinition(def: ToolDefinition): ToolForm {
     fields: def.response.fields.map((f) => ({
       path: f.path,
       meaning: f.meaning,
+      label: f.label ?? '',
       mask: f.mask ?? 'none',
       kind: f.kind ?? 'none',
       ...(f.enum ? { enum: f.enum } : {}),
+      ...(f.timeline ? { timeline: f.timeline } : {}),
     })),
     maxBytes: String(def.response.max_bytes ?? 65_536),
     cacheSeconds: String(def.response.cache_seconds ?? 0),
@@ -329,9 +333,11 @@ export function buildDefinition(form: ToolForm): {
       return;
     }
     const field: ToolResponseField = { path: row.path, meaning: row.meaning.trim() };
+    if (row.label.trim() !== '') field.label = row.label.trim();
     if (row.mask !== 'none') field.mask = row.mask;
     if (row.kind !== 'none') field.kind = row.kind;
     if (row.enum) field.enum = row.enum;
+    if (row.timeline) field.timeline = row.timeline;
     fields.push(field);
   });
   if (form.fields.length === 0) errors.fields = 'List at least one field the model may see.';

@@ -174,6 +174,7 @@ export default function ToolDetail() {
               {definition.response.fields.map((field) => (
                 <li key={field.path} className="flex flex-wrap items-baseline gap-x-3">
                   <span className="font-mono">{field.path}</span>
+                  {field.label ? <span className="text-text">{field.label}</span> : null}
                   <span className="text-text-2">{field.meaning}</span>
                   {field.mask && field.mask !== 'none' ? (
                     <span className="rounded-full bg-surface-3 px-2 text-caption text-text-2">

@@ -50,6 +50,14 @@ describe('factsFrom', () => {
     ]);
   });
 
+  it('shows the analyst label when the field has one, and the meaning otherwise', () => {
+    const facts = factsFrom({ 'data.status': 'not_booked', 'data.amount': 1 }, [
+      { path: 'data.status', meaning: 'Deposit status, or not_booked', label: 'Deposit status' },
+      { path: 'data.amount', meaning: 'Amount in cents', kind: 'money_minor' as const },
+    ]);
+    expect(facts.map((fact) => fact.label)).toEqual(['Deposit status', 'Amount in cents']);
+  });
+
   it('returns nothing for an empty or failed result', () => {
     expect(factsFrom(undefined, fields)).toEqual([]);
     expect(factsFrom([], fields)).toEqual([]);

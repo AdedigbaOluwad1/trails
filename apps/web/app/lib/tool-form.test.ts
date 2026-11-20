@@ -29,7 +29,7 @@ function valid(): ToolForm {
     ],
     probe: { reference: 'REF-1' },
     example: '{"data":{"status":"failed"}}',
-    fields: [{ path: 'data.status', meaning: 'Status', mask: 'none', kind: 'none' }],
+    fields: [{ path: 'data.status', meaning: 'Status', label: '', mask: 'none', kind: 'none' }],
   };
 }
 
@@ -66,6 +66,31 @@ describe('buildDefinition', () => {
     expect(definition).toBeNull();
     expect(errors.name).toBeDefined();
     expect(errors.fields).toBeDefined();
+  });
+});
+
+describe('analyst labels and timeline tags', () => {
+  it('keeps the label and the timeline tag through an edit', () => {
+    const form = valid();
+    form.fields[0] = {
+      ...form.fields[0]!,
+      label: 'Deposit status',
+      timeline: { order: 2, label: 'Credited to the wallet', reached_when: 'credited' },
+    };
+    const built = buildDefinition(form).definition!;
+    expect(built.response.fields[0]).toMatchObject({
+      label: 'Deposit status',
+      timeline: { order: 2, label: 'Credited to the wallet', reached_when: 'credited' },
+    });
+    const again = formFromDefinition(built as ToolDefinition);
+    expect(again.fields[0]?.label).toBe('Deposit status');
+    expect(buildDefinition(again).definition?.response.fields[0]?.timeline).toEqual(
+      built.response.fields[0]?.timeline,
+    );
+  });
+
+  it('leaves the label out when it is blank', () => {
+    expect(buildDefinition(valid()).definition?.response.fields[0]).not.toHaveProperty('label');
   });
 });
 

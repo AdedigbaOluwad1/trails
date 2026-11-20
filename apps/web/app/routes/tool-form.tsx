@@ -556,7 +556,7 @@ export default function ToolFormRoute() {
             {form.fields.map((row, index) => (
               <li
                 key={index}
-                className="grid grid-cols-[1fr_2fr_9rem_9rem_auto] items-start gap-3 max-md:grid-cols-1"
+                className="grid grid-cols-[1fr_2fr_1.25fr_9rem_9rem_auto] items-start gap-3 max-md:grid-cols-1"
               >
                 <Field label="Path" error={errors[`fields.${index}.path`]}>
                   {({ id: fid, describedBy, invalid }) => (
@@ -578,6 +578,16 @@ export default function ToolFormRoute() {
                       invalid={invalid}
                       value={row.meaning}
                       onChange={(e) => setField(index, { meaning: e.target.value })}
+                    />
+                  )}
+                </Field>
+                <Field label="Label for analysts">
+                  {({ id: fid }) => (
+                    <Input
+                      id={fid}
+                      placeholder="Same as the meaning"
+                      value={row.label}
+                      onChange={(e) => setField(index, { label: e.target.value })}
                     />
                   )}
                 </Field>
@@ -640,7 +650,7 @@ export default function ToolFormRoute() {
               onClick={() =>
                 set('fields', [
                   ...form.fields,
-                  { path: '', meaning: '', mask: 'none', kind: 'none' },
+                  { path: '', meaning: '', label: '', mask: 'none', kind: 'none' },
                 ])
               }
             >
