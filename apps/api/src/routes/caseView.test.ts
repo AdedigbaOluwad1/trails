@@ -19,6 +19,7 @@ import { INVESTIGATION_QUEUE } from '../queue/names';
 import { cases, staff, webhookDeliveries, webhookEndpoints } from '../db/schema';
 import { emitEvent, NEUTRAL_EVENT_DATA } from '../services/webhookEvents';
 import { eq } from 'drizzle-orm';
+import { SAFE_CUSTOMER_MESSAGE } from '../agent/customerMessage';
 
 const NOW = Date.UTC(2026, 9, 10, 12);
 let db: ReturnType<typeof createTestDb>['db'];
@@ -269,7 +270,7 @@ describe('GET /cases/{id}', () => {
     expect(
       body.investigation.decision.evidence.map((item: { step_id: string }) => item.step_id),
     ).toEqual(cited);
-    expect(body.message_to_requester).toContain('returning the money');
+    expect(body.message_to_requester).toBe(SAFE_CUSTOMER_MESSAGE);
     expect(body.ledger_entry_count).toBeGreaterThan(0);
   });
 
@@ -418,7 +419,7 @@ describe('sensitive cases', () => {
     const id = await sensitiveCase();
     const body = await json(await call(`/cases/${id}`, '810001'));
     expect(body).toMatchObject({ view: 'full', sensitive: true, queue: 'compliance' });
-    expect(body.message_to_requester).toContain('returning the money');
+    expect(body.message_to_requester).toBe(SAFE_CUSTOMER_MESSAGE);
   });
 
   it('hides the outcome in the list and keeps the compliance queue to those allowed', async () => {

@@ -83,7 +83,7 @@ function decision(stepIds: string[], overrides: Record<string, unknown> = {}) {
       { tool_call_id: stepIds[1] ?? 'stp_y', claim: 'The settlement failed.' },
     ],
     customer_message:
-      'We found that your transfer failed after your account was debited, and we are returning the money.',
+      'We found that your transfer failed after your account was debited. Our team will confirm the next step.',
     ...overrides,
   };
 }
@@ -192,7 +192,9 @@ describe('clean failed transfer', () => {
     const toolIds = stepRows.filter((s) => s.kind === 'tool').map((s) => s.id);
     expect(stored.every((e) => toolIds.includes(e.tool_call_id))).toBe(true);
     expect(stored.every((e) => e.tool_call_id.startsWith('lgr_'))).toBe(true);
-    expect(investigation.customerMessage).toContain('returning the money');
+    expect(investigation.customerMessage).toContain(
+      'transfer failed after your account was debited',
+    );
     expect(await verifyChain(db, DEMO_SCOPE, investigation.id)).toMatchObject({ valid: true });
     expect(r2.store.has('ws_demo/cases/dsp_1/case-file.json')).toBe(true);
     expect(JSON.parse(r2.store.get('ws_demo/cases/dsp_1/case-file.json')!).dispute.status).toBe(

@@ -25,6 +25,7 @@ import { emitEvent } from './webhookEvents';
 import { proposeActions, inquiryAnswers } from '../actions/executor';
 import { pinCaseTypeForInvestigation } from './caseTypes';
 import { recordInvestigationCounters, recordQueueError } from './platformCounters';
+import { withoutMoneyPromises } from '../agent/customerMessage';
 import { assertWorkspaceActive } from './workspaceStatus';
 
 export interface CaseInvestigationDeps {
@@ -127,7 +128,7 @@ export async function investigateCase(
       fraudSuspected: decision.fraud_suspected,
       reasoning: decision.reasoning,
       evidenceJson: JSON.stringify(evidence.evidence),
-      customerMessage: decision.customer_message,
+      customerMessage: withoutMoneyPromises(decision.customer_message).message,
       policyDisposition: policy.disposition,
       policyReasonsJson: JSON.stringify(policy.reasons),
       evidenceValid: evidence.valid,
