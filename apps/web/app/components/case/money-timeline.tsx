@@ -16,7 +16,10 @@ export function MoneyTimeline({ timeline, onOpenStep }: MoneyTimelineProps) {
         {stopped ? (
           <>
             The money stopped before{' '}
-            <span className="font-medium text-text">{stopped.label.toLowerCase()}</span>.
+            <span className="font-medium text-text">
+              {stopped.label.charAt(0).toLowerCase() + stopped.label.slice(1)}
+            </span>
+            .
           </>
         ) : (
           'Every step the tools can see was completed.'

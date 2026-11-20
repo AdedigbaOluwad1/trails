@@ -47,6 +47,14 @@ describe('MoneyTimeline', () => {
     expect(html).toContain('From get_settlement_status, step S2');
   });
 
+  it('keeps a name in the stopped hop capitalised', () => {
+    const named = render({
+      hops: timeline.hops.map((h) => (h.order === 2 ? { ...h, label: 'Seen by Cleva' } : h)),
+      stopped_at: 2,
+    });
+    expect(named).toContain('stopped before <span class="font-medium text-text">seen by Cleva');
+  });
+
   it('links every hop with a source to its step as a keyboard-reachable button', () => {
     expect(render(timeline).match(/<button/g)).toHaveLength(3);
   });

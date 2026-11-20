@@ -23,7 +23,7 @@ import { RelativeTime } from '~/components/ui/relative-time';
 import { SectionCard } from '~/components/ui/section-card';
 import { SkeletonCard } from '~/components/ui/skeleton';
 import { Tabs, TabsList, TabsTrigger } from '~/components/ui/tabs';
-import { shortId } from '~/lib/format';
+import { shortId, shortRef } from '~/lib/format';
 import { pollEvery } from '~/lib/live-client';
 
 export function meta() {
@@ -156,7 +156,7 @@ export default function Approvals() {
                   to={`/dashboard/cases/${action.case_id}`}
                   className="text-small text-text-2 hover:underline"
                 >
-                  Case {action.case_ref ?? action.case_id}
+                  Case {action.case_ref ? shortRef(action.case_ref) : action.case_id}
                 </Link>
                 <RelativeTime at={action.created_at} className="ml-auto text-small text-text-3" />
               </div>

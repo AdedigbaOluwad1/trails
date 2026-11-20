@@ -8,6 +8,10 @@ export function shortId(id: string): string {
   return `${prefix}…${id.slice(-4).toUpperCase()}`;
 }
 
+export function shortRef(ref: string): string {
+  return ref.length > 24 ? `${ref.slice(0, 10)}…${ref.slice(-6)}` : ref;
+}
+
 export function relativeTime(at: number, now: number = Date.now()): string {
   const delta = now - at;
   const abs = Math.abs(delta);

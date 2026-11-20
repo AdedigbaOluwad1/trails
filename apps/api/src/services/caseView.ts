@@ -121,10 +121,13 @@ async function investigationSummary(db: Db, scope: Scope, investigation: Investi
   const stored = parseJson<
     { tool_call_id: string; claim: string; path?: string; quote?: string }[]
   >(investigation.evidenceJson, []);
+  const stepRefs = new Map<string, string>();
+  let toolIndex = 0;
+  for (const step of steps) if (step.kind === 'tool') stepRefs.set(step.id, `S${++toolIndex}`);
   const evidence = stored.map((entry) => {
     const inspected = inspectEvidence(entry, steps);
     return {
-      step_id: entry.tool_call_id,
+      step_id: stepRefs.get(entry.tool_call_id) ?? entry.tool_call_id,
       path: entry.path ?? '',
       quote: entry.quote,
       supports: entry.claim,
