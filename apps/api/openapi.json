@@ -5997,6 +5997,10 @@
               "$ref": "#/components/schemas/TraceFact"
             }
           },
+          "title": {
+            "type": "string",
+            "description": "A short heading for the step in plain words, with no tool names"
+          },
           "sentence": {
             "type": "string",
             "description": "What the step did, in plain words, with no codes or JSON"
@@ -6025,6 +6029,7 @@
           "tool_ok",
           "tool_error",
           "facts",
+          "title",
           "sentence",
           "latency_ms",
           "hash",

@@ -9,7 +9,7 @@ import { toolDefinitionSchema } from '../schemas/tools';
 import { getCaseTypeVersionById } from '../db/repos/caseTypes';
 import { caseTypeDefinitionSchema } from '../schemas/caseTypes';
 import { factsFrom } from './traceFacts';
-import { stepSentence } from './traceSentences';
+import { stepSentence, stepTitle } from './traceSentences';
 import { buildTimeline, type TimelineSource } from './moneyTimeline';
 import { HttpError } from '../errors';
 
@@ -83,6 +83,18 @@ export async function getCaseTrace(db: Db, scope: Scope, caseId: string, include
           fields: fieldsByVersion.get(step.toolVersionId ?? '') ?? [],
         });
       }
+      const sentenceInput = {
+        kind,
+        input: parse(step.inputJson),
+        output,
+        tool: step.toolName,
+        toolDescription: descriptionByVersion.get(step.toolVersionId ?? ''),
+        facts,
+        toolOk,
+        toolError,
+        outcomeLabels,
+        currency: row.currency,
+      };
       return {
         ws_seq: step.wsSeq,
         seq: step.seq,
@@ -93,18 +105,8 @@ export async function getCaseTrace(db: Db, scope: Scope, caseId: string, include
         tool_ok: toolOk,
         tool_error: toolError,
         facts,
-        sentence: stepSentence({
-          kind,
-          input: parse(step.inputJson),
-          output,
-          tool: step.toolName,
-          toolDescription: descriptionByVersion.get(step.toolVersionId ?? ''),
-          facts,
-          toolOk,
-          toolError,
-          outcomeLabels,
-          currency: row.currency,
-        }),
+        title: stepTitle(sentenceInput),
+        sentence: stepSentence(sentenceInput),
         input: includeRaw ? parse(step.inputJson) : null,
         output: includeRaw ? output : null,
         latency_ms: step.latencyMs,

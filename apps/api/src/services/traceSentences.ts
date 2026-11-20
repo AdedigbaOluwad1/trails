@@ -1,4 +1,4 @@
-import { formatMoney, type Currency } from '@trails/shared';
+import { formatMoney, joinList, toolSubject, toolTitle, type Currency } from '@trails/shared';
 import type { TraceFact } from './traceFacts';
 
 const SNAKE = /^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/;
@@ -45,13 +45,13 @@ export function toolAction(tool: string, description: string | undefined): strin
       return `${verb}${rest.charAt(0).toLowerCase()}${rest.slice(1)}`;
     }
   }
-  return first
-    ? `Checked ${tool}: ${first.charAt(0).toLowerCase()}${first.slice(1)}`
-    : `Checked ${tool}`;
+  return toolTitle(tool);
 }
 
 function keyFacts(facts: readonly TraceFact[]): TraceFact[] {
-  const documented = facts.filter((f) => f.documented && f.value !== null);
+  const documented = facts.filter(
+    (f) => f.documented && f.value !== null && f.kind !== 'identifier',
+  );
   const status = documented.filter((f) =>
     /status|state|result|found|finali[sz]ed/i.test(`${f.path} ${f.label}`),
   );
@@ -102,9 +102,8 @@ export function stepSentence(step: SentenceInput): string {
           : '';
       return label ? `Proposed “${label}”${confidence}.` : 'Submitted a decision.';
     }
-    const names = calls.map((c) => String(c.name ?? 'a tool'));
-    if (names.length === 1) return `Asked for one lookup: ${names[0]}.`;
-    if (names.length > 1) return `Asked for ${names.length} lookups: ${names.join(', ')}.`;
+    const names = calls.map((c) => toolSubject(String(c.name ?? '')));
+    if (names.length > 0) return `Decided to check ${joinList(names)}.`;
     return 'Thought about the case without asking for a lookup.';
   }
   if (step.kind === 'system') {
@@ -118,4 +117,22 @@ export function stepSentence(step: SentenceInput): string {
     return `Started the investigation${attempt}.`;
   }
   return `${humanize(step.kind)}.`;
+}
+
+export function stepTitle(step: SentenceInput): string {
+  if (step.kind === 'tool_result') return toolTitle(step.tool ?? '');
+  if (step.kind === 'model') {
+    const calls = Array.isArray(record(step.output).tool_calls)
+      ? (record(step.output).tool_calls as unknown[]).map(record)
+      : [];
+    if (calls.some((c) => c.name === 'submit_decision')) return 'Proposed a decision';
+    return calls.length > 0 ? 'Decided what to check' : 'Reviewed the case';
+  }
+  if (step.kind === 'system') {
+    const input = record(step.input);
+    if (input.event === 'decision_rejected') return 'Decision sent back';
+    if (input.event === 'fallback_decision') return 'Handed to a person';
+    return 'Investigation started';
+  }
+  return humanize(step.kind);
 }

@@ -199,6 +199,7 @@ export const traceStepSchema = z
     tool_ok: z.boolean().nullable(),
     tool_error: z.string().nullable(),
     facts: z.array(traceFactSchema).nullable(),
+    title: z.string().describe('A short heading for the step in plain words, with no tool names'),
     sentence: z.string().describe('What the step did, in plain words, with no codes or JSON'),
     input: z.unknown(),
     output: z.unknown(),
