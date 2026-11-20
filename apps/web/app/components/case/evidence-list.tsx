@@ -45,7 +45,7 @@ export function EvidenceList({
             <li
               key={`${item.step_id}-${item.path}-${index}`}
               className={cn(
-                'grid grid-cols-[2.25rem_1fr] gap-x-4 rounded-md border p-4',
+                'grid grid-cols-[2.25rem_1fr] gap-x-4 rounded-lg border p-4',
                 item.verified ? 'border-border' : 'border-danger/40 bg-danger-soft',
               )}
             >
@@ -63,7 +63,7 @@ export function EvidenceList({
                   <h3 className="text-body font-medium text-text">{inertText(item.supports)}</h3>
                   <span
                     className={cn(
-                      'ml-auto rounded-full px-2.5 py-0.5 text-caption font-medium',
+                      'ml-auto rounded-full px-3 py-1.5 text-caption font-medium',
                       item.verified ? 'bg-success-soft text-success' : 'bg-danger-soft text-danger',
                     )}
                   >
