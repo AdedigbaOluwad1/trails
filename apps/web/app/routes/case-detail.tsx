@@ -1,5 +1,5 @@
-import { useCallback, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import {
@@ -38,6 +38,7 @@ import { humanize } from '~/lib/fact-format';
 import { POLICY_REASON_SENTENCES } from '~/lib/labels';
 import { TraceTimeline } from '~/components/case/trace-timeline';
 import { EvidenceList } from '~/components/case/evidence-list';
+import { CitedText } from '~/components/case/cited-text';
 import { MoneyTimeline } from '~/components/case/money-timeline';
 import { InquiryPanel } from '~/components/case/inquiry-panel';
 import { ReplyActions } from '~/components/case/reply-actions';
@@ -110,6 +111,14 @@ function FullCase({ view }: { view: CaseDetail }) {
       target?.focus();
     });
   }, []);
+  const [searchParams] = useSearchParams();
+  const linkedStep = searchParams.get('step');
+  const openedLinkedStep = useRef(false);
+  useEffect(() => {
+    if (!linkedStep || openedLinkedStep.current || !trace.data) return;
+    openedLinkedStep.current = true;
+    openStep(linkedStep);
+  }, [linkedStep, trace.data, openStep]);
   const [outcome, setOutcome] = useState('');
   const [error, setError] = useState<string | null>(null);
 
@@ -298,7 +307,9 @@ function FullCase({ view }: { view: CaseDetail }) {
                       </span>
                     ) : null}
                   </div>
-                  <p>{inertText(decision.summary)}</p>
+                  <p>
+                    <CitedText text={inertText(decision.summary)} onOpenStep={openStep} />
+                  </p>
                   {investigation && investigation.disposition_reasons.length > 0 ? (
                     <p className="text-text-2">
                       Why:{' '}

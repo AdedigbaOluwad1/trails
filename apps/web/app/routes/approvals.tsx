@@ -27,6 +27,7 @@ import { Tabs, TabsList, TabsTrigger } from '~/components/ui/tabs';
 import { shortId, shortRef } from '~/lib/format';
 import { pollEvery } from '~/lib/live-client';
 import { usePermissions } from '~/lib/use-permissions';
+import { CitedText } from '~/components/case/cited-text';
 
 export function meta() {
   return [{ title: 'Approvals · trails' }];
@@ -169,7 +170,12 @@ export default function Approvals() {
                 </Link>
                 <RelativeTime at={action.created_at} className="ml-auto text-small text-text-3" />
               </div>
-              <p className="mt-3 text-small text-text-2">{action.evidence_summary}</p>
+              <p className="mt-3 text-small text-text-2">
+                <CitedText
+                  text={action.evidence_summary}
+                  stepHref={(ref) => `/dashboard/cases/${action.case_id}?step=${ref}`}
+                />
+              </p>
               <div className="mt-4">
                 <Payload action={action} canSeeRaw={canSeeRaw} />
               </div>
@@ -250,7 +256,12 @@ export default function Approvals() {
                     className="text-h2"
                   />
                 ) : null}
-                <p className="text-small text-text-2">{approving.evidence_summary}</p>
+                <p className="text-small text-text-2">
+                  <CitedText
+                    text={approving.evidence_summary}
+                    stepHref={(ref) => `/dashboard/cases/${approving.case_id}?step=${ref}`}
+                  />
+                </p>
                 <Payload action={approving} canSeeRaw={canSeeRaw} />
               </div>
             </SectionCard>
