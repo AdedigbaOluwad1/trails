@@ -33,7 +33,7 @@ import { StatusPill } from '~/components/ui/status-pill';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '~/components/ui/tabs';
 import { cn } from '~/lib/cn';
 import { useCaseShortcuts, type CaseShortcut } from '~/lib/case-shortcuts';
-import { formatDurationMs } from '~/lib/format';
+import { formatDurationMs, shortRef } from '~/lib/format';
 import { formatFact, humanize } from '~/lib/fact-format';
 import { POLICY_REASON_SENTENCES } from '~/lib/labels';
 import { FactList } from '~/components/case/fact-list';
@@ -257,7 +257,7 @@ function FullCase({ view }: { view: CaseDetail }) {
     <>
       <PageHeader
         back={{ to: '/dashboard/cases', label: 'Back to cases' }}
-        title={view.external_ref ?? view.id}
+        title={view.external_ref ? shortRef(view.external_ref) : view.id}
         subtitle={
           view.case_type_version === null
             ? view.case_type_name
@@ -309,7 +309,14 @@ function FullCase({ view }: { view: CaseDetail }) {
         }
       />
       <div className="mb-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-small text-text-2">
-        <StatusPill status={view.state} resolvedBy={view.resolved_by ?? undefined} />
+        <StatusPill
+          status={view.state}
+          resolvedBy={view.resolved_by ?? undefined}
+          awaitingApproval={
+            view.investigation?.disposition === 'auto_resolve' &&
+            view.actions.some((action) => action.state === 'awaiting_approval')
+          }
+        />
         {view.amount_minor !== null ? (
           <Money minor={view.amount_minor} currency={view.currency} className="text-text" />
         ) : null}

@@ -10,3 +10,4 @@ apps/web/app/api/generated
 apps/web/app/lib/icons.generated.ts
 apps/api/worker-configuration.d.ts
 apps/api/openapi.json
+docs/pitch

@@ -14,6 +14,7 @@ import { PageHeader } from '~/components/ui/page-header';
 import { RelativeTime } from '~/components/ui/relative-time';
 import { SkeletonTableRows } from '~/components/ui/skeleton';
 import { StatusPill } from '~/components/ui/status-pill';
+import { shortRef } from '~/lib/format';
 import { TablePagination } from '~/components/ui/table-pagination';
 import { Tabs, TabsList, TabsTrigger } from '~/components/ui/tabs';
 import { usePermissions } from '~/lib/use-permissions';
@@ -191,12 +192,17 @@ export default function Cases() {
                           title={item.external_ref ?? item.id}
                           className="block max-w-xs truncate font-medium hover:underline focus-visible:underline"
                         >
-                          {item.external_ref ?? item.id}
+                          {item.external_ref ? shortRef(item.external_ref) : item.id}
                         </Link>
                         <p className="max-w-xs truncate text-text-3">{item.case_type_name}</p>
                       </td>
                       <td className="px-4 py-3">
-                        <StatusPill status={item.state} />
+                        <StatusPill
+                          status={item.state}
+                          awaitingApproval={
+                            item.pending_action && item.disposition === 'auto_resolve'
+                          }
+                        />
                       </td>
                       <td className="px-4 py-3 text-right">
                         {item.amount_minor === null ? (

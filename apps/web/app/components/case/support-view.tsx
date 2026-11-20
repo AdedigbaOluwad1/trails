@@ -7,7 +7,7 @@ import { PageHeader } from '~/components/ui/page-header';
 import { RelativeTime } from '~/components/ui/relative-time';
 import { SectionCard } from '~/components/ui/section-card';
 import { SlaRing } from '~/components/ui/sla-ring';
-import { formatAbsolute } from '~/lib/format';
+import { formatAbsolute, shortRef } from '~/lib/format';
 import { inertText } from '~/lib/model-text';
 import { NoteForm, NotesList } from './notes';
 
@@ -62,7 +62,7 @@ export function SupportCaseView({ view }: { view: CaseSupportView }) {
     <>
       <PageHeader
         back={{ to: '/dashboard/cases', label: 'Back to cases' }}
-        title={view.external_ref ?? view.id}
+        title={view.external_ref ? shortRef(view.external_ref) : view.id}
         subtitle={view.case_type_name}
       />
       <div className="grid grid-cols-[2fr_1fr] gap-6 max-lg:grid-cols-1">

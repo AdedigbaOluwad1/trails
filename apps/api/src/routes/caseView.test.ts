@@ -259,6 +259,16 @@ describe('GET /cases/{id}', () => {
     });
     expect(body.investigation.evidence).toHaveLength(2);
     expect(body.investigation.evidence[0]).toMatchObject({ verified: true, value: 'true' });
+    const trace = await json(await call(`/cases/${made.id}/trace`, '810002'));
+    const refs = trace.steps
+      .map((step: { step_ref: string | null }) => step.step_ref)
+      .filter((ref: string | null) => ref !== null);
+    const cited = body.investigation.evidence.map((item: { step_id: string }) => item.step_id);
+    expect(cited).toEqual(['S1', 'S2']);
+    expect(refs).toEqual(expect.arrayContaining(cited));
+    expect(
+      body.investigation.decision.evidence.map((item: { step_id: string }) => item.step_id),
+    ).toEqual(cited);
     expect(body.message_to_requester).toContain('returning the money');
     expect(body.ledger_entry_count).toBeGreaterThan(0);
   });
