@@ -44,7 +44,7 @@ describe('MoneyTimeline', () => {
     );
     expect(html).toContain('Stopped here');
     expect(html).toContain('Not reached');
-    expect(html).toContain('From get_settlement_status, step S2');
+    expect(html).toContain('Checked the settlement status (S2)');
   });
 
   it('keeps a name in the stopped hop capitalised', () => {

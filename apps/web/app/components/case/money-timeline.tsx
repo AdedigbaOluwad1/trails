@@ -1,3 +1,4 @@
+import { toolTitle } from '@trails/shared';
 import type { MoneyTimeline as MoneyTimelineData } from '~/api/generated/model';
 import { AppIcon } from '~/components/app-icon';
 import { cn } from '~/lib/cn';
@@ -76,15 +77,15 @@ export function MoneyTimeline({ timeline, onOpenStep }: MoneyTimelineProps) {
                       onClick={() => onOpenStep(hop.step_ref!)}
                       className="w-fit text-caption text-accent underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none"
                     >
-                      From {hop.tool}, step {hop.step_ref}
+                      {toolTitle(hop.tool)} ({hop.step_ref})
                     </button>
                   ) : (
                     <span className="text-caption text-text-3">
-                      From {hop.tool}, step {hop.step_ref}
+                      {toolTitle(hop.tool)} ({hop.step_ref})
                     </span>
                   )
                 ) : (
-                  <span className="text-caption text-text-3">No tool confirmed this</span>
+                  <span className="text-caption text-text-3">No lookup confirmed this</span>
                 )}
               </div>
             </li>

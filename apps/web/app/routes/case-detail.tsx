@@ -11,7 +11,7 @@ import {
   useRetryCaseInvestigation,
 } from '~/api/generated/cases/cases';
 import { useGetLedgerStatus } from '~/api/generated/ledger/ledger';
-import type { CaseDetail, CaseTrace, VerifiedEvidence } from '~/api/generated/model';
+import type { CaseDetail, CaseTrace } from '~/api/generated/model';
 import { ApiError } from '~/api/errors';
 import { ActionStatePill, ShadowBadge } from '~/components/actions/action-state';
 import { AppIcon } from '~/components/app-icon';
@@ -34,9 +34,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '~/components/ui/tabs';
 import { cn } from '~/lib/cn';
 import { useCaseShortcuts, type CaseShortcut } from '~/lib/case-shortcuts';
 import { shortRef } from '~/lib/format';
-import { formatFact, humanize } from '~/lib/fact-format';
+import { humanize } from '~/lib/fact-format';
 import { POLICY_REASON_SENTENCES } from '~/lib/labels';
 import { TraceTimeline } from '~/components/case/trace-timeline';
+import { EvidenceList } from '~/components/case/evidence-list';
 import { MoneyTimeline } from '~/components/case/money-timeline';
 import { InquiryPanel } from '~/components/case/inquiry-panel';
 import { ReplyActions } from '~/components/case/reply-actions';
@@ -55,65 +56,12 @@ function messageOf(error: unknown, fallback: string) {
   return error instanceof ApiError ? error.message : fallback;
 }
 
-type TraceData = CaseTrace;
-
 interface TraceQuery {
   data: CaseTrace | undefined;
   isError: boolean;
   isPending: boolean;
   error: unknown;
   refetch: () => unknown;
-}
-
-function factFor(trace: TraceData | undefined, stepRef: string, path: string) {
-  const step = trace?.steps.find((s) => s.step_ref === stepRef);
-  return { step, fact: step?.facts?.find((f) => f.path === path) };
-}
-
-function EvidenceRow({
-  item,
-  trace,
-  onOpenStep,
-}: {
-  item: VerifiedEvidence;
-  trace: TraceData | undefined;
-  onOpenStep: (stepRef: string) => void;
-}) {
-  const { step, fact } = factFor(trace, item.step_id, item.path);
-  return (
-    <li
-      className={cn(
-        'rounded-md border p-3 text-small',
-        item.verified ? 'border-border' : 'border-danger/40 bg-danger-soft',
-      )}
-    >
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <span className="font-medium text-text">
-          {fact?.label ?? 'A field the tool does not describe'}
-        </span>
-        {fact && trace ? (
-          <span className="text-text">{formatFact(fact, trace.currency)}</span>
-        ) : null}
-        <span className={cn('ml-auto font-medium', item.verified ? 'text-success' : 'text-danger')}>
-          {item.verified ? 'Verified against the stored result' : 'Could not be verified'}
-        </span>
-      </div>
-      <p className="mt-1 text-text-2">{inertText(item.supports)}</p>
-      {item.quote ? <p className="mt-1 text-text-3">Quoted: “{item.quote}”</p> : null}
-      {item.problem ? <p className="mt-1 text-danger">{item.problem}</p> : null}
-      <div className="mt-2 flex flex-wrap items-center gap-2 text-caption text-text-3">
-        <span>
-          From {step?.tool ? <span className="font-mono">{step.tool}</span> : 'a tool result'}, step{' '}
-          {item.step_id}
-        </span>
-        {step ? (
-          <Button size="sm" variant="ghost" onClick={() => onOpenStep(item.step_id)}>
-            View step
-          </Button>
-        ) : null}
-      </div>
-    </li>
-  );
 }
 
 function Trace({ trace, canSeeRaw }: { trace: TraceQuery; canSeeRaw: boolean }) {
@@ -378,19 +326,15 @@ function FullCase({ view }: { view: CaseDetail }) {
               </SectionCard>
               <SectionCard
                 title="Evidence"
-                description="Each claim is checked against the stored tool result."
+                description="What the decision rests on, each claim checked against what the lookups returned."
               >
                 {investigation && investigation.evidence.length > 0 ? (
-                  <ul className="flex flex-col gap-3">
-                    {investigation.evidence.map((item, i) => (
-                      <EvidenceRow
-                        key={`${item.step_id}-${item.path}-${i}`}
-                        item={item}
-                        trace={trace.data}
-                        onOpenStep={openStep}
-                      />
-                    ))}
-                  </ul>
+                  <EvidenceList
+                    evidence={investigation.evidence}
+                    trace={trace.data}
+                    canSeeRaw={permissions.has('cases.view_raw')}
+                    onOpenStep={openStep}
+                  />
                 ) : (
                   <p className="text-small text-text-2">The decision cites no evidence.</p>
                 )}
