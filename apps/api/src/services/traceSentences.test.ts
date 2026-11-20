@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { stepSentence, toolAction } from './traceSentences';
+import { stepSentence, stepTitle, toolAction } from './traceSentences';
 
 const base = {
   input: {},
@@ -24,7 +24,7 @@ describe('trace sentences', () => {
     expect(toolAction('get_x', 'List the ledger entries for the transaction.')).toBe(
       'Listed the ledger entries for the transaction',
     );
-    expect(toolAction('get_x', undefined)).toBe('Checked get_x');
+    expect(toolAction('get_x', undefined)).toBe('Checked the x');
   });
 
   it('says what a tool found, in words and in the case currency', () => {
@@ -67,7 +67,7 @@ describe('trace sentences', () => {
         toolOk: false,
         toolError: 'timeout',
       }),
-    ).toBe('Checked get_x, but it did not return a result (timeout).');
+    ).toBe('Checked the x, but it did not return a result (timeout).');
   });
 
   it('describes model turns without quoting model text', () => {
@@ -80,7 +80,7 @@ describe('trace sentences', () => {
           tool_calls: [{ name: 'get_ledger_entries' }, { name: 'get_settlement_status' }],
         },
       }),
-    ).toBe('Asked for 2 lookups: get_ledger_entries, get_settlement_status.');
+    ).toBe('Decided to check the ledger entries and the settlement status.');
     expect(
       stepSentence({
         ...base,
@@ -107,5 +107,33 @@ describe('trace sentences', () => {
       expect(sentence.length).toBeGreaterThan(10);
       expect(sentence).not.toMatch(RAW);
     }
+  });
+});
+
+describe('trace step titles', () => {
+  it('gives every kind of step a short plain heading', () => {
+    expect(stepTitle({ ...base, kind: 'tool_result', tool: 'get_chain_tx' })).toBe(
+      'Checked the chain transaction',
+    );
+    expect(
+      stepTitle({
+        ...base,
+        kind: 'model',
+        output: { tool_calls: [{ name: 'get_ledger_entries' }] },
+      }),
+    ).toBe('Decided what to check');
+    expect(
+      stepTitle({
+        ...base,
+        kind: 'model',
+        output: { tool_calls: [{ name: 'submit_decision', arguments: {} }] },
+      }),
+    ).toBe('Proposed a decision');
+    expect(stepTitle({ ...base, kind: 'system', input: { attempt: 1 } })).toBe(
+      'Investigation started',
+    );
+    expect(stepTitle({ ...base, kind: 'system', input: { event: 'fallback_decision' } })).toBe(
+      'Handed to a person',
+    );
   });
 });

@@ -11,7 +11,7 @@ import {
   useRetryCaseInvestigation,
 } from '~/api/generated/cases/cases';
 import { useGetLedgerStatus } from '~/api/generated/ledger/ledger';
-import type { CaseDetail, CaseTrace, CaseTraceStep, VerifiedEvidence } from '~/api/generated/model';
+import type { CaseDetail, CaseTrace, VerifiedEvidence } from '~/api/generated/model';
 import { ApiError } from '~/api/errors';
 import { ActionStatePill, ShadowBadge } from '~/components/actions/action-state';
 import { AppIcon } from '~/components/app-icon';
@@ -33,10 +33,10 @@ import { StatusPill } from '~/components/ui/status-pill';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '~/components/ui/tabs';
 import { cn } from '~/lib/cn';
 import { useCaseShortcuts, type CaseShortcut } from '~/lib/case-shortcuts';
-import { formatDurationMs, shortRef } from '~/lib/format';
+import { shortRef } from '~/lib/format';
 import { formatFact, humanize } from '~/lib/fact-format';
 import { POLICY_REASON_SENTENCES } from '~/lib/labels';
-import { FactList } from '~/components/case/fact-list';
+import { TraceTimeline } from '~/components/case/trace-timeline';
 import { MoneyTimeline } from '~/components/case/money-timeline';
 import { InquiryPanel } from '~/components/case/inquiry-panel';
 import { ReplyActions } from '~/components/case/reply-actions';
@@ -56,7 +56,6 @@ function messageOf(error: unknown, fallback: string) {
 }
 
 type TraceData = CaseTrace;
-type TraceStepData = CaseTraceStep;
 
 interface TraceQuery {
   data: CaseTrace | undefined;
@@ -117,13 +116,6 @@ function EvidenceRow({
   );
 }
 
-function stepTitle(step: TraceStepData) {
-  if (step.kind === 'tool_result') return 'Looked up';
-  if (step.kind === 'model') return 'Agent turn';
-  if (step.kind === 'system') return 'Investigation set up';
-  return humanize(step.kind);
-}
-
 function Trace({ trace, canSeeRaw }: { trace: TraceQuery; canSeeRaw: boolean }) {
   if (trace.isError) {
     return (
@@ -136,63 +128,8 @@ function Trace({ trace, canSeeRaw }: { trace: TraceQuery; canSeeRaw: boolean }) 
   if (trace.isPending || !trace.data) return <SkeletonCard className="h-48" />;
   if (trace.data.steps.length === 0)
     return <p className="text-small text-text-2">No steps were recorded.</p>;
-  const { currency } = trace.data;
   return (
-    <ol className="flex flex-col gap-2">
-      {trace.data.steps.map((step) => (
-        <li
-          key={step.ws_seq}
-          id={step.step_ref ? `trace-${step.step_ref}` : undefined}
-          tabIndex={step.step_ref ? -1 : undefined}
-          className="rounded-md border border-border p-3 text-small outline-none focus-visible:ring-2 focus-visible:ring-focus"
-        >
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <span className="tabular w-10 text-text-3">#{step.seq ?? step.ws_seq}</span>
-            <span className="font-medium">{stepTitle(step)}</span>
-            {step.tool ? <span className="font-mono text-code">{step.tool}</span> : null}
-            {step.step_ref ? (
-              <span className="text-caption text-text-3">{step.step_ref}</span>
-            ) : null}
-            <span className="tabular ml-auto text-text-3">{formatDurationMs(step.latency_ms)}</span>
-          </div>
-          <p className={cn('mt-2', step.tool_ok === false ? 'text-danger' : 'text-text')}>
-            {step.sentence}
-          </p>
-          {step.kind === 'tool_result' &&
-          step.tool_ok !== false &&
-          (step.facts ?? []).length > 0 ? (
-            <details className="mt-2">
-              <summary className="cursor-pointer text-caption text-text-3">
-                Everything it returned
-              </summary>
-              <FactList facts={step.facts ?? []} currency={currency} className="mt-2" />
-            </details>
-          ) : null}
-          {canSeeRaw && (step.input !== null || step.output !== null) ? (
-            <details className="mt-2">
-              <summary className="cursor-pointer text-caption text-text-3">
-                Technical details
-              </summary>
-              <div className="mt-2 grid grid-cols-2 gap-3 max-md:grid-cols-1">
-                {(
-                  [
-                    ['Input', step.input],
-                    ['Output', step.output],
-                  ] as const
-                ).map(([label, value]) => (
-                  <div key={label}>
-                    <h4 className="mb-1 text-caption text-text-3">{label}</h4>
-                    <pre className="max-h-48 overflow-auto rounded-md bg-surface-2 p-2 font-mono text-code">
-                      {value === null ? 'None' : JSON.stringify(value, null, 2)}
-                    </pre>
-                  </div>
-                ))}
-              </div>
-            </details>
-          ) : null}
-        </li>
-      ))}
-    </ol>
+    <TraceTimeline steps={trace.data.steps} currency={trace.data.currency} canSeeRaw={canSeeRaw} />
   );
 }
 

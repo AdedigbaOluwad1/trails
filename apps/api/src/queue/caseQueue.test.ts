@@ -195,7 +195,8 @@ describe('investigating a case from the queue', () => {
       expect(step.sentence).not.toMatch(/[{}"]/);
     }
     expect(trace.steps[0]!.sentence).toBe('Started the investigation, attempt 1.');
-    expect(trace.steps[1]!.sentence).toMatch(/^Asked for 2 lookups: /);
+    expect(trace.steps[1]!.sentence).toMatch(/^Decided to check /);
+    expect(trace.steps[1]!.title).toBe('Decided what to check');
     expect(trace.steps[2]!.sentence).toMatch(/^(Looked up|Listed) /);
     expect(trace.steps[4]!.sentence).toMatch(/^Proposed “.+” with \d+% confidence\.$/);
     const raw = await getCaseTrace(db, DEMO_SCOPE, created.id, true);

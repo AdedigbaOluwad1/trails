@@ -27,6 +27,8 @@ export interface CaseTraceStep {
   tool_error: string | null;
   /** @nullable */
   facts: TraceFact[] | null;
+  /** A short heading for the step in plain words, with no tool names */
+  title: string;
   /** What the step did, in plain words, with no codes or JSON */
   sentence: string;
   input?: unknown;
