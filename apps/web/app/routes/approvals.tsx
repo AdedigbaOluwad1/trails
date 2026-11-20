@@ -10,6 +10,7 @@ import {
 import type { Action } from '~/api/generated/model';
 import { ApiError } from '~/api/errors';
 import { ActionStatePill, ShadowBadge } from '~/components/actions/action-state';
+import { PayloadFields } from '~/components/actions/payload-fields';
 import { ReasonDialog } from '~/components/ui/reason-dialog';
 import { Banner } from '~/components/ui/banner';
 import { Button } from '~/components/ui/button';
@@ -25,6 +26,7 @@ import { SkeletonCard } from '~/components/ui/skeleton';
 import { Tabs, TabsList, TabsTrigger } from '~/components/ui/tabs';
 import { shortId, shortRef } from '~/lib/format';
 import { pollEvery } from '~/lib/live-client';
+import { usePermissions } from '~/lib/use-permissions';
 
 export function meta() {
   return [{ title: 'Approvals · trails' }];
@@ -42,20 +44,26 @@ function messageOf(error: unknown, fallback: string) {
   return error instanceof ApiError ? error.message : fallback;
 }
 
-export function Payload({ action }: { action: Action }) {
+export function Payload({ action, canSeeRaw }: { action: Action; canSeeRaw: boolean }) {
   return (
-    <div>
-      <h4 className="mb-1 flex items-center gap-2 text-caption text-text-3">
+    <div className="flex flex-col gap-2">
+      <h4 className="flex items-center gap-2 text-caption text-text-3">
         Exactly what will be sent
         <span className="font-mono">{shortId(action.payload_hash)}</span>
       </h4>
-      <pre
-        tabIndex={0}
-        aria-label="Payload that will be sent"
-        className="max-h-56 overflow-auto rounded-md border border-border bg-surface-2 p-3 font-mono text-code"
-      >
-        {JSON.stringify(action.payload, null, 2)}
-      </pre>
+      <PayloadFields payload={action.payload} currency={action.currency} />
+      {canSeeRaw ? (
+        <details className="text-small">
+          <summary className="cursor-pointer text-text-3">Technical details</summary>
+          <pre
+            tabIndex={0}
+            aria-label="Raw payload that will be sent"
+            className="mt-2 max-h-56 overflow-auto rounded-md border border-border bg-surface-2 p-3 font-mono text-code"
+          >
+            {JSON.stringify(action.payload, null, 2)}
+          </pre>
+        </details>
+      ) : null}
     </div>
   );
 }
@@ -71,6 +79,7 @@ export default function Approvals() {
   );
   const approve = useApproveAction();
   const reject = useRejectAction();
+  const canSeeRaw = usePermissions().has('cases.view_raw');
   const [approving, setApproving] = useState<Action | null>(null);
   const [rejecting, setRejecting] = useState<Action | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -162,7 +171,7 @@ export default function Approvals() {
               </div>
               <p className="mt-3 text-small text-text-2">{action.evidence_summary}</p>
               <div className="mt-4">
-                <Payload action={action} />
+                <Payload action={action} canSeeRaw={canSeeRaw} />
               </div>
               {actionable(action) ? (
                 <div className="mt-4 flex gap-2">
@@ -242,7 +251,7 @@ export default function Approvals() {
                   />
                 ) : null}
                 <p className="text-small text-text-2">{approving.evidence_summary}</p>
-                <Payload action={approving} />
+                <Payload action={approving} canSeeRaw={canSeeRaw} />
               </div>
             </SectionCard>
           </div>

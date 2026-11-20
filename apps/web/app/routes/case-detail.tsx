@@ -39,6 +39,7 @@ import { POLICY_REASON_SENTENCES } from '~/lib/labels';
 import { FactList } from '~/components/case/fact-list';
 import { MoneyTimeline } from '~/components/case/money-timeline';
 import { InquiryPanel } from '~/components/case/inquiry-panel';
+import { ReplyActions } from '~/components/case/reply-actions';
 import { Kbd } from '~/components/ui/kbd';
 import { usePermissions } from '~/lib/use-permissions';
 import { useLiveChannel } from '~/lib/live-client';
@@ -429,9 +430,12 @@ function FullCase({ view }: { view: CaseDetail }) {
                     <p className="text-text-2">Flags: {decision.flags.join(', ')}</p>
                   ) : null}
                   {decision.message_to_requester ? (
-                    <blockquote className="border-l-4 border-border-strong pl-4 text-text-2">
-                      {inertText(decision.message_to_requester)}
-                    </blockquote>
+                    <div className="flex flex-col gap-3">
+                      <blockquote className="border-l-4 border-border-strong pl-4 text-text-2">
+                        {inertText(decision.message_to_requester)}
+                      </blockquote>
+                      <ReplyActions text={inertText(decision.message_to_requester)} />
+                    </div>
                   ) : null}
                 </div>
               </SectionCard>
