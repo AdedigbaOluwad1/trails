@@ -31,7 +31,7 @@ export function ReplyActions({ text }: { text: string }) {
         </Button>
         <span
           id="send-coming-soon"
-          className="pointer-events-none absolute -top-2.5 -right-3 rounded-full bg-accent px-2 py-0.5 text-caption font-medium whitespace-nowrap text-button-text shadow-sm"
+          className="pointer-events-none absolute -top-3 -right-3 rounded-full bg-accent-soft px-2.5 py-1 text-caption font-medium whitespace-nowrap text-accent-text"
         >
           Coming soon
         </span>
