@@ -121,7 +121,7 @@ Branches, commit messages, pull requests and formatting are in [`CONTRIBUTING.md
 
 ## Design system
 
-The interface is built from one design system, documented as a gallery inside the app. Run `pnpm dev` and open http://localhost:5173/design for tokens, components and patterns in light and dark, `/brand` for the mark and lockup, and `/charts` for the chart styles. These routes only exist in development.
+The interface is built from one design system, documented as a gallery inside the app. Run `pnpm dev` and open http://localhost:5174/design for tokens, components and patterns in light and dark, `/brand` for the mark and lockup, and `/charts` for the chart styles. These routes only exist in development.
 
 - Colours, type, radius and motion live in `apps/web/app/styles/tokens.css` as CSS variables. Components use the semantic names only.
 - Type is Figtree for the interface, Geist Mono for IDs and hashes, and Nunito for the wordmark.
@@ -216,7 +216,7 @@ This clears the local database and applies the migrations. It adds no data. The 
 pnpm dev
 ```
 
-- Dashboard: http://localhost:5173
+- Dashboard: http://localhost:5174
 - API: http://localhost:8787/api/v1 (health check at `/api/v1/health`)
 
 Open the dashboard, choose **Have a password? Sign in with your email**, and use `ADMIN_EMAIL` and `ADMIN_PASSWORD`. That opens the platform console at `/platform`.
@@ -379,6 +379,6 @@ Only masked case data is sent to the model. Names and account numbers are masked
 - **Cases stay in Investigating.** Press Test connection in Settings. For Ollama, confirm the model is pulled and supports tool calling. Check the `pnpm dev` output for provider errors.
 - **401 errors locally.** `AUTH_MODE` must be `dev` in `apps/api/.dev.vars`. Restart `pnpm dev` after editing it.
 - **Icons do not load.** Use `VITE_ICONS_MODE=api` locally. In `offline` mode, run `pnpm --filter web icons:build` first.
-- **Port already in use.** The dashboard uses 5173 and the API uses 8787. Stop whatever is using them.
+- **Port already in use.** The dashboard uses 5174 and the API uses 8787. If 5174 is taken, the dashboard moves to the next free port and prints it. Stop whatever is using 8787.
 - **Single sign-on fails after you pass Access.** The page says single sign-on is not set up, or that your email is not set up. Check that `ACCESS_AUD` matches the audience tag of the Access application that covers the Worker's address, that `ADMIN_EMAILS` holds the email you sign in with, and that you re-ran the deploy after changing either.
 - **Stale data.** Stop the app and run `pnpm db:reset:local`.
