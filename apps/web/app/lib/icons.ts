@@ -40,6 +40,7 @@ export const ICONS = {
 
   'common.search': 'search-01',
   'common.copy': 'copy-01',
+  'common.send': 'sent',
   'common.check': 'tick-02',
   'common.chevron': 'arrow-down-01',
   'common.close': 'cancel-01',
