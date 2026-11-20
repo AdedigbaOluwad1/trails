@@ -388,7 +388,7 @@ function FullCase({ view }: { view: CaseDetail }) {
                     {investigation?.disposition ? (
                       <span
                         className={cn(
-                          'rounded-full px-2.5 py-0.5 text-caption',
+                          'inline-flex items-center rounded-full px-3 py-1.5 text-caption',
                           investigation.disposition === 'auto_resolve'
                             ? 'bg-success-soft text-success'
                             : 'bg-warning-soft text-warning',
@@ -400,13 +400,13 @@ function FullCase({ view }: { view: CaseDetail }) {
                       </span>
                     ) : null}
                     {investigation?.disposition_reasons.includes('adverse_requires_human') ? (
-                      <span className="flex items-center gap-1 rounded-full bg-warning-soft px-2.5 py-0.5 text-caption text-warning">
+                      <span className="flex items-center gap-1.5 rounded-full bg-warning-soft px-3 py-1.5 text-caption text-warning">
                         <AppIcon name="trace.customer" size={16} />
                         Human decision required
                       </span>
                     ) : null}
                     {view.sensitive ? (
-                      <span className="flex items-center gap-1 rounded-full bg-danger-soft px-2.5 py-0.5 text-caption text-danger">
+                      <span className="flex items-center gap-1.5 rounded-full bg-danger-soft px-3 py-1.5 text-caption text-danger">
                         <AppIcon name="common.shield_alert" size={16} />
                         Compliance review. Never share the reason with the customer
                       </span>
