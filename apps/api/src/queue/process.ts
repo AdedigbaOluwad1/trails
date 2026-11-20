@@ -15,6 +15,7 @@ import type { AppEnv } from '../env';
 import { getDisputeById, updateDispute } from '../db/repos/disputes';
 import { getLatestInvestigation, updateInvestigation } from '../db/repos/investigations';
 import { getLastStep, listSteps } from '../db/repos/steps';
+import { withoutMoneyPromises } from '../agent/customerMessage';
 import { investigateCase, type CaseInvestigationOutcome } from '../services/caseInvestigation';
 
 export interface ProviderHandle {
@@ -120,7 +121,7 @@ export async function processDispute(
       recommendedAction: meaning.action,
       reasoning: decision.reasoning,
       evidenceJson: JSON.stringify(evidence.evidence),
-      customerMessage: decision.customer_message,
+      customerMessage: withoutMoneyPromises(decision.customer_message).message,
       policyDisposition: policy.disposition,
       policyReasonsJson: JSON.stringify(policy.reasons),
       evidenceValid: evidence.valid,
