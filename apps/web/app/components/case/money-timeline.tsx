@@ -6,9 +6,14 @@ import { cn } from '~/lib/cn';
 interface MoneyTimelineProps {
   timeline: MoneyTimelineData;
   onOpenStep?: (stepRef: string) => void;
+  fresh?: (key: string) => boolean;
 }
 
-export function MoneyTimeline({ timeline, onOpenStep }: MoneyTimelineProps) {
+export function hopKey(hop: MoneyTimelineData['hops'][number], stoppedAt: number | null) {
+  return `hop:${hop.order}:${hop.order === stoppedAt ? 'stop' : hop.reached ? 'done' : 'open'}`;
+}
+
+export function MoneyTimeline({ timeline, onOpenStep, fresh }: MoneyTimelineProps) {
   if (timeline.hops.length === 0) return null;
   const stopped = timeline.hops.find((hop) => hop.order === timeline.stopped_at);
   return (
@@ -44,6 +49,7 @@ export function MoneyTimeline({ timeline, onOpenStep }: MoneyTimelineProps) {
               <div
                 className={cn(
                   'flex min-w-36 flex-col gap-1 rounded-md border px-3 py-2 text-small',
+                  fresh?.(hopKey(hop, timeline.stopped_at)) && 'motion-safe:animate-pop',
                   isStop
                     ? 'border-danger/40 bg-danger-soft'
                     : hop.reached

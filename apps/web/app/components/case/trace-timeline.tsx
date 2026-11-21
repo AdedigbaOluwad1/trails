@@ -20,7 +20,7 @@ export function elapsed(at: number, start: number): string {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 }
 
-function iconFor(step: CaseTraceStep): IconKey {
+export function iconFor(step: CaseTraceStep): IconKey {
   if (step.kind === 'tool_result')
     return step.tool_ok === false ? 'common.warning' : 'common.search';
   if (step.kind === 'model')
@@ -30,7 +30,7 @@ function iconFor(step: CaseTraceStep): IconKey {
   return 'common.play';
 }
 
-function tone(step: CaseTraceStep) {
+export function tone(step: CaseTraceStep) {
   if (
     step.tool_ok === false ||
     step.title === 'Handed to a person' ||

@@ -38,6 +38,9 @@ import { humanize } from '~/lib/fact-format';
 import { POLICY_REASON_SENTENCES } from '~/lib/labels';
 import { TraceTimeline } from '~/components/case/trace-timeline';
 import { EvidenceList } from '~/components/case/evidence-list';
+import { LiveSteps } from '~/components/case/live-steps';
+import { hopKey } from '~/components/case/money-timeline';
+import { useFresh } from '~/lib/use-fresh';
 import { CitedText } from '~/components/case/cited-text';
 import { MoneyTimeline } from '~/components/case/money-timeline';
 import { InquiryPanel } from '~/components/case/inquiry-panel';
@@ -124,6 +127,16 @@ function FullCase({ view }: { view: CaseDetail }) {
 
   const investigation = view.investigation;
   const decision = investigation?.decision ?? null;
+  const fresh = useFresh(
+    trace.data
+      ? [
+          ...trace.data.steps.map((step) => `step:${step.ws_seq}`),
+          ...trace.data.timeline.hops.map((hop) => hopKey(hop, trace.data.timeline.stopped_at)),
+          ...(decision ? ['decision'] : []),
+          ...(investigation?.evidence ?? []).map((item) => `ev:${item.step_id}:${item.path}`),
+        ]
+      : null,
+  );
   const done = () => {
     void client.invalidateQueries({ queryKey: getGetCaseQueryKey(view.id) });
     setDialog(null);
@@ -268,12 +281,15 @@ function FullCase({ view }: { view: CaseDetail }) {
         <TabsContent value="decision" className="mt-6 flex flex-col gap-6">
           {trace.data && trace.data.timeline.hops.length > 0 ? (
             <SectionCard title="Where the money went">
-              <MoneyTimeline timeline={trace.data.timeline} onOpenStep={openStep} />
+              <MoneyTimeline timeline={trace.data.timeline} onOpenStep={openStep} fresh={fresh} />
             </SectionCard>
           ) : null}
           {decision ? (
             <>
-              <SectionCard title="Decision">
+              <SectionCard
+                title="Decision"
+                className={cn(fresh('decision') && 'motion-safe:animate-pop')}
+              >
                 <div className="flex flex-col gap-3 text-small">
                   <div className="flex flex-wrap items-center gap-4">
                     <span className="text-h3">{decision.outcome.replaceAll('_', ' ')}</span>
@@ -345,6 +361,7 @@ function FullCase({ view }: { view: CaseDetail }) {
                     trace={trace.data}
                     canSeeRaw={permissions.has('cases.view_raw')}
                     onOpenStep={openStep}
+                    fresh={fresh}
                   />
                 ) : (
                   <p className="text-small text-text-2">The decision cites no evidence.</p>
@@ -352,12 +369,27 @@ function FullCase({ view }: { view: CaseDetail }) {
               </SectionCard>
             </>
           ) : (
-            <SectionCard title="Decision">
-              <p className="text-small text-text-2">
-                {view.state === 'queued' || view.state === 'investigating'
-                  ? 'The agent is still working on this case.'
-                  : 'There is no decision for this case.'}
-              </p>
+            <SectionCard
+              title={
+                view.state === 'queued' || view.state === 'investigating'
+                  ? 'What trails is doing'
+                  : 'Decision'
+              }
+              description={
+                view.state === 'queued' || view.state === 'investigating'
+                  ? 'Each step appears the moment it happens.'
+                  : undefined
+              }
+            >
+              {view.state === 'queued' || view.state === 'investigating' ? (
+                <LiveSteps
+                  steps={trace.data?.steps ?? []}
+                  currency={trace.data?.currency ?? 'USD'}
+                  fresh={fresh}
+                />
+              ) : (
+                <p className="text-small text-text-2">There is no decision for this case.</p>
+              )}
             </SectionCard>
           )}
         </TabsContent>
