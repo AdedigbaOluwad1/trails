@@ -131,6 +131,34 @@ describe('createLive', () => {
     expect(sockets).toHaveLength(1);
   });
 
+  it('reconnects at once when the window wakes instead of waiting out the backoff', () => {
+    const { live, sockets, resyncs } = setup();
+    live.subscribe('cases');
+    sockets[0]!.accept();
+    sockets[0]!.close();
+    live.wake();
+    expect(sockets).toHaveLength(2);
+    sockets[1]!.accept();
+    expect(resyncs).toEqual([['cases']]);
+  });
+
+  it('checks a live socket and catches up when the window wakes', () => {
+    const { live, sockets, resyncs } = setup();
+    live.subscribe('case:a');
+    sockets[0]!.accept();
+    live.wake();
+    expect(sockets[0]!.sent).toContain('ping');
+    expect(resyncs).toEqual([['case:a']]);
+    vi.advanceTimersByTime(PONG_TIMEOUT_MS);
+    expect(live.connected()).toBe(false);
+  });
+
+  it('does nothing on wake when nothing is subscribed', () => {
+    const { live, sockets } = setup();
+    live.wake();
+    expect(sockets).toHaveLength(0);
+  });
+
   it('tells listeners when the connection state changes', () => {
     const { live, sockets } = setup();
     const seen: boolean[] = [];
@@ -143,10 +171,10 @@ describe('createLive', () => {
 });
 
 describe('backoffMs', () => {
-  it('grows and is capped at thirty seconds', () => {
+  it('grows and is capped at ten seconds', () => {
     expect(backoffMs(0, () => 1)).toBe(1_000);
     expect(backoffMs(3, () => 1)).toBe(8_000);
-    expect(backoffMs(20, () => 1)).toBe(30_000);
+    expect(backoffMs(20, () => 1)).toBe(10_000);
     expect(backoffMs(0, () => 0)).toBe(500);
   });
 });
