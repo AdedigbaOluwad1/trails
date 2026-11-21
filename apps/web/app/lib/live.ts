@@ -23,7 +23,7 @@ export interface LiveOptions {
 export const HEARTBEAT_MS = 25_000;
 export const PONG_TIMEOUT_MS = 10_000;
 export const IDLE_CLOSE_MS = 5_000;
-export const MAX_BACKOFF_MS = 30_000;
+export const MAX_BACKOFF_MS = 10_000;
 
 const OPEN = 1;
 
@@ -64,6 +64,25 @@ export function createLive(options: LiveOptions) {
     pong = undefined;
   }
 
+  function probe(current: LiveSocket) {
+    if (current.readyState !== OPEN) return;
+    current.send('ping');
+    clearTimeout(pong);
+    pong = setTimeout(() => current.close(), PONG_TIMEOUT_MS);
+  }
+
+  function wake() {
+    if (counts.size === 0) return;
+    if (socket?.readyState === OPEN) {
+      probe(socket);
+      options.onResync([...counts.keys()]);
+      return;
+    }
+    if (socket) return;
+    attempt = 0;
+    connect();
+  }
+
   function connect() {
     clearTimeout(retry);
     retry = undefined;
@@ -76,12 +95,7 @@ export function createLive(options: LiveOptions) {
       post('subscribe', [...counts.keys()]);
       if (openedBefore) options.onResync([...counts.keys()]);
       openedBefore = true;
-      heartbeat = setInterval(() => {
-        if (current.readyState !== OPEN) return;
-        current.send('ping');
-        clearTimeout(pong);
-        pong = setTimeout(() => current.close(), PONG_TIMEOUT_MS);
-      }, HEARTBEAT_MS);
+      heartbeat = setInterval(() => probe(current), HEARTBEAT_MS);
     };
     current.onmessage = (event) => {
       if (event.data === 'pong') {
@@ -150,6 +164,7 @@ export function createLive(options: LiveOptions) {
 
   return {
     subscribe,
+    wake,
     connected: () => connected,
     onStatus(listener: () => void) {
       listeners.add(listener);

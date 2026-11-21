@@ -28,11 +28,13 @@ export function EvidenceList({
   trace,
   canSeeRaw,
   onOpenStep,
+  fresh,
 }: {
   evidence: readonly VerifiedEvidence[];
   trace: CaseTrace | undefined;
   canSeeRaw: boolean;
   onOpenStep: (stepRef: string) => void;
+  fresh?: (key: string) => boolean;
 }) {
   return (
     <div className="flex flex-col gap-4">
@@ -44,8 +46,10 @@ export function EvidenceList({
           return (
             <li
               key={`${item.step_id}-${item.path}-${index}`}
+              style={{ animationDelay: `${index * 140 + 200}ms` }}
               className={cn(
                 'grid grid-cols-[2.25rem_1fr] gap-x-4 rounded-lg border p-4',
+                fresh?.(`ev:${item.step_id}:${item.path}`) && 'motion-safe:animate-pop',
                 item.verified ? 'border-border' : 'border-danger/40 bg-danger-soft',
               )}
             >

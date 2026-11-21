@@ -8,7 +8,7 @@ export function createQueryClient() {
         staleTime: 5_000,
         retry: (count, error) => !(error instanceof ApiError && error.status < 500) && count < 1,
         refetchOnWindowFocus: false,
-        refetchIntervalInBackground: false,
+        refetchIntervalInBackground: true,
       },
     },
   });

@@ -3,22 +3,21 @@ import { createLive, noticeTouches, type LiveNotice, type LiveSocket } from './l
 import { queryClient } from './query-client';
 
 export const LIVE_FALLBACK_MS = 60_000;
-const FLUSH_MS = 150;
-
 let pending: LiveNotice[] = [];
-let flush: ReturnType<typeof setTimeout> | undefined;
+let queued = false;
 
 function refresh(notices: LiveNotice[]) {
   pending.push(...notices);
-  if (flush) return;
-  flush = setTimeout(() => {
+  if (queued) return;
+  queued = true;
+  queueMicrotask(() => {
     const batch = pending;
     pending = [];
-    flush = undefined;
+    queued = false;
     void queryClient.invalidateQueries({
       predicate: (query) => batch.some((notice) => noticeTouches(notice, query.queryKey)),
     });
-  }, FLUSH_MS);
+  });
 }
 
 export const live = createLive({
@@ -30,6 +29,16 @@ export const live = createLive({
   onNotices: refresh,
   onResync: (channels) => refresh(channels.map((channel) => ({ channel }))),
 });
+
+if (typeof window !== 'undefined') {
+  const wake = () => {
+    if (document.visibilityState === 'visible') live.wake();
+  };
+  document.addEventListener('visibilitychange', wake);
+  window.addEventListener('focus', wake);
+  window.addEventListener('online', wake);
+  window.addEventListener('pageshow', wake);
+}
 
 export function pollEvery(ms: number) {
   return live.connected() ? LIVE_FALLBACK_MS : ms;
